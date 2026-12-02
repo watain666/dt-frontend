@@ -1,3 +1,2 @@
-[build]
-command = "npm run build-cf"
+name = "donetick-frontend"
 pages_build_output_dir = "dist"
