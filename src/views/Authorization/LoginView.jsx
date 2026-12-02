@@ -38,6 +38,10 @@ import { buildChildUsername, getUserDisplayInfo } from '../../utils/UserHelpers'
 import MFAVerificationModal from './MFAVerificationModal'
 
 const LoginView = () => {
+  const isSelfHosted = import.meta.env.VITE_IS_SELF_HOSTED === 'true'
+  const hasGoogleClientId = GOOGLE_CLIENT_ID?.endsWith(
+    '.apps.googleusercontent.com',
+  )
   // Use React Query client directly to invalidate the user profile query
   const queryClient = useQueryClient()
   // const [userProfile, setUserProfile] = useState(null)
@@ -607,7 +611,7 @@ const LoginView = () => {
             </>
           )}
           <Divider> or </Divider>
-          {import.meta.env.VITE_IS_SELF_HOSTED !== 'true' && (
+          {(!isSelfHosted || hasGoogleClientId) && (
             <>
               {!Capacitor.isNativePlatform() && (
                 <Box sx={{ width: '100%' }}>
@@ -726,7 +730,7 @@ const LoginView = () => {
                   </Button>
 
                   {/* Apple Sign In Button for Native Platforms */}
-                  {isAppleSignInSupported && (
+                  {!isSelfHosted && isAppleSignInSupported && (
                     <Button
                       fullWidth
                       variant='soft'
