@@ -1,7 +1,8 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Box, Button, Option, Select } from '@mui/joy'
 import React from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
-
 function SelectModal({
   isOpen,
   onClose,
@@ -11,14 +12,13 @@ function SelectModal({
   displayKey,
   placeholder,
 }) {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
-
   const [selected, setSelected] = React.useState(null)
   const handleSave = () => {
     onSave(options.find(item => item.id === selected))
     onClose()
   }
-
   return (
     <ResponsiveModal
       open={isOpen}
@@ -42,11 +42,18 @@ function SelectModal({
       </Select>
 
       <Box display={'flex'} justifyContent={'space-around'} mt={1}>
-        <Button size='lg' onClick={handleSave} fullWidth sx={{ mr: 1 }}>
-          Save
+        <Button
+          size='lg'
+          onClick={handleSave}
+          fullWidth
+          sx={{
+            mr: 1,
+          }}
+        >
+          {translate('save')}
         </Button>
         <Button size='lg' onClick={onClose} variant='outlined'>
-          Cancel
+          {translate('cancel')}
         </Button>
       </Box>
     </ResponsiveModal>

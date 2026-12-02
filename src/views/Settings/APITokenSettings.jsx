@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { CopyAll } from '@mui/icons-material'
 import {
   Box,
@@ -10,7 +12,6 @@ import {
   Typography,
 } from '@mui/joy'
 import moment from 'moment'
-
 import { useEffect, useState } from 'react'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useUserProfile } from '../../queries/UserQueries'
@@ -24,8 +25,8 @@ import { isPlusAccount } from '../../utils/Helpers'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import TextModal from '../Modals/Inputs/TextModal'
 import SettingsLayout from './SettingsLayout'
-
 const APITokenSettings = () => {
+  useTranslation('app')
   const { data: userProfile } = useUserProfile()
   const { showNotification } = useNotification()
   const { fmt } = useLocalization()
@@ -33,13 +34,12 @@ const APITokenSettings = () => {
   const [isGetTokenNameModalOpen, setIsGetTokenNameModalOpen] = useState(false)
   const [showTokenId, setShowTokenId] = useState(null)
   const [confirmModalConfig, setConfirmModalConfig] = useState({})
-
   const showConfirmation = (
     message,
     title,
     onConfirm,
-    confirmText = 'Confirm',
-    cancelText = 'Cancel',
+    confirmText = translate('confirm'),
+    cancelText = translate('cancel'),
     color = 'primary',
   ) => {
     setConfirmModalConfig({
@@ -64,7 +64,6 @@ const APITokenSettings = () => {
       })
     })
   }, [])
-
   const handleSaveToken = name => {
     CreateLongLiveToken(name).then(resp => {
       if (resp.ok) {
@@ -78,32 +77,39 @@ const APITokenSettings = () => {
       }
     })
   }
-
   return (
-    <SettingsLayout title='API Tokens'>
+    <SettingsLayout title={translate('apiTokens')}>
       <div className='grid gap-4 py-4' id='apitokens'>
-        <Typography level='h3'>Access Token</Typography>
+        <Typography level='h3'>{translate('accessToken')}</Typography>
         <Divider />
         <Typography level='body-sm'>
-          Create token to use with the API to update things that trigger task or
-          chores
+          {translate('createTokenToUseWithTheAPIToUpdate')}
         </Typography>
         {!isPlusAccount(userProfile) && (
           <>
             <Chip variant='soft' color='warning'>
-              Plus Feature
+              {translate('plusFeature')}
             </Chip>
-            <Typography level='body-sm' color='warning' sx={{ mt: 1 }}>
-              API tokens are not available in the Basic plan. Upgrade to Plus to
-              generate API tokens for integrating with external systems and
-              automating your tasks.
+            <Typography
+              level='body-sm'
+              color='warning'
+              sx={{
+                mt: 1,
+              }}
+            >
+              {translate('apiTokensAreNotAvailableInTheBasicPlan')}
             </Typography>
           </>
         )}
 
         {tokens.map(token => (
           <Card key={token.token} className='p-4'>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+              }}
+            >
               <Box>
                 <Typography level='body-md'>{token.name}</Typography>
                 <Typography level='body-xs'>
@@ -115,17 +121,21 @@ const APITokenSettings = () => {
                 <Button
                   variant='outlined'
                   color='primary'
-                  sx={{ mr: 1 }}
+                  sx={{
+                    mr: 1,
+                  }}
                   onClick={() => {
                     if (showTokenId === token.id) {
                       setShowTokenId(null)
                       return
                     }
-
                     setShowTokenId(token.id)
                   }}
                 >
-                  {showTokenId === token?.id ? 'Hide' : 'Show'} Token
+                  {showTokenId === token?.id
+                    ? translate('hide')
+                    : translate('show')}{' '}
+                  {translate('token')}
                 </Button>
 
                 <Button
@@ -133,15 +143,17 @@ const APITokenSettings = () => {
                   color='danger'
                   onClick={() => {
                     showConfirmation(
-                      `Are you sure you want to remove ${token.name}?`,
-                      'Remove Token',
+                      translate('areYouSureYouWantToRemove', {
+                        value1: token.name,
+                      }),
+                      translate('removeToken'),
                       () => {
                         DeleteLongLiveToken(token.id).then(resp => {
                           if (resp.ok) {
                             showNotification({
                               type: 'success',
-                              title: 'Removed',
-                              message: 'API token has been removed',
+                              title: translate('removed'),
+                              message: translate('apiTokenHasBeenRemoved'),
                             })
                             const newTokens = tokens.filter(
                               t => t.id !== token.id,
@@ -150,13 +162,13 @@ const APITokenSettings = () => {
                           }
                         })
                       },
-                      'Remove',
-                      'Cancel',
+                      translate('remove'),
+                      translate('cancel'),
                       'danger',
                     )
                   }}
                 >
-                  Remove
+                  {translate('remove')}
                 </Button>
               </Box>
             </Box>
@@ -164,7 +176,10 @@ const APITokenSettings = () => {
               <Box>
                 <Input
                   value={token.token}
-                  sx={{ width: '100%', mt: 2 }}
+                  sx={{
+                    width: '100%',
+                    mt: 2,
+                  }}
                   readOnly
                   endDecorator={
                     <IconButton
@@ -174,7 +189,7 @@ const APITokenSettings = () => {
                         navigator.clipboard.writeText(token.token)
                         showNotification({
                           type: 'success',
-                          message: 'Token copied to clipboard',
+                          message: translate('tokenCopiedToClipboard'),
                         })
                         setShowTokenId(null)
                       }}
@@ -200,15 +215,15 @@ const APITokenSettings = () => {
             setIsGetTokenNameModalOpen(true)
           }}
         >
-          Generate New Token
+          {translate('generateNewToken')}
         </Button>
         <TextModal
           isOpen={isGetTokenNameModalOpen}
-          title='Give a name for your new token, something to remember it by.'
+          title={translate('giveANameForYourNewTokenSomethingTo')}
           onClose={() => {
             setIsGetTokenNameModalOpen(false)
           }}
-          okText={'Generate Token'}
+          okText={translate('generateToken')}
           onSave={handleSaveToken}
         />
 
@@ -220,5 +235,4 @@ const APITokenSettings = () => {
     </SettingsLayout>
   )
 }
-
 export default APITokenSettings

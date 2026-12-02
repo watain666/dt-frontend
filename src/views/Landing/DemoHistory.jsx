@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Box, Card, Grid, List, Typography } from '@mui/joy'
 import moment from 'moment'
 import HistoryCard from '../History/HistoryCard'
-
 const DemoHistory = () => {
+  useTranslation('app')
   const allHistory = [
     {
       id: 32,
@@ -19,7 +21,7 @@ const DemoHistory = () => {
       completedAt: moment().day(-1).format(),
       completedBy: 1,
       assignedTo: 1,
-      notes: 'Need to be replaced with a new one',
+      notes: translate('needToBeReplacedWithANewOne'),
       dueDate: moment().day(-2).format(),
     },
     {
@@ -42,12 +44,21 @@ const DemoHistory = () => {
       displayName: 'Sarah',
     },
   ]
-
   return (
     <>
       <Grid item xs={12} sm={6} data-aos-history-list>
-        <Box sx={{ borderRadius: 'sm', p: 2, boxShadow: 'md' }}>
-          <List sx={{ p: 0 }}>
+        <Box
+          sx={{
+            borderRadius: 'sm',
+            p: 2,
+            boxShadow: 'md',
+          }}
+        >
+          <List
+            sx={{
+              p: 0,
+            }}
+          >
             {allHistory.map((historyEntry, index) => (
               <div
                 data-aos-delay={100 * index + 200}
@@ -77,15 +88,24 @@ const DemoHistory = () => {
           data-aos-anchor='[data-aos-history-demo-section]'
           data-aos='fade-left'
         >
-          <Typography level='h3' textAlign='center' sx={{ mt: 2, mb: 4 }}>
-            History with a Purpose
+          <Typography
+            level='h3'
+            textAlign='center'
+            sx={{
+              mt: 2,
+              mb: 4,
+            }}
+          >
+            {translate('historyWithAPurpose')}
           </Typography>
-          <Typography level='body-lg' textAlign='center' sx={{ mb: 4 }}>
-            Keep track of all your chores and tasks with ease. Donetick records
-            due dates, completion dates, and who completed each task. Any notes
-            added to tasks are also tracked, providing a complete history for
-            your reference. Stay organized and informed with detailed task
-            tracking.
+          <Typography
+            level='body-lg'
+            textAlign='center'
+            sx={{
+              mb: 4,
+            }}
+          >
+            {translate('keepTrackOfAllYourChoresAndTasksWith')}
           </Typography>
         </Card>
       </Grid>

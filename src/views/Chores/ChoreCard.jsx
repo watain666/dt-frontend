@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/translate'
 import { useTranslation } from 'react-i18next'
 import {
   Check,
@@ -53,13 +54,11 @@ const ChoreCard = ({
   const { data: userProfile } = useUserProfile()
   const { timeFormat } = useLocalization()
   const { data: pendingCmds } = usePendingCommands(chore.id)
-
   const { impersonatedUser } = useImpersonateUser()
 
   // Check if the current user can approve/reject (admin, manager, or task owner)
   const canApproveReject = () => {
     if (!performers || !chore) return false
-
     const currentUser = performers.find(
       member => member.userId === (impersonatedUser?.userId || userProfile?.id),
     )
@@ -73,7 +72,6 @@ const ChoreCard = ({
       chore.createdBy === (impersonatedUser?.userId || userProfile?.id)
     )
   }
-
   const getFrequencyIcon = chore => {
     if (['once', 'no_repeat'].includes(chore.frequencyType)) {
       return <TimesOneMobiledata />
@@ -95,7 +93,9 @@ const ChoreCard = ({
     <Box
       key={chore.id + '-box'}
       minWidth={'100%'}
-      sx={{ position: 'relative' }}
+      sx={{
+        position: 'relative',
+      }}
     >
       <Chip
         variant='soft'
@@ -132,7 +132,14 @@ const ChoreCard = ({
         </div>
       </Chip>
 
-      <Box sx={{ position: 'absolute', top: 10, right: 10, zIndex: 3 }}>
+      <Box
+        sx={{
+          position: 'absolute',
+          top: 10,
+          right: 10,
+          zIndex: 3,
+        }}
+      >
         <PendingBadge commands={pendingCmds} />
       </Box>
       <Box
@@ -143,7 +150,13 @@ const ChoreCard = ({
         }}
       >
         <Card
-          style={viewOnly ? { pointerEvents: 'none' } : {}}
+          style={
+            viewOnly
+              ? {
+                  pointerEvents: 'none',
+                }
+              : {}
+          }
           variant='plain'
           sx={{
             ...sx,
@@ -208,7 +221,9 @@ const ChoreCard = ({
           <Grid container>
             <Grid
               xs={9}
-              sx={{ cursor: 'pointer' }}
+              sx={{
+                cursor: 'pointer',
+              }}
               // onClick={() => {
               //   if (isMultiSelectMode) {
               //     onSelectionToggle()
@@ -219,7 +234,12 @@ const ChoreCard = ({
             >
               {/* Box in top right with Chip showing next due date  */}
               <Box display='flex' justifyContent='start' alignItems='center'>
-                <Avatar sx={{ mr: 1, fontSize: 22 }}>
+                <Avatar
+                  sx={{
+                    mr: 1,
+                    fontSize: 22,
+                  }}
+                >
                   {Array.from(chore.name)[0]}
                 </Avatar>
                 <Box display='flex' flexDirection='column'>
@@ -250,7 +270,7 @@ const ChoreCard = ({
                   {chore.assignedTo === null && (
                     <Box display='flex' alignItems='center' gap={0.5}>
                       <Chip variant='outlined' startDecorator={<Group />}>
-                        Anyone
+                        {translate('anyone')}
                       </Chip>
                     </Box>
                   )}
@@ -275,7 +295,9 @@ const ChoreCard = ({
                         }
                         onClick={e => {
                           e.stopPropagation()
-                          onChipClick({ priority: chore.priority })
+                          onChipClick({
+                            priority: chore.priority,
+                          })
                         }}
                       >
                         P{chore.priority}
@@ -303,15 +325,22 @@ const ChoreCard = ({
                           tabIndex={0}
                           onClick={e => {
                             e.stopPropagation()
-                            onChipClick({ label: l })
+                            onChipClick({
+                              label: l,
+                            })
                           }}
                           onKeyDown={e => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.stopPropagation()
-                              onChipClick({ label: l })
+                              onChipClick({
+                                label: l,
+                              })
                             }
                           }}
-                          style={{ display: 'inline-block', cursor: 'pointer' }} // Make the wrapper clickable
+                          style={{
+                            display: 'inline-block',
+                            cursor: 'pointer',
+                          }} // Make the wrapper clickable
                           key={`chorecard-${chore.id}-label-${l.id}`}
                         >
                           <Chip
@@ -343,12 +372,12 @@ const ChoreCard = ({
                 </Box>
               </Box>
               {/* <Box display='flex' justifyContent='space-between' alignItems='center'>
-          <Chip variant='outlined'>
-            {chore.nextDueDate === null
-              ? '--'
-              : 'Due ' + moment(chore.nextDueDate).fromNow()}
-          </Chip>
-        </Box> */}
+               <Chip variant='outlined'>
+               {chore.nextDueDate === null
+               ? '--'
+               : 'Due ' + moment(chore.nextDueDate).fromNow()}
+               </Chip>
+               </Box> */}
             </Grid>
             <Grid
               xs={3}
@@ -376,7 +405,11 @@ const ChoreCard = ({
                     gap: 0.25,
                   }}
                 >
-                  <Schedule sx={{ fontSize: 16 }} />
+                  <Schedule
+                    sx={{
+                      fontSize: 16,
+                    }}
+                  />
                   <Typography level='body-xs'>
                     {t('list.pendingSync')}
                   </Typography>
@@ -392,7 +425,12 @@ const ChoreCard = ({
                   {chore.status === 3 ? (
                     // Pending approval: Show approve/reject for admins/managers/owners, grayed out for others
                     canApproveReject() ? (
-                      <Box sx={{ display: 'flex', gap: 0.5 }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          gap: 0.5,
+                        }}
+                      >
                         <IconButton
                           variant='soft'
                           color='success'
@@ -418,16 +456,20 @@ const ChoreCard = ({
                             },
                           }}
                         >
-                          <ThumbUp sx={{ fontSize: 18 }} />
+                          <ThumbUp
+                            sx={{
+                              fontSize: 18,
+                            }}
+                          />
                         </IconButton>
                         {/* <IconButton
-                        variant='soft'
-                        color='danger'
-                        onClick={e => {
+                         variant='soft'
+                         color='danger'
+                         onClick={e => {
                           e.stopPropagation()
                           onAction('reject', chore)
-                        }}
-                        sx={{
+                         }}
+                         sx={{
                           borderRadius: '50%',
                           minWidth: 40,
                           height: 40,
@@ -439,10 +481,10 @@ const ChoreCard = ({
                           '&:active': {
                             transform: 'scale(0.95)',
                           },
-                        }}
-                      >
-                        <ThumbDown sx={{ fontSize: 18 }} />
-                      </IconButton> */}
+                         }}
+                         >
+                         <ThumbDown sx={{ fontSize: 18 }} />
+                         </IconButton> */}
                       </Box>
                     ) : (
                       <IconButton
@@ -467,13 +509,16 @@ const ChoreCard = ({
                       onClick={e => {
                         e.stopPropagation()
                         switch (chore.status) {
-                          case 0: // Not started
+                          case 0:
+                            // Not started
                             onAction('complete', chore)
                             break
-                          case 1: // In progress
+                          case 1:
+                            // In progress
                             onAction('pause', chore)
                             break
-                          case 2: // Paused
+                          case 2:
+                            // Paused
                             onAction('start', chore)
                             break
                           default:
@@ -536,5 +581,4 @@ const ChoreCard = ({
     </Box>
   )
 }
-
 export default ChoreCard

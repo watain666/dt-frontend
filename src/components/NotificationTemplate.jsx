@@ -1,3 +1,6 @@
+import { formatUnit } from '../i18n/formatters'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../i18n/translate'
 import { Save } from '@mui/icons-material'
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -15,31 +18,53 @@ import Typography from '@mui/joy/Typography'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NOTIFICATION_TYPE, TASK_COLOR } from '../utils/Colors'
 import { TIME_UNITS } from '../utils/DurationUtils'
-
 const timeUnits = TIME_UNITS
-
 const timingOptions = [
-  { label: 'Before', value: 'before' },
-  { label: 'Due', value: 'ondue' },
-  { label: 'After', value: 'after' },
+  {
+    get label() {
+      return translate('before')
+    },
+    value: 'before',
+  },
+  {
+    get label() {
+      return translate('due')
+    },
+    value: 'ondue',
+  },
+  {
+    get label() {
+      return translate('after')
+    },
+    value: 'after',
+  },
 ]
-
 function getRelativeLabel(notification) {
   const { value, unit } = notification
   const numericValue = Number(value)
   if (numericValue === 0) {
-    return 'On due date'
+    return translate('onDueDate')
   }
-  const unitName = unit === 'm' ? 'minutes' : unit === 'h' ? 'hours' : 'days'
+
   const absValue = Math.abs(numericValue)
-  return `${absValue} ${unitName} ${numericValue < 0 ? 'before' : 'after'} due`
+  return translate(
+    numericValue < 0 ? 'formatting.beforeDue' : 'formatting.afterDue',
+    {
+      count: absValue,
+      unit: formatUnit(unit, absValue),
+    },
+  )
 }
 
 // Helper functions to convert between internal value and UI representation
 function getUIRepresentation(notification) {
   const numericValue = Number(notification.value)
   if (numericValue === 0) {
-    return { timing: 'ondue', displayValue: 0, unit: notification.unit }
+    return {
+      timing: 'ondue',
+      displayValue: 0,
+      unit: notification.unit,
+    }
   } else if (numericValue < 0) {
     return {
       timing: 'before',
@@ -54,33 +79,29 @@ function getUIRepresentation(notification) {
     }
   }
 }
-
 function getInternalValue(timing, displayValue) {
   if (timing === 'ondue') return 0
   if (timing === 'before') return -Math.abs(displayValue)
   return Math.abs(displayValue) // 'after'
 }
-
 const NotificationTemplate = ({
   maxNotifications = 5,
   onChange,
   value,
   showTimeline = true,
 }) => {
+  useTranslation('app')
   const [notifications, setNotifications] = useState(
     value?.templates ||
       JSON.parse(localStorage.getItem('defaultNotificationTemplate')) ||
       [],
   )
-
   const notificationsRef = useRef(notifications)
   const [draftValues, setDraftValues] = useState({})
-
   const [error, setError] = useState(null)
   const [showSaveDefault, setShowSaveDefault] = useState(false)
   // Create a map of notification indices for timeline display
   const [notificationIndexMap, setNotificationIndexMap] = useState({})
-
   const updateNotificationIndices = useCallback(() => {
     // Convert notifications to minutes for proper chronological sorting
     const convertToMinutes = (value, unit) => {
@@ -98,7 +119,6 @@ const NotificationTemplate = ({
       const bMinutes = convertToMinutes(b.value, b.unit)
       return aMinutes - bMinutes
     })
-
     const indexMap = {}
     // Map original array indices to their chronological position numbers
     notifications.forEach((originalNotification, originalIdx) => {
@@ -110,7 +130,6 @@ const NotificationTemplate = ({
       )
       indexMap[originalIdx] = chronologicalPosition + 1
     })
-
     setNotificationIndexMap(indexMap)
   }, [notifications])
 
@@ -122,7 +141,9 @@ const NotificationTemplate = ({
   // Notify parent component of changes including the template name
   useEffect(() => {
     if (onChange) {
-      onChange({ notifications })
+      onChange({
+        notifications,
+      })
     }
   }, [notifications, onChange])
 
@@ -130,40 +151,58 @@ const NotificationTemplate = ({
   const isDuplicate = (notification, currentIdx = -1, list = notifications) => {
     return list.some((n, idx) => {
       if (idx === currentIdx) return false
-
       return (
         Number(n.value) === Number(notification.value) &&
         n.unit === notification.unit
       )
     })
   }
-
   const getSmartSuggestion = type => {
     let suggestions = []
     if (type === 'reminder' || type === 'before') {
       suggestions = [
-        { value: -1, unit: 'd' },
-        { value: -3, unit: 'h' },
-        { value: -30, unit: 'm' },
+        {
+          value: -1,
+          unit: 'd',
+        },
+        {
+          value: -3,
+          unit: 'h',
+        },
+        {
+          value: -30,
+          unit: 'm',
+        },
       ]
     } else if (type === 'followup' || type === 'after') {
       suggestions = [
-        { value: 1, unit: 'd' },
-        { value: 3, unit: 'd' },
-        { value: 7, unit: 'd' },
+        {
+          value: 1,
+          unit: 'd',
+        },
+        {
+          value: 3,
+          unit: 'd',
+        },
+        {
+          value: 7,
+          unit: 'd',
+        },
       ]
     }
     return suggestions.find(
       suggestion => !isDuplicate(suggestion, -1, notificationsRef.current),
     )
   }
-
   const handleChange = (idx, field, value) => {
     const currentNotification = notifications[idx]
     const uiRep = getUIRepresentation(currentNotification)
-
-    let updatedUIRep = { ...uiRep }
-    let updatedNotification = { ...currentNotification }
+    let updatedUIRep = {
+      ...uiRep,
+    }
+    let updatedNotification = {
+      ...currentNotification,
+    }
 
     // Update the UI representation based on the field being changed
     if (field === 'timing') {
@@ -198,7 +237,6 @@ const NotificationTemplate = ({
       value: newInternalValue,
       unit: updatedUIRep.unit,
     }
-
     const updated = notifications.map((n, i) =>
       i === idx ? updatedNotification : n,
     )
@@ -206,63 +244,62 @@ const NotificationTemplate = ({
     notificationsRef.current = updated
     setError(null)
   }
-
   const handleBlur = idx => {
     const currentList = notificationsRef.current
     const currentNotification = currentList[idx]
-
     if (!currentNotification) return
-
     if (isDuplicate(currentNotification, idx, currentList)) {
       setError(
-        'This notification setting already exists. Please use a different timing.',
+        translate('thisNotificationSettingAlreadyExistsPleaseUseADifferent'),
       )
       return
     }
   }
-
   const addSmartNotification = type => {
     if (notifications.length >= maxNotifications) return
     setShowSaveDefault(true)
     let newNotification
-
     if (type === 'due') {
       if (notificationsRef.current.some(n => Number(n.value) === 0)) {
-        setError('Only one "Due Alert" notification is allowed.')
+        setError(translate('onlyOneDueAlertNotificationIsAllowed'))
         return
       }
-      newNotification = { value: 0, unit: 'm' }
+      newNotification = {
+        value: 0,
+        unit: 'm',
+      }
     } else {
       newNotification = getSmartSuggestion(type)
       if (!newNotification) {
-        setError(`All common ${type} times are already configured.`)
+        setError(
+          translate('allCommonTimesAreAlreadyConfigured', {
+            value1: type,
+          }),
+        )
         return
       }
     }
 
     // Add the new notification to the end (don't sort, keep form order)
     const updatedNotifications = [...notifications, newNotification]
-
     setNotifications(updatedNotifications)
     notificationsRef.current = updatedNotifications
     setError(null)
   }
-
   const removeNotification = idx => {
     const updated = notifications.filter((_, i) => i !== idx)
     setNotifications(updated)
     notificationsRef.current = updated
-
     setDraftValues(prev => {
-      const next = { ...prev }
+      const next = {
+        ...prev,
+      }
       delete next[idx]
       return next
     })
-
     onChange && onChange(updated)
     setShowSaveDefault(true)
   }
-
   const renderTimeline = () => {
     // Convert notifications to minutes for proper chronological sorting
     const convertToMinutes = (value, unit) => {
@@ -304,11 +341,20 @@ const NotificationTemplate = ({
       // Scale between 55% (closest to due) and 90% (furthest right)
       return 55 + (minutes / maxAfter) * 35
     }
-
     return (
-      <Box sx={{ mt: 3, mb: 2 }}>
-        <Typography level={'body-md'} sx={{ mb: 1 }}>
-          Notification Timeline
+      <Box
+        sx={{
+          mt: 3,
+          mb: 2,
+        }}
+      >
+        <Typography
+          level={'body-md'}
+          sx={{
+            mb: 1,
+          }}
+        >
+          {translate('notificationTimeline')}
         </Typography>
         <Box
           sx={{
@@ -362,7 +408,7 @@ const NotificationTemplate = ({
                   fontSize: '0.6rem',
                 }}
               >
-                Due Date
+                {translate('dueDate')}
               </Typography>
             </Box>
 
@@ -370,7 +416,6 @@ const NotificationTemplate = ({
             {sorted.map((n, i) => {
               // Calculate position based on actual time duration
               const percent = getPositionPercent(n.value, n.unit)
-
               return (
                 <Box
                   key={i}
@@ -444,14 +489,15 @@ const NotificationTemplate = ({
       </Box>
     )
   }
-
   return (
     <Box>
       {error && (
         <Alert
           variant='soft'
           color='danger'
-          sx={{ mb: 2 }}
+          sx={{
+            mb: 2,
+          }}
           startDecorator={<InfoIcon />}
         >
           {error}
@@ -459,7 +505,10 @@ const NotificationTemplate = ({
       )}
 
       {notifications
-        .map((n, idx) => ({ notification: n, originalIndex: idx }))
+        .map((n, idx) => ({
+          notification: n,
+          originalIndex: idx,
+        }))
         .sort((a, b) => {
           const aBadgeNumber = notificationIndexMap[a.originalIndex] || 0
           const bBadgeNumber = notificationIndexMap[b.originalIndex] || 0
@@ -474,7 +523,6 @@ const NotificationTemplate = ({
           const hasOnDueElsewhere = notificationsRef.current.some(
             (notif, i) => i !== idx && Number(notif.value) === 0,
           )
-
           const getNotificationColors = value => {
             if (Number(value) < 0) {
               return {
@@ -499,11 +547,14 @@ const NotificationTemplate = ({
               }
             }
           }
-
           const colors = getNotificationColors(n.value)
-
           return (
-            <Box key={idx} sx={{ position: 'relative' }}>
+            <Box
+              key={idx}
+              sx={{
+                position: 'relative',
+              }}
+            >
               <Badge
                 badgeContent={badgeNumber}
                 size={'sm'}
@@ -537,7 +588,10 @@ const NotificationTemplate = ({
                   sx={{
                     minWidth: 0,
                     flex: '1',
-                    display: { xs: 'none', md: 'flex' }, // Show only on md and up
+                    display: {
+                      xs: 'none',
+                      md: 'flex',
+                    }, // Show only on md and up
                   }}
                 >
                   <Typography
@@ -564,7 +618,9 @@ const NotificationTemplate = ({
                     value={uiRep.timing}
                     onChange={(_, value) => handleChange(idx, 'timing', value)}
                     onBlur={() => handleBlur(idx)}
-                    sx={{ minWidth: 80 }}
+                    sx={{
+                      minWidth: 80,
+                    }}
                     size={'sm'}
                   >
                     {timingOptions.map(opt => (
@@ -589,8 +645,10 @@ const NotificationTemplate = ({
                     onChange={e => {
                       const val = e.target.value
                       if (val.includes('-')) return
-
-                      setDraftValues(prev => ({ ...prev, [idx]: val }))
+                      setDraftValues(prev => ({
+                        ...prev,
+                        [idx]: val,
+                      }))
                     }}
                     onKeyDown={e => {
                       if (['-', 'e', '+', '.'].includes(e.key)) {
@@ -599,7 +657,6 @@ const NotificationTemplate = ({
                     }}
                     onBlur={e => {
                       let val = e.target.value
-
                       const numericVal = Number(val)
                       val =
                         numericVal <= 0
@@ -607,10 +664,11 @@ const NotificationTemplate = ({
                             ? 1
                             : 0
                           : numericVal
-
                       handleChange(idx, 'displayValue', val)
                       setDraftValues(prev => {
-                        const next = { ...prev }
+                        const next = {
+                          ...prev,
+                        }
                         delete next[idx]
                         return next
                       })
@@ -686,7 +744,7 @@ const NotificationTemplate = ({
             },
           }}
         >
-          Reminder
+          {translate('reminder')}
         </Button>
         <Button
           onClick={() => addSmartNotification('due')}
@@ -708,7 +766,7 @@ const NotificationTemplate = ({
             },
           }}
         >
-          Due Alert
+          {translate('dueAlert')}
         </Button>
         <Button
           onClick={() => addSmartNotification('followup')}
@@ -727,7 +785,7 @@ const NotificationTemplate = ({
             },
           }}
         >
-          Follow-up
+          {translate('followUp')}
         </Button>
       </Box>
       {showSaveDefault && (
@@ -760,7 +818,7 @@ const NotificationTemplate = ({
               setShowSaveDefault(false)
             }}
           >
-            Remember for Future Tasks
+            {translate('rememberForFutureTasks')}
           </Button>
         </Box>
       )}
@@ -769,5 +827,4 @@ const NotificationTemplate = ({
     </Box>
   )
 }
-
 export default NotificationTemplate

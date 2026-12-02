@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Flag } from '@mui/icons-material'
 import BaseOptionPicker from './BaseOptionPicker'
-
 const defaultPriorityColors = {
   0: '#9CA3AF',
   1: '#EF4444',
@@ -8,15 +9,15 @@ const defaultPriorityColors = {
   3: '#FBBF24',
   4: '#3B82F6',
 }
-
 const defaultPriorityLabels = {
-  0: 'No Priority',
+  get 0() {
+    return translate('noPriority')
+  },
   1: 'P1',
   2: 'P2',
   3: 'P3',
   4: 'P4',
 }
-
 const PriorityPickerField = ({
   value = 0,
   onChange,
@@ -26,6 +27,7 @@ const PriorityPickerField = ({
   priorityLabels = defaultPriorityLabels,
   size = 'sm',
 }) => {
+  useTranslation('app')
   const options = [1, 2, 3, 4].map(priorityOption => ({
     id: priorityOption,
     label: priorityLabels[priorityOption],
@@ -47,7 +49,7 @@ const PriorityPickerField = ({
       getItemColor={item => item.color}
       getTriggerText={({ selectedItems, isEmpty }) => {
         // For priority 0 (no priority), show empty string (icon only)
-        if (value === 0 || isEmpty) return 'Priority'
+        if (value === 0 || isEmpty) return translate('priority')
         return selectedItems[0]?.label || ''
       }}
       renderTriggerIcon={({ selectedItems, isEmpty }) => (
@@ -70,5 +72,4 @@ const PriorityPickerField = ({
     />
   )
 }
-
 export default PriorityPickerField

@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/translate'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CreateProject,
@@ -20,15 +21,17 @@ export const useProjects = () => {
           offlineDB.saveKV('projects', projects)
           return projects
         }
-        throw new Error('Failed to fetch projects')
+        throw new Error(translate('failedToFetchProjects'))
       } catch {
         const cached = await offlineDB.getKV('projects')
         if (cached) return cached
         return []
       }
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    cacheTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: 5 * 60 * 1000,
+    // 5 minutes
+    cacheTime: 10 * 60 * 1000,
+    // 10 minutes
     refetchOnWindowFocus: false,
   })
 }
@@ -36,7 +39,6 @@ export const useProjects = () => {
 // Mutation hook for creating a new project
 export const useCreateProject = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async projectData => {
       try {
@@ -45,7 +47,7 @@ export const useCreateProject = () => {
           const data = await response.json()
           return data.res || data
         }
-        throw new Error('Failed to create project')
+        throw new Error(translate('failedToCreateProject'))
       } catch (error) {
         console.error('Error creating project:', error)
         // For development, create a local project
@@ -77,7 +79,6 @@ export const useCreateProject = () => {
 // Mutation hook for updating an existing project
 export const useUpdateProject = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async ({ projectId, projectData }) => {
       try {
@@ -86,7 +87,7 @@ export const useUpdateProject = () => {
           const data = await response.json()
           return data.res || data
         }
-        throw new Error('Failed to update project')
+        throw new Error(translate('failedToUpdateProject'))
       } catch (error) {
         console.error('Error updating project:', error)
         // For development, return updated project
@@ -117,24 +118,28 @@ export const useUpdateProject = () => {
 // Mutation hook for deleting a project
 export const useDeleteProject = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async projectId => {
       try {
         // Prevent deletion of default project
         if (projectId === 'default') {
-          throw new Error('Cannot delete the default project')
+          throw new Error(translate('cannotDeleteTheDefaultProject'))
         }
-
         const response = await DeleteProject(projectId)
         if (response.ok) {
-          return { id: projectId, deleted: true }
+          return {
+            id: projectId,
+            deleted: true,
+          }
         }
-        throw new Error('Failed to delete project')
+        throw new Error(translate('failedToDeleteProject'))
       } catch (error) {
         console.error('Error deleting project:', error)
         // For development, simulate successful deletion
-        return { id: projectId, deleted: true }
+        return {
+          id: projectId,
+          deleted: true,
+        }
       }
     },
     onSuccess: ({ id: deletedProjectId }) => {
@@ -164,14 +169,14 @@ export const useProject = projectId => {
           const projects = data.res || data
           return projects.find(project => project.id === projectId)
         }
-        throw new Error('Failed to fetch project')
+        throw new Error(translate('failedToFetchProject'))
       } catch (error) {
         console.error('Error fetching project:', error)
         if (projectId === 'default') {
           return {
             id: 'default',
-            name: 'Default Project',
-            description: 'Your default project workspace',
+            name: translate('defaultProject'),
+            description: translate('yourDefaultProjectWorkspace'),
             color: '#1976d2',
             created_by: 'system',
             created_at: new Date().toISOString(),

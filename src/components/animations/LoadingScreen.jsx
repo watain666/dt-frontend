@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Box, CircularProgress, Typography } from '@mui/joy'
 import { styled } from '@mui/joy/styles'
 
@@ -25,7 +27,6 @@ const LoadingContainer = styled(Box)({
     },
   },
 })
-
 const LoadingContent = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
@@ -43,7 +44,6 @@ const LoadingContent = styled(Box)({
     },
   },
 })
-
 const PulsingText = styled(Typography)({
   animation: 'pulse 2s ease-in-out infinite',
   '@keyframes pulse': {
@@ -55,19 +55,18 @@ const PulsingText = styled(Typography)({
     },
   },
 })
-
 const LogoContainer = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
   marginBottom: '24px',
 })
-
 const LoadingScreen = ({
-  message = 'Loading...',
+  message = translate('loading'),
   showLogo = true,
   size = 'lg',
 }) => {
+  useTranslation('app')
   return (
     <LoadingContainer>
       <LoadingContent>
@@ -76,18 +75,27 @@ const LoadingScreen = ({
             <Typography
               level='h1'
               sx={{
-                fontSize: { xs: '2rem', sm: '2.5rem' },
+                fontSize: {
+                  xs: '2rem',
+                  sm: '2.5rem',
+                },
                 fontWeight: 700,
                 color: 'primary.500',
                 mb: 1,
               }}
             >
-              Done
-              <span style={{ color: '#06b6d4' }}>tick</span>
+              {translate('done')}
+              <span
+                style={{
+                  color: '#06b6d4',
+                }}
+              >
+                tick
+              </span>
             </Typography>
           </LogoContainer>
         )}
-        
+
         <CircularProgress
           size={size}
           sx={{
@@ -95,11 +103,10 @@ const LoadingScreen = ({
             mb: 2,
           }}
         />
-        
+
         <PulsingText level='body-md'>{message}</PulsingText>
       </LoadingContent>
     </LoadingContainer>
   )
 }
-
 export default LoadingScreen

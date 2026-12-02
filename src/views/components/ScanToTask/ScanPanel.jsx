@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import {
   CameraAlt,
   DocumentScanner,
@@ -21,7 +23,14 @@ import { useScanToTask } from './useScanToTask'
  * Flow: capture → (auto) processing → done [calls onTaskExtracted + onClose]
  *                                   → error  [retake or cancel]
  */
-const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCapture }) => {
+const ScanPanel = ({
+  open,
+  onTaskExtracted,
+  onClose,
+  initialImageUrl,
+  autoCapture,
+}) => {
+  useTranslation('app')
   const {
     isNativeScanner,
     phase,
@@ -75,11 +84,8 @@ const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCaptur
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, taskResult])
-
   if (!open) return null
-
   const isProcessing = phase === 'processing'
-
   return (
     <Box
       sx={{
@@ -107,12 +113,28 @@ const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCaptur
             }}
           >
             {isNativeScanner && (
-              <Box sx={{ textAlign: 'center', p: 4 }}>
+              <Box
+                sx={{
+                  textAlign: 'center',
+                  p: 4,
+                }}
+              >
                 <DocumentScanner
-                  sx={{ fontSize: 56, color: 'white', opacity: 0.5, mb: 1 }}
+                  sx={{
+                    fontSize: 56,
+                    color: 'white',
+                    opacity: 0.5,
+                    mb: 1,
+                  }}
                 />
-                <Typography level='body-sm' sx={{ color: 'white', opacity: 0.6 }}>
-                  Tap &quot;Scan Document&quot; to open the scanner
+                <Typography
+                  level='body-sm'
+                  sx={{
+                    color: 'white',
+                    opacity: 0.6,
+                  }}
+                >
+                  {translate('tapScanDocumentToOpenTheScanner')}
                 </Typography>
               </Box>
             )}
@@ -133,12 +155,28 @@ const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCaptur
             )}
 
             {!isNativeScanner && !cameraAvailable && (
-              <Box sx={{ textAlign: 'center', p: 4 }}>
+              <Box
+                sx={{
+                  textAlign: 'center',
+                  p: 4,
+                }}
+              >
                 <CameraAlt
-                  sx={{ fontSize: 48, color: 'white', opacity: 0.4, mb: 1 }}
+                  sx={{
+                    fontSize: 48,
+                    color: 'white',
+                    opacity: 0.4,
+                    mb: 1,
+                  }}
                 />
-                <Typography level='body-sm' sx={{ color: 'white', opacity: 0.6 }}>
-                  Camera not available — use Upload instead
+                <Typography
+                  level='body-sm'
+                  sx={{
+                    color: 'white',
+                    opacity: 0.6,
+                  }}
+                >
+                  {translate('cameraNotAvailableUseUploadInstead')}
                 </Typography>
               </Box>
             )}
@@ -160,19 +198,32 @@ const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCaptur
               startDecorator={<PhotoCamera fontSize='small' />}
               onClick={() => fileInputRef.current?.click()}
             >
-              Upload
+              {translate('upload')}
             </Button>
             <input
               ref={fileInputRef}
               type='file'
               accept='image/*'
-              style={{ display: 'none' }}
+              style={{
+                display: 'none',
+              }}
               onChange={handleFileSelect}
             />
 
-            <Box sx={{ ml: 'auto', display: 'flex', gap: 1 }}>
-              <Button size='sm' variant='plain' color='neutral' onClick={onClose}>
-                Cancel
+            <Box
+              sx={{
+                ml: 'auto',
+                display: 'flex',
+                gap: 1,
+              }}
+            >
+              <Button
+                size='sm'
+                variant='plain'
+                color='neutral'
+                onClick={onClose}
+              >
+                {translate('cancel')}
               </Button>
               {isNativeScanner ? (
                 <Button
@@ -182,7 +233,7 @@ const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCaptur
                   startDecorator={<DocumentScanner fontSize='small' />}
                   onClick={handleNativeScan}
                 >
-                  Scan Document
+                  {translate('scanDocument')}
                 </Button>
               ) : (
                 cameraAvailable && (
@@ -193,7 +244,7 @@ const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCaptur
                     startDecorator={<CameraAlt fontSize='small' />}
                     onClick={capture}
                   >
-                    Capture
+                    {translate('capture')}
                   </Button>
                 )
               )}
@@ -224,7 +275,7 @@ const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCaptur
             >
               <img
                 src={capturedImage}
-                alt='Processing'
+                alt={translate('processing')}
                 style={{
                   width: '100%',
                   display: 'block',
@@ -247,19 +298,28 @@ const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCaptur
             </Box>
           )}
 
-          <Typography level='body-sm' sx={{ opacity: 0.7 }}>
+          <Typography
+            level='body-sm'
+            sx={{
+              opacity: 0.7,
+            }}
+          >
             {ocrProgress > 0 && ocrProgress < 100
-              ? `Reading text… ${ocrProgress}%`
+              ? translate('readingText', {
+                  value1: ocrProgress,
+                })
               : ocrProgress >= 100
-                ? 'Identifying task with AI…'
-                : 'Starting…'}
+                ? translate('identifyingTaskWithAI')
+                : translate('starting')}
           </Typography>
 
           {ocrProgress > 0 && ocrProgress < 100 && (
             <LinearProgress
               determinate
               value={ocrProgress}
-              sx={{ width: '100%' }}
+              sx={{
+                width: '100%',
+              }}
             />
           )}
         </Box>
@@ -267,11 +327,15 @@ const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCaptur
 
       {/* ── Error phase ── */}
       {phase === 'error' && (
-        <Box sx={{ p: 2 }}>
+        <Box
+          sx={{
+            p: 2,
+          }}
+        >
           {capturedImage && (
             <img
               src={capturedImage}
-              alt='Failed scan'
+              alt={translate('failedScan')}
               style={{
                 width: '100%',
                 display: 'block',
@@ -283,11 +347,29 @@ const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCaptur
               }}
             />
           )}
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 2 }}>
-            <WarningAmber color='warning' sx={{ mt: 0.25, flexShrink: 0 }} />
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 1,
+              mb: 2,
+            }}
+          >
+            <WarningAmber
+              color='warning'
+              sx={{
+                mt: 0.25,
+                flexShrink: 0,
+              }}
+            />
             <Typography level='body-sm'>{errorMsg}</Typography>
           </Box>
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+            }}
+          >
             <Button
               size='sm'
               variant='outlined'
@@ -295,18 +377,22 @@ const ScanPanel = ({ open, onTaskExtracted, onClose, initialImageUrl, autoCaptur
               startDecorator={<Replay fontSize='small' />}
               onClick={retake}
             >
-              Retake
+              {translate('retake')}
             </Button>
             <Button size='sm' variant='plain' color='neutral' onClick={onClose}>
-              Cancel
+              {translate('cancel')}
             </Button>
           </Box>
         </Box>
       )}
 
-      <canvas ref={canvasRef} style={{ display: 'none' }} />
+      <canvas
+        ref={canvasRef}
+        style={{
+          display: 'none',
+        }}
+      />
     </Box>
   )
 }
-
 export default ScanPanel

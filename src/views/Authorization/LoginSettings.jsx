@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Preferences } from '@capacitor/preferences'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
@@ -19,26 +21,24 @@ import Logo from '../../Logo'
 import { useResource } from '../../queries/ResourceQueries'
 import { apiClient } from '../../utils/ApiClient'
 import { offlineDB } from '../../utils/OfflineDB'
-
 const CONNECTION_TIMEOUT_MS = 8000
-
 const LoginSettings = () => {
+  useTranslation('app')
   const Navigate = useNavigate()
   const { refetch: refetchResource } = useResource()
   const [serverURL, setServerURL] = React.useState('')
   const [status, setStatus] = React.useState('idle') // 'idle' | 'testing' | 'success' | 'error'
   const [errorMessage, setErrorMessage] = React.useState('')
-
   React.useEffect(() => {
-    Preferences.get({ key: 'customServerUrl' }).then(result => {
+    Preferences.get({
+      key: 'customServerUrl',
+    }).then(result => {
       setServerURL(result.value || API_URL)
     })
   }, [])
-
   const isValidURL = url => {
     return /^(http|https):\/\/[^ "]+$/.test(url.trim())
   }
-
   const testConnection = async url => {
     const testURL = url.replace(/\/+$/, '') + '/api/v1/resource'
     const controller = new AbortController()
@@ -46,7 +46,6 @@ const LoginSettings = () => {
       () => controller.abort(),
       CONNECTION_TIMEOUT_MS,
     )
-
     try {
       const response = await fetch(testURL, {
         method: 'GET',
@@ -55,26 +54,35 @@ const LoginSettings = () => {
       clearTimeout(timeoutId)
       // Any HTTP response (even 401/404) means the server is reachable
       if (response.status < 500) {
-        return { ok: true }
+        return {
+          ok: true,
+        }
       }
       if (response.status === 503) {
         return {
           ok: false,
-          message:
-            'Server is starting up or temporarily unavailable (503). Try again in a moment.',
+          message: translate(
+            'serverIsStartingUpOrTemporarilyUnavailable503Try',
+          ),
         }
       }
       return {
         ok: false,
-        message: `Server responded with error ${response.status}. Please check your Donetick server.`,
+        message: translate(
+          'serverRespondedWithErrorPleaseCheckYourDonetickServer',
+          {
+            value1: response.status,
+          },
+        ),
       }
     } catch (err) {
       clearTimeout(timeoutId)
-
       if (err.name === 'AbortError') {
         return {
           ok: false,
-          message: `Connection timed out after ${CONNECTION_TIMEOUT_MS / 1000}s. The host may be unreachable or behind a firewall — check the IP/hostname and network.`,
+          message: translate('connectionTimedOutAfterSTheHostMayBe', {
+            value1: CONNECTION_TIMEOUT_MS / 1000,
+          }),
         }
       }
 
@@ -93,8 +101,9 @@ const LoginSettings = () => {
           // Server responded but CORS headers blocked the real request
           return {
             ok: false,
-            message:
-              'Server is reachable but blocked the request (CORS). Ensure your Donetick server allows requests from this origin, or check the server CORS config.',
+            message: translate(
+              'serverIsReachableButBlockedTheRequestCORSEnsure',
+            ),
           }
         }
         // Opaque is the only expected type for no-cors success; anything else is odd
@@ -111,62 +120,57 @@ const LoginSettings = () => {
           ) {
             return {
               ok: false,
-              message:
-                'Hostname could not be resolved. Check the URL for typos or verify DNS.',
+              message: translate('hostnameCouldNotBeResolvedCheckTheURLFor'),
             }
           }
           return {
             ok: false,
-            message:
-              'Connection refused. The port may be wrong or nothing is listening — verify the URL and port (default Donetick port is 2021).',
+            message: translate('connectionRefusedThePortMayBeWrongOrNothing'),
           }
         }
         // no-cors also timed out → server/host truly unreachable
         return {
           ok: false,
-          message:
-            'Unable to reach the server. Check the URL, port, and network connection.',
+          message: translate('unableToReachTheServerCheckTheURLPort'),
         }
       }
 
       // Fallback (should rarely hit)
       return {
         ok: false,
-        message:
-          'Unable to reach the server. Check the URL, port, and network connection.',
+        message: translate('unableToReachTheServerCheckTheURLPort'),
       }
     }
   }
-
   const handleSave = async () => {
     const trimmedURL = serverURL.trim()
-
     if (trimmedURL === '') {
-      await Preferences.set({ key: 'customServerUrl', value: API_URL })
+      await Preferences.set({
+        key: 'customServerUrl',
+        value: API_URL,
+      })
       Navigate('/login')
       return
     }
-
     if (!isValidURL(trimmedURL)) {
       setStatus('error')
       setErrorMessage(
-        'Invalid URL format. Include the protocol (http:// or https://) and port if needed.',
+        translate('invalidURLFormatIncludeTheProtocolHttpOrHttps'),
       )
       return
     }
-
     setStatus('testing')
     setErrorMessage('')
-
     const result = await testConnection(trimmedURL)
-
     if (!result.ok) {
       setStatus('error')
       setErrorMessage(result.message)
       return
     }
-
-    await Preferences.set({ key: 'customServerUrl', value: trimmedURL })
+    await Preferences.set({
+      key: 'customServerUrl',
+      value: trimmedURL,
+    })
     try {
       await offlineDB.clearAll()
     } catch (e) {
@@ -175,12 +179,10 @@ const LoginSettings = () => {
     await apiClient.init(true)
     refetchResource()
     setStatus('success')
-
     setTimeout(() => {
       Navigate('/login')
     }, 1200)
   }
-
   const handleURLChange = e => {
     setServerURL(e.target.value)
     if (status !== 'idle') {
@@ -188,9 +190,7 @@ const LoginSettings = () => {
       setErrorMessage('')
     }
   }
-
   const isTesting = status === 'testing'
-
   return (
     <Container component='main' maxWidth='xs'>
       <Box
@@ -217,12 +217,18 @@ const LoginSettings = () => {
           <Logo />
 
           <Typography level='h2'>
-            Done
-            <span style={{ color: '#06b6d4' }}>tick</span>
+            {translate('done')}
+            <span
+              style={{
+                color: '#06b6d4',
+              }}
+            >
+              tick
+            </span>
           </Typography>
 
           <Typography level='body2' alignSelf={'start'} mt={4}>
-            Server URL
+            {translate('serverURL')}
           </Typography>
           <Input
             margin='normal'
@@ -251,12 +257,10 @@ const LoginSettings = () => {
           />
 
           <Typography mt={1} level='body-xs'>
-            Change the server URL to connect to a different server, such as your
-            own self-hosted Donetick server.
+            {translate('changeTheServerURLToConnectToADifferent')}
           </Typography>
           <Typography mt={1} level='body-xs'>
-            Include the protocol (http:// or https://) and port if necessary
-            (default Donetick port is 2021).
+            {translate('includeTheProtocolHttpOrHttpsAndPortIf')}
           </Typography>
 
           {status === 'error' && (
@@ -264,7 +268,10 @@ const LoginSettings = () => {
               color='danger'
               variant='soft'
               startDecorator={<ErrorOutlineIcon />}
-              sx={{ mt: 2, width: '100%' }}
+              sx={{
+                mt: 2,
+                width: '100%',
+              }}
             >
               {errorMessage}
             </Alert>
@@ -275,9 +282,12 @@ const LoginSettings = () => {
               color='success'
               variant='soft'
               startDecorator={<CheckCircleOutlineIcon />}
-              sx={{ mt: 2, width: '100%' }}
+              sx={{
+                mt: 2,
+                width: '100%',
+              }}
             >
-              Connected! Redirecting to login...
+              {translate('connectedRedirectingToLogin')}
             </Alert>
           )}
 
@@ -286,9 +296,12 @@ const LoginSettings = () => {
               color='neutral'
               variant='soft'
               startDecorator={<WifiIcon />}
-              sx={{ mt: 2, width: '100%' }}
+              sx={{
+                mt: 2,
+                width: '100%',
+              }}
             >
-              Testing connection to server...
+              {translate('testingConnectionToServer')}
             </Alert>
           )}
 
@@ -297,13 +310,18 @@ const LoginSettings = () => {
             size='lg'
             variant='solid'
             disabled={isTesting || status === 'success'}
-            sx={{ width: '100%', mt: 2, mb: 2, borderRadius: '8px' }}
+            sx={{
+              width: '100%',
+              mt: 2,
+              mb: 2,
+              borderRadius: '8px',
+            }}
             onClick={handleSave}
             startDecorator={
               isTesting ? <CircularProgress size='sm' /> : undefined
             }
           >
-            {isTesting ? 'Testing...' : 'Save & Connect'}
+            {isTesting ? translate('testing') : translate('saveConnect')}
           </Button>
           <Button
             fullWidth
@@ -311,20 +329,26 @@ const LoginSettings = () => {
             variant='soft'
             color='danger'
             disabled={isTesting}
-            sx={{ width: '100%', mb: 2, borderRadius: '8px' }}
+            sx={{
+              width: '100%',
+              mb: 2,
+              borderRadius: '8px',
+            }}
             onClick={async () => {
-              await Preferences.set({ key: 'customServerUrl', value: API_URL })
+              await Preferences.set({
+                key: 'customServerUrl',
+                value: API_URL,
+              })
               await apiClient.init(true)
               refetchResource()
               Navigate('/login')
             }}
           >
-            Cancel and Reset
+            {translate('cancelAndReset')}
           </Button>
         </Sheet>
       </Box>
     </Container>
   )
 }
-
 export default LoginSettings

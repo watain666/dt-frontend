@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Close } from '@mui/icons-material'
 import { Box, Button, Chip, Typography } from '@mui/joy'
-
 const ActiveFilterChips = ({
   chips = [],
   onOpen,
@@ -16,13 +17,12 @@ const ActiveFilterChips = ({
   overflowChipSx,
   resultSx,
 }) => {
+  useTranslation('app')
   if (!chips.length) {
     return null
   }
-
   const visible = chips.slice(0, maxVisible)
   const overflow = chips.length - maxVisible
-
   return (
     <Box
       sx={{
@@ -32,7 +32,9 @@ const ActiveFilterChips = ({
         flexWrap: 'nowrap',
         overflowX: 'auto',
         py: 0.5,
-        '&::-webkit-scrollbar': { display: 'none' },
+        '&::-webkit-scrollbar': {
+          display: 'none',
+        },
         scrollbarWidth: 'none',
         ...containerSx,
       }}
@@ -45,7 +47,10 @@ const ActiveFilterChips = ({
           color={color}
           endDecorator={
             <Close
-              sx={{ cursor: 'pointer', fontSize: chipSize === 'sm' ? 12 : 16 }}
+              sx={{
+                cursor: 'pointer',
+                fontSize: chipSize === 'sm' ? 12 : 16,
+              }}
               onClick={e => {
                 e.stopPropagation()
                 onClear?.()
@@ -66,7 +71,9 @@ const ActiveFilterChips = ({
             '& .MuiChip-label': {
               lineHeight: 1.2,
             },
-            '&:hover': { opacity: 0.85 },
+            '&:hover': {
+              opacity: 0.85,
+            },
             ...chipSx,
           }}
         >
@@ -84,11 +91,13 @@ const ActiveFilterChips = ({
             cursor: 'pointer',
             flexShrink: 0,
             transition: 'all 0.15s ease',
-            '&:hover': { opacity: 0.85 },
+            '&:hover': {
+              opacity: 0.85,
+            },
             ...overflowChipSx,
           }}
         >
-          +{overflow} more
+          +{overflow} {translate('more')}
         </Chip>
       )}
 
@@ -121,11 +130,10 @@ const ActiveFilterChips = ({
             ...clearButtonSx,
           }}
         >
-          Clear all
+          {translate('clearAll')}
         </Button>
       )}
     </Box>
   )
 }
-
 export default ActiveFilterChips

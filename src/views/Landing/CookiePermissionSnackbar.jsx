@@ -1,26 +1,28 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Button, Snackbar } from '@mui/joy'
 import Cookies from 'js-cookie'
 import { useEffect, useState } from 'react'
-
 const CookiePermissionSnackbar = () => {
+  useTranslation('app')
   useEffect(() => {
     const cookiePermission = Cookies.get('cookies_permission')
-
     if (cookiePermission !== 'true') {
       setOpen(true)
     }
   }, [])
-
   const [open, setOpen] = useState(false)
   const handleClose = () => {
     Cookies.set('cookies_permission', 'true')
     setOpen(false)
   }
-
   return (
     <Snackbar
       open={open}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      anchorOrigin={{
+        vertical: 'bottom',
+        horizontal: 'center',
+      }}
       onClose={(event, reason) => {
         if (reason === 'clickaway') {
           return
@@ -29,12 +31,11 @@ const CookiePermissionSnackbar = () => {
         handleClose()
       }}
     >
-      We use cookies to ensure you get the best experience on our website.
+      {translate('weUseCookiesToEnsureYouGetTheBest')}
       <Button variant='soft' onClick={handleClose}>
-        Accept
+        {translate('accept')}
       </Button>
     </Snackbar>
   )
 }
-
 export default CookiePermissionSnackbar

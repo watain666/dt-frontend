@@ -1,9 +1,10 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Close } from '@mui/icons-material'
 import { Box, Button, IconButton, Sheet, Typography } from '@mui/joy'
 import { ClickAwayListener, Popper } from '@mui/material'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Z_INDEX } from '../../constants/zIndex'
-
 const BaseOptionPicker = ({
   items = [],
   value = null,
@@ -12,7 +13,7 @@ const BaseOptionPicker = ({
   onChange,
   onValuesChange,
   emptyDisplay = 'icon',
-  emptyLabel = 'Select',
+  emptyLabel = translate('select'),
   placement = 'top-start',
   menuMinWidth = 180,
   menuMaxHeight = 280,
@@ -25,49 +26,44 @@ const BaseOptionPicker = ({
   onClear,
   menuFooter,
 }) => {
+  useTranslation('app')
   const [isOpen, setIsOpen] = useState(false)
   const buttonRef = useRef(null)
-
   useEffect(() => {
     if (!isOpen) return
-
     const handleEscape = event => {
       if (event.key === 'Escape') {
         setIsOpen(false)
       }
     }
-
     document.addEventListener('keydown', handleEscape)
     return () => {
       document.removeEventListener('keydown', handleEscape)
     }
   }, [isOpen])
-
   const selectedItems = useMemo(() => {
     if (multiple) {
       const selectedSet = new Set(values)
       return items.filter(item => selectedSet.has(getItemValue(item)))
     }
-
     if (value === null || value === undefined) return []
     return items.filter(item => getItemValue(item) === value)
   }, [items, multiple, value, values, getItemValue])
-
   const isEmpty = selectedItems.length === 0
   const shouldShowLabel = !isEmpty || emptyDisplay === 'icon-text'
-
   const triggerText = getTriggerText
-    ? getTriggerText({ selectedItems, isEmpty })
+    ? getTriggerText({
+        selectedItems,
+        isEmpty,
+      })
     : isEmpty
       ? emptyLabel
       : getItemLabel(selectedItems[0])
-
   const triggerColor = isEmpty
     ? undefined
     : getItemColor
       ? getItemColor(selectedItems[0])
       : undefined
-
   const handleSelect = selectedValue => {
     if (multiple) {
       const selectedSet = new Set(values)
@@ -79,11 +75,9 @@ const BaseOptionPicker = ({
       onValuesChange?.(Array.from(selectedSet))
       return
     }
-
     onChange?.(selectedValue)
     setIsOpen(false)
   }
-
   const isSelected = item => {
     const optionValue = getItemValue(item)
     if (multiple) {
@@ -91,12 +85,10 @@ const BaseOptionPicker = ({
     }
     return value === optionValue
   }
-
   const handleClear = e => {
     e.stopPropagation()
     onClear?.()
   }
-
   return (
     <>
       <Box
@@ -130,7 +122,10 @@ const BaseOptionPicker = ({
             },
           }}
         >
-          {renderTriggerIcon?.({ selectedItems, isEmpty })}
+          {renderTriggerIcon?.({
+            selectedItems,
+            isEmpty,
+          })}
           <Typography
             level='body-sm'
             sx={{
@@ -166,7 +161,11 @@ const BaseOptionPicker = ({
               },
             }}
           >
-            <Close sx={{ fontSize: '18px' }} />
+            <Close
+              sx={{
+                fontSize: '18px',
+              }}
+            />
           </IconButton>
         )}
       </Box>
@@ -190,7 +189,9 @@ const BaseOptionPicker = ({
               },
             },
           ]}
-          sx={{ zIndex: Z_INDEX.MODAL_CLOSE_BUTTON + 1 }}
+          sx={{
+            zIndex: Z_INDEX.MODAL_CLOSE_BUTTON + 1,
+          }}
         >
           <ClickAwayListener onClickAway={() => setIsOpen(false)}>
             <Sheet
@@ -210,7 +211,6 @@ const BaseOptionPicker = ({
                 const optionValue = getItemValue(item)
                 const selected = isSelected(item)
                 const itemColor = getItemColor ? getItemColor(item) : undefined
-
                 return (
                   <Button
                     key={optionValue ?? index}
@@ -229,7 +229,10 @@ const BaseOptionPicker = ({
                         : 'text.primary',
                     }}
                   >
-                    {renderItemStart?.({ item, selected })}
+                    {renderItemStart?.({
+                      item,
+                      selected,
+                    })}
                     <Typography
                       level='body-sm'
                       sx={{
@@ -244,7 +247,13 @@ const BaseOptionPicker = ({
                 )
               })}
               {menuFooter && (
-                <Box sx={{ mt: items.length > 0 ? 0.5 : 0 }}>{menuFooter}</Box>
+                <Box
+                  sx={{
+                    mt: items.length > 0 ? 0.5 : 0,
+                  }}
+                >
+                  {menuFooter}
+                </Box>
               )}
             </Sheet>
           </ClickAwayListener>
@@ -253,5 +262,4 @@ const BaseOptionPicker = ({
     </>
   )
 }
-
 export default BaseOptionPicker

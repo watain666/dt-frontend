@@ -1,3 +1,7 @@
+import { formatDuration } from '../../i18n/formatters'
+import { localizeDatePattern } from '../../i18n/formatters'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Type as ListType,
   SwipeableList,
@@ -59,8 +63,8 @@ const isNetworkError = err =>
   isOfflineFeatureEnabled() &&
   err instanceof TypeError &&
   err.message === 'Failed to fetch'
-
 const TimerDetails = () => {
+  useTranslation('app')
   const { choreId } = useParams()
   const { fmt } = useLocalization()
   const [timerData, setTimerData] = useState(null)
@@ -80,7 +84,6 @@ const TimerDetails = () => {
   const startChore = useStartChore()
   const pauseChore = usePauseChore()
   const updateTimeSession = useUpdateTimeSession()
-
   const members = circleMembersData?.res || []
 
   // Helper function to find member by user ID
@@ -108,24 +111,12 @@ const TimerDetails = () => {
       if (interval) clearInterval(interval)
     }
   }, [timerData])
-
   const formatTime = seconds => {
     const hours = Math.floor(seconds / 3600)
     const minutes = Math.floor((seconds % 3600) / 60)
     const secs = seconds % 60
-    return `${hours.toString().padStart(2, '0')}:${minutes
-      .toString()
-      .padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
-
-  const formatDuration = seconds => {
-    if (seconds < 60) return `${seconds}s`
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ${seconds % 60}s`
-    const hours = Math.floor(seconds / 3600)
-    const minutes = Math.floor((seconds % 3600) / 60)
-    return `${hours}h ${minutes}m`
-  }
-
   const startEditingSession = () => {
     if (timerData) {
       setEditingSessions(prev => ({
@@ -142,7 +133,6 @@ const TimerDetails = () => {
       }))
     }
   }
-
   const addPauseLogEntry = sessionId => {
     setEditingSessions(prev => ({
       ...prev,
@@ -160,12 +150,14 @@ const TimerDetails = () => {
       },
     }))
   }
-
   const updatePauseLogEntry = (sessionId, pauseIndex, field, value) => {
     setEditingSessions(prev => {
       const updatedPauseLog = prev[sessionId].pauseLog.map((pause, index) => {
         if (index === pauseIndex) {
-          const updatedPause = { ...pause, [field]: value }
+          const updatedPause = {
+            ...pause,
+            [field]: value,
+          }
 
           // Auto-calculate duration if both start and end are present
           if (updatedPause.start && updatedPause.end) {
@@ -173,12 +165,10 @@ const TimerDetails = () => {
             const endTime = new Date(updatedPause.end)
             updatedPause.duration = Math.floor((endTime - startTime) / 1000)
           }
-
           return updatedPause
         }
         return pause
       })
-
       return {
         ...prev,
         [sessionId]: {
@@ -188,7 +178,6 @@ const TimerDetails = () => {
       }
     })
   }
-
   const deletePauseLogEntry = (sessionId, pauseIndex) => {
     setEditingSessions(prev => ({
       ...prev,
@@ -200,7 +189,6 @@ const TimerDetails = () => {
       },
     }))
   }
-
   const cancelEditingSession = sessionId => {
     setEditingSessions(prev => {
       // eslint-disable-next-line no-unused-vars
@@ -208,11 +196,9 @@ const TimerDetails = () => {
       return rest
     })
   }
-
   const saveSession = async sessionId => {
     const editingData = editingSessions[sessionId]
     if (!editingData) return
-
     setLoading(true)
     try {
       // Use the auto-calculated duration from the editing session
@@ -224,29 +210,32 @@ const TimerDetails = () => {
         duration: editingData.duration,
         pauseLog: editingData.pauseLog,
       }
-
       updateTimeSession.mutate(
-        { choreId, sessionId, sessionData: updateData },
+        {
+          choreId,
+          sessionId,
+          sessionData: updateData,
+        },
         {
           onSuccess: () => {
             showSuccess({
-              title: 'Session updated',
-              message: 'Timer session has been updated successfully.',
+              title: translate('sessionUpdated'),
+              message: translate('timerSessionHasBeenUpdatedSuccessfully'),
             })
             refetchTimer()
             cancelEditingSession(sessionId)
           },
           onError: () => {
             showError({
-              title: 'Failed to update session',
-              message: 'Please try again.',
+              title: translate('failedToUpdateSession'),
+              message: translate('pleaseTryAgain_83a6fd'),
             })
           },
         },
       )
     } catch (error) {
       showError({
-        title: 'Error updating session',
+        title: translate('errorUpdatingSession'),
         message: error.message,
       })
     } finally {
@@ -260,8 +249,8 @@ const TimerDetails = () => {
     startChore.mutate(choreId, {
       onSuccess: () => {
         showSuccess({
-          title: 'Timer Started',
-          message: 'Work session has been started successfully.',
+          title: translate('timerStarted'),
+          message: translate('workSessionHasBeenStartedSuccessfully'),
         })
         refetchTimer()
       },
@@ -270,21 +259,22 @@ const TimerDetails = () => {
           const cmdId = await commandQueue.enqueue(
             CommandType.START_CHORE,
             choreId,
-            { id: choreId },
+            {
+              id: choreId,
+            },
           )
           showSuccess({
-            title: 'Start queued',
-            message: "You're offline — start will sync when back online",
+            title: translate('startQueued'),
+            message: translate('youReOfflineStartWillSyncWhenBackOnline'),
             undoAction: async () => {
               await commandQueue.cancel(cmdId)
             },
           })
           return
         }
-
         showError({
-          title: 'Failed to start timer',
-          message: 'Please try again.',
+          title: translate('failedToStartTimer'),
+          message: translate('pleaseTryAgain_83a6fd'),
         })
       },
       onSettled: () => {
@@ -292,14 +282,13 @@ const TimerDetails = () => {
       },
     })
   }
-
   const handlePauseTimer = () => {
     setTimerActionLoading(true)
     pauseChore.mutate(choreId, {
       onSuccess: () => {
         showSuccess({
-          title: 'Timer Paused',
-          message: 'Work session has been paused.',
+          title: translate('timerPaused'),
+          message: translate('workSessionHasBeenPaused'),
         })
         refetchTimer()
       },
@@ -308,21 +297,22 @@ const TimerDetails = () => {
           const cmdId = await commandQueue.enqueue(
             CommandType.PAUSE_CHORE,
             choreId,
-            { id: choreId },
+            {
+              id: choreId,
+            },
           )
           showSuccess({
-            title: 'Pause queued',
-            message: "You're offline — pause will sync when back online",
+            title: translate('pauseQueued'),
+            message: translate('youReOfflinePauseWillSyncWhenBackOnline'),
             undoAction: async () => {
               await commandQueue.cancel(cmdId)
             },
           })
           return
         }
-
         showError({
-          title: 'Failed to pause timer',
-          message: 'Please try again.',
+          title: translate('failedToPauseTimer'),
+          message: translate('pleaseTryAgain_83a6fd'),
         })
       },
       onSettled: () => {
@@ -340,22 +330,18 @@ const TimerDetails = () => {
   // Calculate total duration from start to now/end (real-time)
   const calculateTotalDuration = () => {
     if (!timerData) return 0
-
     const startTime = new Date(timerData.startTime)
     const endTime = timerData.endTime
       ? new Date(timerData.endTime)
       : currentTime
-
     return Math.floor((endTime - startTime) / 1000) // in seconds
   }
 
   // Calculate current active duration (including ongoing session) (real-time)
   const calculateCurrentActiveDuration = () => {
     if (!timerData || !timerData.pauseLog) return 0
-
     let totalActive = 0
     const now = currentTime
-
     timerData.pauseLog.forEach(session => {
       if (session.start && session.end) {
         // Completed session
@@ -367,7 +353,6 @@ const TimerDetails = () => {
         totalActive += Math.floor((now - new Date(session.start)) / 1000)
       }
     })
-
     return totalActive
   }
 
@@ -375,44 +360,62 @@ const TimerDetails = () => {
   const calculateIdleTime = () => {
     const totalDuration = calculateTotalDuration()
     const activeDuration = calculateCurrentActiveDuration()
-
     return Math.max(0, totalDuration - activeDuration)
   }
-
   const handleEditSession = () => {
     startEditingSession()
   }
-
   const handleDeleteSession = sessionIndex => {
     // For now, just show an alert since we'd need to implement session deletion API
     showError({
-      title: 'Delete Session',
-      message: `Session #${sessionIndex + 1} deletion would be implemented here`,
+      title: translate('deleteSession'),
+      message: translate('sessionDeletionWouldBeImplementedHere', {
+        value1: sessionIndex + 1,
+      }),
     })
   }
-
   if (loading || isCircleMembersLoading) {
     return <LoadingComponent />
   }
-
   return (
-    <Container maxWidth='lg' sx={{ py: 2 }}>
+    <Container
+      maxWidth='lg'
+      sx={{
+        py: 2,
+      }}
+    >
       {/* Header */}
 
       {loading && (
-        <Alert color='neutral' sx={{ mb: 2 }}>
-          Loading timer data...
+        <Alert
+          color='neutral'
+          sx={{
+            mb: 2,
+          }}
+        >
+          {translate('loadingTimerData')}
         </Alert>
       )}
 
       {!loading && !timerData && (
-        <Alert color='warning' sx={{ mb: 2 }}>
-          No timer data found for this chore.
+        <Alert
+          color='warning'
+          sx={{
+            mb: 2,
+          }}
+        >
+          {translate('noTimerDataFoundForThisChore')}
         </Alert>
       )}
 
       {!loading && timerData && (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 3,
+          }}
+        >
           {/* Timer Summary */}
           <Card
             variant='plain'
@@ -421,7 +424,13 @@ const TimerDetails = () => {
             }}
           >
             {/* Stats Grid */}
-            <Grid container spacing={2} sx={{ mb: 3 }}>
+            <Grid
+              container
+              spacing={2}
+              sx={{
+                mb: 3,
+              }}
+            >
               {/* Active Time */}
               <Grid item xs={6} sm={6} md={3}>
                 <Card
@@ -458,7 +467,7 @@ const TimerDetails = () => {
                           color: 'text.primary',
                         }}
                       >
-                        Active Work
+                        {translate('activeWork')}
                       </Typography>
                     </Box>
                     <Box>
@@ -513,7 +522,7 @@ const TimerDetails = () => {
                           color: 'text.primary',
                         }}
                       >
-                        Break Time
+                        {translate('breakTime')}
                       </Typography>
                     </Box>
                     <Box>
@@ -568,7 +577,7 @@ const TimerDetails = () => {
                           color: 'text.primary',
                         }}
                       >
-                        Sessions
+                        {translate('sessions')}
                       </Typography>
                     </Box>
                     <Box>
@@ -623,7 +632,7 @@ const TimerDetails = () => {
                           color: 'text.primary',
                         }}
                       >
-                        Total Time
+                        {translate('totalTime')}
                       </Typography>
                     </Box>
                     <Box>
@@ -655,14 +664,28 @@ const TimerDetails = () => {
               >
                 <Typography
                   level='body-sm'
-                  sx={{ color: 'text.secondary', fontWeight: 'medium' }}
+                  sx={{
+                    color: 'text.secondary',
+                    fontWeight: 'medium',
+                  }}
                 >
-                  Work vs Break Distribution
+                  {translate('workVsBreakDistribution')}
                 </Typography>
-                <Typography level='body-sm' sx={{ color: 'text.tertiary' }}>
+                <Typography
+                  level='body-sm'
+                  sx={{
+                    color: 'text.tertiary',
+                  }}
+                >
                   {calculateCurrentActiveDuration() > 0
-                    ? `${Math.round((calculateCurrentActiveDuration() / calculateTotalDuration()) * 100)}% active`
-                    : 'No active time yet'}
+                    ? translate('active_23c4be', {
+                        value1: Math.round(
+                          (calculateCurrentActiveDuration() /
+                            calculateTotalDuration()) *
+                            100,
+                        ),
+                      })
+                    : translate('noActiveTimeYet')}
                 </Typography>
               </Box>
               <Box
@@ -686,12 +709,20 @@ const TimerDetails = () => {
               </Box>
 
               {/* Timeline Graph */}
-              <Box sx={{ mt: 3 }}>
+              <Box
+                sx={{
+                  mt: 3,
+                }}
+              >
                 <Typography
                   level='body-sm'
-                  sx={{ color: 'text.secondary', fontWeight: 'medium', mb: 2 }}
+                  sx={{
+                    color: 'text.secondary',
+                    fontWeight: 'medium',
+                    mb: 2,
+                  }}
                 >
-                  Activity Timeline
+                  {translate('activityTimeline')}
                 </Typography>
 
                 {timerData &&
@@ -714,7 +745,6 @@ const TimerDetails = () => {
                       {(() => {
                         const totalDuration = calculateTotalDuration()
                         const startTime = new Date(timerData.startTime)
-
                         return timerData.pauseLog.map((session, index) => {
                           const sessionStart = new Date(session.start)
                           const sessionEnd = session.end
@@ -730,14 +760,11 @@ const TimerDetails = () => {
                             0,
                             (sessionEnd - sessionStart) / 1000,
                           )
-
                           const leftPercent =
                             (startOffset / Math.max(totalDuration, 1)) * 100
                           const widthPercent =
                             (sessionDuration / Math.max(totalDuration, 1)) * 100
-
                           const isOngoing = !session.end
-
                           return (
                             <Box
                               key={index}
@@ -759,7 +786,13 @@ const TimerDetails = () => {
                                   zIndex: 1,
                                 },
                               }}
-                              title={`Session ${index + 1}: ${formatDuration(sessionDuration)} ${isOngoing ? '(ongoing)' : ''}`}
+                              title={translate('session_464a5b', {
+                                value1: index + 1,
+                                value2: formatDuration(sessionDuration),
+                                value3: isOngoing
+                                  ? translate('ongoing_bcc310')
+                                  : '',
+                              })}
                             />
                           )
                         })
@@ -778,7 +811,11 @@ const TimerDetails = () => {
                     >
                       {/* Legend */}
                       <Box
-                        sx={{ display: 'flex', gap: 2, alignItems: 'center' }}
+                        sx={{
+                          display: 'flex',
+                          gap: 2,
+                          alignItems: 'center',
+                        }}
                       >
                         <Box
                           sx={{
@@ -797,9 +834,11 @@ const TimerDetails = () => {
                           />
                           <Typography
                             level='body-xs'
-                            sx={{ color: 'text.tertiary' }}
+                            sx={{
+                              color: 'text.tertiary',
+                            }}
                           >
-                            Active Work
+                            {translate('activeWork')}
                           </Typography>
                         </Box>
                         <Box
@@ -821,9 +860,11 @@ const TimerDetails = () => {
                           />
                           <Typography
                             level='body-xs'
-                            sx={{ color: 'text.tertiary' }}
+                            sx={{
+                              color: 'text.tertiary',
+                            }}
                           >
-                            Break Time
+                            {translate('breakTime')}
                           </Typography>
                         </Box>
                         {isTimerRunning() && (
@@ -846,9 +887,11 @@ const TimerDetails = () => {
                             />
                             <Typography
                               level='body-xs'
-                              sx={{ color: 'text.tertiary' }}
+                              sx={{
+                                color: 'text.tertiary',
+                              }}
                             >
-                              Live Session
+                              {translate('liveSession')}
                             </Typography>
                           </Box>
                         )}
@@ -856,35 +899,48 @@ const TimerDetails = () => {
 
                       {/* Time markers */}
                       <Box
-                        sx={{ display: 'flex', gap: 2, alignItems: 'center' }}
+                        sx={{
+                          display: 'flex',
+                          gap: 2,
+                          alignItems: 'center',
+                        }}
                       >
                         <Typography
                           level='body-xs'
-                          sx={{ color: 'text.tertiary' }}
+                          sx={{
+                            color: 'text.tertiary',
+                          }}
                         >
-                          Started: {fmt.time(timerData.startTime)}
+                          {translate('started_fe3824')}{' '}
+                          {fmt.time(timerData.startTime)}
                         </Typography>
                         {timerData.endTime && (
                           <Typography
                             level='body-xs'
-                            sx={{ color: 'text.tertiary' }}
+                            sx={{
+                              color: 'text.tertiary',
+                            }}
                           >
-                            Ended: {fmt.time(timerData.endTime)}
+                            {translate('ended')} {fmt.time(timerData.endTime)}
                           </Typography>
                         )}
                         {!timerData.endTime && (
                           <Typography
                             level='body-xs'
-                            sx={{ color: 'success.500' }}
+                            sx={{
+                              color: 'success.500',
+                            }}
                           >
-                            Now: {fmt.time(currentTime)}
+                            {translate('now')} {fmt.time(currentTime)}
                           </Typography>
                         )}
                         <Typography
                           level='body-xs'
-                          sx={{ color: 'text.tertiary' }}
+                          sx={{
+                            color: 'text.tertiary',
+                          }}
                         >
-                          Active:{' '}
+                          {translate('active_43b601')}{' '}
                           {calculateCurrentActiveDuration() > 0
                             ? `${Math.round((calculateCurrentActiveDuration() / calculateTotalDuration()) * 100)}%`
                             : '0%'}
@@ -893,10 +949,17 @@ const TimerDetails = () => {
                     </Box>
                   </Box>
                 ) : (
-                  <Alert color='neutral' variant='soft' sx={{ py: 2 }}>
+                  <Alert
+                    color='neutral'
+                    variant='soft'
+                    sx={{
+                      py: 2,
+                    }}
+                  >
                     <Typography level='body-sm'>
-                      No activity timeline available. Start working to see your
-                      activity pattern.
+                      {translate(
+                        'noActivityTimelineAvailableStartWorkingToSeeYour',
+                      )}
                     </Typography>
                   </Alert>
                 )}
@@ -905,7 +968,11 @@ const TimerDetails = () => {
           </Card>
 
           {/* Session Breakdown */}
-          <Box sx={{ mt: 2 }}>
+          <Box
+            sx={{
+              mt: 2,
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
@@ -914,7 +981,9 @@ const TimerDetails = () => {
                 mb: 2,
               }}
             >
-              <Typography level='h4'>Session Breakdown</Typography>
+              <Typography level='h4'>
+                {translate('sessionBreakdown')}
+              </Typography>
               {!editingSessions[timerData.id] && (
                 <Button
                   variant='outlined'
@@ -923,17 +992,22 @@ const TimerDetails = () => {
                   onClick={() => startEditingSession()}
                   size='sm'
                 >
-                  Edit
+                  {translate('edit')}
                 </Button>
               )}
               {editingSessions[timerData.id] && (
-                <Box sx={{ display: 'flex', gap: 1 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    gap: 1,
+                  }}
+                >
                   <Button
                     variant='outlined'
                     onClick={() => cancelEditingSession(timerData.id)}
                     size='sm'
                   >
-                    Cancel
+                    {translate('cancel')}
                   </Button>
                   <Button
                     variant='solid'
@@ -942,7 +1016,7 @@ const TimerDetails = () => {
                     loading={loading}
                     size='sm'
                   >
-                    Save Changes
+                    {translate('saveChanges')}
                   </Button>
                 </Box>
               )}
@@ -955,9 +1029,13 @@ const TimerDetails = () => {
                   <Box>
                     <Typography
                       level='body-md'
-                      sx={{ fontWeight: 'bold', mb: 2 }}
+                      sx={{
+                        fontWeight: 'bold',
+                        mb: 2,
+                      }}
                     >
-                      Work Sessions ({timerData.pauseLog.length})
+                      {translate('workSessions_dcc255')}
+                      {timerData.pauseLog.length})
                     </Typography>
 
                     <SwipeableList type={ListType.IOS} fullSwipe={false}>
@@ -966,11 +1044,10 @@ const TimerDetails = () => {
                         .map((pause, pauseIndex) => {
                           const isOngoing = !pause.end
                           const sessionDate = moment(pause.start).format(
-                            'MMM DD',
+                            localizeDatePattern('MMM DD'),
                           )
                           const startTime = fmt.time(pause.start)
                           const endTime = pause.end ? fmt.time(pause.end) : null
-
                           const realTimeDuration = isOngoing
                             ? Math.max(
                                 0,
@@ -979,7 +1056,6 @@ const TimerDetails = () => {
                                 ),
                               )
                             : pause.duration
-
                           return (
                             <SwipeableListItem
                               key={pauseIndex}
@@ -1013,12 +1089,18 @@ const TimerDetails = () => {
                                           height: '100%',
                                         }}
                                       >
-                                        <EditIcon sx={{ fontSize: 20 }} />
+                                        <EditIcon
+                                          sx={{
+                                            fontSize: 20,
+                                          }}
+                                        />
                                         <Typography
                                           level='body-xs'
-                                          sx={{ mt: 0.5 }}
+                                          sx={{
+                                            mt: 0.5,
+                                          }}
                                         >
-                                          Edit
+                                          {translate('edit')}
                                         </Typography>
                                       </Box>
                                     </SwipeAction>
@@ -1039,12 +1121,18 @@ const TimerDetails = () => {
                                           height: '100%',
                                         }}
                                       >
-                                        <DeleteIcon sx={{ fontSize: 20 }} />
+                                        <DeleteIcon
+                                          sx={{
+                                            fontSize: 20,
+                                          }}
+                                        />
                                         <Typography
                                           level='body-xs'
-                                          sx={{ mt: 0.5 }}
+                                          sx={{
+                                            mt: 0.5,
+                                          }}
                                         >
-                                          Delete
+                                          {translate('delete')}
                                         </Typography>
                                       </Box>
                                     </SwipeAction>
@@ -1084,7 +1172,11 @@ const TimerDetails = () => {
                                 />
 
                                 {/* Duration - Main focus */}
-                                <Box sx={{ flexShrink: 0 }}>
+                                <Box
+                                  sx={{
+                                    flexShrink: 0,
+                                  }}
+                                >
                                   <Typography
                                     level='h4'
                                     sx={{
@@ -1099,16 +1191,22 @@ const TimerDetails = () => {
                                     {formatDuration(realTimeDuration)}
                                   </Typography>
                                   <Box
-                                    sx={{ display: 'flex', gap: 0.5, mt: 0.5 }}
+                                    sx={{
+                                      display: 'flex',
+                                      gap: 0.5,
+                                      mt: 0.5,
+                                    }}
                                   >
                                     {isOngoing && (
                                       <Chip
                                         size='sm'
                                         color='success'
                                         variant='soft'
-                                        sx={{ fontSize: '0.7rem' }}
+                                        sx={{
+                                          fontSize: '0.7rem',
+                                        }}
                                       >
-                                        Live
+                                        {translate('live')}
                                       </Chip>
                                     )}
                                     {/* User chip showing who started the session */}
@@ -1129,7 +1227,10 @@ const TimerDetails = () => {
                                                 src={resolvePhotoURL(
                                                   sessionUser?.image,
                                                 )}
-                                                sx={{ width: 16, height: 16 }}
+                                                sx={{
+                                                  width: 16,
+                                                  height: 16,
+                                                }}
                                               >
                                                 {sessionUser?.displayName?.charAt(
                                                   0,
@@ -1139,11 +1240,13 @@ const TimerDetails = () => {
                                                   ) || <Person />}
                                               </Avatar>
                                             }
-                                            sx={{ fontSize: '0.7rem' }}
+                                            sx={{
+                                              fontSize: '0.7rem',
+                                            }}
                                           >
                                             {sessionUser?.displayName ||
                                               sessionUser?.name ||
-                                              'Unknown'}
+                                              translate('unknown')}
                                           </Chip>
                                         ) : null
                                       })()}
@@ -1166,7 +1269,8 @@ const TimerDetails = () => {
                                       mb: 0.2,
                                     }}
                                   >
-                                    Session #{pauseIndex + 1} • {sessionDate}
+                                    {translate('session')}
+                                    {pauseIndex + 1} • {sessionDate}
                                   </Typography>
                                   <Typography
                                     level='body-xs'
@@ -1176,7 +1280,9 @@ const TimerDetails = () => {
                                     }}
                                   >
                                     {startTime}{' '}
-                                    {endTime ? `→ ${endTime}` : '→ ongoing'}
+                                    {endTime
+                                      ? `→ ${endTime}`
+                                      : translate('ongoing')}
                                   </Typography>
                                 </Box>
 
@@ -1193,7 +1299,11 @@ const TimerDetails = () => {
                                     }
                                   }}
                                 >
-                                  <MoreVert sx={{ fontSize: 18 }} />
+                                  <MoreVert
+                                    sx={{
+                                      fontSize: 18,
+                                    }}
+                                  />
                                 </IconButton>
                               </Card>
                             </SwipeableListItem>
@@ -1205,7 +1315,7 @@ const TimerDetails = () => {
 
                 {(!timerData.pauseLog || timerData.pauseLog.length === 0) && (
                   <Alert color='neutral'>
-                    No work sessions found for this timer.
+                    {translate('noWorkSessionsFoundForThisTimer')}
                   </Alert>
                 )}
               </Box>
@@ -1229,8 +1339,13 @@ const TimerDetails = () => {
                         mb: 2,
                       }}
                     >
-                      <Typography level='body-md' sx={{ fontWeight: 'bold' }}>
-                        Sessions
+                      <Typography
+                        level='body-md'
+                        sx={{
+                          fontWeight: 'bold',
+                        }}
+                      >
+                        {translate('sessions')}
                       </Typography>
                       <Button
                         size='sm'
@@ -1238,7 +1353,7 @@ const TimerDetails = () => {
                         startDecorator={<Add />}
                         onClick={() => addPauseLogEntry(timerData.id)}
                       >
-                        Add Session
+                        {translate('addSession')}
                       </Button>
                     </Box>
 
@@ -1247,7 +1362,10 @@ const TimerDetails = () => {
                         <Card
                           key={pauseIndex}
                           variant='soft'
-                          sx={{ mb: 2, p: 2 }}
+                          sx={{
+                            mb: 2,
+                            p: 2,
+                          }}
                         >
                           <Box
                             sx={{
@@ -1259,9 +1377,12 @@ const TimerDetails = () => {
                           >
                             <Typography
                               level='body-md'
-                              sx={{ fontWeight: 'bold' }}
+                              sx={{
+                                fontWeight: 'bold',
+                              }}
                             >
-                              Session #{pauseIndex + 1}
+                              {translate('session')}
+                              {pauseIndex + 1}
                             </Typography>
                             <Button
                               size='sm'
@@ -1286,9 +1407,12 @@ const TimerDetails = () => {
                             <FormControl size='sm'>
                               <Typography
                                 level='body-sm'
-                                sx={{ fontWeight: 'bold', mb: 1 }}
+                                sx={{
+                                  fontWeight: 'bold',
+                                  mb: 1,
+                                }}
                               >
-                                Start Time
+                                {translate('startTime')}
                               </Typography>
                               <Input
                                 type='datetime-local'
@@ -1309,9 +1433,12 @@ const TimerDetails = () => {
                             <FormControl size='sm'>
                               <Typography
                                 level='body-sm'
-                                sx={{ fontWeight: 'bold', mb: 1 }}
+                                sx={{
+                                  fontWeight: 'bold',
+                                  mb: 1,
+                                }}
                               >
-                                End Time
+                                {translate('endTime')}
                               </Typography>
                               <Input
                                 type='datetime-local'
@@ -1334,16 +1461,19 @@ const TimerDetails = () => {
                                 }
                               />
                               <FormHelperText>
-                                Leave empty if session is ongoing
+                                {translate('leaveEmptyIfSessionIsOngoing')}
                               </FormHelperText>
                             </FormControl>
 
                             <Box>
                               <Typography
                                 level='body-sm'
-                                sx={{ fontWeight: 'bold', mb: 1 }}
+                                sx={{
+                                  fontWeight: 'bold',
+                                  mb: 1,
+                                }}
                               >
-                                Duration (Auto-calculated)
+                                {translate('durationAutoCalculated')}
                               </Typography>
                               <Typography
                                 level='body-sm'
@@ -1356,7 +1486,10 @@ const TimerDetails = () => {
                                 }}
                               >
                                 {formatDuration(pause.duration)} (
-                                {pause.duration}s)
+                                {translate('formatting.durationSeconds', {
+                                  count: pause.duration,
+                                })}
+                                )
                               </Typography>
                             </Box>
                           </Box>
@@ -1429,17 +1562,28 @@ const TimerDetails = () => {
               },
             },
           }}
-          title={isTimerRunning() ? 'Pause Timer' : 'Start Timer'}
+          title={
+            isTimerRunning()
+              ? translate('pauseTimer_28ebb0')
+              : translate('startTimer_b2514a')
+          }
         >
           {isTimerRunning() ? (
-            <PauseCircle sx={{ fontSize: 24 }} />
+            <PauseCircle
+              sx={{
+                fontSize: 24,
+              }}
+            />
           ) : (
-            <PlayArrow sx={{ fontSize: 24 }} />
+            <PlayArrow
+              sx={{
+                fontSize: 24,
+              }}
+            />
           )}
         </IconButton>
       )}
     </Container>
   )
 }
-
 export default TimerDetails

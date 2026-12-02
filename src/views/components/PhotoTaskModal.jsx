@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   ArrowBack,
   CameraAlt,
@@ -20,7 +22,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useDocumentScanner } from '../../hooks/useDocumentScanner'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
 import { localAIService } from '../../service/LocalAIService'
-
 const SYSTEM_PROMPT = `You are helping create tasks for a household task management app.
 
 Given OCR text extracted from a photo, identify the most useful task a person should add to their task list.
@@ -66,10 +67,8 @@ Output:
   "dueDate": string | null,
   "confidence": number
 }`
-
 async function runNativeOCR(imageSource) {
   const { Ocr } = await import('@jcesarmobile/capacitor-ocr')
-
   let image = imageSource
   if (imageSource.includes('/_capacitor_file_/')) {
     // Convert Capacitor WebView file URL → native file:// URL the plugin can read
@@ -80,11 +79,14 @@ async function runNativeOCR(imageSource) {
     // iOS document scanner returns base64; strip the data URI prefix for the native plugin
     image = imageSource.split(',')[1] || imageSource
   }
-
-  const result = await Ocr.process({ image })
-  return result.results.map(r => r.text).join('\n').trim()
+  const result = await Ocr.process({
+    image,
+  })
+  return result.results
+    .map(r => r.text)
+    .join('\n')
+    .trim()
 }
-
 async function runOCR(imageSource, onProgress) {
   const { createWorker } = await import('tesseract.js')
   const worker = await createWorker('eng', 1, {
@@ -98,34 +100,35 @@ async function runOCR(imageSource, onProgress) {
   await worker.terminate()
   return data.text?.trim() || ''
 }
-
 async function extractTaskFromOCR(ocrText) {
   const messages = [
-    { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: `OCR Text:\n${ocrText}` },
+    {
+      role: 'system',
+      content: SYSTEM_PROMPT,
+    },
+    {
+      role: 'user',
+      content: `OCR Text:\n${ocrText}`,
+    },
   ]
-
   const result = await localAIService.plainChat(messages)
   if (!result) return null
-
   const jsonMatch = result.match(/\{[\s\S]*\}/)
   if (!jsonMatch) return null
-
   try {
     return JSON.parse(jsonMatch[0])
   } catch {
     return null
   }
 }
-
 const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
   const { isNativeScanner, scanDocument } = useDocumentScanner()
   const videoRef = useRef(null)
   const canvasRef = useRef(null)
   const streamRef = useRef(null)
   const fileInputRef = useRef(null)
-
   const [phase, setPhase] = useState('capture') // capture | preview | ocr | llm | done | error
   const [capturedImage, setCapturedImage] = useState(null)
   const [ocrProgress, setOcrProgress] = useState(0)
@@ -135,11 +138,12 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
   const [taskResult, setTaskResult] = useState(null)
   const [errorMsg, setErrorMsg] = useState('')
   const [cameraAvailable, setCameraAvailable] = useState(true)
-
   const startCamera = useCallback(async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
+        video: {
+          facingMode: 'environment',
+        },
       })
       streamRef.current = stream
       if (videoRef.current) {
@@ -150,14 +154,12 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
       setCameraAvailable(false)
     }
   }, [])
-
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(t => t.stop())
       streamRef.current = null
     }
   }, [])
-
   useEffect(() => {
     if (open && phase === 'capture' && !isNativeScanner) {
       startCamera()
@@ -166,7 +168,6 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
       stopCamera()
     }
   }, [open, phase, isNativeScanner, startCamera, stopCamera])
-
   const handleCapture = () => {
     if (!videoRef.current || !canvasRef.current) return
     const video = videoRef.current
@@ -179,7 +180,6 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
     stopCamera()
     setPhase('preview')
   }
-
   const handleFileSelect = e => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -191,7 +191,6 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
     }
     reader.readAsDataURL(file)
   }
-
   const handleBackToPreview = () => {
     setOcrText('')
     setTaskResult(null)
@@ -200,50 +199,47 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
     setShowRawText(false)
     setPhase('preview')
   }
-
   const handleProcess = async (method = 'tesseract') => {
     setOcrMethod(method)
     setPhase('ocr')
     setOcrProgress(0)
     setErrorMsg('')
     setShowRawText(false)
-
     try {
       let text
       if (method === 'native') {
         try {
           text = await runNativeOCR(capturedImage)
         } catch {
-          throw new Error('Native OCR is only available on iOS and Android devices.')
+          throw new Error(translate('nativeOCRIsOnlyAvailableOnIOSAndAndroid'))
         }
       } else {
         text = await runOCR(capturedImage, pct => setOcrProgress(pct))
       }
       setOcrText(text)
-
       if (!text) {
-        setErrorMsg('No text found in the image. Please try a clearer photo.')
+        setErrorMsg(translate('noTextFoundInTheImagePleaseTryA'))
         setPhase('error')
         return
       }
-
       setPhase('llm')
       const task = await extractTaskFromOCR(text)
-
       if (!task || !task.taskName) {
-        setErrorMsg('Could not identify a task from this image. Please try a different photo.')
+        setErrorMsg(translate('couldNotIdentifyATaskFromThisImagePlease'))
         setPhase('error')
         return
       }
-
       setTaskResult(task)
       setPhase('done')
     } catch (e) {
-      setErrorMsg(`Processing failed: ${e.message || 'Unknown error'}`)
+      setErrorMsg(
+        translate('processingFailed', {
+          value1: e.message || translate('unknownError_e5fd9a'),
+        }),
+      )
       setPhase('error')
     }
   }
-
   const handleRetake = () => {
     setCapturedImage(null)
     setOcrText('')
@@ -253,12 +249,17 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
     setShowRawText(false)
     setPhase('capture')
   }
-
   const handleNativeScan = async () => {
     const { image, cancelled, error } = await scanDocument()
     if (cancelled) return
     if (error || !image) {
-      setErrorMsg(error ? `Scanner error: ${error}` : 'Scan cancelled or failed.')
+      setErrorMsg(
+        error
+          ? translate('scannerError', {
+              value1: error,
+            })
+          : translate('scanCancelledOrFailed'),
+      )
       setPhase('error')
       return
     }
@@ -266,14 +267,12 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
     stopCamera()
     setPhase('preview')
   }
-
   const handleConfirm = () => {
     if (taskResult) {
       onTaskExtracted(taskResult)
     }
     handleClose()
   }
-
   const handleClose = () => {
     stopCamera()
     setCapturedImage(null)
@@ -285,18 +284,22 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
     setPhase('capture')
     onClose()
   }
-
   const isProcessing = phase === 'ocr' || phase === 'llm'
-
   return (
     <ResponsiveModal
       open={open}
       onClose={handleClose}
       size='md'
       fullWidth
-      title='Scan photo to create task'
+      title={translate('scanPhotoToCreateTask')}
     >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 2,
+        }}
+      >
         {(phase === 'capture' || phase === 'preview') && (
           <Box
             sx={{
@@ -317,36 +320,79 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                 autoPlay
                 playsInline
                 muted
-                style={{ width: '100%', display: 'block' }}
+                style={{
+                  width: '100%',
+                  display: 'block',
+                }}
               />
             )}
             {phase === 'capture' && isNativeScanner && (
-              <Box sx={{ textAlign: 'center', p: 4 }}>
-                <DocumentScanner sx={{ fontSize: 64, opacity: 0.4, mb: 1 }} />
-                <Typography level='body-sm' sx={{ opacity: 0.6 }}>
-                  Tap &quot;Scan Document&quot; to open the scanner
+              <Box
+                sx={{
+                  textAlign: 'center',
+                  p: 4,
+                }}
+              >
+                <DocumentScanner
+                  sx={{
+                    fontSize: 64,
+                    opacity: 0.4,
+                    mb: 1,
+                  }}
+                />
+                <Typography
+                  level='body-sm'
+                  sx={{
+                    opacity: 0.6,
+                  }}
+                >
+                  {translate('tapScanDocumentToOpenTheScanner')}
                 </Typography>
               </Box>
             )}
             {phase === 'capture' && !isNativeScanner && !cameraAvailable && (
-              <Box sx={{ textAlign: 'center', p: 3 }}>
-                <CameraAlt sx={{ fontSize: 48, opacity: 0.5, mb: 1 }} />
-                <Typography level='body-sm' sx={{ opacity: 0.7 }}>
-                  Camera not available
+              <Box
+                sx={{
+                  textAlign: 'center',
+                  p: 3,
+                }}
+              >
+                <CameraAlt
+                  sx={{
+                    fontSize: 48,
+                    opacity: 0.5,
+                    mb: 1,
+                  }}
+                />
+                <Typography
+                  level='body-sm'
+                  sx={{
+                    opacity: 0.7,
+                  }}
+                >
+                  {translate('cameraNotAvailable')}
                 </Typography>
               </Box>
             )}
             {phase === 'preview' && capturedImage && (
               <img
                 src={capturedImage}
-                alt='Captured document'
-                style={{ width: '100%', display: 'block' }}
+                alt={translate('capturedDocument')}
+                style={{
+                  width: '100%',
+                  display: 'block',
+                }}
               />
             )}
           </Box>
         )}
 
-        <canvas ref={canvasRef} style={{ display: 'none' }} />
+        <canvas
+          ref={canvasRef}
+          style={{
+            display: 'none',
+          }}
+        />
 
         {isProcessing && (
           <Box
@@ -361,7 +407,7 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
             {capturedImage && (
               <img
                 src={capturedImage}
-                alt='Processing'
+                alt={translate('processing')}
                 style={{
                   width: '100%',
                   borderRadius: 8,
@@ -375,25 +421,49 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
             {phase === 'ocr' && ocrMethod === 'tesseract' && (
               <>
                 <Typography level='body-sm'>
-                  Reading text from image… {ocrProgress}%
+                  {translate('readingTextFromImage')} {ocrProgress}%
                 </Typography>
-                <LinearProgress determinate value={ocrProgress} sx={{ width: '100%' }} />
+                <LinearProgress
+                  determinate
+                  value={ocrProgress}
+                  sx={{
+                    width: '100%',
+                  }}
+                />
               </>
             )}
             {phase === 'ocr' && ocrMethod === 'native' && (
-              <Typography level='body-sm'>Running native OCR…</Typography>
+              <Typography level='body-sm'>
+                {translate('runningNativeOCR')}
+              </Typography>
             )}
             {phase === 'llm' && (
-              <Typography level='body-sm'>Identifying task with AI…</Typography>
+              <Typography level='body-sm'>
+                {translate('identifyingTaskWithAI')}
+              </Typography>
             )}
           </Box>
         )}
 
         {phase === 'done' && taskResult && (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1.5,
+            }}
+          >
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+              }}
+            >
               <CheckCircle color='success' />
-              <Typography level='title-sm'>Task identified</Typography>
+              <Typography level='title-sm'>
+                {translate('taskIdentified')}
+              </Typography>
             </Box>
             <Box
               sx={{
@@ -406,13 +476,25 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
             >
               <Typography level='title-sm'>{taskResult.taskName}</Typography>
               {taskResult.description && (
-                <Typography level='body-xs' sx={{ mt: 0.5, opacity: 0.8 }}>
+                <Typography
+                  level='body-xs'
+                  sx={{
+                    mt: 0.5,
+                    opacity: 0.8,
+                  }}
+                >
                   {taskResult.description}
                 </Typography>
               )}
               {taskResult.dueDate && (
-                <Typography level='body-xs' sx={{ mt: 0.5, opacity: 0.7 }}>
-                  Due: {taskResult.dueDate}
+                <Typography
+                  level='body-xs'
+                  sx={{
+                    mt: 0.5,
+                    opacity: 0.7,
+                  }}
+                >
+                  {translate('due_7513f9')} {taskResult.dueDate}
                 </Typography>
               )}
             </Box>
@@ -424,9 +506,13 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                   color='neutral'
                   startDecorator={<TextSnippet />}
                   onClick={() => setShowRawText(v => !v)}
-                  sx={{ alignSelf: 'flex-start' }}
+                  sx={{
+                    alignSelf: 'flex-start',
+                  }}
                 >
-                  {showRawText ? 'Hide Raw Text' : 'Show Raw Text'}
+                  {showRawText
+                    ? translate('hideRawText')
+                    : translate('showRawText')}
                 </Button>
                 {showRawText && (
                   <Box
@@ -442,7 +528,10 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                   >
                     <Typography
                       level='body-xs'
-                      sx={{ whiteSpace: 'pre-wrap', fontFamily: 'monospace' }}
+                      sx={{
+                        whiteSpace: 'pre-wrap',
+                        fontFamily: 'monospace',
+                      }}
                     >
                       {ocrText}
                     </Typography>
@@ -466,7 +555,13 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
           </Box>
         )}
 
-        <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 1,
+            justifyContent: 'flex-end',
+          }}
+        >
           {phase === 'capture' && (
             <>
               <Button
@@ -475,13 +570,15 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                 startDecorator={<PhotoCamera />}
                 onClick={() => fileInputRef.current?.click()}
               >
-                Upload Photo
+                {translate('uploadPhoto')}
               </Button>
               <input
                 ref={fileInputRef}
                 type='file'
                 accept='image/*'
-                style={{ display: 'none' }}
+                style={{
+                  display: 'none',
+                }}
                 onChange={handleFileSelect}
               />
               {isNativeScanner ? (
@@ -491,7 +588,7 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                   startDecorator={<DocumentScanner />}
                   onClick={handleNativeScan}
                 >
-                  Scan Document
+                  {translate('scanDocument')}
                 </Button>
               ) : (
                 cameraAvailable && (
@@ -501,7 +598,7 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                     startDecorator={<CameraAlt />}
                     onClick={handleCapture}
                   >
-                    Capture
+                    {translate('capture')}
                   </Button>
                 )
               )}
@@ -516,7 +613,7 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                 startDecorator={<Replay />}
                 onClick={handleRetake}
               >
-                Retake
+                {translate('retake')}
               </Button>
               {isNativeScanner &&
                 capturedImage &&
@@ -526,7 +623,7 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                     color='primary'
                     onClick={() => handleProcess('native')}
                   >
-                    Process Natively
+                    {translate('processNatively')}
                   </Button>
                 )}
               <Button
@@ -534,7 +631,7 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                 color='primary'
                 onClick={() => handleProcess('tesseract')}
               >
-                Process Image
+                {translate('processImage')}
               </Button>
             </>
           )}
@@ -547,7 +644,7 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                 startDecorator={<ArrowBack />}
                 onClick={handleBackToPreview}
               >
-                Back
+                {translate('back')}
               </Button>
               <Button
                 variant='outlined'
@@ -555,7 +652,7 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                 startDecorator={<Replay />}
                 onClick={handleRetake}
               >
-                Retake
+                {translate('retake')}
               </Button>
             </>
           )}
@@ -568,7 +665,7 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                 startDecorator={<ArrowBack />}
                 onClick={handleBackToPreview}
               >
-                Back
+                {translate('back')}
               </Button>
               <Button
                 variant='outlined'
@@ -576,10 +673,10 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
                 startDecorator={<Replay />}
                 onClick={handleRetake}
               >
-                Retake
+                {translate('retake')}
               </Button>
               <Button variant='solid' color='primary' onClick={handleConfirm}>
-                Create Task
+                {translate('createTask')}
               </Button>
             </>
           )}
@@ -589,7 +686,9 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
               variant='plain'
               color='neutral'
               onClick={handleClose}
-              sx={{ ml: 'auto' }}
+              sx={{
+                ml: 'auto',
+              }}
             >
               <Close />
             </IconButton>
@@ -599,5 +698,4 @@ const PhotoTaskModal = ({ open, onClose, onTaskExtracted }) => {
     </ResponsiveModal>
   )
 }
-
 export default PhotoTaskModal

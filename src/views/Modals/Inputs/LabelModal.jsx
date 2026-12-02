@@ -1,16 +1,16 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Box, Button, FormControl, Input, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
-
 import { useQueryClient } from '@tanstack/react-query'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal.js'
 import { useNotification } from '../../../service/NotificationProvider.jsx'
 import LABEL_COLORS from '../../../utils/Colors.jsx'
 import { CreateLabel, UpdateLabel } from '../../../utils/Fetcher'
 import { useLabels } from '../../Labels/LabelQueries'
-
 function LabelModal({ isOpen, onClose, label }) {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
-
   const [labelName, setLabelName] = useState('')
   const [color, setColor] = useState('')
   const [error, setError] = useState('')
@@ -33,7 +33,7 @@ function LabelModal({ isOpen, onClose, label }) {
   // Validation logic
   const validateLabel = () => {
     if (!labelName.trim()) {
-      setError('Name cannot be empty')
+      setError(translate('nameCannotBeEmpty'))
       return false
     }
     if (
@@ -41,16 +41,15 @@ function LabelModal({ isOpen, onClose, label }) {
         userLabel => userLabel.name === labelName && userLabel.id !== label?.id,
       )
     ) {
-      setError('Label with this name already exists')
+      setError(translate('labelWithThisNameAlreadyExists'))
       return false
     }
     if (!color) {
-      setError('Please select a color')
+      setError(translate('pleaseSelectAColor'))
       return false
     }
     return true
   }
-
   const handleSave = () => {
     if (!validateLabel()) return
     const saveLabel = label?.id && label.id !== -1 ? UpdateLabel : CreateLabel
@@ -70,32 +69,38 @@ function LabelModal({ isOpen, onClose, label }) {
       .catch(err => {
         if (err.queued) {
           showError({
-            title: 'Failed to save label',
-            message: 'Unable to save label. Please try again.',
+            title: translate('failedToSaveLabel'),
+            message: translate('unableToSaveLabelPleaseTryAgain'),
           })
         } else {
           showError({
-            title: 'Failed to save label',
-            message: 'Unable to save label. Please try again.',
+            title: translate('failedToSaveLabel'),
+            message: translate('unableToSaveLabelPleaseTryAgain'),
           })
         }
       })
   }
-
   return (
     <ResponsiveModal
       open={isOpen}
       onClose={onClose}
       size='lg'
       fullWidth={true}
-      title={label ? 'Edit Label' : 'Add Label'}
+      title={label ? translate('editLabel') : translate('addLabel')}
       footer={
         <Box display='flex' justifyContent='space-around' mt={1}>
-          <Button size='lg' onClick={handleSave} fullWidth sx={{ mr: 1 }}>
-            {label ? 'Save Changes' : 'Add Label'}
+          <Button
+            size='lg'
+            onClick={handleSave}
+            fullWidth
+            sx={{
+              mr: 1,
+            }}
+          >
+            {label ? translate('saveChanges') : translate('addLabel')}
           </Button>
           <Button size='lg' onClick={onClose} variant='outlined'>
-            Cancel
+            {translate('cancel')}
           </Button>
         </Box>
       }
@@ -103,7 +108,7 @@ function LabelModal({ isOpen, onClose, label }) {
       <Box>
         <FormControl>
           <Typography gutterBottom level='body-sm' alignSelf='start'>
-            Name
+            {translate('name')}
           </Typography>
           <Input
             fullWidth
@@ -115,9 +120,15 @@ function LabelModal({ isOpen, onClose, label }) {
 
         <FormControl>
           <Typography gutterBottom level='body-sm' alignSelf='start'>
-            Color
+            {translate('color')}
           </Typography>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 1,
+            }}
+          >
             {LABEL_COLORS.map(colorOption => (
               <Box
                 key={colorOption.value}
@@ -136,7 +147,9 @@ function LabelModal({ isOpen, onClose, label }) {
                   outlineOffset: '2px',
                   transition: 'all 0.15s ease',
                   flexShrink: 0,
-                  '&:hover': { transform: 'scale(1.2)' },
+                  '&:hover': {
+                    transform: 'scale(1.2)',
+                  },
                 }}
               />
             ))}
@@ -152,5 +165,4 @@ function LabelModal({ isOpen, onClose, label }) {
     </ResponsiveModal>
   )
 }
-
 export default LabelModal

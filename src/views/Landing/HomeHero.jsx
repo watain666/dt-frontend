@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 /* eslint-disable tailwindcss/no-custom-classname */
 // import { StyledButton } from '@/components/styled-button'
 import { Button, IconButton, useColorScheme } from '@mui/joy'
@@ -6,25 +8,22 @@ import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
 import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-
 import Logo from '@/assets/logo.svg'
 import screenShotMyChoreDark from '@/assets/screenshot-my-chore-dark.png'
 import screenShotMyChore from '@/assets/screenshot-my-chore.png'
 import { DarkMode, GitHub, LightMode } from '@mui/icons-material'
 import useWindowWidth from '../../hooks/useWindowWidth'
-
 const HomeHero = () => {
+  useTranslation('app')
   const navigate = useNavigate()
   const windowWidth = useWindowWidth()
   const windowThreshold = 600
   const { mode, setMode } = useColorScheme()
   const HERO_TEXT_THAT = [
     // 'The collaborative task manager that makes household management fair, fun, and effortless.',
-    'The smart task manager that keeps individuals and families organized with intelligent scheduling and fair task distribution.',
+    translate('theSmartTaskManagerThatKeepsIndividualsAndFamilies'),
   ]
-
   const [heroTextIndex, setHeroTextIndex] = React.useState(0)
-
   useEffect(() => {
     // const intervalId = setInterval(
     //   () => setHeroTextIndex(index => index + 1),
@@ -32,92 +31,103 @@ const HomeHero = () => {
     // )
     // return () => clearTimeout(intervalId)
   }, [])
-
-  const Title = () => (
-    <Box
-      sx={{
-        textAlign: 'center',
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    >
-      <img src={Logo} width={'100px'} />
-      <Typography level='h1' fontSize={58} fontWeight={800}>
-        <span
-          data-aos-delay={50 * 1}
-          data-aos-anchor='[data-aos-id-hero]'
-          data-aos='fade-up'
-        >
-          Done
-        </span>
-        <span
-          data-aos-delay={100 * 3}
-          data-aos-anchor='[data-aos-id-hero]'
-          data-aos='fade-up'
-          style={{
-            color: '#06b6d4',
-          }}
-        >
-          tick
-        </span>
+  const Title = () => {
+    useTranslation('app')
+    return (
+      <Box
+        sx={{
+          textAlign: 'center',
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <img src={Logo} width={'100px'} />
+        <Typography level='h1' fontSize={58} fontWeight={800}>
+          <span
+            data-aos-delay={50 * 1}
+            data-aos-anchor='[data-aos-id-hero]'
+            data-aos='fade-up'
+          >
+            {translate('done')}
+          </span>
+          <span
+            data-aos-delay={100 * 3}
+            data-aos-anchor='[data-aos-id-hero]'
+            data-aos='fade-up'
+            style={{
+              color: '#06b6d4',
+            }}
+          >
+            tick
+          </span>
+        </Typography>
+      </Box>
+    )
+  }
+  const Subtitle = () => {
+    useTranslation('app')
+    return (
+      <Typography
+        level='h2'
+        fontWeight={500}
+        textAlign={'center'}
+        className='opacity-70'
+        data-aos-delay={100 * 5}
+        data-aos-anchor='[data-aos-id-hero]'
+        data-aos='zoom-in'
+      >
+        {translate('simplifyTasksChoresTogether')}
       </Typography>
-    </Box>
-  )
-
-  const Subtitle = () => (
-    <Typography
-      level='h2'
-      fontWeight={500}
-      textAlign={'center'}
-      className='opacity-70'
-      data-aos-delay={100 * 5}
-      data-aos-anchor='[data-aos-id-hero]'
-      data-aos='zoom-in'
-    >
-      Simplify Tasks & Chores, Together.
-    </Typography>
-  )
-
-  const CTAButton = () => (
-    <Button
-      data-aos-delay={100 * 2}
-      data-aos-anchor='[data-aos-id-hero]'
-      data-aos='fade-up'
-      variant='solid'
-      size='lg'
-      sx={{
-        py: 1.25,
-        px: 5,
-        fontSize: 20,
-        mt: 2,
-        borderWidth: 3,
-        // boxShadow: '0px 0px 24px rgba(81, 230, 221, 0.5)',
-        transition: 'all 0.20s',
-      }}
-      className='hover:scale-105'
-      onClick={() => {
-        // if the url is donetick.com then navigate to app.donetick.com/chores
-        // else navigate to /chores
-        if (window.location.hostname === 'donetick.com') {
-          window.location.href = 'https://app.donetick.com/chores'
-        } else {
-          navigate('/chores')
-        }
-      }}
-    >
-      Get started
-    </Button>
-  )
-
+    )
+  }
+  const CTAButton = () => {
+    useTranslation('app')
+    return (
+      <Button
+        data-aos-delay={100 * 2}
+        data-aos-anchor='[data-aos-id-hero]'
+        data-aos='fade-up'
+        variant='solid'
+        size='lg'
+        sx={{
+          py: 1.25,
+          px: 5,
+          fontSize: 20,
+          mt: 2,
+          borderWidth: 3,
+          // boxShadow: '0px 0px 24px rgba(81, 230, 221, 0.5)',
+          transition: 'all 0.20s',
+        }}
+        className='hover:scale-105'
+        onClick={() => {
+          // if the url is donetick.com then navigate to app.donetick.com/chores
+          // else navigate to /chores
+          if (window.location.hostname === 'donetick.com') {
+            window.location.href = 'https://app.donetick.com/chores'
+          } else {
+            navigate('/chores')
+          }
+        }}
+      >
+        {translate('getStarted_90e40d')}
+      </Button>
+    )
+  }
   return (
     // <Box
     //   id='hero'
     //   className='grid min-h-[90vh] w-full place-items-center px-4 py-12'
     //   data-aos-id-hero
     // >
-    <Grid container spacing={16} sx={{ py: 12 }}>
+    <Grid
+      container
+      spacing={16}
+      sx={{
+        py: 12,
+      }}
+    >
       <Grid item xs={12} md={7}>
         <Title />
         <div className='flex flex-col gap-6'>
@@ -161,7 +171,7 @@ const HomeHero = () => {
               }}
               startDecorator={<GitHub />}
             >
-              Github
+              {translate('github_c53ced')}
             </Button>
           </Box>
         </div>
@@ -173,7 +183,7 @@ const HomeHero = () => {
               src={mode === 'dark' ? screenShotMyChoreDark : screenShotMyChore}
               width={'100%'}
               height={'auto'}
-              alt='Hero img'
+              alt={translate('heroImg')}
               data-aos-delay={100 * 2}
               data-aos-anchor='[data-aos-id-hero]'
               data-aos='fade-left'
@@ -214,7 +224,11 @@ const HomeHero = () => {
           }}
         >
           {mode === 'dark' ? (
-            <LightMode sx={{ color: '#333' }} />
+            <LightMode
+              sx={{
+                color: '#333',
+              }}
+            />
           ) : (
             <DarkMode
               sx={{
@@ -227,5 +241,4 @@ const HomeHero = () => {
     </Grid>
   )
 }
-
 export default HomeHero

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../i18n/translate'
 import {
   BugReportRounded,
   CloudOffRounded,
@@ -12,67 +14,87 @@ import {
 import { Box, Button, IconButton, Snackbar, Typography } from '@mui/joy'
 import { useState } from 'react'
 import { Link, useRouteError } from 'react-router-dom'
-
 const getErrorKind = error => {
   if (!error)
-    return { label: 'Unknown Error', color: 'danger', Icon: ErrorRounded }
+    return {
+      label: translate('unknownError'),
+      color: 'danger',
+      Icon: ErrorRounded,
+    }
   const status = error?.status ?? error?.response?.status
   if (status === 404)
     return {
-      label: '404 · Not Found',
+      label: translate('text404NotFound'),
       color: 'warning',
       Icon: SearchOffRounded,
     }
   if (status === 401 || status === 403)
     return {
-      label: `${status} · Unauthorized`,
+      label: translate('unauthorized', {
+        value1: status,
+      }),
       color: 'warning',
       Icon: LockRounded,
     }
   if (status >= 500)
     return {
-      label: `${status} · Server Error`,
+      label: translate('serverError', {
+        value1: status,
+      }),
       color: 'danger',
       Icon: CloudOffRounded,
     }
   if (error?.name === 'TypeError')
-    return { label: 'Runtime Error', color: 'danger', Icon: BugReportRounded }
+    return {
+      label: translate('runtimeError'),
+      color: 'danger',
+      Icon: BugReportRounded,
+    }
   if (error?.name === 'SyntaxError')
-    return { label: 'Syntax Error', color: 'danger', Icon: BugReportRounded }
-  return { label: 'Unexpected Error', color: 'danger', Icon: ErrorRounded }
+    return {
+      label: translate('syntaxError'),
+      color: 'danger',
+      Icon: BugReportRounded,
+    }
+  return {
+    label: translate('unexpectedError'),
+    color: 'danger',
+    Icon: ErrorRounded,
+  }
 }
-
 const safeMessage = error => {
   const msg = error?.message ?? error?.statusText
   if (!msg || msg === '[object Object]') return null
   return msg
 }
-
 const buildErrorText = (error, url) => {
   const lines = [
-    `URL: ${url}`,
-    `Time: ${new Date().toISOString()}`,
-    `Error: ${safeMessage(error) ?? String(error)}`,
+    translate('url', {
+      value1: url,
+    }),
+    translate('time_af807f', {
+      value1: new Date().toISOString(),
+    }),
+    translate('error', {
+      value1: safeMessage(error) ?? String(error),
+    }),
   ]
   if (error?.stack) lines.push(`\nStack:\n${error.stack}`)
   return lines.join('\n')
 }
-
 const Error = () => {
+  useTranslation('app')
   const error = useRouteError()
   const [showDetails, setShowDetails] = useState(false)
   const [copied, setCopied] = useState(false)
-
   const { color, Icon } = getErrorKind(error)
   const message = safeMessage(error)
   const url = window.location.href
-
   const handleCopy = () => {
     navigator.clipboard.writeText(buildErrorText(error, url)).then(() => {
       setCopied(true)
     })
   }
-
   return (
     <Box
       sx={{
@@ -170,7 +192,12 @@ const Error = () => {
                 justifyContent: 'center',
               }}
             >
-              <Icon sx={{ fontSize: 42, color: `${color}.500` }} />
+              <Icon
+                sx={{
+                  fontSize: 42,
+                  color: `${color}.500`,
+                }}
+              />
             </Box>
           </Box>
         </Box>
@@ -181,9 +208,11 @@ const Error = () => {
         level='h3'
         fontWeight={700}
         textAlign='center'
-        sx={{ mb: 1.5 }}
+        sx={{
+          mb: 1.5,
+        }}
       >
-        Something went wrong
+        {translate('somethingWentWrong')}
       </Typography>
 
       {/* Error message */}
@@ -199,7 +228,7 @@ const Error = () => {
         }}
       >
         {message ??
-          'An unexpected error occurred. Try reloading — it usually fixes it.'}
+          translate('anUnexpectedErrorOccurredTryReloadingItUsuallyFixes')}
       </Typography>
 
       {/* Primary CTA */}
@@ -209,13 +238,22 @@ const Error = () => {
         size='lg'
         startDecorator={<RefreshRounded />}
         onClick={() => window.location.reload()}
-        sx={{ width: '100%', mb: 2 }}
+        sx={{
+          width: '100%',
+          mb: 2,
+        }}
       >
-        Try again
+        {translate('tryAgain')}
       </Button>
 
       {/* Secondary actions */}
-      <Box sx={{ display: 'flex', gap: 3, mb: 5 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: 3,
+          mb: 5,
+        }}
+      >
         <Button
           component={Link}
           to='/chores'
@@ -224,7 +262,7 @@ const Error = () => {
           size='lg'
           startDecorator={<HomeRounded />}
         >
-          Home
+          {translate('home')}
         </Button>
         <Button
           component={Link}
@@ -233,7 +271,7 @@ const Error = () => {
           color='neutral'
           size='lg'
         >
-          Login
+          {translate('login')}
         </Button>
       </Box>
 
@@ -249,18 +287,23 @@ const Error = () => {
         <Typography
           level='body-xs'
           textAlign='center'
-          sx={{ color: 'text.tertiary', mb: 1.5 }}
+          sx={{
+            color: 'text.tertiary',
+            mb: 1.5,
+          }}
         >
-          If this keeps happening,{' '}
+          {translate('ifThisKeepsHappening')}{' '}
           <a
             href='https://github.com/donetick/donetick/issues/new'
             target='_blank'
             rel='noopener noreferrer'
-            style={{ textDecoration: 'underline' }}
+            style={{
+              textDecoration: 'underline',
+            }}
           >
-            open an issue
+            {translate('openAnIssue')}
           </a>{' '}
-          and include the error details below.
+          {translate('andIncludeTheErrorDetailsBelow')}
         </Typography>
 
         {(error?.stack || message) && (
@@ -278,9 +321,12 @@ const Error = () => {
                   }}
                 />
               }
-              sx={{ mb: 1 }}
+              sx={{
+                mb: 1,
+              }}
             >
-              {showDetails ? 'Hide' : 'Show'} error details
+              {showDetails ? translate('hide') : translate('show')}{' '}
+              {translate('errorDetails')}
             </Button>
 
             {showDetails && (
@@ -298,8 +344,12 @@ const Error = () => {
                   variant='plain'
                   color='neutral'
                   onClick={handleCopy}
-                  sx={{ position: 'absolute', top: 8, right: 8 }}
-                  title='Copy to clipboard'
+                  sx={{
+                    position: 'absolute',
+                    top: 8,
+                    right: 8,
+                  }}
+                  title={translate('copyToClipboard')}
                 >
                   <ContentCopyRounded fontSize='small' />
                 </IconButton>
@@ -325,13 +375,15 @@ const Error = () => {
         open={copied}
         autoHideDuration={2500}
         onClose={() => setCopied(false)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'center',
+        }}
         size='sm'
       >
-        Error details copied to clipboard
+        {translate('errorDetailsCopiedToClipboard')}
       </Snackbar>
     </Box>
   )
 }
-
 export default Error

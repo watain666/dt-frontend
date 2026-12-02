@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Box,
   Button,
@@ -25,12 +27,11 @@ import {
 import { syncEngine } from '../../utils/SyncEngine'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import SettingsLayout from './SettingsLayout'
-
 const AdvancedSettings = () => {
+  useTranslation('app')
   const { data: userProfile } = useUserProfile()
   const queryClient = useQueryClient()
   const { showNotification } = useNotification()
-
   const [userCircles, setUserCircles] = useState([])
   const [webhookURL, setWebhookURL] = useState(null)
   const [webhookError, setWebhookError] = useState(null)
@@ -40,12 +41,10 @@ const AdvancedSettings = () => {
   )
   const [offlineLoading, setOfflineLoading] = useState(false)
   const [confirmModalConfig, setConfirmModalConfig] = useState({})
-
   useEffect(() => {
     const unsubscribe = subscribeToOfflineFeature(setOfflineEnabled)
     return unsubscribe
   }, [])
-
   useEffect(() => {
     GetUserCircle().then(resp => {
       resp.json().then(data => {
@@ -61,43 +60,49 @@ const AdvancedSettings = () => {
       setIsAdmin(userCircles[0]?.userRole === 'admin')
     }
   }, [userCircles])
-
   const disableOfflineSupport = async () => {
     setOfflineLoading(true)
     try {
       await offlineDB.clearAll()
       await clearBrowserCacheStorage()
       setOfflineFeatureEnabled(false)
-      queryClient.removeQueries({ queryKey: ['pendingCommands'] })
-      queryClient.removeQueries({ queryKey: ['chores'] })
+      queryClient.removeQueries({
+        queryKey: ['pendingCommands'],
+      })
+      queryClient.removeQueries({
+        queryKey: ['chores'],
+      })
       queryClient.invalidateQueries()
       showNotification({
         type: 'success',
-        message: 'Offline mode turned off and local data was cleared',
+        message: translate('offlineModeTurnedOffAndLocalDataWasCleared'),
       })
     } catch {
       setOfflineFeatureEnabled(false)
-      queryClient.removeQueries({ queryKey: ['pendingCommands'] })
-      queryClient.removeQueries({ queryKey: ['chores'] })
+      queryClient.removeQueries({
+        queryKey: ['pendingCommands'],
+      })
+      queryClient.removeQueries({
+        queryKey: ['chores'],
+      })
       queryClient.invalidateQueries()
       showNotification({
         type: 'warning',
-        message:
-          'Offline mode was turned off, but some local data may still be stored',
+        message: translate('offlineModeWasTurnedOffButSomeLocalData'),
       })
     } finally {
       setOfflineLoading(false)
     }
   }
-
   const showDisableOfflineConfirmation = () => {
     setConfirmModalConfig({
       isOpen: true,
-      title: 'Turn Off Offline Mode',
-      message:
-        'Turning off offline mode will remove unsynced offline changes and saved offline data on this device/browser. Do you want to continue?',
-      confirmText: 'Turn Off & Clear Data',
-      cancelText: 'Cancel',
+      title: translate('turnOffOfflineMode'),
+      message: translate(
+        'turningOffOfflineModeWillRemoveUnsyncedOfflineChanges',
+      ),
+      confirmText: translate('turnOffClearData'),
+      cancelText: translate('cancel'),
       color: 'danger',
       onClose: isConfirmed => {
         setConfirmModalConfig({})
@@ -107,21 +112,18 @@ const AdvancedSettings = () => {
       },
     })
   }
-
   const handleOfflineToggle = async event => {
     const nextEnabled = !!event.target.checked
-
     if (nextEnabled) {
       setOfflineFeatureEnabled(true)
       await syncEngine.sync()
       queryClient.invalidateQueries()
       showNotification({
         type: 'success',
-        message: 'Offline mode turned on for this device/browser',
+        message: translate('offlineModeTurnedOnForThisDeviceBrowser'),
       })
       return
     }
-
     showDisableOfflineConfirmation()
   }
 
@@ -134,15 +136,23 @@ const AdvancedSettings = () => {
   // }
 
   return (
-    <SettingsLayout title='Advanced Settings'>
+    <SettingsLayout title={translate('advancedSettings')}>
       <div className='grid gap-4'>
         <Typography level='body-md'>
-          Configure advanced features like webhooks and real-time updates for
-          enhanced productivity.
+          {translate('configureAdvancedFeaturesLikeWebhooksAndRealTimeUpdates')}
         </Typography>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 2 }}>
-          <Typography level='title-lg'>Offline Support</Typography>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            mt: 2,
+          }}
+        >
+          <Typography level='title-lg'>
+            {translate('offlineSupport')}
+          </Typography>
           <Chip
             variant='outlined'
             size='sm'
@@ -154,25 +164,27 @@ const AdvancedSettings = () => {
               borderColor: 'warning.main',
             }}
           >
-            Early Access
+            {translate('earlyAccess')}
           </Chip>
         </Box>
         <Typography level='body-md' mt={-1}>
-          Keep using Donetick when you're offline on this device/browser. Your
-          changes are saved locally and synced when you're back online.
+          {translate('keepUsingDonetickWhenYouReOfflineOnThis')}
         </Typography>
-        <FormControl sx={{ mt: 1 }}>
+        <FormControl
+          sx={{
+            mt: 1,
+          }}
+        >
           <Checkbox
             checked={offlineEnabled}
             onChange={handleOfflineToggle}
             variant='soft'
-            label='Enable Offline Support'
+            label={translate('enableOfflineSupport')}
             disabled={offlineLoading}
             overlay
           />
           <FormHelperText>
-            Turning this off removes unsynced offline changes and saved offline
-            data from this device/browser.
+            {translate('turningThisOffRemovesUnsyncedOfflineChangesAndSaved')}
           </FormHelperText>
         </FormControl>
 
@@ -180,20 +192,27 @@ const AdvancedSettings = () => {
         {isAdmin && (
           <>
             <Typography level='title-lg' mt={2}>
-              Webhook Integration
+              {translate('webhookIntegration')}
             </Typography>
             <Typography level='body-md' mt={-1}>
-              Webhooks allow you to send real-time notifications to other
-              services when events happen in your Circle. Configure a webhook
-              URL to receive real-time updates.
+              {translate('webhooksAllowYouToSendRealTimeNotificationsTo')}
             </Typography>
             {!isPlusAccount(userProfile) && (
-              <Typography level='body-sm' color='warning' sx={{ mt: 1 }}>
-                Webhook notifications are not available in the Basic plan.
-                Upgrade to Plus to receive real-time updates via webhooks.
+              <Typography
+                level='body-sm'
+                color='warning'
+                sx={{
+                  mt: 1,
+                }}
+              >
+                {translate('webhookNotificationsAreNotAvailableInTheBasicPlan')}
               </Typography>
             )}
-            <FormControl sx={{ mt: 1 }}>
+            <FormControl
+              sx={{
+                mt: 1,
+              }}
+            >
               <Checkbox
                 checked={webhookURL !== null}
                 onClick={() => {
@@ -204,7 +223,7 @@ const AdvancedSettings = () => {
                   }
                 }}
                 variant='soft'
-                label='Enable Webhook'
+                label={translate('enableWebhook')}
                 disabled={!isPlusAccount(userProfile)}
                 overlay
               />
@@ -213,10 +232,12 @@ const AdvancedSettings = () => {
                   opacity: !isPlusAccount(userProfile) ? 0.5 : 1,
                 }}
               >
-                Enable webhook notifications for tasks and things updates.{' '}
+                {translate(
+                  'enableWebhookNotificationsForTasksAndThingsUpdates',
+                )}{' '}
                 {userProfile && !isPlusAccount(userProfile) && (
                   <Chip variant='soft' color='warning'>
-                    Plus Feature
+                    {translate('plusFeature')}
                   </Chip>
                 )}
               </FormHelperText>
@@ -224,7 +245,9 @@ const AdvancedSettings = () => {
 
             {webhookURL !== null && (
               <Box>
-                <Typography level='title-sm'>Webhook URL</Typography>
+                <Typography level='title-sm'>
+                  {translate('webhookURL')}
+                </Typography>
                 <Input
                   value={webhookURL ? webhookURL : ''}
                   onChange={e => setWebhookURL(e.target.value)}
@@ -241,25 +264,28 @@ const AdvancedSettings = () => {
                 )}
                 <Button
                   variant='soft'
-                  sx={{ width: '110px', mt: 1 }}
+                  sx={{
+                    width: '110px',
+                    mt: 1,
+                  }}
                   onClick={() => {
                     PutWebhookURL(webhookURL).then(resp => {
                       if (resp.ok) {
                         showNotification({
                           type: 'success',
-                          message: 'Webhook URL updated successfully',
+                          message: translate('webhookURLUpdatedSuccessfully'),
                         })
                       } else {
                         showNotification({
                           type: 'error',
-                          message: 'Failed to update webhook URL',
+                          message: translate('failedToUpdateWebhookURL'),
                         })
                       }
                     })
                   }}
                   disabled={!isPlusAccount(userProfile)}
                 >
-                  Save
+                  {translate('save')}
                 </Button>
               </Box>
             )}
@@ -268,11 +294,10 @@ const AdvancedSettings = () => {
 
         {/* Real-time Settings */}
         <Typography level='title-lg' mt={2}>
-          Real-time Updates
+          {translate('realTimeUpdates')}
         </Typography>
         <Typography level='body-md' mt={-1}>
-          Configure how you receive live updates when tasks and activities
-          change in your circle.
+          {translate('configureHowYouReceiveLiveUpdatesWhenTasksAnd')}
         </Typography>
         <RealTimeSettings />
 
@@ -283,5 +308,4 @@ const AdvancedSettings = () => {
     </SettingsLayout>
   )
 }
-
 export default AdvancedSettings

@@ -1,3 +1,7 @@
+import { useLocale } from '../../i18n/useLocale'
+import { localizeEditor } from '../../i18n/editor'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import imageCompression from 'browser-image-compression'
 import Quill from 'quill'
 import 'quill/dist/quill.snow.css'
@@ -18,7 +22,9 @@ class DtImageBlot extends ImageBlot {
     }
   }
   static formats(node) {
-    return { 'dt-data-path': node.getAttribute('dt-data-path') }
+    return {
+      'dt-data-path': node.getAttribute('dt-data-path'),
+    }
   }
   format(name, value) {
     if (name === 'dt-data-path') {
@@ -46,14 +52,13 @@ import { apiClient } from '../../utils/ApiClient'
 import { isPlusAccount, resolvePhotoURL } from '../../utils/Helpers'
 import { patchDescriptionHtml } from '../../utils/ImageCache'
 import './RichTextEditor.css'
-
 const RichTextEditor = forwardRef(
   (
     {
       value = '',
       onChange,
       isEditable = true,
-      placeholder = 'Enter description...',
+      placeholder = translate('enterDescription'),
       variant = 'outlined',
       entityId,
       entityType,
@@ -61,6 +66,8 @@ const RichTextEditor = forwardRef(
     },
     ref,
   ) => {
+    useTranslation('app')
+    const locale = useLocale()
     const { showError } = useNotification()
     const { data: userProfile } = useUserProfile()
     // Display-only HTML with expired image srcs swapped for cached/re-signed ones
@@ -92,13 +99,11 @@ const RichTextEditor = forwardRef(
       // Check if user has plus account
       if (!isPlusAccount(userProfile)) {
         showError({
-          title: 'Plus Feature',
-          message:
-            'Image uploads are not available in the Basic plan. Upgrade to Plus to add images to your content.',
+          title: translate('plusFeature'),
+          message: translate('imageUploadsAreNotAvailableInTheBasicPlan'),
         })
         return
       }
-
       const input = document.createElement('input')
       input.setAttribute('type', 'file')
       input.setAttribute('accept', 'image/*')
@@ -106,12 +111,13 @@ const RichTextEditor = forwardRef(
       input.onchange = async () => {
         const file = input.files[0]
         if (!file) return
-
         try {
           // Define compression options based on entity type ( this need a revist later)
           const compressionOptions = {
-            maxSizeMB: entityType === 'profile' ? 0.5 : 1, // Smaller size for profile images
-            maxWidthOrHeight: entityType === 'profile' ? 320 : 1200, // Smaller dimensions for profile images
+            maxSizeMB: entityType === 'profile' ? 0.5 : 1,
+            // Smaller size for profile images
+            maxWidthOrHeight: entityType === 'profile' ? 320 : 1200,
+            // Smaller dimensions for profile images
             useWebWorker: true,
             fileType: 'image/jpeg',
           }
@@ -126,9 +132,10 @@ const RichTextEditor = forwardRef(
           const compressedJpegFile = new File(
             [compressedFile],
             `${file.name.split('.')[0]}.jpg`,
-            { type: 'image/jpeg' },
+            {
+              type: 'image/jpeg',
+            },
           )
-
           console.log(
             `Original size: ${(file.size / 1024 / 1024).toFixed(2)} MB`,
           )
@@ -150,38 +157,37 @@ const RichTextEditor = forwardRef(
           } else {
             formData.append('entityType', entityType)
           }
-
           const response = await apiClient.upload('/assets/chore', formData)
-
           if (response.status === 507) {
             showError({
-              title: 'Storage Quota Exceeded',
-              message: 'You have exceeded your quota for uploading files.',
+              title: translate('storageQuotaExceeded'),
+              message: translate('youHaveExceededYourQuotaForUploadingFiles'),
             })
             return
           } else if (response.status === 413) {
             showError({
-              title: 'File Too Large',
-              message: 'The file you are trying to upload is too large.',
+              title: translate('fileTooLarge'),
+              message: translate('theFileYouAreTryingToUploadIsToo'),
             })
             return
           } else if (response.status === 403 && !isPlusAccount(userProfile)) {
             showError({
-              title: 'Upgrade Required',
-              message:
-                'Image uploads are only available for Plus accounts. Please ',
+              title: translate('upgradeRequired'),
+              message: translate(
+                'imageUploadsAreOnlyAvailableForPlusAccountsPlease',
+              ),
             })
             return
           } else if (response.status === 403) {
             showError({
-              title: 'Permission Denied',
-              message: 'You do not have permission to upload files.',
+              title: translate('permissionDenied'),
+              message: translate('youDoNotHavePermissionToUploadFiles'),
             })
             return
           } else if (!response.ok) {
             showError({
-              title: 'Upload Failed',
-              message: 'Failed to upload image.',
+              title: translate('uploadFailed'),
+              message: translate('failedToUploadImage'),
             })
             return
           }
@@ -195,12 +201,15 @@ const RichTextEditor = forwardRef(
           const quill = editorRef.current
           const range = quill.getSelection()
           const insertIndex = range ? range.index : 0
-          quill.insertEmbed(insertIndex, 'image', { src: url, path })
+          quill.insertEmbed(insertIndex, 'image', {
+            src: url,
+            path,
+          })
         } catch (error) {
           console.error('Error during image processing or upload:', error)
           showError({
-            title: 'Upload Failed',
-            message: 'An error occurred while processing the image.',
+            title: translate('uploadFailed'),
+            message: translate('anErrorOccurredWhileProcessingTheImage'),
           })
         }
       }
@@ -214,10 +223,21 @@ const RichTextEditor = forwardRef(
           modules: {
             toolbar: {
               container: [
-                [{ header: [1, 2, 3, 4, false] }],
+                [
+                  {
+                    header: [1, 2, 3, 4, false],
+                  },
+                ],
                 ['bold', 'italic', 'underline', 'strike'],
                 ['blockquote', 'code-block'],
-                [{ list: 'ordered' }, { list: 'bullet' }],
+                [
+                  {
+                    list: 'ordered',
+                  },
+                  {
+                    list: 'bullet',
+                  },
+                ],
                 ['link', 'image'],
                 ['clean'],
               ],
@@ -243,6 +263,10 @@ const RichTextEditor = forwardRef(
     }, [onChange, value, isEditable, variant, handleImageUpload, userProfile]) // Added handleImageUpload and userProfile to dependency array
 
     useEffect(() => {
+      localizeEditor(editorRef.current, placeholder)
+    }, [locale, placeholder, isEditable])
+
+    useEffect(() => {
       if (editorRef.current && isEditable) {
         if (editorRef.current.root.innerHTML !== value) {
           editorRef.current.root.innerHTML = value || ''
@@ -258,7 +282,6 @@ const RichTextEditor = forwardRef(
         }
       }
     }, [value, isEditable])
-
     if (!isEditable) {
       // Display-only mode: render HTML
       return (
@@ -279,11 +302,12 @@ const RichTextEditor = forwardRef(
             boxShadow:
               'var(--joy-shadow-xs, 0px 1px 2px 0px rgba(16, 24, 40, 0.05))',
           }}
-          dangerouslySetInnerHTML={{ __html: displayHtml }}
+          dangerouslySetInnerHTML={{
+            __html: displayHtml,
+          }}
         />
       )
     }
-
     return (
       <div className={`quill-root quill-variant-${variant}`}>
         <div
@@ -297,7 +321,5 @@ const RichTextEditor = forwardRef(
     )
   },
 )
-
 RichTextEditor.displayName = 'RichTextEditor'
-
 export default RichTextEditor

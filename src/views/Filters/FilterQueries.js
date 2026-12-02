@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/translate'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CreateFilter,
@@ -21,14 +22,16 @@ export const useFilters = () => {
           const data = await response.json()
           return data.res || data
         }
-        throw new Error('Failed to fetch filters')
+        throw new Error(translate('failedToFetchFilters'))
       } catch (error) {
         console.error('Error fetching filters:', error)
         return []
       }
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    cacheTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: 5 * 60 * 1000,
+    // 5 minutes
+    cacheTime: 10 * 60 * 1000,
+    // 10 minutes
     refetchOnWindowFocus: false,
   })
 }
@@ -44,7 +47,7 @@ export const usePinnedFilters = () => {
           const data = await response.json()
           return data.res || data
         }
-        throw new Error('Failed to fetch pinned filters')
+        throw new Error(translate('failedToFetchPinnedFilters'))
       } catch (error) {
         console.error('Error fetching pinned filters:', error)
         return []
@@ -67,7 +70,7 @@ export const useFiltersByUsage = () => {
           const data = await response.json()
           return data.res || data
         }
-        throw new Error('Failed to fetch filters by usage')
+        throw new Error(translate('failedToFetchFiltersByUsage'))
       } catch (error) {
         console.error('Error fetching filters by usage:', error)
         return []
@@ -90,7 +93,7 @@ export const useFilter = filterId => {
           const data = await response.json()
           return data.res || data
         }
-        throw new Error('Failed to fetch filter')
+        throw new Error(translate('failedToFetchFilter'))
       } catch (error) {
         console.error('Error fetching filter:', error)
         return null
@@ -105,7 +108,6 @@ export const useFilter = filterId => {
 // Mutation hook for creating a new filter
 export const useCreateFilter = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async filterData => {
       try {
@@ -115,7 +117,7 @@ export const useCreateFilter = () => {
           return data.res || data
         }
         const errorData = await response.json()
-        throw new Error(errorData.message || 'Failed to create filter')
+        throw new Error(errorData.message || translate('failedToCreateFilter'))
       } catch (error) {
         console.error('Error creating filter:', error)
         throw error
@@ -140,7 +142,6 @@ export const useCreateFilter = () => {
 // Mutation hook for updating an existing filter
 export const useUpdateFilter = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async ({ filterId, filterData }) => {
       try {
@@ -150,7 +151,7 @@ export const useUpdateFilter = () => {
           return data.res || data
         }
         const errorData = await response.json()
-        throw new Error(errorData.message || 'Failed to update filter')
+        throw new Error(errorData.message || translate('failedToUpdateFilter'))
       } catch (error) {
         console.error('Error updating filter:', error)
         throw error
@@ -180,16 +181,18 @@ export const useUpdateFilter = () => {
 // Mutation hook for deleting a filter
 export const useDeleteFilter = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async filterId => {
       try {
         const response = await DeleteFilter(filterId)
         if (response.ok) {
-          return { id: filterId, deleted: true }
+          return {
+            id: filterId,
+            deleted: true,
+          }
         }
         const errorData = await response.json()
-        throw new Error(errorData.message || 'Failed to delete filter')
+        throw new Error(errorData.message || translate('failedToDeleteFilter'))
       } catch (error) {
         console.error('Error deleting filter:', error)
         throw error
@@ -214,7 +217,6 @@ export const useDeleteFilter = () => {
 // Mutation hook for toggling filter pin status
 export const useToggleFilterPin = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async filterId => {
       try {
@@ -224,7 +226,9 @@ export const useToggleFilterPin = () => {
           return data.res || data
         }
         const errorData = await response.json()
-        throw new Error(errorData.message || 'Failed to toggle filter pin')
+        throw new Error(
+          errorData.message || translate('failedToToggleFilterPin'),
+        )
       } catch (error) {
         console.error('Error toggling filter pin:', error)
         throw error

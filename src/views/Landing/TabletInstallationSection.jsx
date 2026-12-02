@@ -1,19 +1,48 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import ipad_screenshot from '@/assets/ipad_dashbard_calendar.png'
 import { Box, Container, Typography } from '@mui/joy'
-
 const TabletInstallationSection = () => {
+  useTranslation('app')
   return (
-    <Container maxWidth='xl' sx={{ py: { xs: 6, sm: 8, md: 12 } }}>
+    <Container
+      maxWidth='xl'
+      sx={{
+        py: {
+          xs: 6,
+          sm: 8,
+          md: 12,
+        },
+      }}
+    >
       {/* Section Header */}
-      <Box textAlign='center' mb={{ xs: 6, md: 8 }} data-aos='fade-up'>
+      <Box
+        textAlign='center'
+        mb={{
+          xs: 6,
+          md: 8,
+        }}
+        data-aos='fade-up'
+      >
         <Typography
           level='h2'
           sx={{
-            fontSize: { xs: 28, sm: 36, md: 42, lg: 48 },
+            fontSize: {
+              xs: 28,
+              sm: 36,
+              md: 42,
+              lg: 48,
+            },
             fontWeight: 700,
-            mb: { xs: 2, md: 3 },
+            mb: {
+              xs: 2,
+              md: 3,
+            },
             color: 'text.primary',
-            lineHeight: { xs: 1.2, md: 1.1 },
+            lineHeight: {
+              xs: 1.2,
+              md: 1.1,
+            },
             background:
               'linear-gradient(135deg, var(--joy-palette-primary-500) 0%, var(--joy-palette-primary-600) 100%)',
             backgroundClip: 'text',
@@ -22,21 +51,32 @@ const TabletInstallationSection = () => {
             textAlign: 'center',
           }}
         >
-          Perfect for Tablet Installations
+          {translate('perfectForTabletInstallations')}
         </Typography>
         <Typography
           level='body-lg'
           sx={{
-            fontSize: { xs: 16, sm: 17, md: 18, lg: 19 },
+            fontSize: {
+              xs: 16,
+              sm: 17,
+              md: 18,
+              lg: 19,
+            },
             color: 'text.secondary',
-            maxWidth: { xs: '100%', sm: 600, md: 700 },
+            maxWidth: {
+              xs: '100%',
+              sm: 600,
+              md: 700,
+            },
             mx: 'auto',
             lineHeight: 1.6,
-            px: { xs: 1, sm: 0 },
+            px: {
+              xs: 1,
+              sm: 0,
+            },
           }}
         >
-          Mount Donetick on your tablet for easy family task management. Perfect
-          for kitchens, offices, or any shared space.
+          {translate('mountDonetickOnYourTabletForEasyFamilyTask')}
         </Typography>
       </Box>
 
@@ -48,12 +88,17 @@ const TabletInstallationSection = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          mb: { xs: 4, md: 6 },
+          mb: {
+            xs: 4,
+            md: 6,
+          },
         }}
       >
         <img
           src={ipad_screenshot}
-          alt='DoneTick dashboard with calendar view showing task management interface'
+          alt={translate(
+            'donetickDashboardWithCalendarViewShowingTaskManagementInterface',
+          )}
           style={{
             maxWidth: '90%',
             height: 'auto',
@@ -71,15 +116,27 @@ const TabletInstallationSection = () => {
         data-aos-delay='200'
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
-          gap: { xs: 3, md: 4 },
-          mt: { xs: 6, md: 8 },
+          gridTemplateColumns: {
+            xs: '1fr',
+            md: 'repeat(3, 1fr)',
+          },
+          gap: {
+            xs: 3,
+            md: 4,
+          },
+          mt: {
+            xs: 6,
+            md: 8,
+          },
         }}
       >
         <Box
           sx={{
             textAlign: 'center',
-            p: { xs: 3, md: 4 },
+            p: {
+              xs: 3,
+              md: 4,
+            },
             borderRadius: '16px',
             background: 'background.surface',
             border: '1px solid',
@@ -94,7 +151,7 @@ const TabletInstallationSection = () => {
               fontWeight: 600,
             }}
           >
-            Kitchen Ready
+            {translate('kitchenReady')}
           </Typography>
           <Typography
             level='body-md'
@@ -103,15 +160,17 @@ const TabletInstallationSection = () => {
               lineHeight: 1.6,
             }}
           >
-            Perfect for family chore tracking. Mount it in your kitchen for
-            everyone to see and update tasks easily.
+            {translate('perfectForFamilyChoreTrackingMountItInYour')}
           </Typography>
         </Box>
 
         <Box
           sx={{
             textAlign: 'center',
-            p: { xs: 3, md: 4 },
+            p: {
+              xs: 3,
+              md: 4,
+            },
             borderRadius: '16px',
             background: 'background.surface',
             border: '1px solid',
@@ -126,7 +185,7 @@ const TabletInstallationSection = () => {
               fontWeight: 600,
             }}
           >
-            Office Dashboard
+            {translate('officeDashboard')}
           </Typography>
           <Typography
             level='body-md'
@@ -135,15 +194,19 @@ const TabletInstallationSection = () => {
               lineHeight: 1.6,
             }}
           >
-            Transform any workspace with a dedicated task management display.
-            Great for team collaboration and productivity.
+            {translate(
+              'transformAnyWorkspaceWithADedicatedTaskManagementDisplay',
+            )}
           </Typography>
         </Box>
 
         <Box
           sx={{
             textAlign: 'center',
-            p: { xs: 3, md: 4 },
+            p: {
+              xs: 3,
+              md: 4,
+            },
             borderRadius: '16px',
             background: 'background.surface',
             border: '1px solid',
@@ -158,7 +221,7 @@ const TabletInstallationSection = () => {
               fontWeight: 600,
             }}
           >
-            Always Accessible
+            {translate('alwaysAccessible')}
           </Typography>
           <Typography
             level='body-md'
@@ -167,13 +230,11 @@ const TabletInstallationSection = () => {
               lineHeight: 1.6,
             }}
           >
-            No need to reach for phones. With a mounted tablet, your task
-            management is always visible and touchable.
+            {translate('noNeedToReachForPhonesWithAMounted')}
           </Typography>
         </Box>
       </Box>
     </Container>
   )
 }
-
 export default TabletInstallationSection

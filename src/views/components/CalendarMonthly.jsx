@@ -1,3 +1,4 @@
+import { getLocale } from '../../i18n/translate'
 import Calendar from 'react-calendar'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { getPriorityColor } from '../../utils/Colors'
@@ -13,8 +14,10 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
   const tileContent = ({ date, view }) => {
     if (view === 'month') {
       const dayChores = chores.filter(chore => {
-        const choreDate = new Date(chore.nextDueDate).toLocaleDateString()
-        const tileDate = date.toLocaleDateString()
+        const choreDate = new Date(chore.nextDueDate).toLocaleDateString(
+          getLocale(),
+        )
+        const tileDate = date.toLocaleDateString(getLocale())
         return choreDate === tileDate
       })
       if (dayChores.length === 0) {
@@ -36,7 +39,6 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
           </div>
         )
       }
-
       return (
         <div className={styles.dotContainer}>
           {dayChores.map((chore, index) => {
@@ -67,14 +69,17 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
         }}
         // format the days from MON, TUE, WED, THU, FRI, SAT, SUN to first three letters:
         formatShortWeekday={(locale, date) =>
-          new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(date)
+          new Intl.DateTimeFormat(locale, {
+            weekday: 'narrow',
+          }).format(date)
         }
         formatMonth={(locale, date) =>
-          new Intl.DateTimeFormat(locale, { month: 'short' }).format(date)
+          new Intl.DateTimeFormat(locale, {
+            month: 'short',
+          }).format(date)
         }
       />
     </div>
   )
 }
-
 export default CalendarMonthly

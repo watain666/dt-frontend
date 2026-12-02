@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Type as ListType,
   SwipeableList,
@@ -20,7 +22,6 @@ import {
 } from '@mui/joy'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-
 import {
   Add,
   FilterAlt,
@@ -33,7 +34,6 @@ import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { getFilterCount, getFilterOverdueCount } from '../../utils/FilterEngine'
 import { getSafeBottomStyles } from '../../utils/SafeAreaUtils'
-
 import { useLabels } from '../Labels/LabelQueries'
 import AdvancedFilterBuilder from '../Modals/Inputs/AdvancedFilterBuilder'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -45,24 +45,25 @@ import {
   useToggleFilterPin,
   useUpdateFilter,
 } from './FilterQueries'
-
 const FilterCardContent = ({
   filter,
   taskCount = 0,
   overdueCount = 0,
   onToggleActions,
 }) => {
+  useTranslation('app')
   // Get condition labels for display
   const getConditionSummary = () => {
     if (!filter.conditions || filter.conditions.length === 0) {
-      return 'No conditions'
+      return translate('noConditions')
     }
     if (filter.conditions.length === 1) {
-      return '1 condition'
+      return translate('text1Condition')
     }
-    return `${filter.conditions.length} conditions`
+    return translate('conditions', {
+      value1: filter.conditions.length,
+    })
   }
-
   return (
     <Box
       sx={{
@@ -114,7 +115,14 @@ const FilterCardContent = ({
         }}
       >
         {/* Filter Name */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.25 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.5,
+            mb: 0.25,
+          }}
+        >
           <Typography
             level='title-sm'
             sx={{
@@ -174,7 +182,7 @@ const FilterCardContent = ({
               color: overdueCount > 0 ? 'danger.500' : 'primary.500',
             }}
           >
-            {taskCount} tasks
+            {taskCount} {translate('tasks_55d872')}
           </Chip>
 
           {overdueCount > 0 && (
@@ -188,7 +196,7 @@ const FilterCardContent = ({
                 px: 0.75,
               }}
             >
-              {overdueCount} overdue
+              {overdueCount} {translate('overdue_ba2fff')}
             </Chip>
           )}
 
@@ -219,7 +227,7 @@ const FilterCardContent = ({
                 color: 'success.600',
               }}
             >
-              Used {filter.usageCount}x
+              {translate('formatting.usedTimes', { count: filter.usageCount })}
             </Chip>
           )}
         </Box>
@@ -235,18 +243,26 @@ const FilterCardContent = ({
               onToggleActions()
             }}
           >
-            <MoreVert sx={{ fontSize: 18 }} />
+            <MoreVert
+              sx={{
+                fontSize: 18,
+              }}
+            />
           </IconButton>
         )}
       </Box>
     </Box>
   )
 }
-
 const FilterView = () => {
+  useTranslation('app')
   const navigate = useNavigate()
   const { data: userProfile } = useUserProfile()
-  const { data: chores = { res: [] } } = useChores(false)
+  const {
+    data: chores = {
+      res: [],
+    },
+  } = useChores(false)
   const { data: labels = [] } = useLabels()
   const { data: projects = [] } = useProjects()
   const { data: membersData } = useCircleMembers()
@@ -257,7 +273,6 @@ const FilterView = () => {
   const updateFilterMutation = useUpdateFilter()
   const deleteFilterMutation = useDeleteFilter()
   const togglePinMutation = useToggleFilterPin()
-
   const [filterCounts, setFilterCounts] = useState({})
   const [showAdvancedFilterBuilder, setShowAdvancedFilterBuilder] =
     useState(false)
@@ -285,14 +300,12 @@ const FilterView = () => {
     if (chores && chores.res && savedFilters.length > 0) {
       const choresList = chores.res
       const counts = {}
-
       const context = {
         userId: userProfile?.id,
         members: membersData?.res || [],
         labels: labels || [],
         projects: projects || [],
       }
-
       savedFilters.forEach(filter => {
         try {
           const count = getFilterCount(choresList, filter, context)
@@ -301,39 +314,43 @@ const FilterView = () => {
             filter,
             context,
           )
-          counts[filter.id] = { count, overdueCount }
+          counts[filter.id] = {
+            count,
+            overdueCount,
+          }
         } catch (error) {
           console.error(
             `Error calculating count for filter ${filter.id}:`,
             error,
           )
-          counts[filter.id] = { count: 0, overdueCount: 0 }
+          counts[filter.id] = {
+            count: 0,
+            overdueCount: 0,
+          }
         }
       })
-
       setFilterCounts(counts)
     }
   }, [chores, filtersData, userProfile?.id, labels, projects, membersData?.res])
-
   const handleAddFilter = () => {
     setEditingFilter(null)
     setShowAdvancedFilterBuilder(true)
   }
-
   const handleEditFilter = filter => {
     setEditingFilter(filter)
     setShowAdvancedFilterBuilder(true)
   }
-
   const handleDeleteClicked = id => {
     const filter = savedFilters.find(f => f.id === id)
     setConfirmationModel({
       isOpen: true,
-      title: 'Delete Filter',
-      message: `Are you sure you want to delete "${filter?.name}"? This cannot be undone.`,
-      confirmText: 'Delete',
+      title: translate('deleteFilter_3c22b4'),
+      message: translate('areYouSureYouWantToDeleteThisCannot', {
+        value1: filter?.name,
+      }),
+      confirmText: translate('delete'),
       color: 'danger',
-      cancelText: 'Cancel',
+      cancelText: translate('cancel'),
       onClose: confirmed => {
         if (confirmed === true) {
           handleDeleteFilter(id)
@@ -342,7 +359,6 @@ const FilterView = () => {
       },
     })
   }
-
   const handleDeleteFilter = id => {
     deleteFilterMutation.mutate(id, {
       onSuccess: () => {
@@ -353,16 +369,17 @@ const FilterView = () => {
       },
     })
   }
-
   const handlePinFilter = id => {
     togglePinMutation.mutate(id)
   }
-
   const handleSaveFilter = filterData => {
     if (editingFilter) {
       // Update existing filter
       updateFilterMutation.mutate(
-        { filterId: editingFilter.id, filterData },
+        {
+          filterId: editingFilter.id,
+          filterData,
+        },
         {
           onSuccess: () => {
             setShowAdvancedFilterBuilder(false)
@@ -380,7 +397,6 @@ const FilterView = () => {
       })
     }
   }
-
   if (isLoading) {
     return (
       <Box
@@ -393,20 +409,45 @@ const FilterView = () => {
       </Box>
     )
   }
-
   return (
-    <Container maxWidth='md' sx={{ px: 0 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, p: 2 }}>
-        <Stack sx={{ flex: 1 }}>
+    <Container
+      maxWidth='md'
+      sx={{
+        px: 0,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          mb: 2,
+          p: 2,
+        }}
+      >
+        <Stack
+          sx={{
+            flex: 1,
+          }}
+        >
           <Typography
             level='h3'
-            sx={{ fontWeight: 'lg', color: 'text.primary' }}
+            sx={{
+              fontWeight: 'lg',
+              color: 'text.primary',
+            }}
           >
-            Filters
+            {translate('filters')}
           </Typography>
-          <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-            Save your favorite filter combinations for quick access. Create
-            custom views to organize and find tasks faster.
+          <Typography
+            level='body-sm'
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
+            {translate(
+              'saveYourFavoriteFilterCombinationsForQuickAccessCreate',
+            )}
           </Typography>
         </Stack>
       </Box>
@@ -432,12 +473,21 @@ const FilterView = () => {
             />
             <Typography
               level='title-lg'
-              sx={{ mb: 1, color: 'text.secondary' }}
+              sx={{
+                mb: 1,
+                color: 'text.secondary',
+              }}
             >
-              No saved filters yet
+              {translate('noSavedFiltersYet')}
             </Typography>
-            <Typography level='body-sm' sx={{ color: 'text.tertiary', mb: 2 }}>
-              Create custom filters to quickly access your most used chore
+            <Typography
+              level='body-sm'
+              sx={{
+                color: 'text.tertiary',
+                mb: 2,
+              }}
+            >
+              {translate('createCustomFiltersToQuicklyAccessYourMostUsed')}
             </Typography>
           </Box>
         ) : (
@@ -477,12 +527,27 @@ const FilterView = () => {
                             }}
                           >
                             {filter.isPinned ? (
-                              <Star sx={{ fontSize: 20 }} />
+                              <Star
+                                sx={{
+                                  fontSize: 20,
+                                }}
+                              />
                             ) : (
-                              <StarBorder sx={{ fontSize: 20 }} />
+                              <StarBorder
+                                sx={{
+                                  fontSize: 20,
+                                }}
+                              />
                             )}
-                            <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                              {filter.isPinned ? 'Unpin' : 'Pin'}
+                            <Typography
+                              level='body-xs'
+                              sx={{
+                                mt: 0.5,
+                              }}
+                            >
+                              {filter.isPinned
+                                ? translate('unpin')
+                                : translate('pin')}
                             </Typography>
                           </Box>
                         </SwipeAction>
@@ -499,9 +564,18 @@ const FilterView = () => {
                               height: '100%',
                             }}
                           >
-                            <EditIcon sx={{ fontSize: 20 }} />
-                            <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                              Edit
+                            <EditIcon
+                              sx={{
+                                fontSize: 20,
+                              }}
+                            />
+                            <Typography
+                              level='body-xs'
+                              sx={{
+                                mt: 0.5,
+                              }}
+                            >
+                              {translate('edit')}
                             </Typography>
                           </Box>
                         </SwipeAction>
@@ -520,13 +594,20 @@ const FilterView = () => {
                               height: '100%',
                             }}
                           >
-                            <DeleteIcon sx={{ fontSize: 20 }} color='danger' />
+                            <DeleteIcon
+                              sx={{
+                                fontSize: 20,
+                              }}
+                              color='danger'
+                            />
                             <Typography
                               level='body-xs'
-                              sx={{ mt: 0.5 }}
+                              sx={{
+                                mt: 0.5,
+                              }}
                               color='danger'
                             >
-                              Delete
+                              {translate('delete')}
                             </Typography>
                           </Box>
                         </SwipeAction>
@@ -541,7 +622,6 @@ const FilterView = () => {
                         filter.id,
                         showMoreInfoId,
                       )
-
                       if (showMoreInfoId === filter.id) {
                         setShowMoreInfoId(null)
                       } else {
@@ -578,7 +658,10 @@ const FilterView = () => {
 
       <Box
         sx={{
-          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
+          ...getSafeBottomStyles({
+            bottom: 0,
+            padding: 16,
+          }),
           left: 10,
           display: 'flex',
           justifyContent: 'flex-end',
@@ -604,5 +687,4 @@ const FilterView = () => {
     </Container>
   )
 }
-
 export default FilterView

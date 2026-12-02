@@ -1,18 +1,23 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Avatar, Box, Button, List, ListItem, Typography } from '@mui/joy'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
-
 const UserModal = ({ isOpen, performers = [], onSelect, onClose }) => {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
-
   return (
     <ResponsiveModal
       open={isOpen}
       onClose={onClose}
       size='lg'
       fullWidth={true}
-      title='Select User'
+      title={translate('selectUser')}
     >
-      <List sx={{ mb: 2 }}>
+      <List
+        sx={{
+          mb: 2,
+        }}
+      >
         {performers.map(user => (
           <ListItem
             key={user.userId}
@@ -27,7 +32,13 @@ const UserModal = ({ isOpen, performers = [], onSelect, onClose }) => {
               onClose()
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 2,
+              }}
+            >
               <Avatar
                 size='lg'
                 src={user.image || user.avatar}
@@ -38,13 +49,18 @@ const UserModal = ({ isOpen, performers = [], onSelect, onClose }) => {
           </ListItem>
         ))}
       </List>
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          gap: 1,
+        }}
+      >
         <Button size='lg' variant='outlined' color='neutral' onClick={onClose}>
-          Cancel
+          {translate('cancel')}
         </Button>
       </Box>
     </ResponsiveModal>
   )
 }
-
 export default UserModal

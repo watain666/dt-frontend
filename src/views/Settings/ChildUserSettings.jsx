@@ -1,3 +1,6 @@
+import { getLocale } from '../../i18n/translate'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import PersonAddIcon from '@mui/icons-material/PersonAdd'
@@ -26,14 +29,13 @@ import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import CreateChildUserModal from '../Modals/Inputs/CreateChildUserModal'
 import PasswordChangeModal from '../Modals/Inputs/PasswordChangeModal'
 import SettingsLayout from './SettingsLayout'
-
 const ChildUserSettings = () => {
+  useTranslation('app')
   const { data: userProfile } = useUserProfile()
   const { data: childUsers, isLoading, refetch } = useChildUsers()
   const { showNotification } = useNotification()
   const queryClient = useQueryClient()
   const { confirmModalConfig, showConfirmation } = useConfirmationModal()
-
   const [createModalOpen, setCreateModalOpen] = useState(false)
   const [passwordModalOpen, setPasswordModalOpen] = useState(false)
   const [selectedChildId, setSelectedChildId] = useState(null)
@@ -41,7 +43,6 @@ const ChildUserSettings = () => {
 
   // Check if user is a parent (not a child user)
   const isParentUser = userProfile?.userType === 0 && !userProfile?.parentUserId
-
   const handleCreateChild = async childData => {
     try {
       const response = await CreateChildUser(
@@ -49,107 +50,117 @@ const ChildUserSettings = () => {
         childData.displayName,
         childData.password,
       )
-
       if (response.ok) {
         const result = await response.json()
         showNotification({
           type: 'success',
-          message: `Child account "${result.res.displayName}" created successfully!`,
+          message: translate('childAccountCreatedSuccessfully', {
+            value1: result.res.displayName,
+          }),
         })
         refetch()
         queryClient.invalidateQueries(['childUsers'])
       } else {
         const error = await response.json()
-        throw new Error(error.error || 'Failed to create child user')
+        throw new Error(error.error || translate('failedToCreateChildUser'))
       }
     } catch (error) {
       showNotification({
         type: 'error',
-        message: `Failed to create child account: ${error.message}`,
+        message: translate('failedToCreateChildAccount', {
+          value1: error.message,
+        }),
       })
       throw error
     }
   }
-
   const handleUpdatePassword = async newPassword => {
     if (!selectedChildId || !newPassword) return
-
     try {
       const response = await UpdateChildPassword(selectedChildId, newPassword)
-
       if (response.ok) {
         showNotification({
           type: 'success',
-          message: 'Child password updated successfully',
+          message: translate('childPasswordUpdatedSuccessfully'),
         })
       } else {
         const error = await response.json()
-        throw new Error(error.error || 'Failed to update password')
+        throw new Error(
+          error.error || translate('failedToUpdatePassword_783304'),
+        )
       }
     } catch (error) {
       showNotification({
         type: 'error',
-        message: `Failed to update password: ${error.message}`,
+        message: translate('failedToUpdatePassword', {
+          value1: error.message,
+        }),
       })
     }
   }
-
   const handleDeleteChild = async (childId, childName) => {
     showConfirmation(
-      `Are you sure you want to delete the child account "${childName}"? This action cannot be undone.`,
-      'Delete Sub Account',
+      translate('areYouSureYouWantToDeleteTheChild', {
+        value1: childName,
+      }),
+      translate('deleteSubAccount'),
       async () => {
         setDeletingChildId(childId)
         try {
           const response = await DeleteChildUser(childId)
-
           if (response.ok) {
             showNotification({
               type: 'success',
-              message: `Sub account "${childName}" deleted successfully`,
+              message: translate('subAccountDeletedSuccessfully', {
+                value1: childName,
+              }),
             })
             refetch()
             queryClient.invalidateQueries(['childUsers'])
           } else {
             const error = await response.json()
-            throw new Error(error.error || 'Failed to delete Sub user')
+            throw new Error(error.error || translate('failedToDeleteSubUser'))
           }
         } catch (error) {
           showNotification({
             type: 'error',
-            message: `Failed to delete Sub account: ${error.message}`,
+            message: translate('failedToDeleteSubAccount', {
+              value1: error.message,
+            }),
           })
         } finally {
           setDeletingChildId(null)
         }
       },
-      'Delete',
-      'Cancel',
+      translate('delete'),
+      translate('cancel'),
       'danger',
     )
   }
-
   if (!isParentUser) {
     return (
-      <SettingsLayout title='Sub Account Management'>
+      <SettingsLayout title={translate('subAccountManagement')}>
         <Typography level='body-md' color='warning'>
-          Only primary users can manage sub accounts.
+          {translate('onlyPrimaryUsersCanManageSubAccounts')}
         </Typography>
       </SettingsLayout>
     )
   }
-
   return (
-    <SettingsLayout title='Managed Accounts'>
+    <SettingsLayout title={translate('managedAccounts')}>
       <div className='grid gap-4'>
         <Typography level='body-md'>
-          Manage sub accounts. Sub account users can log in and complete
-          assigned tasks.
+          {translate('manageSubAccountsSubAccountUsersCanLogIn')}
         </Typography>
         {!isPlusAccount(userProfile) && (
-          <Typography level='body-sm' color='warning' sx={{ mt: 1 }}>
-            Sub account limited to 1 on Free plan. Upgrade to Plus to have up to
-            5 sub accounts.
+          <Typography
+            level='body-sm'
+            color='warning'
+            sx={{
+              mt: 1,
+            }}
+          >
+            {translate('subAccountLimitedTo1OnFreePlanUpgrade')}
           </Typography>
         )}
         <Box
@@ -160,33 +171,39 @@ const ChildUserSettings = () => {
           }}
         >
           <Typography level='title-lg'>
-            Sub Accounts ({childUsers?.length || 0})
+            {translate('subAccounts')}
+            {childUsers?.length || 0})
           </Typography>
           <Button
             startDecorator={<PersonAddIcon />}
             onClick={() => setCreateModalOpen(true)}
           >
-            Add Sub Account
+            {translate('addSubAccount')}
           </Button>
         </Box>
 
         {isLoading ? (
-          <Typography>Loading sub accounts...</Typography>
+          <Typography>{translate('loadingSubAccounts')}</Typography>
         ) : childUsers?.length === 0 ? (
-          <Card variant='soft' sx={{ textAlign: 'center', py: 4 }}>
+          <Card
+            variant='soft'
+            sx={{
+              textAlign: 'center',
+              py: 4,
+            }}
+          >
             <CardContent>
               <Typography level='title-md' mb={1}>
-                No Sub Accounts
+                {translate('noSubAccounts')}
               </Typography>
               <Typography level='body-sm' mb={3}>
-                Create sub accounts so team members can log in and complete
-                their assigned tasks.
+                {translate('createSubAccountsSoTeamMembersCanLogIn')}
               </Typography>
               <Button
                 startDecorator={<PersonAddIcon />}
                 onClick={() => setCreateModalOpen(true)}
               >
-                Add Your First Sub Account
+                {translate('addYourFirstSubAccount')}
               </Button>
             </CardContent>
           </Card>
@@ -195,26 +212,43 @@ const ChildUserSettings = () => {
             {childUsers?.map(child => (
               <Card key={child.id} variant='outlined'>
                 <CardContent>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 2,
+                    }}
+                  >
                     <Avatar size='lg'>
                       {child.displayName?.[0]?.toUpperCase() ||
                         child.username?.[0]?.toUpperCase()}
                     </Avatar>
 
-                    <Box sx={{ flex: 1 }}>
+                    <Box
+                      sx={{
+                        flex: 1,
+                      }}
+                    >
                       <Typography level='title-md'>
                         {child.displayName || child.username}
                       </Typography>
                       <Typography level='body-sm' color='neutral'>
-                        Username: {child.username}
+                        {translate('username_17dfb0')} {child.username}
                       </Typography>
                       <Typography level='body-xs' color='neutral'>
-                        Created:{' '}
-                        {new Date(child.createdAt).toLocaleDateString()}
+                        {translate('created_0c78da')}{' '}
+                        {new Date(child.createdAt).toLocaleDateString(
+                          getLocale(),
+                        )}
                       </Typography>
                     </Box>
 
-                    <Box sx={{ display: 'flex', gap: 1 }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        gap: 1,
+                      }}
+                    >
                       <IconButton
                         size='sm'
                         variant='soft'
@@ -222,7 +256,7 @@ const ChildUserSettings = () => {
                           setSelectedChildId(child.id)
                           setPasswordModalOpen(true)
                         }}
-                        title='Change Password'
+                        title={translate('changePassword')}
                       >
                         <EditIcon />
                       </IconButton>
@@ -237,7 +271,7 @@ const ChildUserSettings = () => {
                           )
                         }
                         loading={deletingChildId === child.id}
-                        title='Delete Account'
+                        title={translate('deleteAccount')}
                       >
                         <DeleteIcon />
                       </IconButton>
@@ -249,25 +283,29 @@ const ChildUserSettings = () => {
           </div>
         )}
 
-        <Divider sx={{ my: 2 }} />
+        <Divider
+          sx={{
+            my: 2,
+          }}
+        />
 
         <Box>
           <Typography level='title-md' mb={2}>
-            How Managed Accounts Work
+            {translate('howManagedAccountsWork')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            • Managed accounts created by the primary user, these specific for
-            user you want to have ability to delete and reset password.
+            {translate('managedAccountsCreatedByThePrimaryUserTheseSpecific')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            • Sub accounts can log in with their own username and password.
+            {translate('subAccountsCanLogInWithTheirOwnUsername')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            • Managed accounts can complete tasks but have limited
-            administrative permissions
+            {translate(
+              'managedAccountsCanCompleteTasksButHaveLimitedAdministrative',
+            )}
           </Typography>
           <Typography level='body-sm'>
-            • Managed accounts automatically added to your circle
+            {translate('managedAccountsAutomaticallyAddedToYourCircle')}
           </Typography>
         </Box>
       </div>
@@ -293,5 +331,4 @@ const ChildUserSettings = () => {
     </SettingsLayout>
   )
 }
-
 export default ChildUserSettings

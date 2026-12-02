@@ -1,5 +1,9 @@
+import moment from 'moment'
+import { useLocale } from '../../i18n/useLocale'
+import { getLocale } from '../../i18n/translate'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Cell, Pie, PieChart, Tooltip } from 'recharts'
-
 import {
   AccessTime,
   CalendarMonth,
@@ -33,7 +37,6 @@ import {
 import React, { useEffect, useMemo, useState } from 'react'
 import FilterBar from '../../components/common/FilterBar'
 import { useFilter } from '../../hooks/useFilter'
-
 import { useLocalization } from '../../contexts/LocalizationContext'
 import {
   useChores,
@@ -49,14 +52,11 @@ import { useLabels } from '../Labels/LabelQueries'
 import { ChoresGrouper } from '../../utils/Chores'
 import { COLORS, TASK_COLOR } from '../../utils/Colors.jsx'
 import LoadingComponent from '../components/Loading'
-
 const groupByDate = history => {
   const aggregated = {}
   for (let i = 0; i < history.length; i++) {
     const item = history[i]
-    const date = new Date(
-      item.performedAt || item.updatedAt,
-    ).toLocaleDateString()
+    const date = moment(item.performedAt || item.updatedAt).format('YYYY-MM-DD')
     if (!aggregated[date]) {
       aggregated[date] = []
     }
@@ -64,17 +64,36 @@ const groupByDate = history => {
   }
   return aggregated
 }
-
 const statusConfig = {
-  0: { color: 'primary', icon: <AccessTime /> },
-  1: { color: 'success', icon: <Check /> },
-  2: { color: 'warning', icon: <Redo /> },
-  3: { color: 'neutral', icon: <HourglassEmpty /> },
-  4: { color: 'danger', icon: <ThumbDown /> },
-  5: { color: 'danger', icon: <RunningWithErrors /> },
-  6: { color: 'warning', icon: <Schedule /> },
+  0: {
+    color: 'primary',
+    icon: <AccessTime />,
+  },
+  1: {
+    color: 'success',
+    icon: <Check />,
+  },
+  2: {
+    color: 'warning',
+    icon: <Redo />,
+  },
+  3: {
+    color: 'neutral',
+    icon: <HourglassEmpty />,
+  },
+  4: {
+    color: 'danger',
+    icon: <ThumbDown />,
+  },
+  5: {
+    color: 'danger',
+    icon: <RunningWithErrors />,
+  },
+  6: {
+    color: 'warning',
+    icon: <Schedule />,
+  },
 }
-
 const ChoreHistoryItem = ({
   time,
   name,
@@ -84,8 +103,8 @@ const ChoreHistoryItem = ({
   onViewNote,
   onViewDetails,
 }) => {
+  useTranslation('app')
   const cfg = statusConfig[status] ?? statusConfig[1]
-
   return (
     <Stack
       direction='row'
@@ -96,11 +115,18 @@ const ChoreHistoryItem = ({
         cursor: onViewDetails ? 'pointer' : 'default',
         borderRadius: 'sm',
         '&:hover': onViewDetails
-          ? { backgroundColor: 'background.level1' }
+          ? {
+              backgroundColor: 'background.level1',
+            }
           : {},
       }}
     >
-      <Typography level='body-md' sx={{ minWidth: 80 }}>
+      <Typography
+        level='body-md'
+        sx={{
+          minWidth: 80,
+        }}
+      >
         {time}
       </Typography>
       <Avatar
@@ -111,7 +137,9 @@ const ChoreHistoryItem = ({
           width: 32,
           height: 32,
           flexShrink: 0,
-          '& svg': { fontSize: '16px' },
+          '& svg': {
+            fontSize: '16px',
+          },
         }}
       >
         {cfg.icon}
@@ -137,7 +165,9 @@ const ChoreHistoryItem = ({
         </Typography>
         {points && (
           <Chip size='sm' color='success' startDecorator={<Toll />}>
-            {`${points} points`}
+            {translate('points_edc20b', {
+              value1: points,
+            })}
           </Chip>
         )}
         {notes && (
@@ -146,35 +176,50 @@ const ChoreHistoryItem = ({
             variant='soft'
             color='neutral'
             startDecorator={<EventNote />}
-            sx={{ cursor: 'pointer' }}
+            sx={{
+              cursor: 'pointer',
+            }}
             onClick={e => {
               e.stopPropagation()
               onViewNote?.(notes)
             }}
           >
-            Note
+            {translate('note_2c924e')}
           </Chip>
         )}
       </Box>
     </Stack>
   )
 }
-
 const ChoreHistoryTimeline = ({
   history,
   performers,
   onViewNote,
   onViewDetails,
 }) => {
+  useTranslation('app')
   const { fmt } = useLocalization()
-
   const groupedHistory = groupByDate(history)
-
   return (
-    <Box sx={{ py: 2, width: '100%' }}>
+    <Box
+      sx={{
+        py: 2,
+        width: '100%',
+      }}
+    >
       {Object.entries(groupedHistory).map(([date, items]) => (
-        <Box key={date} sx={{ mb: 4 }}>
-          <Typography level='title-sm' sx={{ mb: 0.5 }}>
+        <Box
+          key={date}
+          sx={{
+            mb: 4,
+          }}
+        >
+          <Typography
+            level='title-sm'
+            sx={{
+              mb: 0.5,
+            }}
+          >
             {fmt.date(date)}
           </Typography>
           <Divider />
@@ -197,11 +242,9 @@ const ChoreHistoryTimeline = ({
     </Box>
   )
 }
-
 const renderPieChart = (data, size, isPrimary, chartType = null) => {
   // Filter out items with zero or negative values
   const validData = data.filter(item => item.value > 0)
-
   if (validData.length === 0) {
     return (
       <Box
@@ -217,7 +260,7 @@ const renderPieChart = (data, size, isPrimary, chartType = null) => {
         }}
       >
         <Typography level='body-sm' color='neutral'>
-          No data available
+          {translate('noDataAvailable')}
         </Typography>
       </Box>
     )
@@ -277,9 +320,12 @@ const renderPieChart = (data, size, isPrimary, chartType = null) => {
         <Box
           sx={{
             width: '100%',
-            maxHeight: validData.length <= 3 ? 'auto' : '120px', // Dynamic height based on data count
-            minHeight: validData.length <= 3 ? 'auto' : '60px', // No minimum height for few items
-            overflowY: validData.length <= 3 ? 'visible' : 'auto', // No scroll for few items
+            maxHeight: validData.length <= 3 ? 'auto' : '120px',
+            // Dynamic height based on data count
+            minHeight: validData.length <= 3 ? 'auto' : '60px',
+            // No minimum height for few items
+            overflowY: validData.length <= 3 ? 'visible' : 'auto',
+            // No scroll for few items
             overflowX: 'hidden',
             px: 1,
             '&::-webkit-scrollbar': {
@@ -349,13 +395,11 @@ const renderPieChart = (data, size, isPrimary, chartType = null) => {
                   }}
                   title={`${entry.label}: ${entry.value}${
                     chartType === 'tasksTime' && entry.count
-                      ? ` (${entry.count} times)`
+                      ? translate('times', {
+                          value1: entry.count,
+                        })
                       : ''
-                  }${
-                    chartType === 'labelsDuration' || chartType === 'tasksTime'
-                      ? 'h'
-                      : ''
-                  }`}
+                  }${chartType === 'labelsDuration' || chartType === 'tasksTime' ? 'h' : ''}`}
                 >
                   {entry.label}: {entry.value}
                   {chartType === 'tasksTime' && entry.count
@@ -394,26 +438,30 @@ const renderPieChart = (data, size, isPrimary, chartType = null) => {
     </PieChart>
   )
 }
-
 const USER_FILTER = (history, userId) => {
   if (userId === undefined || userId === 'all') return true
   return history.completedBy === userId
 }
-
 const UserActivites = () => {
+  const locale = useLocale()
+  useTranslation('app')
   const { data: userProfile } = useUserProfile()
-
   const [tabValue, setTabValue] = React.useState(7)
   const [selectedHistory, setSelectedHistory] = React.useState([])
   const [enrichedHistory, setEnrichedHistory] = React.useState([])
   const [selectedChart, setSelectedChart] = React.useState('history')
-  const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
-  const [detailModalConfig, setDetailModalConfig] = useState({ isOpen: false })
-  const [editModalConfig, setEditModalConfig] = useState({ isOpen: false })
+  const [noteViewerConfig, setNoteViewerConfig] = useState({
+    isOpen: false,
+  })
+  const [detailModalConfig, setDetailModalConfig] = useState({
+    isOpen: false,
+  })
+  const [editModalConfig, setEditModalConfig] = useState({
+    isOpen: false,
+  })
   const [editHistoryRecord, setEditHistoryRecord] = useState(null)
   const updateChoreHistory = useUpdateChoreHistory()
   const deleteChoreHistory = useDeleteChoreHistory()
-
   const [historyPieChartData, setHistoryPieChartData] = React.useState([])
   const [choreDuePieChartData, setChoreDuePieChartData] = React.useState([])
   const [choresPriorityChartData, setChoresPriorityChartData] = React.useState(
@@ -437,7 +485,6 @@ const UserActivites = () => {
   const { data: circleMembersData } = useCircleMembers()
   const [selectedUser, setSelectedUser] = React.useState('all')
   const [circleUsers, setCircleUsers] = useState([])
-
   useEffect(() => {
     if (circleMembersData) {
       setCircleUsers(circleMembersData.res)
@@ -449,16 +496,82 @@ const UserActivites = () => {
     () => [
       {
         id: 'status',
-        label: 'Status',
+        label: translate('status_bae7d5'),
         type: 'multi-select',
         icon: <Checklist />,
         options: [
-          { value: 1, label: 'Completed', color: 'success', icon: <Check sx={{ fontSize: 14 }} /> },
-          { value: 2, label: 'Skipped', color: 'warning', icon: <Redo sx={{ fontSize: 14 }} /> },
-          { value: 3, label: 'Pending', color: 'neutral', icon: <HourglassEmpty sx={{ fontSize: 14 }} /> },
-          { value: 4, label: 'Rejected', color: 'danger', icon: <ThumbDown sx={{ fontSize: 14 }} /> },
-          { value: 5, label: 'Missed', color: 'danger', icon: <RunningWithErrors sx={{ fontSize: 14 }} /> },
-          { value: 6, label: 'Rescheduled', color: 'warning', icon: <Schedule sx={{ fontSize: 14 }} /> },
+          {
+            value: 1,
+            label: translate('completed'),
+            color: 'success',
+            icon: (
+              <Check
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
+          },
+          {
+            value: 2,
+            label: translate('skipped'),
+            color: 'warning',
+            icon: (
+              <Redo
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
+          },
+          {
+            value: 3,
+            label: translate('pending'),
+            color: 'neutral',
+            icon: (
+              <HourglassEmpty
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
+          },
+          {
+            value: 4,
+            label: translate('rejected'),
+            color: 'danger',
+            icon: (
+              <ThumbDown
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
+          },
+          {
+            value: 5,
+            label: translate('missed'),
+            color: 'danger',
+            icon: (
+              <RunningWithErrors
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
+          },
+          {
+            value: 6,
+            label: translate('rescheduled'),
+            color: 'warning',
+            icon: (
+              <Schedule
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
+          },
         ],
         filterFn: (item, values) => values.includes(item.status),
       },
@@ -466,7 +579,7 @@ const UserActivites = () => {
         ? [
             {
               id: 'label',
-              label: 'Labels',
+              label: translate('labels'),
               type: 'multi-select',
               icon: <Style />,
               options: userLabels.map(l => ({
@@ -493,22 +606,21 @@ const UserActivites = () => {
         : []),
       {
         id: 'hasNotes',
-        label: 'Has Notes',
+        label: translate('hasNotes'),
         type: 'boolean',
         icon: <EventNote />,
         filterFn: item => !!item.notes,
       },
       {
         id: 'hasPoints',
-        label: 'Has Points',
+        label: translate('hasPoints'),
         type: 'boolean',
         icon: <Toll />,
         filterFn: item => (item.points ?? 0) > 0,
       },
     ],
-    [userLabels],
+    [userLabels, locale],
   )
-
   const {
     filteredData: filteredTimeline,
     activeFilters: clientActiveFilters,
@@ -521,20 +633,32 @@ const UserActivites = () => {
     () => [
       {
         id: 'timePeriod',
-        label: 'Time Period',
+        label: translate('timePeriod'),
         type: 'single-select',
         icon: <CalendarMonth />,
         defaultValue: 7,
         options: [
-          { value: 7, label: '7 Days' },
-          { value: 30, label: '30 Days' },
-          { value: 90, label: '90 Days' },
-          { value: 365, label: 'All Time' },
+          {
+            value: 7,
+            label: translate('text7Days'),
+          },
+          {
+            value: 30,
+            label: translate('text30Days'),
+          },
+          {
+            value: 90,
+            label: translate('text90Days'),
+          },
+          {
+            value: 365,
+            label: translate('allTime'),
+          },
         ],
       },
       {
         id: 'completedBy',
-        label: 'User',
+        label: translate('user'),
         type: 'single-select',
         icon: <Person />,
         options: circleUsers.map(u => ({
@@ -545,19 +669,22 @@ const UserActivites = () => {
       },
       ...clientFilterDefs,
     ],
-    [circleUsers, clientFilterDefs],
+    [circleUsers, clientFilterDefs, locale],
   )
 
   // Merge server-driven and client-driven active filter states for the bar
   const activeFilters = useMemo(
     () => ({
       timePeriod: tabValue,
-      ...(selectedUser !== 'all' ? { completedBy: selectedUser } : {}),
+      ...(selectedUser !== 'all'
+        ? {
+            completedBy: selectedUser,
+          }
+        : {}),
       ...clientActiveFilters,
     }),
     [tabValue, selectedUser, clientActiveFilters],
   )
-
   const handleSetFilter = (id, value) => {
     if (id === 'completedBy') {
       const userId = value ?? 'all'
@@ -571,7 +698,6 @@ const UserActivites = () => {
       setClientFilter(id, value)
     }
   }
-
   const handleClearAll = () => {
     setSelectedUser('all')
     setSelectedHistory(enrichedHistory)
@@ -579,7 +705,6 @@ const UserActivites = () => {
     refetchHistory(7)
     clearClientFilters()
   }
-
   useEffect(() => {
     if (
       !isChoresHistoryLoading &&
@@ -596,7 +721,6 @@ const UserActivites = () => {
         }
       })
       setEnrichedHistory(enrichedHistory)
-
       const filteredHistory = enrichedHistory.filter(h =>
         USER_FILTER(h, selectedUser),
       )
@@ -627,8 +751,8 @@ const UserActivites = () => {
     choresHistory,
     choresData?.res,
     selectedUser,
+    locale,
   ])
-
   useEffect(() => {
     if (!isChoresLoading && choresData) {
       // Filter chores based on selected user
@@ -636,13 +760,15 @@ const UserActivites = () => {
         selectedUser === 'all' || selectedUser === undefined
           ? choresData.res
           : choresData.res.filter(chore => chore.assignedTo === selectedUser)
-
       const generateChorePriorityPieChartData = chores => {
         const groups = ChoresGrouper('priority', chores, null)
         return groups
           .map(group => {
             return {
-              label: group.name,
+              label: translate(`groups.${group.name}`, {
+                ns: 'chores',
+                defaultValue: group.name,
+              }),
               value: group.content.length,
               color: group.color,
               id: group.name,
@@ -650,11 +776,9 @@ const UserActivites = () => {
           })
           .filter(item => item.value > 0)
       }
-
       const generateChoreLabelsChartData = chores => {
         const labelCounts = {}
         let unlabeledCount = 0
-
         chores.forEach(chore => {
           if (chore.labelsV2 && chore.labelsV2.length > 0) {
             chore.labelsV2.forEach(label => {
@@ -673,7 +797,6 @@ const UserActivites = () => {
             unlabeledCount++
           }
         })
-
         const result = Object.values(labelCounts)
           .map(item => ({
             label: item.label,
@@ -687,32 +810,29 @@ const UserActivites = () => {
         // Add unlabeled tasks if there are any
         if (unlabeledCount > 0) {
           result.push({
-            label: 'No Labels',
+            label: translate('noLabels'),
             value: unlabeledCount,
             color: TASK_COLOR.ANYTIME,
             id: 'unlabeled',
           })
         }
-
         return result
       }
-
       const generateChoreAssigneeBreakdownChartData = chores => {
         const assigneeCounts = {}
 
         // Define a set of distinct colors for different assignees
 
         const assigneeColors = Object.values(COLORS)
-
         let colorIndex = 0
-
         chores.forEach(chore => {
           const assignee = circleUsers.find(
             user => user.userId === chore.assignedTo,
           )
-          const assigneeName = assignee ? assignee.displayName : 'Unassigned'
+          const assigneeName = assignee
+            ? assignee.displayName
+            : translate('unassigned')
           const assigneeId = chore.assignedTo || 'unassigned'
-
           if (assigneeCounts[assigneeId]) {
             assigneeCounts[assigneeId].count++
           } else {
@@ -730,7 +850,6 @@ const UserActivites = () => {
             }
           }
         })
-
         return Object.values(assigneeCounts)
           .map(item => ({
             label: item.label,
@@ -741,7 +860,6 @@ const UserActivites = () => {
           .filter(item => item.value > 0)
           .sort((a, b) => b.value - a.value) // Sort by count descending
       }
-
       const choreDuePieChartData = generateChoreDuePieChartData(filteredChores)
       setChoreDuePieChartData(choreDuePieChartData)
       setChoresPriorityChartData(
@@ -752,13 +870,18 @@ const UserActivites = () => {
         generateChoreAssigneeBreakdownChartData(filteredChores),
       )
     }
-  }, [isChoresLoading, choresData, userProfile?.id, circleUsers, selectedUser])
-
+  }, [
+    isChoresLoading,
+    choresData,
+    userProfile?.id,
+    circleUsers,
+    selectedUser,
+    locale,
+  ])
   const generateChoreLabelsWithDurationChartData = (chores, history) => {
     if (!chores || !history || chores.length === 0 || history.length === 0) {
       return []
     }
-
     const labelDurations = {}
     let unlabeledDuration = 0
 
@@ -768,7 +891,6 @@ const UserActivites = () => {
 
       // Find the corresponding chore to get its labels
       const chore = chores.find(c => c.id === historyItem.choreId)
-
       if (chore && chore.labelsV2 && chore.labelsV2.length > 0) {
         // If chore has labels, add duration to each label
         chore.labelsV2.forEach(label => {
@@ -793,7 +915,8 @@ const UserActivites = () => {
     const result = Object.values(labelDurations)
       .map(item => ({
         label: item.label,
-        value: Math.round((item.duration / 3600) * 10) / 10, // Convert to hours and round to 1 decimal
+        value: Math.round((item.duration / 3600) * 10) / 10,
+        // Convert to hours and round to 1 decimal
         color: item.color,
         id: item.id,
       }))
@@ -803,29 +926,26 @@ const UserActivites = () => {
     // Add unlabeled tasks duration if there is any
     if (unlabeledDuration > 0) {
       result.push({
-        label: 'No Labels',
-        value: Math.round((unlabeledDuration / 3600) * 10) / 10, // Convert to hours and round to 1 decimal
+        label: translate('noLabels'),
+        value: Math.round((unlabeledDuration / 3600) * 10) / 10,
+        // Convert to hours and round to 1 decimal
         color: TASK_COLOR.ANYTIME,
         id: 'unlabeled',
       })
     }
-
     return result
   }
-
   const generateTasksTimeChartData = history => {
     if (!history || history.length === 0) {
       return []
     }
-
     const taskDurations = {}
     const colorValues = Object.values(COLORS)
 
     // Iterate through ChoreHistory to get actual time spent per task
     history.forEach(historyItem => {
       const duration = historyItem.duration || 0 // duration in seconds from ChoreHistory
-      const taskName = historyItem.choreName || 'Unknown Task'
-
+      const taskName = historyItem.choreName || translate('unknownTask')
       if (taskDurations[taskName]) {
         taskDurations[taskName].duration += duration
         taskDurations[taskName].count += 1
@@ -842,7 +962,8 @@ const UserActivites = () => {
     const result = Object.values(taskDurations)
       .map((item, index) => ({
         label: item.taskName,
-        value: Math.round((item.duration / 3600) * 10) / 10, // Convert to hours and round to 1 decimal
+        value: Math.round((item.duration / 3600) * 10) / 10,
+        // Convert to hours and round to 1 decimal
         count: item.count,
         color: colorValues[index % colorValues.length],
         id: item.taskName,
@@ -853,17 +974,18 @@ const UserActivites = () => {
 
     return result
   }
-
   const generateChoreDuePieChartData = chores => {
     if (!chores || chores.length === 0) {
       return []
     }
-
     const groups = ChoresGrouper('due_date', chores, null)
     return groups
       .map(group => {
         return {
-          label: group.name,
+          label: translate(`groups.${group.name}`, {
+            ns: 'chores',
+            defaultValue: group.name,
+          }),
           value: group.content.length,
           color: group.color,
           id: group.name,
@@ -871,47 +993,40 @@ const UserActivites = () => {
       })
       .filter(item => item.value > 0)
   }
-
   const generateHistoryPieChartData = history => {
     if (!history || history.length === 0) {
       return []
     }
-
     const totalCompleted =
       history.filter(item => item.dueDate > item.performedAt).length || 0
     const totalLate =
       history.filter(item => item.dueDate < item.performedAt).length || 0
     const totalNoDueDate = history.filter(item => !item.dueDate).length || 0
-
     const result = []
-
     if (totalCompleted > 0) {
       result.push({
-        label: `On time`,
+        label: translate('onTime_fb58f3'),
         value: totalCompleted,
         color: TASK_COLOR.COMPLETED,
         id: 1,
       })
     }
-
     if (totalLate > 0) {
       result.push({
-        label: `Late`,
+        label: translate('late'),
         value: totalLate,
         color: TASK_COLOR.LATE,
         id: 2,
       })
     }
-
     if (totalNoDueDate > 0) {
       result.push({
-        label: `Completed`,
+        label: translate('completed'),
         value: totalNoDueDate,
         color: TASK_COLOR.ANYTIME,
         id: 3,
       })
     }
-
     return result
   }
   if (isChoresHistoryLoading || isChoresLoading) {
@@ -920,13 +1035,13 @@ const UserActivites = () => {
   const chartData = {
     history: {
       data: historyPieChartData || [],
-      title: 'Status',
-      description: 'Completed tasks status',
+      title: translate('status_bae7d5'),
+      description: translate('completedTasksStatus'),
     },
     due: {
       data: choreDuePieChartData || [],
-      title: 'Due Date',
-      description: 'Current tasks due date',
+      title: translate('dueDate'),
+      description: translate('currentTasksDueDate'),
     },
     // assigned: {
     //   data: choresAssignedChartData,
@@ -935,28 +1050,28 @@ const UserActivites = () => {
     // },
     priority: {
       data: choresPriorityChartData || [],
-      title: 'Priority',
-      description: 'Tasks by priority',
+      title: translate('priority'),
+      description: translate('tasksByPriority'),
     },
     labels: {
       data: choresLabelsChartData || [],
-      title: 'Labels',
-      description: 'Tasks by labels',
+      title: translate('labels'),
+      description: translate('tasksByLabels'),
     },
     labelsDuration: {
       data: choresLabelsDurationChartData || [],
-      title: 'Labels (time)',
-      description: 'Time spent by labels (hours)',
+      title: translate('labelsTime'),
+      description: translate('timeSpentByLabelsHours'),
     },
     tasksTime: {
       data: tasksTimeChartData || [],
-      title: 'Tasks (time)',
-      description: 'Time spent by individual tasks (hours)',
+      title: translate('tasksTime'),
+      description: translate('timeSpentByIndividualTasksHours'),
     },
     assigneeBreakdown: {
       data: choresAssigneeBreakdownChartData || [],
-      title: 'by Assignee',
-      description: 'Tasks grouped by assignee',
+      title: translate('byAssignee'),
+      description: translate('tasksGroupedByAssignee'),
     },
   }
   if (!userProfile) {
@@ -971,13 +1086,27 @@ const UserActivites = () => {
         flexDirection: 'column',
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-        <Timeline sx={{ fontSize: '1.5rem' }} />
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          mb: 2,
+        }}
+      >
+        <Timeline
+          sx={{
+            fontSize: '1.5rem',
+          }}
+        />
         <Typography
           level='title-md'
-          sx={{ fontWeight: 'lg', color: 'text.primary' }}
+          sx={{
+            fontWeight: 'lg',
+            color: 'text.primary',
+          }}
         >
-          Activities
+          {translate('activities')}
         </Typography>
       </Box>
 
@@ -1011,33 +1140,59 @@ const UserActivites = () => {
           />
 
           <Typography level='h3' gutterBottom>
-            No activities found
+            {translate('noActivitiesFound')}
           </Typography>
-          <Typography level='body1' sx={{ mb: 1 }}>
-            No activities found for{' '}
+          <Typography
+            level='body1'
+            sx={{
+              mb: 1,
+            }}
+          >
+            {translate('noActivitiesFoundFor')}{' '}
             <Typography
               component='span'
-              sx={{ fontWeight: 600, color: 'primary.500' }}
+              sx={{
+                fontWeight: 600,
+                color: 'primary.500',
+              }}
             >
               {selectedUser === undefined || selectedUser === 'all'
-                ? 'All Users'
+                ? translate('allUsers')
                 : circleUsers.find(user => user.userId === selectedUser)
-                    ?.displayName || 'Unknown User'}
+                    ?.displayName || translate('unknownUser')}
             </Typography>{' '}
-            in the{' '}
+            {translate('inThe')}{' '}
             <Typography
               component='span'
-              sx={{ fontWeight: 600, color: 'primary.500' }}
+              sx={{
+                fontWeight: 600,
+                color: 'primary.500',
+              }}
             >
-              {tabValue === 365 ? 'All Time' : `Last ${tabValue} Days`}
+              {tabValue === 365
+                ? translate('allTime')
+                : translate('lastDays', {
+                    value1: tabValue,
+                  })}
             </Typography>
             .
           </Typography>
-          <Typography level='body-sm' sx={{ color: 'text.secondary', mb: 2 }}>
-            Try selecting a different time period or user filter above.
+          <Typography
+            level='body-sm'
+            sx={{
+              color: 'text.secondary',
+              mb: 2,
+            }}
+          >
+            {translate('trySelectingADifferentTimePeriodOrUserFilter')}
           </Typography>
-          <Button variant='soft' sx={{ mt: 2 }}>
-            <Link to='/chores'>Go back to chores</Link>
+          <Button
+            variant='soft'
+            sx={{
+              mt: 2,
+            }}
+          >
+            <Link to='/chores'>{translate('goBackToChores')}</Link>
           </Button>
         </Container>
       ) : (
@@ -1046,22 +1201,34 @@ const UserActivites = () => {
           <Box
             sx={{
               display: 'flex',
-              flexDirection: { xs: 'column', lg: 'row' },
+              flexDirection: {
+                xs: 'column',
+                lg: 'row',
+              },
               gap: 3,
               alignItems: 'flex-start',
             }}
           >
             {/* Left Side - Timeline (Mobile: Full width, Desktop: Flexible) */}
-            <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
+            <Box
+              sx={{
+                flex: 1,
+                minWidth: 0,
+                width: '100%',
+              }}
+            >
               <ChoreHistoryTimeline
                 history={filteredTimeline}
                 performers={circleUsers}
                 onViewNote={notes => {
                   setNoteViewerConfig({
                     isOpen: true,
-                    title: 'Note',
+                    title: translate('note_2c924e'),
                     content: notes,
-                    onClose: () => setNoteViewerConfig({ isOpen: false }),
+                    onClose: () =>
+                      setNoteViewerConfig({
+                        isOpen: false,
+                      }),
                   })
                 }}
                 onViewDetails={(entry, performers) => {
@@ -1069,14 +1236,22 @@ const UserActivites = () => {
                     isOpen: true,
                     entry,
                     performers,
-                    onClose: () => setDetailModalConfig({ isOpen: false }),
+                    onClose: () =>
+                      setDetailModalConfig({
+                        isOpen: false,
+                      }),
                     onEdit: record => {
-                      setDetailModalConfig(prev => ({ ...prev, isOpen: false }))
+                      setDetailModalConfig(prev => ({
+                        ...prev,
+                        isOpen: false,
+                      }))
                       setEditHistoryRecord(record)
                       setEditModalConfig({
                         isOpen: true,
                         onClose: () => {
-                          setEditModalConfig({ isOpen: false })
+                          setEditModalConfig({
+                            isOpen: false,
+                          })
                           setEditHistoryRecord(null)
                         },
                         onSave: updated => {
@@ -1092,7 +1267,9 @@ const UserActivites = () => {
                             },
                             {
                               onSuccess: () => {
-                                setEditModalConfig({ isOpen: false })
+                                setEditModalConfig({
+                                  isOpen: false,
+                                })
                                 setEditHistoryRecord(null)
                               },
                             },
@@ -1100,10 +1277,15 @@ const UserActivites = () => {
                         },
                         onDelete: () => {
                           deleteChoreHistory.mutate(
-                            { choreId: record.choreId, historyId: record.id },
+                            {
+                              choreId: record.choreId,
+                              historyId: record.id,
+                            },
                             {
                               onSuccess: () => {
-                                setEditModalConfig({ isOpen: false })
+                                setEditModalConfig({
+                                  isOpen: false,
+                                })
                                 setEditHistoryRecord(null)
                               },
                             },
@@ -1119,7 +1301,10 @@ const UserActivites = () => {
             {/* Right Sidebar - Charts (Desktop only, hidden on mobile) */}
             <Box
               sx={{
-                display: { xs: 'none', lg: 'block' },
+                display: {
+                  xs: 'none',
+                  lg: 'block',
+                },
                 width: '350px',
                 position: 'sticky',
                 top: '60px',
@@ -1139,8 +1324,14 @@ const UserActivites = () => {
                   justifyContent: 'space-between',
                   boxShadow: 'sm',
                   borderRadius: 20,
-                  width: { xs: '100%', lg: '315px' },
-                  mr: { xs: 0, lg: 10 },
+                  width: {
+                    xs: '100%',
+                    lg: '315px',
+                  },
+                  mr: {
+                    xs: 0,
+                    lg: 10,
+                  },
                   mb: 1,
                 }}
               >
@@ -1158,7 +1349,8 @@ const UserActivites = () => {
                           chartData[selectedChart].data.length <= 3
                             ? '350px'
                             : '450px',
-                      }, // Dynamic height based on legend needs
+                      },
+                      // Dynamic height based on legend needs
                       maxHeight: {
                         lg:
                           chartData[selectedChart].data.length <= 3
@@ -1167,13 +1359,21 @@ const UserActivites = () => {
                       },
                     }}
                   >
-                    <Typography level='h4' textAlign='center' sx={{ mb: 1 }}>
+                    <Typography
+                      level='h4'
+                      textAlign='center'
+                      sx={{
+                        mb: 1,
+                      }}
+                    >
                       {chartData[selectedChart].title}
                     </Typography>
                     <Typography
                       level='body-xs'
                       textAlign='center'
-                      sx={{ mb: 2 }}
+                      sx={{
+                        mb: 2,
+                      }}
                     >
                       {chartData[selectedChart].description}
                     </Typography>
@@ -1188,7 +1388,8 @@ const UserActivites = () => {
                     >
                       {renderPieChart(
                         chartData[selectedChart].data,
-                        300, // Increased size for better chart container
+                        300,
+                        // Increased size for better chart container
                         true,
                         selectedChart,
                       )}
@@ -1272,5 +1473,4 @@ const UserActivites = () => {
     </Container>
   )
 }
-
 export default UserActivites

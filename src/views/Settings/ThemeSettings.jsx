@@ -1,19 +1,19 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Typography } from '@mui/joy'
 import SettingsLayout from './SettingsLayout'
 import ThemeToggle from './ThemeToggle'
-
 const ThemeSettings = () => {
+  useTranslation('app')
   return (
-    <SettingsLayout title="Theme Preferences">
+    <SettingsLayout title={translate('themePreferences_de3859')}>
       <div className='grid gap-4'>
         <Typography level='body-md'>
-          Choose how the site looks to you. Select a single theme, or sync with
-          your system and automatically switch between day and night themes.
+          {translate('chooseHowTheSiteLooksToYouSelectA')}
         </Typography>
         <ThemeToggle />
       </div>
     </SettingsLayout>
   )
 }
-
 export default ThemeSettings

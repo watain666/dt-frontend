@@ -1,3 +1,6 @@
+import { getLocale } from '../../i18n/translate'
+import { useLocale } from '../../i18n/useLocale'
+import { translate } from '../../i18n/translate'
 import { useTranslation } from 'react-i18next'
 import {
   Add,
@@ -31,7 +34,6 @@ import LoadingComponent from '../components/Loading'
 import { useLabels } from '../Labels/LabelQueries'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import IconButtonWithMenu from './IconButtonWithMenu'
-
 import { useMediaQuery } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
@@ -69,8 +71,8 @@ import {
 import NotificationAccessSnackbar from './NotificationAccessSnackbar'
 import Sidepanel from './Sidepanel'
 import { INSIGHT_FILTER_DEFS } from './SmartInsightsCard'
-
 const MyChores = () => {
+  const locale = useLocale()
   const { t } = useTranslation('chores')
   const { data: userProfile, isLoading: isUserProfileLoading } =
     useUserProfile()
@@ -94,7 +96,6 @@ const MyChores = () => {
     isLoading: membersLoading,
     isError: membersError,
   } = useCircleMembers()
-
   const [chores, setChores] = useState([])
   const [filteredChores, setFilteredChores] = useState([])
   const [choreSections, setChoreSections] = useState([])
@@ -119,10 +120,8 @@ const MyChores = () => {
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(new Date())
   const menuRef = useRef(null)
   const [confirmModelConfig, setConfirmModelConfig] = useState({})
-
   const { selectedProject, projectsWithDefault, setSelectedProjectWithCache } =
     useProjectFilter(projects)
-
   const {
     searchTerm,
     selectedChoreFilter,
@@ -137,7 +136,6 @@ const MyChores = () => {
     impersonatedUser,
     userProfile,
   })
-
   const {
     isMultiSelectMode,
     selectedChores,
@@ -147,10 +145,8 @@ const MyChores = () => {
     clearSelection,
     getSelectedChoresData,
   } = useMultiSelect()
-
   const { activeModal, modalChore, modalData, openModal, closeModal } =
     useChoreModals()
-
   const {
     savedFilters,
     activeFilter,
@@ -175,25 +171,43 @@ const MyChores = () => {
     userLabels,
     projectsWithDefault,
   )
-
   const [showAdvancedFilterBuilder, setShowAdvancedFilterBuilder] =
     useState(false)
   const [editingFilter, setEditingFilter] = useState(null)
-
   const quickFilterDefs = useMemo(
     () => [
       {
         id: 'status',
-        label: 'Due Date',
+        label: translate('dueDate'),
         type: 'single-select',
         icon: <CalendarMonth />,
         options: [
-          { value: 'Overdue', label: 'Overdue', color: 'danger' },
-          { value: 'Due today', label: 'Due Today', color: 'warning' },
-          { value: 'Due in week', label: 'Due This Week' },
-          { value: 'Due Later', label: 'Due Later' },
-          { value: 'No Due Date', label: 'No Due Date' },
-          { value: 'Pending Approval', label: 'Pending Approval' },
+          {
+            value: 'Overdue',
+            label: translate('overdue'),
+            color: 'danger',
+          },
+          {
+            value: 'Due today',
+            label: translate('dueToday'),
+            color: 'warning',
+          },
+          {
+            value: 'Due in week',
+            label: translate('dueThisWeek'),
+          },
+          {
+            value: 'Due Later',
+            label: translate('dueLater'),
+          },
+          {
+            value: 'No Due Date',
+            label: translate('noDueDate'),
+          },
+          {
+            value: 'Pending Approval',
+            label: translate('pendingApproval'),
+          },
         ],
         filterFn: (item, value) => {
           const now = new Date()
@@ -224,7 +238,7 @@ const MyChores = () => {
       },
       {
         id: 'priority',
-        label: 'Priority',
+        label: translate('priority'),
         type: 'multi-select',
         icon: <PriorityHigh />,
         options: Priorities.map(p => ({
@@ -239,7 +253,7 @@ const MyChores = () => {
         ? [
             {
               id: 'label',
-              label: 'Labels',
+              label: translate('labels'),
               type: 'multi-select',
               icon: <Style />,
               options: userLabels.map(l => ({
@@ -265,23 +279,19 @@ const MyChores = () => {
           ]
         : []),
     ],
-    [userLabels],
+    [userLabels, locale],
   )
-
   const {
     filteredData: quickFilteredChores,
     setFilter: setQuickFilter,
     clearAll: clearQuickFilters,
     hasActiveFilters: hasQuickFilters,
   } = useFilter(projectFilteredChores, quickFilterDefs)
-
   const processedChores = useMemo(() => {
     if (!choresData?.res) {
       return []
     }
-
     let sortedChores = [...choresData.res].sort(ChoreSorter)
-
     if (impersonatedUser) {
       sortedChores = sortedChores.filter(
         chore =>
@@ -290,10 +300,8 @@ const MyChores = () => {
           chore.isPrivate === false,
       )
     }
-
     return sortedChores
   }, [choresData?.res, impersonatedUser])
-
   const processedSections = useMemo(() => {
     if (!chores.length || !userProfile?.id) {
       return []
@@ -314,7 +322,6 @@ const MyChores = () => {
       // Specific project: use the existing filter function
       choresToGroup = filterByProject(chores, selectedProject.id)
     }
-
     const sections = ChoresGrouper(
       selectedChoreSection,
       choresToGroup,
@@ -322,7 +329,6 @@ const MyChores = () => {
         selectedChoreFilter
       ],
     )
-
     return sections
   }, [
     chores,
@@ -336,8 +342,8 @@ const MyChores = () => {
     selectedProject,
     impersonatedUser?.userId,
     userProfile?.id,
+    locale,
   ])
-
   useEffect(() => {
     if (
       !choresLoading &&
@@ -363,7 +369,6 @@ const MyChores = () => {
           )
         }
       }
-
       processEffectAsync()
     }
   }, [
@@ -372,7 +377,8 @@ const MyChores = () => {
     isUserProfileLoading,
     choresData?.res,
     membersData?.res,
-    processedChores, // Added to ensure local state syncs when query data updates
+    processedChores,
+    // Added to ensure local state syncs when query data updates
     userProfile,
     impersonatedUser?.userId,
   ])
@@ -397,14 +403,12 @@ const MyChores = () => {
       }
     }
   }, [processedSections])
-
   useEffect(() => {
     document.addEventListener('mousedown', handleMenuOutsideClick)
     return () => {
       document.removeEventListener('mousedown', handleMenuOutsideClick)
     }
   }, [anchorEl])
-
   useEffect(() => {
     if (searchInputFocus > 0 && searchInputRef.current) {
       searchInputRef.current.focus()
@@ -417,9 +421,7 @@ const MyChores = () => {
   // Read and apply project from URL parameters
   useEffect(() => {
     if (!projects.length) return
-
     const projectIdFromUrl = searchParams.get('project')
-
     if (projectIdFromUrl && projectIdFromUrl !== selectedProject?.id) {
       const project = projectsWithDefault.find(p => p.id === projectIdFromUrl)
       if (project) {
@@ -432,7 +434,6 @@ const MyChores = () => {
     projectsWithDefault,
     selectedProject,
     setSelectedProjectWithCache,
-
     searchParams,
     projects,
     projectsWithDefault,
@@ -448,7 +449,9 @@ const MyChores = () => {
       setAddTaskModalOpen(true)
       const params = new URLSearchParams(searchParams)
       params.delete('add_task')
-      setSearchParams(params, { replace: true })
+      setSearchParams(params, {
+        replace: true,
+      })
     }
   }, [searchParams, setSearchParams])
 
@@ -459,7 +462,6 @@ const MyChores = () => {
       searchParams.get('filterId') || searchParams.get('filter_id')
     // Parse as number since filter IDs from the API are numeric
     const filterId = rawFilterId ? Number(rawFilterId) || rawFilterId : null
-
     const oldFilter = searchParams.get('filter')
 
     // Restore smart insight temp filter from URL (e.g. on page reload)
@@ -470,7 +472,10 @@ const MyChores = () => {
       tempFilterMeta?.id !== filterId
     ) {
       const def = INSIGHT_FILTER_DEFS[filterId]
-      applyTempFilter(def.filter, { id: filterId, name: def.name })
+      applyTempFilter(def.filter, {
+        id: filterId,
+        name: def.name,
+      })
       return
     }
 
@@ -479,7 +484,6 @@ const MyChores = () => {
       clearActiveFilter()
       return
     }
-
     if (!chores.length || !savedFilters.length) return
 
     // Handle advanced filter parameter
@@ -501,7 +505,6 @@ const MyChores = () => {
         later: 'Due Later',
         pending: 'Pending Approval',
       }
-
       const filterName = filterMap[oldFilter.toLowerCase()]
       if (filterName) {
         setQuickFilter('status', filterName)
@@ -531,14 +534,18 @@ const MyChores = () => {
     const insightId = tempFilterMeta?.id
     const params = new URLSearchParams(searchParams)
     const currentFilterId = params.get('filterId')
-
     if (insightId && currentFilterId !== insightId) {
       params.delete('filter_id')
       params.delete('filter')
       params.set('filterId', insightId)
       Navigate(
-        { pathname: '/chores', search: params.toString() },
-        { replace: true },
+        {
+          pathname: '/chores',
+          search: params.toString(),
+        },
+        {
+          replace: true,
+        },
       )
     } else if (
       !insightId &&
@@ -548,12 +555,16 @@ const MyChores = () => {
       // Only clear filterId if it was set by an insight (not a numeric saved filter)
       params.delete('filterId')
       Navigate(
-        { pathname: '/chores', search: params.toString() },
-        { replace: true },
+        {
+          pathname: '/chores',
+          search: params.toString(),
+        },
+        {
+          replace: true,
+        },
       )
     }
   }, [tempFilterMeta?.id, searchParams])
-
   const {
     handleChoreAction,
     handleChangeDueDate,
@@ -584,16 +595,13 @@ const MyChores = () => {
     getSelectedChoresData,
     clearSelection,
   })
-
   const getFilteredChores = useMemo(() => {
     if (activeFilterId || tempFilter) {
       return customFilteredChores
     }
-
     const baseChores = hasQuickFilters
       ? quickFilteredChores
       : projectFilteredChores
-
     if (searchTerm?.length > 0) {
       const searchableChores = baseChores.map(c => ({
         ...c,
@@ -607,7 +615,6 @@ const MyChores = () => {
       })
       return fuse.search(searchTerm).map(result => result.item)
     }
-
     return baseChores
   }, [
     activeFilterId,
@@ -618,7 +625,6 @@ const MyChores = () => {
     projectFilteredChores,
     searchTerm,
   ])
-
   const { showKeyboardShortcuts } = useKeyboardShortcuts({
     isMultiSelectMode,
     selectedChores,
@@ -656,7 +662,6 @@ const MyChores = () => {
       onShowMessage: showSuccess,
     },
   })
-
   const handleMenuOutsideClick = event => {
     if (
       anchorEl &&
@@ -670,11 +675,9 @@ const MyChores = () => {
     event.preventDefault()
     setAnchorEl(event.currentTarget)
   }
-
   const handleFilterMenuClose = () => {
     setAnchorEl(null)
   }
-
   const handleLabelFiltering = chipClicked => {
     clearActiveFilter()
     if (chipClicked.label) {
@@ -701,11 +704,15 @@ const MyChores = () => {
 
     // Always navigate with params (preserves project param)
     Navigate(
-      { pathname: '/chores', search: params.toString() },
-      { replace: true },
+      {
+        pathname: '/chores',
+        search: params.toString(),
+      },
+      {
+        replace: true,
+      },
     )
   }
-
   const searchOptions = useMemo(
     () => ({
       keys: ['name', 'raw_label'],
@@ -715,7 +722,6 @@ const MyChores = () => {
     }),
     [],
   )
-
   const processedChoresForSearch = useMemo(
     () =>
       chores.map(c => ({
@@ -724,12 +730,10 @@ const MyChores = () => {
       })),
     [chores],
   )
-
   const fuse = useMemo(
     () => new Fuse(processedChoresForSearch, searchOptions),
     [processedChoresForSearch, searchOptions],
   )
-
   const handleSearchChange = e => {
     clearActiveFilter()
     if (hasQuickFilters) {
@@ -742,7 +746,6 @@ const MyChores = () => {
       setSelectedCalendarDate(null)
       return
     }
-
     const term = search.toLowerCase()
     setSearchTerm(term)
 
@@ -752,14 +755,12 @@ const MyChores = () => {
       ...c,
       raw_label: c.labelsV2?.map(l => l.name).join(' '),
     }))
-
     const fuse = new Fuse(searchableChores, {
       keys: ['name', 'raw_label'],
       includeScore: true,
       isCaseSensitive: false,
       findAllMatches: true,
     })
-
     setFilteredChores(fuse.search(term).map(result => result.item))
     // Clear selected calendar date when search changes
     setSelectedCalendarDate(null)
@@ -770,17 +771,14 @@ const MyChores = () => {
     setSearchInputFocus(0)
     setSelectedCalendarDate(null)
   }
-
   const setSelectedChoreSectionWithCache = value => {
     setSelectedChoreSection(value)
     localStorage.setItem('selectedChoreSection', value)
   }
-
   const setOpenChoreSectionsWithCache = value => {
     setOpenChoreSections(value)
     localStorage.setItem('openChoreSections', JSON.stringify(value))
   }
-
   const toggleViewMode = value => {
     const newMode =
       value ??
@@ -855,23 +853,22 @@ const MyChores = () => {
       const filteredChoresData = getFilteredChores
       return filteredChoresData.filter(chore => {
         if (!chore.nextDueDate) return false
-        const choreDate = new Date(chore.nextDueDate).toLocaleDateString()
-        const selectedDate = date.toLocaleDateString()
+        const choreDate = new Date(chore.nextDueDate).toLocaleDateString(
+          getLocale(),
+        )
+        const selectedDate = date.toLocaleDateString(getLocale())
         return choreDate === selectedDate
       })
     },
     [getFilteredChores],
   )
-
   const updateChores = newChore => {
     let newChores = [...chores, newChore]
-
     if (impersonatedUser) {
       newChores = newChores.filter(
         chore => chore.assignedTo === impersonatedUser.userId,
       )
     }
-
     setChores(newChores)
     setFilteredChores(newChores)
     clearQuickFilters()
@@ -891,7 +888,12 @@ const MyChores = () => {
             gap: 2,
           }}
         >
-          <Box sx={{ mb: 2, opacity: 0.7 }}>
+          <Box
+            sx={{
+              mb: 2,
+              opacity: 0.7,
+            }}
+          >
             <Logo />
           </Box>
           <Typography level='h4' color='danger'>
@@ -899,7 +901,10 @@ const MyChores = () => {
           </Typography>
           <Typography
             level='body-md'
-            sx={{ textAlign: 'center', maxWidth: 400 }}
+            sx={{
+              textAlign: 'center',
+              maxWidth: 400,
+            }}
           >
             {choresErrorDetails?.message || t('list.serverUnavailableMessage')}
           </Typography>
@@ -917,7 +922,6 @@ const MyChores = () => {
       </Container>
     )
   }
-
   if (
     isUserProfileLoading ||
     userProfile === null ||
@@ -932,7 +936,6 @@ const MyChores = () => {
       </>
     )
   }
-
   return (
     <div
       style={{
@@ -961,7 +964,9 @@ const MyChores = () => {
           onFilterSaved={name =>
             showSuccess({
               title: t('list.filterSaved'),
-              message: t('list.filterSavedMessage', { name }),
+              message: t('list.filterSavedMessage', {
+                name,
+              }),
             })
           }
           onClearAllFilters={() => {
@@ -1127,7 +1132,7 @@ const MyChores = () => {
                 justifyContent: 'start',
                 flexWrap: 'wrap',
               }}
-            >
+             >
               {FILTERS['Overdue'](getFilteredChores).length > 0 && (
                 <Chip
                   variant='soft'
@@ -1140,8 +1145,7 @@ const MyChores = () => {
                     setSearchFilter('Overdue')
                     setViewMode('default')
                     setSelectedCalendarDate(null)
-
-                    // Update URL
+                     // Update URL
                     updateFilterUrl('filter', 'overdue')
                   }}
                   sx={{
@@ -1157,11 +1161,9 @@ const MyChores = () => {
                   }
                 >
                   {t('list.overdue')}
-
-                </Chip>
+                 </Chip>
               )}
-
-              {FILTERS['No Due Date'](getFilteredChores).length > 0 && (
+               {FILTERS['No Due Date'](getFilteredChores).length > 0 && (
                 <Chip
                   variant='soft'
                   color='neutral'
@@ -1174,8 +1176,7 @@ const MyChores = () => {
                     setSearchFilter('No Due Date')
                     setViewMode('default')
                     setSelectedCalendarDate(null)
-
-                    // Update URL
+                     // Update URL
                     updateFilterUrl('filter', 'unplanned')
                   }}
                   sx={{
@@ -1191,11 +1192,9 @@ const MyChores = () => {
                   }
                 >
                   {t('list.noDueDate')}
-
-                </Chip>
+                 </Chip>
               )}
-
-              {FILTERS['Pending Approval'](getFilteredChores).length > 0 && (
+               {FILTERS['Pending Approval'](getFilteredChores).length > 0 && (
                 <Chip
                   variant='soft'
                   size='lg'
@@ -1207,8 +1206,7 @@ const MyChores = () => {
                     setSearchFilter('Pending Approval')
                     setViewMode('default')
                     setSelectedCalendarDate(null)
-
-                    // Update URL
+                     // Update URL
                     updateFilterUrl('filter', 'pending')
                   }}
                   sx={{
@@ -1231,12 +1229,15 @@ const MyChores = () => {
                   }
                 >
                   {t('list.pendingApproval')}
-
-                </Chip>
+                 </Chip>
               )}
-            </Box> */}
+             </Box> */}
             {/* Calendar Monthly View */}
-            <Box sx={{ mb: 2 }}>
+            <Box
+              sx={{
+                mb: 2,
+              }}
+            >
               {isLargeScreen ? (
                 <CalendarDual
                   chores={getFilteredChores}
@@ -1258,9 +1259,14 @@ const MyChores = () => {
 
             {/* Selected Date Tasks */}
             {selectedCalendarDate && (
-              <Box sx={{ mt: 2 }}>
+              <Box
+                sx={{
+                  mt: 2,
+                }}
+              >
                 <Typography level='title-md' gutterBottom>
-                  Tasks for {selectedCalendarDate.toLocaleDateString()}
+                  {translate('tasksFor')}{' '}
+                  {selectedCalendarDate.toLocaleDateString(getLocale())}
                 </Typography>
                 <Box
                   sx={{
@@ -1336,7 +1342,9 @@ const MyChores = () => {
                         openChoreSections[index] ? (
                           <ExpandCircleDown
                             color='primary'
-                            sx={{ transform: 'rotate(180deg)' }}
+                            sx={{
+                              transform: 'rotate(180deg)',
+                            }}
                           />
                         ) : (
                           <ExpandCircleDown color='primary' />
@@ -1454,7 +1462,11 @@ const MyChores = () => {
           </IconButton>
 
           <KeyboardShortcutHint
-            sx={{ position: 'relative', left: -40, top: 30 }}
+            sx={{
+              position: 'relative',
+              left: -40,
+              top: 30,
+            }}
             show={showKeyboardShortcuts}
             shortcut='K'
           />
@@ -1522,15 +1534,19 @@ const MyChores = () => {
               operator: filter.operator,
             })
             showSuccess({
-              title: 'Filter Updated',
-              message: `"${filter.name}" has been updated successfully`,
+              title: translate('filterUpdated'),
+              message: translate('hasBeenUpdatedSuccessfully', {
+                value1: filter.name,
+              }),
             })
           } else {
             // Create new filter
             saveFilter(filter)
             showSuccess({
-              title: 'Advanced Filter Created',
-              message: `"${filter.name}" has been created successfully`,
+              title: translate('advancedFilterCreated'),
+              message: translate('hasBeenCreatedSuccessfully', {
+                value1: filter.name,
+              }),
             })
           }
           setShowAdvancedFilterBuilder(false)
@@ -1546,5 +1562,4 @@ const MyChores = () => {
     </div>
   )
 }
-
 export default MyChores

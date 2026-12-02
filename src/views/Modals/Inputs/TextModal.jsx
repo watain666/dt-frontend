@@ -1,7 +1,8 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Box, Button, Textarea } from '@mui/joy'
 import { useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
-
 function TextModal({
   isOpen,
   onClose,
@@ -11,15 +12,13 @@ function TextModal({
   okText,
   cancelText,
 }) {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
-
   const [text, setText] = useState(current)
-
   const handleSave = () => {
     onSave(text)
     onClose()
   }
-
   return (
     <ResponsiveModal
       open={isOpen}
@@ -29,20 +28,29 @@ function TextModal({
       title={title}
     >
       <Textarea
-        placeholder='Type in here…'
+        placeholder={translate('typeInHere')}
         value={text}
         onChange={e => setText(e.target.value)}
         minRows={2}
         maxRows={4}
-        sx={{ minWidth: 300 }}
+        sx={{
+          minWidth: 300,
+        }}
       />
 
       <Box display={'flex'} justifyContent={'space-around'} mt={1}>
-        <Button size='lg' onClick={handleSave} fullWidth sx={{ mr: 1 }}>
-          {okText ? okText : 'Save'}
+        <Button
+          size='lg'
+          onClick={handleSave}
+          fullWidth
+          sx={{
+            mr: 1,
+          }}
+        >
+          {okText ? okText : translate('save')}
         </Button>
         <Button size='lg' onClick={onClose} variant='outlined'>
-          {cancelText ? cancelText : 'Cancel'}
+          {cancelText ? cancelText : translate('cancel')}
         </Button>
       </Box>
     </ResponsiveModal>

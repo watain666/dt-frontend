@@ -1,21 +1,21 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import Add from '@mui/icons-material/Add'
 import Autocomplete, { createFilterOptions } from '@mui/joy/Autocomplete'
 import AutocompleteOption from '@mui/joy/AutocompleteOption'
 import FormControl from '@mui/joy/FormControl'
 import ListItemDecorator from '@mui/joy/ListItemDecorator'
 import * as React from 'react'
-
 const filter = createFilterOptions()
-
 export default function FreeSoloCreateOption({
   options,
   onSelectChange,
   selected,
 }) {
+  useTranslation('app')
   React.useEffect(() => {
     setValue(options)
   }, [options])
-
   const [value, setValue] = React.useState([selected])
   const [selectOptions, setSelectOptions] = React.useState(
     selected ? selected : [],
@@ -44,7 +44,6 @@ export default function FreeSoloCreateOption({
         }}
         filterOptions={(selected, params) => {
           const filtered = filter(selected, params)
-
           const { inputValue } = params
           // Suggest the creation of a new value
           const isExisting = selected.some(
@@ -53,7 +52,9 @@ export default function FreeSoloCreateOption({
           if (inputValue !== '' && !isExisting) {
             filtered.push({
               inputValue,
-              title: `Add "${inputValue}"`,
+              title: translate('add', {
+                value1: inputValue,
+              }),
             })
           }
           return filtered
@@ -77,7 +78,7 @@ export default function FreeSoloCreateOption({
         }}
         renderOption={(props, option) => (
           <AutocompleteOption {...props}>
-            {option.title?.startsWith('Add "') && (
+            {Boolean(option.inputValue) && (
               <ListItemDecorator>
                 <Add />
               </ListItemDecorator>

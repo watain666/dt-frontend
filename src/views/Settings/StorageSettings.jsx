@@ -1,11 +1,7 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
-import {
-  Button,
-  Card,
-  Chip,
-  LinearProgress,
-  Typography,
-} from '@mui/joy'
+import { Button, Card, Chip, LinearProgress, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUserProfile } from '../../queries/UserQueries'
@@ -13,20 +9,22 @@ import { GetStorageUsage } from '../../utils/Fetcher'
 import { isPlusAccount } from '../../utils/Helpers'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import SettingsLayout from './SettingsLayout'
-
 const StorageSettings = () => {
+  useTranslation('app')
   const Navigate = useNavigate()
   const { data: userProfile } = useUserProfile()
-  const [usage, setUsage] = useState({ used: 0, total: 0 })
+  const [usage, setUsage] = useState({
+    used: 0,
+    total: 0,
+  })
   const [loading, setLoading] = useState(true)
   const [confirmModalConfig, setConfirmModalConfig] = useState({})
-
   const showConfirmation = (
     message,
     title,
     onConfirm,
-    confirmText = 'Confirm',
-    cancelText = 'Cancel',
+    confirmText = translate('confirm'),
+    cancelText = translate('cancel'),
     color = 'primary',
   ) => {
     setConfirmModalConfig({
@@ -44,7 +42,6 @@ const StorageSettings = () => {
       },
     })
   }
-
   useEffect(() => {
     if (isPlusAccount(userProfile)) {
       GetStorageUsage().then(resp => {
@@ -55,27 +52,46 @@ const StorageSettings = () => {
       })
     }
   }, [userProfile])
-
   const percent =
     usage.total > 0 ? Math.round((usage.used / usage.total) * 100) : 0
   const usedMB = (usage.used / (1024 * 1024)).toFixed(2)
   const totalMB = (usage.total / (1024 * 1024)).toFixed(2)
-
   return (
-    <SettingsLayout title='Storage Settings'>
+    <SettingsLayout title={translate('storageSettings')}>
       <div className='grid gap-4 py-4' id='storage'>
-        <Card className='p-4' sx={{ maxWidth: 500, mb: 2 }}>
-          <Typography level='title-md' sx={{ mb: 1 }}>
-            Server Storage Usage
+        <Card
+          className='p-4'
+          sx={{
+            maxWidth: 500,
+            mb: 2,
+          }}
+        >
+          <Typography
+            level='title-md'
+            sx={{
+              mb: 1,
+            }}
+          >
+            {translate('serverStorageUsage')}
             {!isPlusAccount(userProfile) && (
-              <Chip variant='soft' color='warning' sx={{ ml: 1 }}>
-                Plus Feature
+              <Chip
+                variant='soft'
+                color='warning'
+                sx={{
+                  ml: 1,
+                }}
+              >
+                {translate('plusFeature')}
               </Chip>
             )}
           </Typography>
-          <Typography level='body-sm' sx={{ mb: 1 }}>
-            This is the storage used by your account on our servers (e.g. files,
-            images, and data you have uploaded).
+          <Typography
+            level='body-sm'
+            sx={{
+              mb: 1,
+            }}
+          >
+            {translate('thisIsTheStorageUsedByYourAccountOn')}
           </Typography>
           {!isPlusAccount(userProfile) ? (
             <>
@@ -90,79 +106,132 @@ const StorageSettings = () => {
                   },
                 }}
               />
-              <Typography level='body-xs' sx={{ opacity: 0.6, mb: 1 }}>
-                -- MB used / -- MB total (--)
+              <Typography
+                level='body-xs'
+                sx={{
+                  opacity: 0.6,
+                  mb: 1,
+                }}
+              >
+                {translate('mbUsedMBTotal')}
               </Typography>
               <Typography level='body-sm' color='warning'>
-                Server storage is not available in the Basic plan. Upgrade to
-                Plus to track your server storage usage.
+                {translate('serverStorageIsNotAvailableInTheBasicPlan')}
               </Typography>
             </>
           ) : loading ? (
             <>
-              <LinearProgress sx={{ mb: 1 }} />
-              <Typography level='body-xs'>Loading...</Typography>
+              <LinearProgress
+                sx={{
+                  mb: 1,
+                }}
+              />
+              <Typography level='body-xs'>{translate('loading')}</Typography>
             </>
           ) : (
             <>
-              <LinearProgress determinate value={percent} sx={{ mb: 1 }} />
+              <LinearProgress
+                determinate
+                value={percent}
+                sx={{
+                  mb: 1,
+                }}
+              />
               <Typography level='body-xs'>
-                {usedMB} MB used / {totalMB} MB total ({percent}%)
+                {usedMB} {translate('mbUsed')} {totalMB} {translate('mbTotal')}
+                {percent}%)
               </Typography>
             </>
           )}
         </Card>
 
-        <Card className='p-4' sx={{ maxWidth: 500, mb: 2 }}>
-          <Typography level='title-md' sx={{ mb: 1 }}>
-            {Capacitor.isNativePlatform() ? 'App' : 'Browser'} Local Storage &
-            Cache
+        <Card
+          className='p-4'
+          sx={{
+            maxWidth: 500,
+            mb: 2,
+          }}
+        >
+          <Typography
+            level='title-md'
+            sx={{
+              mb: 1,
+            }}
+          >
+            {Capacitor.isNativePlatform()
+              ? translate('app_fc4a69')
+              : translate('browser')}{' '}
+            {translate('localStorageCache')}
           </Typography>
-          <Typography level='body-sm' sx={{ mb: 1 }}>
-            This is data stored locally in your browser for faster access.
-            Clearing this will not affect your server data, but may log you out.
+          <Typography
+            level='body-sm'
+            sx={{
+              mb: 1,
+            }}
+          >
+            {translate('thisIsDataStoredLocallyInYourBrowserFor')}
           </Typography>
           <Button
             variant='soft'
             color='danger'
             onClick={() => {
               showConfirmation(
-                'Are you sure you want to clear your local storage and cache? This will remove all your data from this browser and require login.',
-                'Clear All Local Storage',
+                translate('areYouSureYouWantToClearYourLocal'),
+                translate('clearAllLocalStorage'),
                 () => {
                   localStorage.clear()
                   Navigate('/login')
                 },
-                'Clear All',
-                'Cancel',
+                translate('clearAll_3a88a6'),
+                translate('cancel'),
                 'danger',
               )
             }}
           >
-            Clear All Local Storage and Cache
+            {translate('clearAllLocalStorageAndCache')}
           </Button>
         </Card>
 
         {Capacitor.isNativePlatform() && (
-          <Card className='p-4' sx={{ maxWidth: 500, mb: 2 }}>
-            <Typography level='title-md' sx={{ mb: 1 }}>
-              App Preferences
-              <Chip variant='soft' color='info' sx={{ ml: 1 }}>
-                Device Only
+          <Card
+            className='p-4'
+            sx={{
+              maxWidth: 500,
+              mb: 2,
+            }}
+          >
+            <Typography
+              level='title-md'
+              sx={{
+                mb: 1,
+              }}
+            >
+              {translate('appPreferences')}
+              <Chip
+                variant='soft'
+                color='info'
+                sx={{
+                  ml: 1,
+                }}
+              >
+                {translate('deviceOnly')}
               </Chip>
             </Typography>
-            <Typography level='body-sm' sx={{ mb: 1 }}>
-              These are preferences and settings stored locally on your device
-              by the app. Clearing them will reset app-specific settings and may
-              log you out, but will not affect your server data.
+            <Typography
+              level='body-sm'
+              sx={{
+                mb: 1,
+              }}
+            >
+              {translate('theseArePreferencesAndSettingsStoredLocallyOnYour')}
             </Typography>
             <Button
               variant='soft'
               color='danger'
               onClick={() => {
                 showConfirmation(
-                  'Are you sure you want to clear all app preferences? This will reset your app settings and may require you to log in again.',
-                  'Clear App Preferences',
+                  translate('areYouSureYouWantToClearAllApp'),
+                  translate('clearAppPreferences'),
                   async () => {
                     try {
                       const { Preferences } = await import(
@@ -174,13 +243,13 @@ const StorageSettings = () => {
                       // Optionally show error feedback
                     }
                   },
-                  'Clear Preferences',
-                  'Cancel',
+                  translate('clearPreferences'),
+                  translate('cancel'),
                   'danger',
                 )
               }}
             >
-              Clear App Preferences
+              {translate('clearAppPreferences')}
             </Button>
           </Card>
         )}
@@ -193,5 +262,4 @@ const StorageSettings = () => {
     </SettingsLayout>
   )
 }
-
 export default StorageSettings

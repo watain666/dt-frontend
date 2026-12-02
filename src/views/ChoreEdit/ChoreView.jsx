@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/translate'
 import {
   Archive,
   AttachFile,
@@ -42,7 +43,6 @@ import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
@@ -89,13 +89,10 @@ import SubTasks from '../components/SubTask.jsx'
 import TimePassedCard from './TimePassedCard.jsx'
 import TimerSplitButton from './TimerSplitButton.jsx'
 import { useDescriptionHtml } from '../../hooks/useDescriptionHtml'
-
 const isNetworkError = err =>
   err instanceof TypeError && err.message === 'Failed to fetch'
-
 const decodeHtmlEntities = value => {
   if (typeof value !== 'string') return ''
-
   return value
     .replaceAll('&lt;', '<')
     .replaceAll('&gt;', '>')
@@ -103,9 +100,7 @@ const decodeHtmlEntities = value => {
     .replaceAll('&#39;', "'")
     .replaceAll('&amp;', '&')
 }
-
 const hasHtmlTags = value => /<\/?[a-z][\s\S]*>/i.test(value)
-
 const ChoreView = () => {
   const { t } = useTranslation('chores')
   const { fmt } = useLocalization()
@@ -117,16 +112,18 @@ const ChoreView = () => {
   const [note, setNote] = useState(null)
   const queryClient = useQueryClient()
   const { showSuccess, showError, showUndo } = useNotification()
-
   const [searchParams] = useSearchParams()
-
   const [completedDate, setCompletedDate] = useState(null)
   const [confirmModelConfig, setConfirmModelConfig] = useState({
     isOpen: false,
   })
   const [chorePriority, setChorePriority] = useState(null)
-  const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
-  const [timerActionConfig, setTimerActionConfig] = useState({ isOpen: false })
+  const [noteViewerConfig, setNoteViewerConfig] = useState({
+    isOpen: false,
+  })
+  const [timerActionConfig, setTimerActionConfig] = useState({
+    isOpen: false,
+  })
   const [attachmentBrowserOpen, setAttachmentBrowserOpen] = useState(false)
   const { data: circleMembersData, isLoading: isCircleMembersLoading } =
     useCircleMembers()
@@ -138,13 +135,10 @@ const ChoreView = () => {
   const notesHtml = useDescriptionHtml(chore?.notes || '', {
     choreId: chore?.id,
   })
-
   const { data: choreData, isLoading: isChoreLoading } =
     useChoreDetails(choreId)
   const { data: choreHistoryData } = useChoreHistory(choreId)
-
   const { data: pendingCmds } = usePendingCommands(choreId)
-
   const choreHistory = choreHistoryData?.res || []
   const historyCompletionCount = choreHistory.filter(historyEntry => {
     const status = Number(historyEntry?.status)
@@ -153,13 +147,11 @@ const ChoreView = () => {
   const completionCount = choreHistoryData
     ? historyCompletionCount
     : chore.totalCompletedCount || 0
-
   const startChore = useStartChore()
   const pauseChore = usePauseChore()
   const deleteTimeSession = useDeleteTimeSession()
   const resetChoreTimer = useResetChoreTimer()
   const { data: choreTimer } = useChoreTimer(choreId)
-
   useEffect(() => {
     if (!choreData || !choreData.res || !circleMembersData) {
       return
@@ -167,14 +159,19 @@ const ChoreView = () => {
     setChore(choreData.res)
     setChorePriority(Priorities.find(p => p.value === choreData.res.priority))
     document.title = 'Donetick: ' + choreData.res.name
-
     setPerformers(circleMembersData.res)
     if (searchParams.get('auto_complete') === 'true') {
-      navigate({ search: '' }, { replace: true })
+      navigate(
+        {
+          search: '',
+        },
+        {
+          replace: true,
+        },
+      )
       handleTaskCompletion()
     }
   }, [choreData, circleMembersData])
-
   useEffect(() => {
     if (chore && performers?.length > 0) {
       const cards = [
@@ -182,35 +179,22 @@ const ChoreView = () => {
           size: 6,
           icon: <PeopleAlt />,
           title: t('choreView.assignment'),
-          text: `${t('choreView.assigned')}: ${
-            performers.find(p => p.userId === chore.assignedTo)?.displayName ||
-            t('choreView.na')
-          }`,
-          subtext: ` ${t('choreView.last')}: ${
-            chore.lastCompletedDate
-              ? performers.find(p => p.userId === chore.lastCompletedBy)
-                  ?.displayName
-              : 'N/A'
-          }`,
+          text: `${t('choreView.assigned')}: ${performers.find(p => p.userId === chore.assignedTo)?.displayName || t('choreView.na')}`,
+          subtext: ` ${t('choreView.last')}: ${chore.lastCompletedDate ? performers.find(p => p.userId === chore.lastCompletedBy)?.displayName : 'N/A'}`,
         },
         {
           size: 6,
           icon: <CalendarMonth />,
           title: t('choreView.schedule'),
-          text: `${t('choreView.due')}: ${
-            chore.nextDueDate
-              ? moment(chore.nextDueDate).fromNow()
-              : t('choreView.na')
-          }`,
-          subtext: `${t('choreView.last')}: ${
-            chore.lastCompletedDate
-              ? moment(chore.lastCompletedDate).fromNow()
-              : t('choreView.na')
-          }`,
-
+          text: `${t('choreView.due')}: ${chore.nextDueDate ? moment(chore.nextDueDate).fromNow() : t('choreView.na')}`,
+          subtext: `${t('choreView.last')}: ${chore.lastCompletedDate ? moment(chore.lastCompletedDate).fromNow() : t('choreView.na')}`,
           subtext2:
             chore.deadlineOffset > 0 && chore.nextDueDate
-              ? `Deadline: ${moment(chore.nextDueDate).add(chore.deadlineOffset, 'seconds').fromNow()}`
+              ? translate('formatting.deadlineAt', {
+                  time: moment(chore.nextDueDate)
+                    .add(chore.deadlineOffset, 'seconds')
+                    .fromNow(),
+                })
               : null,
         },
         {
@@ -223,10 +207,7 @@ const ChoreView = () => {
           size: 6,
           icon: <Person />,
           title: t('choreView.details'),
-          subtext: `${t('choreView.createdBy')}: ${
-            performers.find(p => p.userId === chore.createdBy)?.displayName ||
-            t('choreView.na')
-          }`,
+          subtext: `${t('choreView.createdBy')}: ${performers.find(p => p.userId === chore.createdBy)?.displayName || t('choreView.na')}`,
         },
       ]
       setInfoCards(cards)
@@ -247,8 +228,13 @@ const ChoreView = () => {
       const resp = await MarkChoreComplete(
         choreId,
         impersonatedUser
-          ? { completedBy: impersonatedUser.userId, note }
-          : { note },
+          ? {
+              completedBy: impersonatedUser.userId,
+              note,
+            }
+          : {
+              note,
+            },
         completedDate,
         null,
       )
@@ -280,7 +266,7 @@ const ChoreView = () => {
                   message: t('choreView.taskCompletionUndone'),
                 })
               } else {
-                throw new Error('Failed to undo')
+                throw new Error(translate('failedToUndo'))
               }
             } catch (error) {
               showError({
@@ -299,8 +285,13 @@ const ChoreView = () => {
           {
             id: choreId,
             body: impersonatedUser
-              ? { completedBy: impersonatedUser.userId, note }
-              : { note },
+              ? {
+                  completedBy: impersonatedUser.userId,
+                  note,
+                }
+              : {
+                  note,
+                },
             completedDate: completedDate || null,
             performer: null,
           },
@@ -316,18 +307,22 @@ const ChoreView = () => {
           points: chore.points || 0,
           pending: true,
         })
-        queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+        queryClient.invalidateQueries({
+          queryKey: ['pendingCommands'],
+        })
         showSuccess({
-          message: "You're offline — completion will sync when back online",
+          message: translate('youReOfflineCompletionWillSyncWhenBackOnline'),
           undoAction: async () => {
             await commandQueue.cancel(cmdId)
-            queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+            queryClient.invalidateQueries({
+              queryKey: ['pendingCommands'],
+            })
           },
         })
       } else {
         showError({
           title: t('choreView.undoFailed'),
-          message: error?.message || 'Unable to complete task',
+          message: error?.message || translate('unableToCompleteTask'),
         })
       }
     }
@@ -356,7 +351,7 @@ const ChoreView = () => {
                   message: t('choreView.taskSkipUndone'),
                 })
               } else {
-                throw new Error('Failed to undo')
+                throw new Error(translate('failedToUndo'))
               }
             } catch (error) {
               showError({
@@ -372,26 +367,35 @@ const ChoreView = () => {
         const cmdId = await commandQueue.enqueue(
           CommandType.SKIP_CHORE,
           choreId,
-          { id: choreId },
+          {
+            id: choreId,
+          },
         )
-        queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+        queryClient.invalidateQueries({
+          queryKey: ['pendingCommands'],
+        })
         showSuccess({
-          message: "You're offline — skip will sync when back online",
+          message: translate('youReOfflineSkipWillSyncWhenBackOnline'),
           undoAction: async () => {
             await commandQueue.cancel(cmdId)
-            queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+            queryClient.invalidateQueries({
+              queryKey: ['pendingCommands'],
+            })
           },
         })
       } else {
         showError({
           title: t('choreView.undoFailed'),
-          message: error?.message || 'Unable to skip task',
+          message: error?.message || translate('unableToSkipTask'),
         })
       }
     }
   }
   const handleChoreStart = () => {
-    const startedChore = { ...chore, status: ChoreStatus.ACTIVE }
+    const startedChore = {
+      ...chore,
+      status: ChoreStatus.ACTIVE,
+    }
     startChore.mutate(choreId, {
       onSuccess: data => {
         const newChore = {
@@ -406,31 +410,41 @@ const ChoreView = () => {
           const cmdId = await commandQueue.enqueue(
             CommandType.START_CHORE,
             choreId,
-            { id: choreId },
+            {
+              id: choreId,
+            },
           )
           setChore(startedChore)
-          queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+          queryClient.invalidateQueries({
+            queryKey: ['pendingCommands'],
+          })
           showSuccess({
-            message: "You're offline — start will sync when back online",
+            message: translate('youReOfflineStartWillSyncWhenBackOnline'),
             undoAction: async () => {
               await commandQueue.cancel(cmdId)
-              queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
-              setChore({ ...chore, status: previousStatus })
+              queryClient.invalidateQueries({
+                queryKey: ['pendingCommands'],
+              })
+              setChore({
+                ...chore,
+                status: previousStatus,
+              })
             },
           })
           return
         }
-
         showError({
           title: t('choreView.undoFailed'),
-          message: error?.message || 'Unable to start task',
+          message: error?.message || translate('unableToStartTask'),
         })
       },
     })
   }
-
   const handleChorePause = () => {
-    const pausedChore = { ...chore, status: ChoreStatus.PAUSED }
+    const pausedChore = {
+      ...chore,
+      status: ChoreStatus.PAUSED,
+    }
     pauseChore.mutate(choreId, {
       onSuccess: data => {
         const newChore = {
@@ -445,29 +459,36 @@ const ChoreView = () => {
           const cmdId = await commandQueue.enqueue(
             CommandType.PAUSE_CHORE,
             choreId,
-            { id: choreId },
+            {
+              id: choreId,
+            },
           )
           setChore(pausedChore)
-          queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+          queryClient.invalidateQueries({
+            queryKey: ['pendingCommands'],
+          })
           showSuccess({
-            message: "You're offline — pause will sync when back online",
+            message: translate('youReOfflinePauseWillSyncWhenBackOnline'),
             undoAction: async () => {
               await commandQueue.cancel(cmdId)
-              queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
-              setChore({ ...chore, status: previousStatus })
+              queryClient.invalidateQueries({
+                queryKey: ['pendingCommands'],
+              })
+              setChore({
+                ...chore,
+                status: previousStatus,
+              })
             },
           })
           return
         }
-
         showError({
           title: t('choreView.undoFailed'),
-          message: error?.message || 'Unable to pause task',
+          message: error?.message || translate('unableToPauseTask'),
         })
       },
     })
   }
-
   const handleResetTimer = () => {
     setTimerActionConfig({
       isOpen: true,
@@ -491,7 +512,6 @@ const ChoreView = () => {
       },
     })
   }
-
   const handleClearAllTime = () => {
     setTimerActionConfig({
       isOpen: true,
@@ -503,7 +523,10 @@ const ChoreView = () => {
         if (confirmed) {
           if (choreTimer?.res?.id) {
             deleteTimeSession.mutate(
-              { choreId, sessionId: choreTimer.res.id },
+              {
+                choreId,
+                sessionId: choreTimer.res.id,
+              },
               {
                 onSuccess: data => {
                   const newChore = {
@@ -520,7 +543,6 @@ const ChoreView = () => {
       },
     })
   }
-
   const handleApproveChore = () => {
     ApproveChore(choreId).then(response => {
       if (response.ok) {
@@ -531,7 +553,6 @@ const ChoreView = () => {
       }
     })
   }
-
   const handleRejectChore = () => {
     RejectChore(choreId).then(response => {
       if (response.ok) {
@@ -542,13 +563,20 @@ const ChoreView = () => {
       }
     })
   }
-
   const handleUnarchiveChore = async () => {
     try {
       const response = await UnArchiveChore(choreId)
       if (response.ok) {
-        await offlineDB.saveChores([{ ...chore, isActive: true }])
-        setChore({ ...chore, isActive: true })
+        await offlineDB.saveChores([
+          {
+            ...chore,
+            isActive: true,
+          },
+        ])
+        setChore({
+          ...chore,
+          isActive: true,
+        })
         queryClient.invalidateQueries(['chores'])
       }
     } catch (error) {
@@ -558,26 +586,47 @@ const ChoreView = () => {
         const cmdId = await commandQueue.enqueue(
           CommandType.UNARCHIVE_CHORE,
           choreId,
-          { id: choreId },
+          {
+            id: choreId,
+          },
         )
         await offlineDB.saveChores([
-          { ...chore, isActive: true, _pending: 'unarchive' },
+          {
+            ...chore,
+            isActive: true,
+            _pending: 'unarchive',
+          },
         ])
-        setChore({ ...chore, isActive: true })
-        queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+        setChore({
+          ...chore,
+          isActive: true,
+        })
+        queryClient.invalidateQueries({
+          queryKey: ['pendingCommands'],
+        })
         showSuccess({
-          message: "You're offline — restore will sync when back online",
+          message: translate('youReOfflineRestoreWillSyncWhenBackOnline'),
           undoAction: async () => {
             await commandQueue.cancel(cmdId)
-            await offlineDB.saveChores([{ ...chore, isActive: false }])
-            setChore({ ...chore, isActive: false })
-            queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+            await offlineDB.saveChores([
+              {
+                ...chore,
+                isActive: false,
+              },
+            ])
+            setChore({
+              ...chore,
+              isActive: false,
+            })
+            queryClient.invalidateQueries({
+              queryKey: ['pendingCommands'],
+            })
           },
         })
       } else {
         showError({
-          title: 'Failed to restore',
-          message: error.message || 'Unable to restore task',
+          title: translate('failedToRestore'),
+          message: error.message || translate('unableToRestoreTask'),
         })
       }
     }
@@ -586,7 +635,6 @@ const ChoreView = () => {
   // Check if the current user can approve/reject (admin, manager, or task owner)
   const canApproveReject = () => {
     if (!circleMembersData?.res || !chore) return false
-
     const currentUser = circleMembersData.res.find(
       member => member.userId === (impersonatedUser?.userId || userProfile?.id),
     )
@@ -600,7 +648,6 @@ const ChoreView = () => {
       chore.createdBy === (impersonatedUser?.userId || userProfile?.id)
     )
   }
-
   if (isChoreLoading || isCircleMembersLoading) {
     // while loading the chore or circle members, return a loading state
     return <LoadingComponent />
@@ -645,12 +692,20 @@ const ChoreView = () => {
             startDecorator={<Archive />}
             size='md'
             color='warning'
-            sx={{ mb: 1 }}
+            sx={{
+              mb: 1,
+            }}
           >
             {t('choreView.archive')}
           </Chip>
         )}
-        <Chip startDecorator={<CalendarMonth />} size='md' sx={{ mb: 1 }}>
+        <Chip
+          startDecorator={<CalendarMonth />}
+          size='md'
+          sx={{
+            mb: 1,
+          }}
+        >
           {chore.nextDueDate
             ? `${t('choreView.due')} ${fmt.dateTime(chore.nextDueDate)}`
             : t('choreView.na')}
@@ -685,7 +740,9 @@ const ChoreView = () => {
               variant='soft'
               color='neutral'
               onClick={() => setAttachmentBrowserOpen(true)}
-              sx={{ cursor: 'pointer' }}
+              sx={{
+                cursor: 'pointer',
+              }}
             >
               {chore.attachments.length}{' '}
               {chore.attachments.length === 1 ? 'attachment' : 'attachments'}
@@ -760,20 +817,29 @@ const ChoreView = () => {
                   <Box>
                     <Typography
                       level='body-sm'
-                      sx={{ color: 'text.secondary', lineHeight: 1.5 }}
+                      sx={{
+                        color: 'text.secondary',
+                        lineHeight: 1.5,
+                      }}
                     >
                       {card.text}
                     </Typography>
                     <Typography
                       level='body-sm'
-                      sx={{ color: 'text.secondary', lineHeight: 1.5 }}
+                      sx={{
+                        color: 'text.secondary',
+                        lineHeight: 1.5,
+                      }}
                     >
                       {card.subtext}
                     </Typography>
                     {card.subtext2 && (
                       <Typography
                         level='body-sm'
-                        sx={{ color: 'danger.plainColor', lineHeight: 1.5 }}
+                        sx={{
+                          color: 'danger.plainColor',
+                          lineHeight: 1.5,
+                        }}
                       >
                         {card.subtext2}
                       </Typography>
@@ -887,13 +953,18 @@ const ChoreView = () => {
             }}
           >
             <Edit />
-            Edit
+            {translate('edit')}
           </Button>
         </Box>
 
         {chore.description && (
           <>
-            <Typography level='title-md' sx={{ mb: 1 }}>
+            <Typography
+              level='title-md'
+              sx={{
+                mb: 1,
+              }}
+            >
               {t('choreView.description')}
             </Typography>
 
@@ -910,7 +981,10 @@ const ChoreView = () => {
                   isOpen: true,
                   title: t('choreView.descriptionTitle'),
                   content: chore.description,
-                  onClose: () => setNoteViewerConfig({ isOpen: false }),
+                  onClose: () =>
+                    setNoteViewerConfig({
+                      isOpen: false,
+                    }),
                 })
               }}
             >
@@ -934,14 +1008,15 @@ const ChoreView = () => {
                 {(() => {
                   const raw = chore.description || ''
                   const shouldRenderHtml = hasHtmlTags(raw)
-
                   return shouldRenderHtml ? (
                     <Box
                       sx={{
                         whiteSpace: 'pre-wrap',
                         wordBreak: 'break-word',
                       }}
-                      dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+                      dangerouslySetInnerHTML={{
+                        __html: descriptionHtml,
+                      }}
                     />
                   ) : (
                     <Typography
@@ -962,7 +1037,12 @@ const ChoreView = () => {
 
         {chore.notes && (
           <>
-            <Typography level='title-md' sx={{ mb: 1 }}>
+            <Typography
+              level='title-md'
+              sx={{
+                mb: 1,
+              }}
+            >
               {t('choreView.previousNoteLabel')}
             </Typography>
             <Sheet
@@ -978,7 +1058,10 @@ const ChoreView = () => {
                   isOpen: true,
                   title: t('choreView.previousNote'),
                   content: chore.notes,
-                  onClose: () => setNoteViewerConfig({ isOpen: false }),
+                  onClose: () =>
+                    setNoteViewerConfig({
+                      isOpen: false,
+                    }),
                 })
               }}
             >
@@ -1002,14 +1085,15 @@ const ChoreView = () => {
                 {(() => {
                   const raw = chore.notes || ''
                   const shouldRenderHtml = hasHtmlTags(raw)
-
                   return shouldRenderHtml ? (
                     <Box
                       sx={{
                         whiteSpace: 'pre-wrap',
                         wordBreak: 'break-word',
                       }}
-                      dangerouslySetInnerHTML={{ __html: notesHtml }}
+                      dangerouslySetInnerHTML={{
+                        __html: notesHtml,
+                      }}
                     />
                   ) : (
                     <Typography
@@ -1028,8 +1112,19 @@ const ChoreView = () => {
           </>
         )}
         {chore.subTasks && chore.subTasks.length > 0 && (
-          <Box sx={{ p: 0, m: 0, mb: 2 }}>
-            <Typography level='title-md' sx={{ mb: 1 }}>
+          <Box
+            sx={{
+              p: 0,
+              m: 0,
+              mb: 2,
+            }}
+          >
+            <Typography
+              level='title-md'
+              sx={{
+                mb: 1,
+              }}
+            >
               {t('choreView.subtasksLabel')}
             </Typography>
             <Sheet
@@ -1067,7 +1162,12 @@ const ChoreView = () => {
         }}
         variant='soft'
       >
-        <Typography level='body-md' sx={{ mb: 1 }}>
+        <Typography
+          level='body-md'
+          sx={{
+            mb: 1,
+          }}
+        >
           {t('choreView.taskActions')}
         </Typography>
 
@@ -1098,8 +1198,17 @@ const ChoreView = () => {
           />
         </FormControl>
         {note !== null && (
-          <Box sx={{ mb: 1 }}>
-            <Typography level='body-sm' sx={{ mb: 1 }}>
+          <Box
+            sx={{
+              mb: 1,
+            }}
+          >
+            <Typography
+              level='body-sm'
+              sx={{
+                mb: 1,
+              }}
+            >
               {t('choreView.additionalNotes')}
             </Typography>
             <RichTextEditor
@@ -1148,7 +1257,11 @@ const ChoreView = () => {
         </FormControl>
         {completedDate !== null && (
           <Input
-            sx={{ mt: 1, mb: 1.5, width: 300 }}
+            sx={{
+              mt: 1,
+              mb: 1.5,
+              width: 300,
+            }}
             type='datetime-local'
             value={completedDate}
             onChange={e => {
@@ -1292,9 +1405,13 @@ const ChoreView = () => {
             {notInCompletionWindow(chore) && (
               <Typography
                 level='body-sm'
-                sx={{ color: 'warning.plainColor', textAlign: 'center', mb: 1 }}
+                sx={{
+                  color: 'warning.plainColor',
+                  textAlign: 'center',
+                  mb: 1,
+                }}
               >
-                Available to complete starting{' '}
+                {translate('availableToCompleteStarting')}{' '}
                 {moment(chore.nextDueDate)
                   .subtract(chore.completionWindow, 'hours')
                   .format('MM/DD/YYYY hh:mm A')}
@@ -1357,5 +1474,4 @@ const ChoreView = () => {
     </Container>
   )
 }
-
 export default ChoreView

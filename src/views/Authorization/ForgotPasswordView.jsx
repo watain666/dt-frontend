@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 // create boilerplate for ResetPasswordView:
 import {
   Box,
@@ -14,68 +16,61 @@ import { useNavigate } from 'react-router-dom'
 import Logo from '../../Logo'
 import { useNotification } from '../../service/NotificationProvider'
 import { ResetPassword } from '../../utils/Fetcher'
-
 const ForgotPasswordView = () => {
+  useTranslation('app')
   const navigate = useNavigate()
   const [resetStatusOk, setResetStatusOk] = useState(null)
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState(null)
   const { showError, showNotification } = useNotification()
-
   const validateEmail = email => {
     return !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email)
   }
-
   const handleSubmit = async () => {
     if (!email) {
-      return setEmailError('Email is required')
+      return setEmailError(translate('emailIsRequired'))
     }
 
     // validate email:
     if (validateEmail(email)) {
-      setEmailError('Please enter a valid email address')
+      setEmailError(translate('pleaseEnterAValidEmailAddress'))
       return
     }
-
     if (emailError) {
       return
     }
-
     try {
       const response = await ResetPassword(email)
-
       if (response.ok) {
         setResetStatusOk(true)
         showNotification({
           type: 'success',
-          title: 'Reset Email Sent',
-          message: 'Check your email for password reset instructions',
+          title: translate('resetEmailSent'),
+          message: translate('checkYourEmailForPasswordResetInstructions'),
         })
       } else {
         setResetStatusOk(false)
         showError({
-          title: 'Reset Failed',
-          message: 'Failed to send reset email, please try again later',
+          title: translate('resetFailed'),
+          message: translate('failedToSendResetEmailPleaseTryAgainLater'),
         })
       }
     } catch (error) {
       setResetStatusOk(false)
       showError({
-        title: 'Reset Failed',
-        message: 'Failed to send reset email, please try again later',
+        title: translate('resetFailed'),
+        message: translate('failedToSendResetEmailPleaseTryAgainLater'),
       })
     }
   }
-
   const handleEmailChange = e => {
     setEmail(e.target.value)
     if (validateEmail(e.target.value)) {
-      setEmailError('Please enter a valid email address')
+      setEmailError(translate('pleaseEnterAValidEmailAddress'))
     } else {
       setEmailError(null)
     }
   }
-
   return (
     <Container component='main' maxWidth='xs'>
       <Box
@@ -102,29 +97,42 @@ const ForgotPasswordView = () => {
           <Logo />
 
           <Typography level='h2'>
-            Done
-            <span style={{ color: '#06b6d4' }}>tick</span>
+            {translate('done')}
+            <span
+              style={{
+                color: '#06b6d4',
+              }}
+            >
+              tick
+            </span>
           </Typography>
           {resetStatusOk === null && (
             <>
-              <Typography level='body2' sx={{ mb: 3 }}>
-                Enter your email, and we'll send you a link to get into your
-                account.
+              <Typography
+                level='body2'
+                sx={{
+                  mb: 3,
+                }}
+              >
+                {translate('enterYourEmailAndWeLlSendYouA')}
               </Typography>
 
               <Typography level='body2' alignSelf={'start'} mb={1}>
-                Email Address
+                {translate('emailAddress')}
               </Typography>
               <FormControl
                 error={emailError !== null}
-                sx={{ width: '100%', mb: 2 }}
+                sx={{
+                  width: '100%',
+                  mb: 2,
+                }}
               >
                 <Input
                   margin='normal'
                   required
                   fullWidth
                   id='email'
-                  placeholder='Enter your email address'
+                  placeholder={translate('enterYourEmailAddress')}
                   type='email'
                   name='email'
                   autoComplete='email'
@@ -155,7 +163,7 @@ const ForgotPasswordView = () => {
                 }}
                 onClick={handleSubmit}
               >
-                Reset Password
+                {translate('resetPassword')}
               </Button>
 
               <Button
@@ -174,7 +182,7 @@ const ForgotPasswordView = () => {
                 }}
                 color='neutral'
               >
-                Back to Login
+                {translate('backToLogin')}
               </Button>
             </>
           )}
@@ -182,11 +190,13 @@ const ForgotPasswordView = () => {
             <>
               <Typography
                 level='body-md'
-                sx={{ textAlign: 'center', mt: 2, mb: 3 }}
+                sx={{
+                  textAlign: 'center',
+                  mt: 2,
+                  mb: 3,
+                }}
               >
-                If there is an account associated with the email you entered,
-                you will receive an email with instructions on how to reset your
-                password.
+                {translate('ifThereIsAnAccountAssociatedWithTheEmail')}
               </Typography>
 
               <Button
@@ -197,7 +207,7 @@ const ForgotPasswordView = () => {
                   navigate('/login')
                 }}
               >
-                Go to Login
+                {translate('goToLogin')}
               </Button>
             </>
           )}
@@ -206,5 +216,4 @@ const ForgotPasswordView = () => {
     </Container>
   )
 }
-
 export default ForgotPasswordView

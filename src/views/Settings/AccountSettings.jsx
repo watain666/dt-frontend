@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
 import { Box, Button, Typography } from '@mui/joy'
 import { Purchases } from '@revenuecat/purchases-capacitor'
@@ -13,18 +15,16 @@ import NativeCancelSubscriptionModal from '../Modals/Inputs/NativeCancelSubscrip
 import PassowrdChangeModal from '../Modals/Inputs/PasswordChangeModal'
 import UserDeletionModal from '../Modals/Inputs/UserDeletionModal'
 import SettingsLayout from './SettingsLayout'
-
 const AccountSettings = () => {
+  useTranslation('app')
   const { data: userProfile } = useUserProfile()
   const queryClient = useQueryClient()
   const { showNotification } = useNotification()
   const { fmt } = useLocalization()
-
   const [changePasswordModal, setChangePasswordModal] = useState(false)
   const [subscriptionModal, setSubscriptionModal] = useState(false)
   const [userDeletionModal, setUserDeletionModal] = useState(false)
   const [nativeCancelModal, setNativeCancelModal] = useState(false)
-
   useEffect(() => {
     async function configurePurchases() {
       if (Capacitor.isNativePlatform() && userProfile) {
@@ -39,46 +39,48 @@ const AccountSettings = () => {
     }
     configurePurchases()
   }, [userProfile])
-
   const getSubscriptionDetails = () => {
     if (userProfile?.subscription === 'active') {
-      return `You are currently subscribed to the Plus plan. Your subscription will renew on ${fmt.date(userProfile?.expiration)}.`
+      return translate('youAreCurrentlySubscribedToThePlusPlanYour', {
+        value1: fmt.date(userProfile?.expiration),
+      })
     } else if (userProfile?.subscription === 'cancelled') {
-      return `You have cancelled your subscription. Your account will be downgraded to the Free plan on ${fmt.date(userProfile?.expiration)}.`
+      return translate('youHaveCancelledYourSubscriptionYourAccountWillBe', {
+        value1: fmt.date(userProfile?.expiration),
+      })
     } else {
-      return `You are currently on the Free plan. Upgrade to the Plus plan to unlock more features.`
+      return translate('youAreCurrentlyOnTheFreePlanUpgradeTo')
     }
   }
-
   const getSubscriptionStatus = () => {
     if (userProfile?.subscription === 'active') {
       return `Plus`
     } else if (userProfile?.subscription === 'cancelled') {
       if (moment().isBefore(userProfile?.expiration)) {
-        return `Plus(until ${fmt.date(userProfile?.expiration)})`
+        return translate('plusUntil', {
+          value1: fmt.date(userProfile?.expiration),
+        })
       }
-      return `Free`
+      return translate('free')
     } else {
-      return `Free`
+      return translate('free')
     }
   }
-
   if (!userProfile) {
     return (
-      <SettingsLayout title='Account Settings'>
-        <div>Loading...</div>
+      <SettingsLayout title={translate('accountSettings')}>
+        <div>{translate('loading')}</div>
       </SettingsLayout>
     )
   }
-
   return (
-    <SettingsLayout title='Account Settings'>
+    <SettingsLayout title={translate('accountSettings')}>
       <div className='grid gap-4'>
         <Typography level='body-md'>
-          Change your account settings, type or update your password
+          {translate('changeYourAccountSettingsTypeOrUpdateYourPassword')}
         </Typography>
         <Typography level='title-md' mb={-1}>
-          Account Type : {getSubscriptionStatus()}
+          {translate('accountType')} {getSubscriptionStatus()}
         </Typography>
         <Typography level='body-sm'>{getSubscriptionDetails()}</Typography>
         <Box>
@@ -98,81 +100,93 @@ const AccountSettings = () => {
                   const { RevenueCatUI } = await import(
                     '@revenuecat/purchases-capacitor-ui'
                   )
-
                   const offering = await Purchases.getOfferings()
                   await RevenueCatUI.presentPaywall({
                     offering: offering.current,
                   })
-
                   const { customerInfo } = await Purchases.getCustomerInfo()
                   if (customerInfo.entitlements.active['Donetick Plus']) {
                     queryClient.invalidateQueries(['userProfile'])
                     queryClient.refetchQueries(['userProfile'])
                     showNotification({
                       type: 'success',
-                      message:
-                        'Purchase successful! Please restart the app to access Plus features.',
+                      message: translate(
+                        'purchaseSuccessfulPleaseRestartTheAppToAccessPlus',
+                      ),
                     })
                   }
                 } catch (error) {
                   console.log('Purchase error:', error)
-
                   if (error.code === '1') {
                     return
                   } else if (error.code === '2') {
                     showNotification({
                       type: 'error',
-                      message:
-                        'Store connection issue. Please check your network and try again.',
+                      message: translate(
+                        'storeConnectionIssuePleaseCheckYourNetworkAndTry',
+                      ),
                     })
                   } else if (error.code === '3') {
                     showNotification({
                       type: 'error',
-                      message:
-                        'Purchases are not allowed on this device. Please check your device restrictions.',
+                      message: translate(
+                        'purchasesAreNotAllowedOnThisDevicePleaseCheck',
+                      ),
                     })
                   } else if (error.code === '4') {
                     showNotification({
                       type: 'error',
-                      message:
-                        'This subscription is not available. Please try again later.',
+                      message: translate(
+                        'thisSubscriptionIsNotAvailablePleaseTryAgainLater',
+                      ),
                     })
                   } else if (error.code === '5') {
                     showNotification({
                       type: 'error',
-                      message:
-                        'This purchase has already been processed. If you believe this is an error, please contact support.',
+                      message: translate(
+                        'thisPurchaseHasAlreadyBeenProcessedIfYouBelieve',
+                      ),
                     })
                   } else if (error.code === '6') {
                     showNotification({
                       type: 'error',
-                      message:
-                        'Purchase receipt missing. Please try purchasing again.',
+                      message: translate(
+                        'purchaseReceiptMissingPleaseTryPurchasingAgain',
+                      ),
                     })
                   } else if (error.code === '7') {
                     showNotification({
                       type: 'error',
-                      message:
-                        'Network error. Please check your connection and try again.',
+                      message: translate(
+                        'networkErrorPleaseCheckYourConnectionAndTryAgain',
+                      ),
                     })
                   } else if (error.code === '8') {
                     showNotification({
                       type: 'error',
-                      message:
-                        'Invalid purchase receipt. Please contact support if this persists.',
+                      message: translate(
+                        'invalidPurchaseReceiptPleaseContactSupportIfThisPersists',
+                      ),
                     })
                   } else if (error.code === '9') {
                     showNotification({
                       type: 'warning',
-                      message:
-                        'Payment is pending approval. You will receive access once approved.',
+                      message: translate(
+                        'paymentIsPendingApprovalYouWillReceiveAccessOnce',
+                      ),
                     })
                   } else {
                     console.error('Unexpected purchase error:', error)
                     console.error('Error occurred in purchase flow')
                     showNotification({
                       type: 'error',
-                      message: `Purchase failed: ${error.message || 'Unknown error'}. Please try again or contact support.`,
+                      message: translate(
+                        'purchaseFailedPleaseTryAgainOrContactSupport',
+                        {
+                          value1:
+                            error.message || translate('unknownError_e5fd9a'),
+                        },
+                      ),
                     })
                   }
                 }
@@ -181,7 +195,7 @@ const AccountSettings = () => {
               }
             }}
           >
-            Upgrade
+            {translate('upgrade')}
           </Button>
 
           {userProfile?.subscription === 'active' && (
@@ -197,14 +211,14 @@ const AccountSettings = () => {
                 setNativeCancelModal(true)
               }}
             >
-              Cancel
+              {translate('cancel')}
             </Button>
           )}
         </Box>
         {import.meta.env.VITE_IS_SELF_HOSTED === 'true' && (
           <Box>
             <Typography level='title-md' mb={1}>
-              Password :
+              {translate('password_803280')}
             </Typography>
             <Typography mb={1} level='body-sm'></Typography>
             <Button
@@ -213,7 +227,7 @@ const AccountSettings = () => {
                 setChangePasswordModal(true)
               }}
             >
-              Change Password
+              {translate('changePassword')}
             </Button>
             {changePasswordModal ? (
               <PassowrdChangeModal
@@ -224,12 +238,12 @@ const AccountSettings = () => {
                       if (resp.ok) {
                         showNotification({
                           type: 'success',
-                          message: 'Password changed successfully',
+                          message: translate('passwordChangedSuccessfully'),
                         })
                       } else {
                         showNotification({
                           type: 'error',
-                          message: 'Password change failed',
+                          message: translate('passwordChangeFailed'),
                         })
                       }
                     })
@@ -243,18 +257,17 @@ const AccountSettings = () => {
 
         <Box>
           <Typography level='title-md' mb={1} color='danger'>
-            Danger Zone
+            {translate('dangerZone')}
           </Typography>
           <Typography level='body-sm' mb={2} color='neutral'>
-            Once you delete your account, there is no going back. Please be
-            certain.
+            {translate('onceYouDeleteYourAccountThereIsNoGoing')}
           </Typography>
           <Button
             variant='outlined'
             color='danger'
             onClick={() => setUserDeletionModal(true)}
           >
-            Delete Account
+            {translate('deleteAccount')}
           </Button>
         </Box>
       </div>
@@ -271,7 +284,7 @@ const AccountSettings = () => {
           if (success) {
             showNotification({
               type: 'success',
-              message: 'Account deleted successfully',
+              message: translate('accountDeletedSuccessfully'),
             })
           }
         }}
@@ -287,13 +300,13 @@ const AccountSettings = () => {
               if (resp.ok) {
                 showNotification({
                   type: 'success',
-                  message: 'Subscription cancelled',
+                  message: translate('subscriptionCancelled'),
                 })
                 window.location.reload()
               } else {
                 showNotification({
                   type: 'error',
-                  message: 'Failed to cancel subscription',
+                  message: translate('failedToCancelSubscription'),
                 })
               }
             })
@@ -303,5 +316,4 @@ const AccountSettings = () => {
     </SettingsLayout>
   )
 }
-
 export default AccountSettings

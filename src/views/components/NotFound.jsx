@@ -1,10 +1,12 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { HomeRounded, Login } from '@mui/icons-material'
 import { Box, Button, CircularProgress, Container } from '@mui/joy'
 import { Typography } from '@mui/material'
 import { Link } from 'react-router-dom' // Assuming you are using React Router
 import Logo from '../../Logo'
-
 const NotFound = () => {
+  useTranslation('app')
   return (
     <Container className='flex h-full items-center justify-center'>
       <Box
@@ -16,7 +18,9 @@ const NotFound = () => {
         <CircularProgress
           value={100}
           color='danger' // Set the color to 'error' for danger color
-          sx={{ '--CircularProgress-size': '200px' }}
+          sx={{
+            '--CircularProgress-size': '200px',
+          }}
         >
           <Logo />
         </CircularProgress>
@@ -28,36 +32,39 @@ const NotFound = () => {
             mt: 2,
           }}
         >
-          Page Not Found
+          {translate('pageNotFound')}
         </Box>
         <Typography level='h2' fontWeight={500} textAlign={'center'}>
-          Sorry, I could be wrong but I think you are lost.
+          {translate('sorryICouldBeWrongButIThinkYou')}
         </Typography>
         <Button
           component={Link}
           to='/chores'
           variant='outlined'
           color='primary'
-          sx={{ mt: 4 }}
+          sx={{
+            mt: 4,
+          }}
           size='lg'
           startDecorator={<HomeRounded />}
         >
-          Home
+          {translate('home')}
         </Button>
         <Button
           component={Link}
           to='/login'
           variant='outlined'
           color='primary'
-          sx={{ mt: 1 }}
+          sx={{
+            mt: 1,
+          }}
           size='lg'
           startDecorator={<Login />}
         >
-          Login
+          {translate('login')}
         </Button>
       </Box>
     </Container>
   )
 }
-
 export default NotFound

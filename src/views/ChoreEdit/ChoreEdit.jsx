@@ -1,3 +1,6 @@
+import { formatUnit } from '../../i18n/formatters'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Add,
   ArrowDropDown,
@@ -74,7 +77,6 @@ import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import LabelModal from '../Modals/Inputs/LabelModal'
 import { useProjects } from '../Projects/ProjectQueries'
 import RepeatSection from './RepeatSection'
-
 const ASSIGN_STRATEGIES = [
   'random',
   'least_assigned',
@@ -85,13 +87,12 @@ const ASSIGN_STRATEGIES = [
   'no_assignee',
 ]
 const REPEAT_ON_TYPE = ['interval', 'days_of_the_week', 'day_of_the_month']
-
 const NO_DUE_DATE_REQUIRED_TYPE = ['no_repeat', 'once']
 const NO_DUE_DATE_ALLOWED_TYPE = ['trigger']
 const ChoreEdit = () => {
+  useTranslation('app')
   const { data: userProfile, isLoading: isUserProfileLoading } =
     useUserProfile()
-
   const [chore, setChore] = useState([])
   const [choresHistory, setChoresHistory] = useState([])
   const [userHistory, setUserHistory] = useState({})
@@ -124,9 +125,7 @@ const ChoreEdit = () => {
   const [allUserThings, setAllUserThings] = useState([])
   const [thingTrigger, setThingTrigger] = useState(null)
   const [isThingValid, setIsThingValid] = useState(false)
-
   const [notificationMetadata, setNotificationMetadata] = useState({})
-
   const [isRolling, setIsRolling] = useState(false)
   const [isNotificable, setIsNotificable] = useState(false)
   const [isActive, setIsActive] = useState(true)
@@ -147,17 +146,13 @@ const ChoreEdit = () => {
     useState(false)
   const [showSaveAssigneeDefault, setShowSaveAssigneeDefault] = useState(false)
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false)
-
   const { data: userLabelsRaw, isLoading: isUserLabelsLoading } = useLabels()
   const { data: projects = [], isLoading: isProjectsLoading } = useProjects()
-
   const { selectedProject, projectsWithDefault, setSelectedProjectWithCache } =
     useProjectFilter(projects)
-
   const [projectId, setProjectId] = useState(
     selectedProject ? selectedProject.id : 'default',
   )
-
   const updateChoreMutation = useUpdateChore()
   const createChoreMutation = useCreateChore()
   const archiveChore = useArchiveChore()
@@ -171,40 +166,37 @@ const ChoreEdit = () => {
   const { data: membersData, isLoading: isMemberDataLoading } =
     useCircleMembers()
   const { showSuccess, showError } = useNotification()
-
   const [userLabels, setUserLabels] = useState([])
-
   useEffect(() => {
     if (userLabelsRaw) {
       setUserLabels(userLabelsRaw)
     }
   }, [userLabelsRaw])
-
   const Navigate = useNavigate()
-
   const assignees = anyone ? performers : assignableTo
   const HandleValidateChore = () => {
     const errors = {}
-
     if (name.trim() === '') {
-      errors.name = 'Name is required'
+      errors.name = translate('nameIsRequired')
     }
     if (assignStrategy !== 'no_assignee') {
       if (assignees.length === 0) {
-        errors.assignees = 'At least 1 assignees is required'
+        errors.assignees = translate('atLeast1AssigneesIsRequired')
       }
       if (assignedTo === null || assignedTo < 0) {
-        errors.assignedTo = 'Assigned to is required'
+        errors.assignedTo = translate('assignedToIsRequired')
       }
     }
     if (frequencyType === 'interval' && !frequency > 0) {
-      errors.frequency = `Invalid frequency, the ${frequencyMetadata.unit} should be > 0`
+      errors.frequency = translate('invalidFrequencyTheShouldBe0', {
+        value1: formatUnit(frequencyMetadata.unit, Number(frequency)),
+      })
     }
     if (
       frequencyType === 'days_of_the_week' &&
       frequencyMetadata['days']?.length === 0
     ) {
-      errors.frequency = 'Please select at least one day of the week'
+      errors.frequency = translate('pleaseSelectAtLeastOneDayOfTheWeek')
     }
 
     // Validate advanced scheduling patterns
@@ -214,14 +206,13 @@ const ChoreEdit = () => {
       (!frequencyMetadata?.occurrences ||
         frequencyMetadata.occurrences.length === 0)
     ) {
-      errors.frequency =
-        'Please select at least one day occurrence for the month'
+      errors.frequency = translate('pleaseSelectAtLeastOneDayOccurrenceForThe')
     }
     if (
       frequencyType === 'day_of_the_month' &&
       frequencyMetadata['months']?.length === 0
     ) {
-      errors.frequency = 'Please select at least one month'
+      errors.frequency = translate('pleaseSelectAtLeastOneMonth')
     }
     if (
       dueDate === null &&
@@ -230,15 +221,14 @@ const ChoreEdit = () => {
     ) {
       if (REPEAT_ON_TYPE.includes(frequencyType)) {
         console.log('VALIDATION:', dueDate, frequencyType)
-
-        errors.dueDate = 'Start date is required'
+        errors.dueDate = translate('startDateIsRequired')
       } else {
-        errors.dueDate = 'Due date is required'
+        errors.dueDate = translate('dueDateIsRequired')
       }
     }
     if (frequencyType === 'trigger') {
       if (!isThingValid) {
-        errors.thingTrigger = 'Thing trigger is invalid'
+        errors.thingTrigger = translate('thingTriggerIsInvalid')
       }
     }
 
@@ -251,15 +241,13 @@ const ChoreEdit = () => {
         <ListItem key={key}>{errors[key]}</ListItem>
       ))
       showError({
-        title: 'Please resolve the following errors:',
+        title: translate('pleaseResolveTheFollowingErrors'),
         message: <List>{errorList}</List>,
       })
       return false
     }
-
     return true
   }
-
   const handleDueDateChange = e => {
     const dateValue = e.target.value // YYYY-MM-DD format
     setDueDateOnly(dateValue)
@@ -288,11 +276,9 @@ const ChoreEdit = () => {
       setDueDate(endOfDay)
     }
   }
-
   const handleDueTimeChange = e => {
     const timeValue = e.target.value // HH:mm format
     setDueTime(timeValue)
-
     if (dueDateOnly) {
       // Combine date with the selected time
       const combinedDateTime = moment(`${dueDateOnly}T${timeValue}`).format(
@@ -310,15 +296,12 @@ const ChoreEdit = () => {
       }
     }
   }
-
   const handleUseCustomTimeChange = checked => {
     setUseCustomTime(checked)
-
     if (checked) {
       // Initialize with current time or default to 18:00
       const defaultTime = dueTime || '18:00'
       setDueTime(defaultTime)
-
       if (dueDateOnly) {
         const combinedDateTime = moment(`${dueDateOnly}T${defaultTime}`).format(
           'YYYY-MM-DDTHH:mm:59',
@@ -391,7 +374,6 @@ const ChoreEdit = () => {
     if (newChoreId > 0) {
       SaveFunction = updateChoreMutation.mutateAsync
     }
-
     SaveFunction(chore)
       .then(result => {
         if (
@@ -400,13 +382,13 @@ const ChoreEdit = () => {
           result?.res?._pendingCreate
         ) {
           showSuccess({
-            title: 'Saved Offline',
-            message: 'Your changes will sync when you are back online.',
+            title: translate('savedOffline'),
+            message: translate('yourChangesWillSyncWhenYouAreBackOnline'),
           })
         } else {
           showSuccess({
-            title: 'Chore Saved',
-            message: 'Your task has been saved successfully!',
+            title: translate('choreSaved'),
+            message: translate('yourTaskHasBeenSavedSuccessfully'),
           })
         }
         Navigate('/chores')
@@ -414,8 +396,8 @@ const ChoreEdit = () => {
       .catch(error => {
         console.error('Failed to save chore:', error)
         showError({
-          title: 'Save Failed',
-          message: 'Failed to save chore, please try again.',
+          title: translate('saveFailed'),
+          message: translate('failedToSaveChorePleaseTryAgain'),
         })
       })
   }
@@ -438,20 +420,17 @@ const ChoreEdit = () => {
       if (defaultPrivacySetting !== null) {
         setIsPrivate(JSON.parse(defaultPrivacySetting))
       }
-
       const defaultNotificationSetting = localStorage.getItem(
         'defaultNotificationSetting',
       )
       if (defaultNotificationSetting !== null) {
         setIsNotificable(JSON.parse(defaultNotificationSetting))
       }
-
       const defaultAnyoneSetting = localStorage.getItem('defaultAnyoneSetting')
       if (defaultAnyoneSetting != null) {
         const savedAnyone = JSON.parse(defaultAnyoneSetting)
         setAnyone(savedAnyone)
       }
-
       const defaultAssigneeSetting = localStorage.getItem(
         'defaultAssigneeSetting',
       )
@@ -494,27 +473,22 @@ const ChoreEdit = () => {
         return
       }
     }
-
     const handleKeyUp = event => {
       if (event.key === 'Control' || event.key === 'Meta') {
         setShowKeyboardShortcuts(false)
       }
     }
-
     window.addEventListener('keydown', handleKeyDown)
     window.addEventListener('keyup', handleKeyUp)
-
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('keyup', handleKeyUp)
     }
   }, [HandleSaveChore])
-
   useEffect(() => {
     if (isChoreLoading === false && choreData && choreId) {
       const data = choreData
       const isCloneMode = searchParams.get('clone') === 'true'
-
       setChore(data.res)
       setName(data.res.name ? data.res.name : '')
       setDescription(data.res.description ? data.res.description : '')
@@ -522,10 +496,8 @@ const ChoreEdit = () => {
       setAnyone((data.res.assignees?.length || 0) === 0)
       setAssignedTo(data.res.assignedTo)
       setFrequencyType(data.res.frequencyType ? data.res.frequencyType : 'once')
-
       setFrequencyMetadata(data.res.frequencyMetadata)
       setFrequency(data.res.frequency)
-
       setNotificationMetadata(data.res.notificationMetadata)
       setPoints(data.res.points && data.res.points > -1 ? data.res.points : -1)
       setRequireApproval(data.res.requireApproval || false)
@@ -540,9 +512,7 @@ const ChoreEdit = () => {
           ? data.res.deadlineOffset
           : -1,
       )
-
       setLabelsV2(data.res.labelsV2)
-
       setPriority(data.res.priority)
       setAssignStrategy(
         data.res.assignStrategy
@@ -553,23 +523,28 @@ const ChoreEdit = () => {
       setIsActive(data.res.isActive)
       setSubTasks(data.res.subTasks ? data.res.subTasks : [])
       setProjectId(data.res.projectId || 'default')
-
       if (isCloneMode) {
         if (data.res.subTasks) {
           const clonedSubTasks = data.res.subTasks.map(subTask => ({
             ...subTask,
-            id: -subTask.id, // Negate ID to indicate new sub task
-            parentId: subTask.parentId ? -subTask.parentId : null, // Negate parent ID if exists
-            completed: false, // Reset completion status
+            id: -subTask.id,
+            // Negate ID to indicate new sub task
+            parentId: subTask.parentId ? -subTask.parentId : null,
+            // Negate parent ID if exists
+            completed: false,
+            // Reset completion status
             completedAt: null, // Reset completion date
           }))
           setSubTasks(clonedSubTasks)
         }
         if (data.res.name) {
-          setName(`Copy of ${data.res.name}`)
+          setName(
+            translate('copyOf', {
+              value1: data.res.name,
+            }),
+          )
         }
       }
-
       setIsNotificable(data.res.notification)
       setThingTrigger(data.res.thingChore)
 
@@ -579,7 +554,6 @@ const ChoreEdit = () => {
         const dateOnly = dueDateMoment.format('YYYY-MM-DD')
         const timeOnly = dueDateMoment.format('HH:mm')
         const endOfDayTime = '23:59'
-
         setDueDateOnly(dateOnly)
         setDueDate(dueDateMoment.format('YYYY-MM-DDTHH:mm:00'))
 
@@ -597,7 +571,6 @@ const ChoreEdit = () => {
         setUseCustomTime(false)
         setDueTime(null)
       }
-
       setCreatedBy(data.res.createdBy)
       setUpdatedBy(data.res.updatedBy)
       setAttachments(data.res.attachments || [])
@@ -629,7 +602,6 @@ const ChoreEdit = () => {
       setDueTime(null)
     }
   }, [frequencyType])
-
   useEffect(() => {
     if (assignees.length === 0) {
       setAssignStrategy('no_assignee')
@@ -660,14 +632,13 @@ const ChoreEdit = () => {
       HandleValidateChore()
     }
   }, [assignableTo, name, frequencyMetadata, attemptToSave, dueDate])
-
   const handleDelete = () => {
     setConfirmModelConfig({
       isOpen: true,
-      title: 'Delete Chore',
-      confirmText: 'Delete',
-      cancelText: 'Cancel',
-      message: 'Are you sure you want to delete this chore?',
+      title: translate('deleteChore'),
+      confirmText: translate('delete'),
+      cancelText: translate('cancel'),
+      message: translate('areYouSureYouWantToDeleteThisChore'),
       onClose: isConfirmed => {
         if (isConfirmed === true) {
           deleteChores.mutate([choreId], {
@@ -676,8 +647,10 @@ const ChoreEdit = () => {
             },
             onError: error => {
               showError({
-                title: 'Delete Failed',
-                message: `Failed to delete chore: ${error.message}`,
+                title: translate('deleteFailed'),
+                message: translate('failedToDeleteChore', {
+                  value1: error.message,
+                }),
               })
             },
           })
@@ -703,15 +676,15 @@ const ChoreEdit = () => {
           level='h4'
           mb={2}
           sx={{ borderBottom: '2px solid', borderColor: 'primary.main', pb: 1 }}
-        >
+         >
           Basic Information
-        </Typography> */}
+         </Typography> */}
 
         <Box mb={3}>
           <FormControl error={errors.name}>
-            <Typography level='h4'>Name</Typography>
+            <Typography level='h4'>{translate('name')}</Typography>
             <Typography level='body-md'>
-              What is the name of this task?
+              {translate('whatIsTheNameOfThisTask')}
             </Typography>
             <Input value={name} onChange={e => setName(e.target.value)} />
             <FormHelperText error>{errors.name}</FormHelperText>
@@ -720,8 +693,10 @@ const ChoreEdit = () => {
 
         <Box mb={3}>
           <FormControl error={errors.description}>
-            <Typography level='h4'>Description</Typography>
-            <Typography level='body-md'>What is this task about?</Typography>
+            <Typography level='h4'>{translate('description')}</Typography>
+            <Typography level='body-md'>
+              {translate('whatIsThisTaskAbout')}
+            </Typography>
             <RichTextEditor
               value={description}
               onChange={setDescription}
@@ -734,8 +709,10 @@ const ChoreEdit = () => {
         </Box>
 
         <Box mb={3}>
-          <Typography level='h4'>Priority</Typography>
-          <Typography level='body-md'>How important is this task?</Typography>
+          <Typography level='h4'>{translate('priority')}</Typography>
+          <Typography level='body-md'>
+            {translate('howImportantIsThisTask')}
+          </Typography>
 
           {/* Priority Chip Selection */}
           <Box
@@ -781,7 +758,7 @@ const ChoreEdit = () => {
                 minHeight: 34,
               }}
             >
-              No Priority
+              {translate('noPriority')}
             </Chip>
           </Box>
         </Box>
@@ -789,23 +766,31 @@ const ChoreEdit = () => {
         {/* Project Selection - Show only if there are multiple projects */}
         {projects.length >= 1 && (
           <Box mb={3}>
-            <Typography level='h4'>Project</Typography>
+            <Typography level='h4'>{translate('project')}</Typography>
             <Typography level='body-md'>
-              Which project does this task belong to?
+              {translate('whichProjectDoesThisTaskBelongTo')}
             </Typography>
             <Select
               value={projectId}
               onChange={(event, newValue) => setProjectId(newValue)}
               defaultValue='default'
-              sx={{ minWidth: '15rem' }}
+              sx={{
+                minWidth: '15rem',
+              }}
             >
               {/*               id: 'default',
-              name: 'Default Project',
-              color: LABEL_COLORS[0].value,
-              icon: 'FolderOpen',
+               name: 'Default Project',
+               color: LABEL_COLORS[0].value,
+               icon: 'FolderOpen',
                */}
               <Option key='default' value='default'>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
+                >
                   <Avatar
                     size='sm'
                     sx={{
@@ -826,12 +811,18 @@ const ChoreEdit = () => {
                       )
                     })()}
                   </Avatar>
-                  Default Project
+                  {translate('defaultProject')}
                 </Box>
               </Option>
               {projects.map(project => (
                 <Option key={project.id} value={project.id}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                    }}
+                  >
                     <Avatar
                       size='sm'
                       sx={{
@@ -867,9 +858,9 @@ const ChoreEdit = () => {
         )}
 
         <Box mb={3}>
-          <Typography level='h4'>Labels</Typography>
+          <Typography level='h4'>{translate('labels')}</Typography>
           <Typography level='body-md'>
-            Things to remember about this task or to tag it
+            {translate('thingsToRememberAboutThisTaskOrToTag')}
           </Typography>
           <Select
             multiple
@@ -878,7 +869,12 @@ const ChoreEdit = () => {
             }}
             value={labelsV2?.map(l => l.name)}
             renderValue={selected => (
-              <Box sx={{ display: 'flex', gap: '0.25rem' }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  gap: '0.25rem',
+                }}
+              >
                 {labelsV2.map(selectedOption => {
                   return (
                     <Chip
@@ -899,7 +895,9 @@ const ChoreEdit = () => {
                 })}
               </Box>
             )}
-            sx={{ minWidth: '15rem' }}
+            sx={{
+              minWidth: '15rem',
+            }}
             slotProps={{
               listbox: {
                 sx: {
@@ -924,19 +922,19 @@ const ChoreEdit = () => {
               ))}
             <MenuItem
               key={'addNewLabel'}
-              value={' New Label'}
+              value={translate('newLabel')}
               onClick={() => {
                 setAddLabelModalOpen(true)
               }}
             >
               <Add />
-              Add New Label
+              {translate('addNewLabel')}
             </MenuItem>
           </Select>
         </Box>
 
         <Box>
-          <Typography level='h4'>Sub Tasks</Typography>
+          <Typography level='h4'>{translate('subTasks')}</Typography>
           {/* <FormControl sx={{ mt: 1 }}>
             <Checkbox
               onChange={e => {
@@ -951,7 +949,7 @@ const ChoreEdit = () => {
               label='Add sub tasks to this task'
             />
             <FormHelperText>Break this task into smaller steps</FormHelperText>
-          </FormControl> */}
+           </FormControl> */}
           <Card
             variant='outlined'
             sx={{
@@ -969,9 +967,17 @@ const ChoreEdit = () => {
         </Box>
 
         <Box mt={3}>
-          <Typography level='h4'>Attachments</Typography>
-          <Typography level='body-md'>Files attached to this task</Typography>
-          <Card variant='outlined' sx={{ mt: 2, p: 1.5 }}>
+          <Typography level='h4'>{translate('attachments')}</Typography>
+          <Typography level='body-md'>
+            {translate('filesAttachedToThisTask')}
+          </Typography>
+          <Card
+            variant='outlined'
+            sx={{
+              mt: 2,
+              p: 1.5,
+            }}
+          >
             {attachments.length > 0 && (
               <Box
                 sx={{
@@ -988,7 +994,10 @@ const ChoreEdit = () => {
                       const url = await getImageSrc(
                         att.file_path,
                         att.sign ? resolvePhotoURL(att.sign) : null,
-                        { choreId, kind: 'attachment' },
+                        {
+                          choreId,
+                          kind: 'attachment',
+                        },
                       ).catch(() => resolvePhotoURL(att.sign || att.file_path))
                       const ext = (att.file_name || '')
                         .split('.')
@@ -1009,7 +1018,9 @@ const ChoreEdit = () => {
                           url,
                           fileName: att.file_name,
                           onClose: () =>
-                            setAttachmentViewerConfig({ isOpen: false }),
+                            setAttachmentViewerConfig({
+                              isOpen: false,
+                            }),
                         })
                       } else {
                         const a = document.createElement('a')
@@ -1029,19 +1040,29 @@ const ChoreEdit = () => {
                       border: '1px solid',
                       borderColor: 'neutral.outlinedBorder',
                       cursor: 'pointer',
-                      '&:hover': { bgcolor: 'neutral.softHoverBg' },
+                      '&:hover': {
+                        bgcolor: 'neutral.softHoverBg',
+                      },
                     }}
                   >
-                    <AttachFile sx={{ fontSize: 18, color: 'neutral.500' }} />
+                    <AttachFile
+                      sx={{
+                        fontSize: 18,
+                        color: 'neutral.500',
+                      }}
+                    />
                     <Typography
                       level='body-sm'
-                      sx={{ flex: 1, wordBreak: 'break-all' }}
+                      sx={{
+                        flex: 1,
+                        wordBreak: 'break-all',
+                      }}
                     >
                       {att.file_name}
                     </Typography>
                     {att.size_bytes && (
                       <Typography level='body-xs' color='neutral'>
-                        {(att.size_bytes / 1024).toFixed(1)} KB
+                        {(att.size_bytes / 1024).toFixed(1)} {translate('kb')}
                       </Typography>
                     )}
                     {choreId && (
@@ -1060,13 +1081,17 @@ const ChoreEdit = () => {
                             })
                             .catch(() => {
                               showError({
-                                title: 'Delete Failed',
-                                message: 'Failed to delete attachment.',
+                                title: translate('deleteFailed'),
+                                message: translate('failedToDeleteAttachment'),
                               })
                             })
                         }}
                       >
-                        <Delete sx={{ fontSize: 18 }} />
+                        <Delete
+                          sx={{
+                            fontSize: 18,
+                          }}
+                        />
                       </IconButton>
                     )}
                     {!choreId && (
@@ -1086,13 +1111,17 @@ const ChoreEdit = () => {
                             })
                             .catch(() => {
                               showError({
-                                title: 'Delete Failed',
-                                message: 'Failed to delete attachment.',
+                                title: translate('deleteFailed'),
+                                message: translate('failedToDeleteAttachment'),
                               })
                             })
                         }}
                       >
-                        <Delete sx={{ fontSize: 18 }} />
+                        <Delete
+                          sx={{
+                            fontSize: 18,
+                          }}
+                        />
                       </IconButton>
                     )}
                   </Box>
@@ -1106,9 +1135,11 @@ const ChoreEdit = () => {
               size='sm'
               startDecorator={isUploadingAttachment ? null : <UploadFile />}
               loading={isUploadingAttachment}
-              sx={{ alignSelf: 'flex-start' }}
+              sx={{
+                alignSelf: 'flex-start',
+              }}
             >
-              Upload File
+              {translate('uploadFile')}
               <input
                 type='file'
                 hidden
@@ -1124,12 +1155,14 @@ const ChoreEdit = () => {
                       : await UploadChoreAttachment(
                           file,
                           'chore_attachment_draft',
-                          { draftId },
+                          {
+                            draftId,
+                          },
                         )
                     if (!response.ok) {
                       showError({
-                        title: 'Upload Failed',
-                        message: 'Failed to upload attachment.',
+                        title: translate('uploadFailed'),
+                        message: translate('failedToUploadAttachment'),
                       })
                       return
                     }
@@ -1145,8 +1178,8 @@ const ChoreEdit = () => {
                     ])
                   } catch {
                     showError({
-                      title: 'Upload Failed',
-                      message: 'Failed to upload attachment.',
+                      title: translate('uploadFailed'),
+                      message: translate('failedToUploadAttachment'),
                     })
                   } finally {
                     setIsUploadingAttachment(false)
@@ -1162,8 +1195,10 @@ const ChoreEdit = () => {
       {/* Section 2: Assignment & Responsibility */}
       <Box mb={4}>
         <Box mb={3}>
-          <Typography level='h4'>Assignees</Typography>
-          <Typography level='body-md'>Who can do this task?</Typography>
+          <Typography level='h4'>{translate('assignees')}</Typography>
+          <Typography level='body-md'>
+            {translate('whoCanDoThisTask')}
+          </Typography>
           <Card>
             <List
               orientation='horizontal'
@@ -1185,7 +1220,7 @@ const ChoreEdit = () => {
                   overlay
                   disableIcon
                   variant='soft'
-                  label='Anyone'
+                  label={translate('anyone')}
                 />
               </ListItem>
 
@@ -1197,7 +1232,11 @@ const ChoreEdit = () => {
                     onClick={() => {
                       if (anyone) {
                         setAnyone(false)
-                        setAssignableTo([{ userId: item.userId }])
+                        setAssignableTo([
+                          {
+                            userId: item.userId,
+                          },
+                        ])
                         return
                       }
                       const assignees = assignableTo
@@ -1209,7 +1248,12 @@ const ChoreEdit = () => {
                         setAnyone(newAssignees.length === 0)
                         setAssignees(newAssignees)
                       } else {
-                        setAssignees([...assignees, { userId: item.userId }])
+                        setAssignees([
+                          ...assignees,
+                          {
+                            userId: item.userId,
+                          },
+                        ])
                       }
                     }}
                     overlay
@@ -1226,7 +1270,13 @@ const ChoreEdit = () => {
           </FormControl>
 
           {showSaveAssigneeDefault && (
-            <Box sx={{ mt: 2, display: 'flex', justifyContent: 'start' }}>
+            <Box
+              sx={{
+                mt: 2,
+                display: 'flex',
+                justifyContent: 'start',
+              }}
+            >
               <Button
                 variant='outlined'
                 size='sm'
@@ -1251,7 +1301,7 @@ const ChoreEdit = () => {
                   setShowSaveAssigneeDefault(false)
                 }}
               >
-                Remember for Future Tasks
+                {translate('rememberForFutureTasks')}
               </Button>
             </Box>
           )}
@@ -1260,15 +1310,17 @@ const ChoreEdit = () => {
         {assignees.length > 1 && (
           <>
             <Box mb={3}>
-              <Typography level='h4'>Currently Assigned To</Typography>
+              <Typography level='h4'>
+                {translate('currentlyAssignedTo')}
+              </Typography>
               <Typography level='body-md'>
-                Who is assigned the next due?
+                {translate('whoIsAssignedTheNextDue')}
               </Typography>
               <Select
                 placeholder={
                   assignees.length === 0
-                    ? 'No Assignees yet can perform this task'
-                    : 'Select an assignee for this task'
+                    ? translate('noAssigneesYetCanPerformThisTask')
+                    : translate('selectAnAssigneeForThisTask')
                 }
                 disabled={assignees.length === 0}
                 value={assignedTo > -1 ? assignedTo : null}
@@ -1285,9 +1337,11 @@ const ChoreEdit = () => {
             </Box>
 
             <Box>
-              <Typography level='h4'>Assignment Strategy</Typography>
+              <Typography level='h4'>
+                {translate('assignmentStrategy')}
+              </Typography>
               <Typography level='body-md'>
-                How to pick the next assignee for the following task?
+                {translate('howToPickTheNextAssigneeForTheFollowing')}
               </Typography>
               <Card>
                 <List
@@ -1306,10 +1360,7 @@ const ChoreEdit = () => {
                         overlay
                         disableIcon
                         variant='soft'
-                        label={item
-                          .split('_')
-                          .map(x => x.charAt(0).toUpperCase() + x.slice(1))
-                          .join(' ')}
+                        label={translate(`formatting.strategy.${item}`)}
                       />
                     </ListItem>
                   ))}
@@ -1349,16 +1400,22 @@ const ChoreEdit = () => {
 
         <Box mt={3} mb={3}>
           <Typography level='h4'>
-            {REPEAT_ON_TYPE.includes(frequencyType) ? 'Start Date' : 'Due Date'}
+            {REPEAT_ON_TYPE.includes(frequencyType)
+              ? translate('startDate')
+              : translate('dueDate')}
           </Typography>
           {frequencyType === 'trigger' && !dueDate && (
             <Typography level='body-sm'>
-              Due Date will be set when the trigger of the thing is met
+              {translate('dueDateWillBeSetWhenTheTriggerOf')}
             </Typography>
           )}
 
           {NO_DUE_DATE_REQUIRED_TYPE.includes(frequencyType) && (
-            <FormControl sx={{ mt: 1 }}>
+            <FormControl
+              sx={{
+                mt: 1,
+              }}
+            >
               <Checkbox
                 onChange={e => {
                   if (e.target.checked) {
@@ -1379,20 +1436,25 @@ const ChoreEdit = () => {
                 defaultChecked={dueDate !== null}
                 checked={dueDate !== null}
                 overlay
-                label='Give this task a due date'
+                label={translate('giveThisTaskADueDate')}
               />
               <FormHelperText>
-                Task needs to be completed by a specific time
+                {translate('taskNeedsToBeCompletedByASpecificTime')}
               </FormHelperText>
             </FormControl>
           )}
           {dueDate && (
             <>
-              <FormControl error={Boolean(errors.dueDate)} sx={{ mt: 2 }}>
+              <FormControl
+                error={Boolean(errors.dueDate)}
+                sx={{
+                  mt: 2,
+                }}
+              >
                 <Typography level='body-md'>
                   {REPEAT_ON_TYPE.includes(frequencyType)
-                    ? 'When does this task start?'
-                    : 'When is the next first time this task is due?'}
+                    ? translate('whenDoesThisTaskStart')
+                    : translate('whenIsTheNextFirstTimeThisTaskIs')}
                 </Typography>
                 <Input
                   type='date'
@@ -1403,30 +1465,41 @@ const ChoreEdit = () => {
               </FormControl>
 
               {/* Optional time picker */}
-              <FormControl sx={{ mt: 2 }}>
+              <FormControl
+                sx={{
+                  mt: 2,
+                }}
+              >
                 <Checkbox
                   checked={useCustomTime}
                   onChange={e => handleUseCustomTimeChange(e.target.checked)}
                   overlay
-                  label='Set a specific time'
+                  label={translate('setASpecificTime')}
                 />
                 <FormHelperText>
                   {useCustomTime
-                    ? 'Task will be due at the specified time'
-                    : 'Task will be due at the end of the day (11:59 PM)'}
+                    ? translate('taskWillBeDueAtTheSpecifiedTime')
+                    : translate('taskWillBeDueAtTheEndOfThe')}
                 </FormHelperText>
               </FormControl>
 
               {useCustomTime && (
-                <Box sx={{ mt: 2, ml: 4 }}>
+                <Box
+                  sx={{
+                    mt: 2,
+                    ml: 4,
+                  }}
+                >
                   <Typography level='body-sm' mb={1}>
-                    Time:
+                    {translate('time')}
                   </Typography>
                   <Input
                     type='time'
                     value={dueTime || '18:00'}
                     onChange={handleDueTimeChange}
-                    sx={{ maxWidth: 200 }}
+                    sx={{
+                      maxWidth: 200,
+                    }}
                   />
                 </Box>
               )}
@@ -1436,13 +1509,17 @@ const ChoreEdit = () => {
 
         {dueDate && (
           <Box mb={3}>
-            <Typography level='h4'>Task Window</Typography>
+            <Typography level='h4'>{translate('taskWindow')}</Typography>
             <Typography level='body-md'>
-              Define when this task can be completed and when it expires
+              {translate('defineWhenThisTaskCanBeCompletedAndWhen')}
             </Typography>
 
             {/* Available From (Completion Window) */}
-            <FormControl sx={{ mt: 1 }}>
+            <FormControl
+              sx={{
+                mt: 1,
+              }}
+            >
               <Checkbox
                 checked={completionWindow !== -1}
                 onChange={e => {
@@ -1453,10 +1530,10 @@ const ChoreEdit = () => {
                   }
                 }}
                 overlay
-                label='Set earliest completion time'
+                label={translate('setEarliestCompletionTime')}
               />
               <FormHelperText>
-                Task becomes available to complete X hours before the due date
+                {translate('taskBecomesAvailableToCompleteXHoursBeforeThe')}
               </FormHelperText>
             </FormControl>
 
@@ -1468,18 +1545,22 @@ const ChoreEdit = () => {
                     ml: 4,
                   }}
                 >
-                  <Typography level='body-sm'>Hours:</Typography>
+                  <Typography level='body-sm'>
+                    {translate('hours_5c0a29')}
+                  </Typography>
                   <Input
                     type='number'
                     value={completionWindow}
-                    sx={{ maxWidth: 100 }}
+                    sx={{
+                      maxWidth: 100,
+                    }}
                     slotProps={{
                       input: {
                         min: 0,
                         max: 24 * 7,
                       },
                     }}
-                    placeholder='Hours'
+                    placeholder={translate('hours')}
                     onChange={e => {
                       setCompletionWindow(parseInt(e.target.value))
                     }}
@@ -1508,7 +1589,7 @@ const ChoreEdit = () => {
                   ? 'Deadline is not available when scheduling from completion date'
                   : 'Task will be considered expired after the due date'}
               </FormHelperText>
-            </FormControl> */}
+             </FormControl> */}
 
             {deadlineOffset !== -1 && (
               <Box
@@ -1526,7 +1607,9 @@ const ChoreEdit = () => {
                   size='sm'
                   minValue={0}
                 />
-                <Typography level='body-sm'>after due date</Typography>
+                <Typography level='body-sm'>
+                  {translate('afterDueDate')}
+                </Typography>
               </Box>
             )}
           </Box>
@@ -1534,21 +1617,30 @@ const ChoreEdit = () => {
 
         {!['once', 'no_repeat'].includes(frequencyType) && (
           <Box>
-            <Typography level='h4'>Scheduling Preferences</Typography>
-            <Typography level='body-md'>
-              How to reschedule the next due date?
+            <Typography level='h4'>
+              {translate('schedulingPreferences')}
             </Typography>
-            <RadioGroup name='tiers' sx={{ gap: 1, '& > div': { p: 1 } }}>
+            <Typography level='body-md'>
+              {translate('howToRescheduleTheNextDueDate')}
+            </Typography>
+            <RadioGroup
+              name='tiers'
+              sx={{
+                gap: 1,
+                '& > div': {
+                  p: 1,
+                },
+              }}
+            >
               <FormControl>
                 <Radio
                   overlay
                   checked={!isRolling}
                   onClick={() => setIsRolling(false)}
-                  label='Reschedule from due date'
+                  label={translate('rescheduleFromDueDate')}
                 />
                 <FormHelperText>
-                  the next task will be scheduled from the original due date,
-                  even if the previous task was completed late
+                  {translate('theNextTaskWillBeScheduledFromTheOriginal')}
                 </FormHelperText>
               </FormControl>
               <FormControl>
@@ -1559,11 +1651,10 @@ const ChoreEdit = () => {
                     setIsRolling(true)
                     setDeadlineOffset(-1)
                   }}
-                  label='Reschedule from completion date'
+                  label={translate('rescheduleFromCompletionDate')}
                 />
                 <FormHelperText>
-                  the next task will be scheduled from the actual completion
-                  date of the previous task
+                  {translate('theNextTaskWillBeScheduledFromTheActual')}
                 </FormHelperText>
               </FormControl>
             </RadioGroup>
@@ -1572,15 +1663,24 @@ const ChoreEdit = () => {
         {/* Section 3.1: Notifications */}
 
         <Box mb={3}>
-          <Typography level='h4'>Notifications</Typography>
+          <Typography level='h4'>{translate('notifications')}</Typography>
           {!isPlusAccount(userProfile) && (
-            <Typography level='body-sm' color='warning' sx={{ mb: 1 }}>
-              Task notifications are not available in the Basic plan. Upgrade to
-              Plus to receive reminders when tasks are due or completed.
+            <Typography
+              level='body-sm'
+              color='warning'
+              sx={{
+                mb: 1,
+              }}
+            >
+              {translate('taskNotificationsAreNotAvailableInTheBasicPlan')}
             </Typography>
           )}
 
-          <FormControl sx={{ mt: 1 }}>
+          <FormControl
+            sx={{
+              mt: 1,
+            }}
+          >
             <Checkbox
               onChange={e => {
                 setIsNotificable(e.target.checked)
@@ -1592,14 +1692,14 @@ const ChoreEdit = () => {
               checked={isNotificable}
               disabled={!isPlusAccount(userProfile)}
               overlay
-              label='Notify for this task'
+              label={translate('notifyForThisTask')}
             />
             <FormHelperText
               sx={{
                 opacity: !isPlusAccount(userProfile) ? 0.5 : 1,
               }}
             >
-              When should receive notifications for this task
+              {translate('whenShouldReceiveNotificationsForThisTask')}
             </FormHelperText>
           </FormControl>
         </Box>
@@ -1614,9 +1714,13 @@ const ChoreEdit = () => {
           >
             <Card variant='outlined'>
               <Typography level='h4' mb={2}>
-                Notification Schedule
+                {translate('notificationSchedule')}
               </Typography>
-              <Box sx={{ p: 0.5 }}>
+              <Box
+                sx={{
+                  p: 0.5,
+                }}
+              >
                 <NotificationTemplate
                   onChange={metadata => {
                     const newTemplates = metadata.notifications
@@ -1632,16 +1736,18 @@ const ChoreEdit = () => {
               </Box>
 
               <Typography level='h4' mt={3} mb={2}>
-                Who to Notify
+                {translate('whoToNotify')}
               </Typography>
               <FormControl>
                 <Checkbox
                   overlay
                   disabled={true}
                   checked={true}
-                  label='All Assignees'
+                  label={translate('allAssignees')}
                 />
-                <FormHelperText>Notify all assignees</FormHelperText>
+                <FormHelperText>
+                  {translate('notifyAllAssignees')}
+                </FormHelperText>
               </FormControl>
 
               <FormControl>
@@ -1651,7 +1757,6 @@ const ChoreEdit = () => {
                     if (notificationMetadata?.circleGroup) {
                       delete notificationMetadata.circleGroupID
                     }
-
                     setNotificationMetadata({
                       ...notificationMetadata,
                       circleGroup: !notificationMetadata?.circleGroup,
@@ -1662,9 +1767,11 @@ const ChoreEdit = () => {
                       ? notificationMetadata?.circleGroup
                       : false
                   }
-                  label='Specific Group'
+                  label={translate('specificGroup')}
                 />
-                <FormHelperText>Notify a specific group</FormHelperText>
+                <FormHelperText>
+                  {translate('notifyASpecificGroup')}
+                </FormHelperText>
               </FormControl>
 
               {notificationMetadata?.circleGroup && (
@@ -1674,11 +1781,13 @@ const ChoreEdit = () => {
                     ml: 4,
                   }}
                 >
-                  <Typography level='body-sm'>Telegram Group ID:</Typography>
+                  <Typography level='body-sm'>
+                    {translate('telegramGroupID')}
+                  </Typography>
                   <Input
                     type='number'
                     value={notificationMetadata?.circleGroupID}
-                    placeholder='Telegram Group ID'
+                    placeholder={translate('telegramGroupID_9a1fce')}
                     onChange={e => {
                       setNotificationMetadata({
                         ...notificationMetadata,
@@ -1703,12 +1812,16 @@ const ChoreEdit = () => {
             pb: 1,
           }}
         >
-          Task Settings:
+          {translate('taskSettings')}
         </Typography>
 
         <Box mb={3}>
-          <Typography level='h4'>Points System</Typography>
-          <FormControl sx={{ mt: 1 }}>
+          <Typography level='h4'>{translate('pointsSystem')}</Typography>
+          <FormControl
+            sx={{
+              mt: 1,
+            }}
+          >
             <Checkbox
               onChange={e => {
                 if (e.target.checked) {
@@ -1719,33 +1832,39 @@ const ChoreEdit = () => {
               }}
               checked={points > -1}
               overlay
-              label='Assign points for completion'
+              label={translate('assignPointsForCompletion')}
             />
             <FormHelperText>
-              Assign points to this task and user will earn points when they
-              completed it
+              {translate('assignPointsToThisTaskAndUserWillEarn')}
             </FormHelperText>
           </FormControl>
           {points != -1 && (
-            <Card variant='outlined' sx={{ mt: 2 }}>
+            <Card
+              variant='outlined'
+              sx={{
+                mt: 2,
+              }}
+            >
               <Box
                 sx={{
                   mt: 0,
                   ml: 4,
                 }}
               >
-                <Typography level='body-sm'>Points:</Typography>
+                <Typography level='body-sm'>{translate('points')}</Typography>
                 <Input
                   type='number'
                   value={points}
-                  sx={{ maxWidth: 100 }}
+                  sx={{
+                    maxWidth: 100,
+                  }}
                   slotProps={{
                     input: {
                       min: 0,
                       max: 1000,
                     },
                   }}
-                  placeholder='Points'
+                  placeholder={translate('points_4b2a6a')}
                   onChange={e => {
                     setPoints(parseInt(e.target.value))
                   }}
@@ -1756,26 +1875,31 @@ const ChoreEdit = () => {
         </Box>
 
         <Box mb={3}>
-          <Typography level='h4'>Approval Requirement</Typography>
-          <FormControl sx={{ mt: 1 }}>
+          <Typography level='h4'>{translate('approvalRequirement')}</Typography>
+          <FormControl
+            sx={{
+              mt: 1,
+            }}
+          >
             <Checkbox
               onChange={e => {
                 setRequireApproval(e.target.checked)
               }}
               checked={requireApproval}
               overlay
-              label='Require admin approval'
+              label={translate('requireAdminApproval')}
             />
             <FormHelperText>
-              This task will need approval from an admin before being marked as
-              complete
+              {translate('thisTaskWillNeedApprovalFromAnAdminBefore')}
             </FormHelperText>
           </FormControl>
         </Box>
 
         <Box>
-          <Typography level='h4'>Privacy Settings</Typography>
-          <Typography level='body-md'>Who can see this task?</Typography>
+          <Typography level='h4'>{translate('privacySettings')}</Typography>
+          <Typography level='body-md'>
+            {translate('whoCanSeeThisTask')}
+          </Typography>
           <RadioGroup
             name='isPrivate'
             value={isPrivate}
@@ -1785,31 +1909,41 @@ const ChoreEdit = () => {
               setShowSavePrivacyDefault(true)
             }}
             sx={{
-              '& > div': { py: 1 },
+              '& > div': {
+                py: 1,
+              },
             }}
           >
             <FormControl>
-              <Radio overlay value={false} label='Public' />
-              <FormHelperText>Everyone in your circle</FormHelperText>
+              <Radio overlay value={false} label={translate('public')} />
+              <FormHelperText>
+                {translate('everyoneInYourCircle')}
+              </FormHelperText>
             </FormControl>
             <FormControl>
               <Radio
                 overlay
                 disabled={assignees.length === 0}
                 value={true}
-                label='Limited'
+                label={translate('limited')}
               />
               <FormHelperText>
-                You and others that are assigned to the task
+                {translate('youAndOthersThatAreAssignedToTheTask')}
                 {assignees.length === 0
-                  ? ' (No assignees selected, Limited option is disabled)'
+                  ? translate('noAssigneesSelectedLimitedOptionIsDisabled')
                   : ''}
               </FormHelperText>
             </FormControl>
           </RadioGroup>
 
           {showSavePrivacyDefault && (
-            <Box sx={{ mt: 0, display: 'flex', justifyContent: 'start' }}>
+            <Box
+              sx={{
+                mt: 0,
+                display: 'flex',
+                justifyContent: 'start',
+              }}
+            >
               <Button
                 variant='outlined'
                 size='sm'
@@ -1830,7 +1964,7 @@ const ChoreEdit = () => {
                   setShowSavePrivacyDefault(false)
                 }}
               >
-                Remember for Future Tasks
+                {translate('rememberForFutureTasks')}
               </Button>
             </Box>
           )}
@@ -1838,7 +1972,14 @@ const ChoreEdit = () => {
       </Box>
 
       {choreId > 0 && (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, mt: 3 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 0.5,
+            mt: 3,
+          }}
+        >
           <Sheet
             sx={{
               p: 2,
@@ -1847,7 +1988,7 @@ const ChoreEdit = () => {
             }}
           >
             <Typography level='body1'>
-              Created by{' '}
+              {translate('createdBy')}{' '}
               <Chip variant='solid'>
                 {membersData.res.find(f => f.userId === createdBy)?.displayName}
               </Chip>{' '}
@@ -1855,10 +1996,14 @@ const ChoreEdit = () => {
             </Typography>
             {(chore.updatedAt && updatedBy > 0 && (
               <>
-                <Divider sx={{ my: 1 }} />
+                <Divider
+                  sx={{
+                    my: 1,
+                  }}
+                />
 
                 <Typography level='body1'>
-                  Updated by{' '}
+                  {translate('updatedBy')}{' '}
                   <Chip variant='solid'>
                     {
                       membersData.res.find(f => f.userId === updatedBy)
@@ -1873,11 +2018,15 @@ const ChoreEdit = () => {
         </Box>
       )}
 
-      <Divider sx={{ mb: 9 }} />
+      <Divider
+        sx={{
+          mb: 9,
+        }}
+      />
 
       {/* <Box mt={2} alignSelf={'flex-start'} display='flex' gap={2}>
         <Button onClick={SaveChore}>Save</Button>
-      </Box> */}
+       </Box> */}
       <Sheet
         variant='outlined'
         sx={{
@@ -1885,8 +2034,10 @@ const ChoreEdit = () => {
           bottom: 0,
           left: 0,
           right: 0,
-          p: 2, // padding
-          paddingBottom: getSafeBottomPadding(2), // safe area padding for iOS
+          p: 2,
+          // padding
+          paddingBottom: getSafeBottomPadding(2),
+          // safe area padding for iOS
           display: 'flex',
           justifyContent: 'flex-end',
           gap: 2,
@@ -1908,10 +2059,12 @@ const ChoreEdit = () => {
                     : unarchiveChore.mutate(choreId)
                 }}
               >
-                {isActive ? 'Archive' : 'Unarchive'}
+                {isActive ? translate('archive') : translate('unarchive')}
               </Button>
               <MenuButton
-                slots={{ root: IconButton }}
+                slots={{
+                  root: IconButton,
+                }}
                 slotProps={{
                   root: {
                     variant: 'outlined',
@@ -1924,7 +2077,7 @@ const ChoreEdit = () => {
             </ButtonGroup>
             <Menu placement='top-end'>
               <MenuItem color='danger' onClick={handleDelete}>
-                Delete
+                {translate('delete')}
               </MenuItem>
             </Menu>
           </Dropdown>
@@ -1936,15 +2089,25 @@ const ChoreEdit = () => {
             window.history.back()
           }}
         >
-          Cancel
+          {translate('cancel')}
           {showKeyboardShortcuts && (
-            <KeyboardShortcutHint shortcut='Esc' sx={{ ml: 1 }} />
+            <KeyboardShortcutHint
+              shortcut='Esc'
+              sx={{
+                ml: 1,
+              }}
+            />
           )}
         </Button>
         <Button color='primary' variant='solid' onClick={HandleSaveChore}>
-          {choreId > 0 ? 'Save' : 'Create'}
+          {choreId > 0 ? translate('save') : translate('create')}
           {showKeyboardShortcuts && (
-            <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
+            <KeyboardShortcutHint
+              shortcut='Enter'
+              sx={{
+                ml: 1,
+              }}
+            />
           )}
         </Button>
       </Sheet>
@@ -1955,11 +2118,9 @@ const ChoreEdit = () => {
           isOpen={addLabelModalOpen}
           onSave={label => {
             console.log('label', label)
-
             const newLabels = [...labelsV2]
             newLabels.push(label)
             setUserLabels([...userLabels, label])
-
             setLabelsV2([...labelsV2, label])
             setAddLabelModalOpen(false)
           }}
@@ -1970,5 +2131,4 @@ const ChoreEdit = () => {
     </Container>
   )
 }
-
 export default ChoreEdit

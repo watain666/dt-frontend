@@ -1,3 +1,4 @@
+import { translate } from '../i18n/translate'
 import { CapacitorNfc } from '@capgo/capacitor-nfc'
 
 // Encodes a URL into an NDEF URI record (TNF=0x01, type='U')
@@ -42,10 +43,12 @@ export const decodeNdefUrl = record => {
 
 // Starts a native NFC write session. Calls onWaiting once scanning is active,
 // then onSuccess or onError when the write completes. Returns a cancel function.
-export const startNativeNFCWrite = async (url, { onWaiting, onSuccess, onError }) => {
+export const startNativeNFCWrite = async (
+  url,
+  { onWaiting, onSuccess, onError },
+) => {
   let listener = null
   let done = false
-
   const cleanup = async () => {
     if (listener) {
       await listener.remove()
@@ -53,13 +56,14 @@ export const startNativeNFCWrite = async (url, { onWaiting, onSuccess, onError }
     }
     await CapacitorNfc.stopScanning().catch(() => {})
   }
-
   try {
     listener = await CapacitorNfc.addListener('nfcEvent', async () => {
       if (done) return
       done = true
       try {
-        await CapacitorNfc.write({ records: [buildUriRecord(url)] })
+        await CapacitorNfc.write({
+          records: [buildUriRecord(url)],
+        })
         await cleanup()
         onSuccess()
       } catch (err) {
@@ -67,9 +71,8 @@ export const startNativeNFCWrite = async (url, { onWaiting, onSuccess, onError }
         onError(err.message || 'Failed to write to NFC tag')
       }
     })
-
     await CapacitorNfc.startScanning({
-      alertMessage: 'Hold your device near the NFC tag to write',
+      alertMessage: translate('holdYourDeviceNearTheNFCTagToWrite'),
       invalidateAfterFirstRead: true,
       // Without FLAG_READER_SKIP_NDEF_CHECK (0x80), Android enumerates
       // Ndef/NdefFormatable tech so the plugin can format blank tags on write.
@@ -89,7 +92,6 @@ export const startNativeNFCWrite = async (url, { onWaiting, onSuccess, onError }
 export const startNativeScan = async ({ onTag, onError }) => {
   let listener = null
   let done = false
-
   const cleanup = async () => {
     if (listener) {
       await listener.remove()
@@ -97,7 +99,6 @@ export const startNativeScan = async ({ onTag, onError }) => {
     }
     await CapacitorNfc.stopScanning().catch(() => {})
   }
-
   try {
     listener = await CapacitorNfc.addListener('nfcEvent', async event => {
       if (done) return
@@ -112,9 +113,8 @@ export const startNativeScan = async ({ onTag, onError }) => {
         }
       }
     })
-
     await CapacitorNfc.startScanning({
-      alertMessage: 'Hold your device near the NFC tag',
+      alertMessage: translate('holdYourDeviceNearTheNFCTag'),
       invalidateAfterFirstRead: true,
     })
     return cleanup
@@ -130,14 +130,20 @@ const writeToNFC = async url => {
   if ('NDEFReader' in window) {
     try {
       const ndef = new window.NDEFReader()
-      await ndef.write({ records: [{ recordType: 'url', data: url }] })
+      await ndef.write({
+        records: [
+          {
+            recordType: 'url',
+            data: url,
+          },
+        ],
+      })
     } catch (error) {
       console.error('Error writing to NFC tag:', error)
-      alert('Error writing to NFC tag. Please try again.')
+      alert(translate('errorWritingToNFCTagPleaseTryAgain'))
     }
   } else {
-    alert('NFC is not supported by this browser.')
+    alert(translate('nfcIsNotSupportedByThisBrowser'))
   }
 }
-
 export default writeToNFC

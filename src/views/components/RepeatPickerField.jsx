@@ -1,3 +1,11 @@
+import {
+  formatUnit,
+  formatWeekday,
+  formatMonth,
+  formatFrequency,
+  formatOccurrence,
+} from '../../i18n/formatters'
+import { translate } from '../../i18n/translate'
 import { useTranslation } from 'react-i18next'
 import { Close, Repeat } from '@mui/icons-material'
 import {
@@ -17,7 +25,6 @@ import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { getRecurrentChipText } from '../../utils/ChoreCardHelpers'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
-
 const FREQUENCY_TYPES = [
   'daily',
   'weekly',
@@ -27,7 +34,6 @@ const FREQUENCY_TYPES = [
   'custom',
 ]
 const REPEAT_ON_TYPE = ['interval', 'days_of_the_week', 'day_of_the_month']
-
 const DAYS = [
   'monday',
   'tuesday',
@@ -37,7 +43,6 @@ const DAYS = [
   'saturday',
   'sunday',
 ]
-
 const MONTHS = [
   'january',
   'february',
@@ -52,21 +57,35 @@ const MONTHS = [
   'november',
   'december',
 ]
-
 const OCCURRENCE_OPTIONS = [
-  { value: 1, label: '1st' },
-  { value: 2, label: '2nd' },
-  { value: 3, label: '3rd' },
-  { value: 4, label: '4th' },
-  { value: -1, label: 'Last' },
+  {
+    value: 1,
+    label: '1st',
+  },
+  {
+    value: 2,
+    label: '2nd',
+  },
+  {
+    value: 3,
+    label: '3rd',
+  },
+  {
+    value: 4,
+    label: '4th',
+  },
+  {
+    value: -1,
+    get label() {
+      return translate('last')
+    },
+  },
 ]
-
 const defaultMetadata = () => ({
   unit: 'days',
   time: moment(moment(new Date()).format('YYYY-MM-DD') + 'T18:00').format(),
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 })
-
 const initLocalState = value => {
   if (!value) {
     return {
@@ -75,7 +94,6 @@ const initLocalState = value => {
       frequencyMetadata: defaultMetadata(),
     }
   }
-
   let { frequencyType, frequency, frequencyMetadata } = value
 
   // Normalize parser output: interval/1/days → daily, etc.
@@ -88,7 +106,6 @@ const initLocalState = value => {
     }
     frequencyType = unitTypeMap[frequencyMetadata?.unit] || frequencyType
   }
-
   return {
     frequencyType,
     frequency: frequency ?? 1,
@@ -98,47 +115,60 @@ const initLocalState = value => {
     },
   }
 }
-
 const getDisplayType = frequencyType =>
   REPEAT_ON_TYPE.includes(frequencyType) ? 'custom' : frequencyType
 
 // Shared section label
-const SectionLabel = ({ children }) => (
-  <Typography
-    level='body-xs'
-    sx={{
-      color: 'text.tertiary',
-      mb: 0.75,
-      textTransform: 'uppercase',
-      letterSpacing: '0.05em',
-    }}
-  >
-    {children}
-  </Typography>
-)
+const SectionLabel = ({ children }) => {
+  useTranslation('app')
+  return (
+    <Typography
+      level='body-xs'
+      sx={{
+        color: 'text.tertiary',
+        mb: 0.75,
+        textTransform: 'uppercase',
+        letterSpacing: '0.05em',
+      }}
+    >
+      {children}
+    </Typography>
+  )
+}
 
 // Shared time-of-day picker
-const TimeRow = ({ metadata, onUpdate }) => (
-  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 2 }}>
-    <SectionLabel>Time of day</SectionLabel>
-    <Input
-      type='time'
-      size='sm'
-      value={moment(metadata?.time).format('HH:mm')}
-      onChange={e =>
-        onUpdate({
-          ...metadata,
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          time: moment(
-            moment(new Date()).format('YYYY-MM-DD') + 'T' + e.target.value,
-          ).format(),
-        })
-      }
-      sx={{ width: 120 }}
-    />
-  </Box>
-)
-
+const TimeRow = ({ metadata, onUpdate }) => {
+  useTranslation('app')
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1.5,
+        mt: 2,
+      }}
+    >
+      <SectionLabel>{translate('timeOfDay_6a48c0')}</SectionLabel>
+      <Input
+        type='time'
+        size='sm'
+        value={moment(metadata?.time).format('HH:mm')}
+        onChange={e =>
+          onUpdate({
+            ...metadata,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            time: moment(
+              moment(new Date()).format('YYYY-MM-DD') + 'T' + e.target.value,
+            ).format(),
+          })
+        }
+        sx={{
+          width: 120,
+        }}
+      />
+    </Box>
+  )
+}
 const pillListSx = {
   '--List-gap': '8px',
   '--ListItem-radius': '20px',
@@ -150,72 +180,94 @@ const IntervalSection = ({
   frequencyMetadata,
   onFrequencyUpdate,
   onFrequencyMetadataUpdate,
-}) => (
-  <Box>
-    <SectionLabel>Repeat every</SectionLabel>
-    <Box
-      sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
-    >
-      <Input
-        type='number'
-        size='sm'
-        value={frequency}
-        onChange={e =>
-          onFrequencyUpdate(Math.max(1, parseInt(e.target.value, 10) || 1))
-        }
-        sx={{ width: 72 }}
-        slotProps={{ input: { min: 1, max: 999 } }}
+}) => {
+  useTranslation('app')
+  return (
+    <Box>
+      <SectionLabel>{translate('repeatEvery')}</SectionLabel>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          flexWrap: 'wrap',
+        }}
+      >
+        <Input
+          type='number'
+          size='sm'
+          value={frequency}
+          onChange={e =>
+            onFrequencyUpdate(Math.max(1, parseInt(e.target.value, 10) || 1))
+          }
+          sx={{
+            width: 72,
+          }}
+          slotProps={{
+            input: {
+              min: 1,
+              max: 999,
+            },
+          }}
+        />
+        <List orientation='horizontal' wrap sx={pillListSx}>
+          {['days', 'weeks', 'months', 'years'].map(unit => (
+            <ListItem key={unit}>
+              <Checkbox
+                checked={frequencyMetadata?.unit === unit}
+                onClick={() =>
+                  onFrequencyMetadataUpdate({
+                    ...frequencyMetadata,
+                    unit,
+                  })
+                }
+                overlay
+                disableIcon
+                variant='soft'
+                label={formatUnit(unit, frequency)}
+              />
+            </ListItem>
+          ))}
+        </List>
+      </Box>
+      <TimeRow
+        metadata={frequencyMetadata}
+        onUpdate={onFrequencyMetadataUpdate}
       />
-      <List orientation='horizontal' wrap sx={pillListSx}>
-        {['days', 'weeks', 'months', 'years'].map(unit => (
-          <ListItem key={unit}>
-            <Checkbox
-              checked={frequencyMetadata?.unit === unit}
-              onClick={() =>
-                onFrequencyMetadataUpdate({ ...frequencyMetadata, unit })
-              }
-              overlay
-              disableIcon
-              variant='soft'
-              label={unit.charAt(0).toUpperCase() + unit.slice(1)}
-            />
-          </ListItem>
-        ))}
-      </List>
     </Box>
-    <TimeRow
-      metadata={frequencyMetadata}
-      onUpdate={onFrequencyMetadataUpdate}
-    />
-  </Box>
-)
+  )
+}
 
 // Days of week section
 const DaysOfWeekSection = ({
   frequencyMetadata,
   onFrequencyMetadataUpdate,
 }) => {
+  useTranslation('app')
   const selectedDays = frequencyMetadata?.days || []
   const weekPattern = frequencyMetadata?.weekPattern || 'every_week'
   const selectedOccurrences = frequencyMetadata?.occurrences || []
-
   const toggleDay = day => {
     const next = selectedDays.includes(day)
       ? selectedDays.filter(d => d !== day)
       : [...selectedDays, day]
-    onFrequencyMetadataUpdate({ ...frequencyMetadata, days: next })
+    onFrequencyMetadataUpdate({
+      ...frequencyMetadata,
+      days: next,
+    })
   }
-
   const toggleOccurrence = val => {
     const next = selectedOccurrences.includes(val)
       ? selectedOccurrences.filter(v => v !== val)
       : [...selectedOccurrences, val]
-    onFrequencyMetadataUpdate({ ...frequencyMetadata, occurrences: next })
+    onFrequencyMetadataUpdate({
+      ...frequencyMetadata,
+      occurrences: next,
+    })
   }
-
   return (
     <Box>
-      <SectionLabel>Days</SectionLabel>
+      <SectionLabel>{translate('days')}</SectionLabel>
       <List orientation='horizontal' wrap sx={pillListSx}>
         {DAYS.map(day => (
           <ListItem key={day}>
@@ -225,14 +277,18 @@ const DaysOfWeekSection = ({
               overlay
               disableIcon
               variant='soft'
-              label={day.charAt(0).toUpperCase() + day.slice(1, 3)}
+              label={formatWeekday(day, 'short')}
             />
           </ListItem>
         ))}
       </List>
 
-      <Box sx={{ mt: 2 }}>
-        <SectionLabel>Pattern</SectionLabel>
+      <Box
+        sx={{
+          mt: 2,
+        }}
+      >
+        <SectionLabel>{translate('pattern')}</SectionLabel>
         <RadioGroup
           orientation='horizontal'
           value={weekPattern}
@@ -254,8 +310,14 @@ const DaysOfWeekSection = ({
           }}
         >
           {[
-            { value: 'every_week', label: 'Every week' },
-            { value: 'week_of_month', label: 'Specific weeks' },
+            {
+              value: 'every_week',
+              label: translate('everyWeek'),
+            },
+            {
+              value: 'week_of_month',
+              label: translate('specificWeeks'),
+            },
           ].map(opt => (
             <Radio
               key={opt.value}
@@ -264,14 +326,19 @@ const DaysOfWeekSection = ({
               disableIcon
               label={opt.label}
               variant='plain'
-              sx={{ px: 1.5, py: 0.5 }}
+              sx={{
+                px: 1.5,
+                py: 0.5,
+              }}
               slotProps={{
                 action: ({ checked }) => ({
                   sx: checked
                     ? {
                         bgcolor: 'background.surface',
                         boxShadow: 'sm',
-                        '&:hover': { bgcolor: 'background.surface' },
+                        '&:hover': {
+                          bgcolor: 'background.surface',
+                        },
                       }
                     : {},
                 }),
@@ -282,8 +349,12 @@ const DaysOfWeekSection = ({
       </Box>
 
       {weekPattern === 'week_of_month' && (
-        <Box sx={{ mt: 1.5 }}>
-          <SectionLabel>Occurrences</SectionLabel>
+        <Box
+          sx={{
+            mt: 1.5,
+          }}
+        >
+          <SectionLabel>{translate('occurrences')}</SectionLabel>
           <List orientation='horizontal' wrap sx={pillListSx}>
             {OCCURRENCE_OPTIONS.map(opt => (
               <ListItem key={opt.value}>
@@ -293,7 +364,7 @@ const DaysOfWeekSection = ({
                   overlay
                   disableIcon
                   variant='soft'
-                  label={opt.label}
+                  label={formatOccurrence(opt.value)}
                 />
               </ListItem>
             ))}
@@ -316,18 +387,20 @@ const DayOfMonthSection = ({
   onFrequencyUpdate,
   onFrequencyMetadataUpdate,
 }) => {
+  useTranslation('app')
   const selectedMonths = frequencyMetadata?.months || []
-
   const toggleMonth = month => {
     const next = selectedMonths.includes(month)
       ? selectedMonths.filter(m => m !== month)
       : [...selectedMonths, month]
-    onFrequencyMetadataUpdate({ ...frequencyMetadata, months: next })
+    onFrequencyMetadataUpdate({
+      ...frequencyMetadata,
+      months: next,
+    })
   }
-
   return (
     <Box>
-      <SectionLabel>Months</SectionLabel>
+      <SectionLabel>{translate('months')}</SectionLabel>
       <List orientation='horizontal' wrap sx={pillListSx}>
         {MONTHS.map(month => (
           <ListItem key={month}>
@@ -337,14 +410,21 @@ const DayOfMonthSection = ({
               overlay
               disableIcon
               variant='soft'
-              label={month.charAt(0).toUpperCase() + month.slice(1, 3)}
+              label={formatMonth(month, 'short')}
             />
           </ListItem>
         ))}
       </List>
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 2 }}>
-        <SectionLabel>Day of month</SectionLabel>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          mt: 2,
+        }}
+      >
+        <SectionLabel>{translate('dayOfMonth')}</SectionLabel>
         <Input
           type='number'
           size='sm'
@@ -356,8 +436,15 @@ const DayOfMonthSection = ({
             )
             onFrequencyUpdate(v)
           }}
-          sx={{ width: 72 }}
-          slotProps={{ input: { min: 1, max: 31 } }}
+          sx={{
+            width: 72,
+          }}
+          slotProps={{
+            input: {
+              min: 1,
+              max: 31,
+            },
+          }}
         />
       </Box>
 
@@ -368,7 +455,6 @@ const DayOfMonthSection = ({
     </Box>
   )
 }
-
 const RepeatPickerField = ({
   value,
   onChange,
@@ -382,7 +468,6 @@ const RepeatPickerField = ({
   const [localFrequencyMetadata, setLocalFrequencyMetadata] =
     useState(defaultMetadata)
   const { ResponsiveModal } = useResponsiveModal()
-
   useEffect(() => {
     if (!isOpen) return
     const init = initLocalState(value)
@@ -390,31 +475,32 @@ const RepeatPickerField = ({
     setLocalFrequency(init.frequency)
     setLocalFrequencyMetadata(init.frequencyMetadata)
   }, [isOpen, value])
-
   const hasRepeat = Boolean(value)
   const shouldShowLabel = hasRepeat || emptyDisplay === 'icon-text'
   const { t } = useTranslation('chores')
-  const displayLabel = hasRepeat
-    ? getRecurrentChipText(value)
-    : t('repeat')
+  const displayLabel = hasRepeat ? getRecurrentChipText(value) : t('repeat')
   const displayType = getDisplayType(localFrequencyType)
-
   const handleTypeSelect = type => {
     if (type === 'custom') {
       setLocalFrequencyType('interval')
       setLocalFrequency(1)
-      setLocalFrequencyMetadata({ ...defaultMetadata(), unit: 'days' })
+      setLocalFrequencyMetadata({
+        ...defaultMetadata(),
+        unit: 'days',
+      })
     } else {
       setLocalFrequencyType(type)
       setLocalFrequency(1)
     }
   }
-
   const handleSubTypeSelect = newType => {
     setLocalFrequencyType(newType)
     if (newType === 'interval') {
       setLocalFrequency(1)
-      setLocalFrequencyMetadata(prev => ({ ...prev, unit: 'days' }))
+      setLocalFrequencyMetadata(prev => ({
+        ...prev,
+        unit: 'days',
+      }))
     } else if (newType === 'days_of_the_week') {
       setLocalFrequencyMetadata(prev => ({
         ...prev,
@@ -424,10 +510,12 @@ const RepeatPickerField = ({
       }))
     } else if (newType === 'day_of_the_month') {
       setLocalFrequency(1)
-      setLocalFrequencyMetadata(prev => ({ ...prev, months: [] }))
+      setLocalFrequencyMetadata(prev => ({
+        ...prev,
+        months: [],
+      }))
     }
   }
-
   const handleSave = () => {
     onChange({
       frequencyType: localFrequencyType,
@@ -436,10 +524,15 @@ const RepeatPickerField = ({
     })
     setIsOpen(false)
   }
-
   return (
     <>
-      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <Box
+        sx={{
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
         <Button
           size={size}
           variant={hasRepeat ? 'soft' : 'outlined'}
@@ -456,7 +549,11 @@ const RepeatPickerField = ({
             transition: 'all 0.25s ease-in-out',
           }}
         >
-          <Repeat sx={{ fontSize: '20px' }} />
+          <Repeat
+            sx={{
+              fontSize: '20px',
+            }}
+          />
           <Typography
             level='body-sm'
             sx={{
@@ -491,10 +588,16 @@ const RepeatPickerField = ({
               maxHeight: 18,
               maxWidth: 18,
               borderRadius: '50%',
-              '&:hover': { bgcolor: 'danger.softBg' },
+              '&:hover': {
+                bgcolor: 'danger.softBg',
+              },
             }}
           >
-            <Close sx={{ fontSize: '18px' }} />
+            <Close
+              sx={{
+                fontSize: '18px',
+              }}
+            />
           </IconButton>
         )}
       </Box>
@@ -502,9 +605,15 @@ const RepeatPickerField = ({
       <ResponsiveModal
         open={isOpen}
         onClose={() => setIsOpen(false)}
-        title='Repeat Schedule'
+        title={translate('repeatSchedule')}
         footer={
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: 1,
+            }}
+          >
             {hasRepeat && (
               <Button
                 variant='plain'
@@ -514,9 +623,11 @@ const RepeatPickerField = ({
                   onClear?.()
                   setIsOpen(false)
                 }}
-                sx={{ mr: 'auto' }}
+                sx={{
+                  mr: 'auto',
+                }}
               >
-                Remove
+                {translate('remove')}
               </Button>
             )}
             <Button
@@ -525,7 +636,7 @@ const RepeatPickerField = ({
               size='lg'
               onClick={() => setIsOpen(false)}
             >
-              Cancel
+              {translate('cancel')}
             </Button>
             <Button
               variant='solid'
@@ -533,15 +644,21 @@ const RepeatPickerField = ({
               size='lg'
               onClick={handleSave}
             >
-              Apply
+              {translate('apply')}
             </Button>
           </Box>
         }
       >
         {/* Frequency type selector */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2.5,
+          }}
+        >
           <Box>
-            <SectionLabel>Frequency</SectionLabel>
+            <SectionLabel>{translate('frequency_89836a')}</SectionLabel>
             <List orientation='horizontal' wrap sx={pillListSx}>
               {FREQUENCY_TYPES.map(type => (
                 <ListItem key={type}>
@@ -551,7 +668,7 @@ const RepeatPickerField = ({
                     overlay
                     disableIcon
                     variant='soft'
-                    label={type.charAt(0).toUpperCase() + type.slice(1)}
+                    label={formatFrequency(type)}
                   />
                 </ListItem>
               ))}
@@ -562,7 +679,7 @@ const RepeatPickerField = ({
           {displayType === 'custom' && (
             <>
               <Box>
-                <SectionLabel>Schedule type</SectionLabel>
+                <SectionLabel>{translate('scheduleType')}</SectionLabel>
                 <RadioGroup
                   orientation='horizontal'
                   value={localFrequencyType}
@@ -582,23 +699,21 @@ const RepeatPickerField = ({
                       value={type}
                       color='neutral'
                       disableIcon
-                      label={type
-                        .split('_')
-                        .map((w, i, arr) =>
-                          i === 0 || i === arr.length - 1
-                            ? w.charAt(0).toUpperCase() + w.slice(1)
-                            : w,
-                        )
-                        .join(' ')}
+                      label={translate(`formatting.frequencies.${type}`)}
                       variant='plain'
-                      sx={{ px: 1.5, py: 0.5 }}
+                      sx={{
+                        px: 1.5,
+                        py: 0.5,
+                      }}
                       slotProps={{
                         action: ({ checked }) => ({
                           sx: checked
                             ? {
                                 bgcolor: 'background.surface',
                                 boxShadow: 'sm',
-                                '&:hover': { bgcolor: 'background.surface' },
+                                '&:hover': {
+                                  bgcolor: 'background.surface',
+                                },
                               }
                             : {},
                         }),
@@ -639,5 +754,4 @@ const RepeatPickerField = ({
     </>
   )
 }
-
 export default RepeatPickerField

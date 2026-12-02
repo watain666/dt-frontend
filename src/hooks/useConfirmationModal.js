@@ -1,14 +1,13 @@
+import { translate } from '../i18n/translate'
 import { useState } from 'react'
-
 const useConfirmationModal = () => {
   const [confirmModalConfig, setConfirmModalConfig] = useState({})
-
   const showConfirmation = (
     message,
     title,
     onConfirm,
-    confirmText = 'Confirm',
-    cancelText = 'Cancel',
+    confirmText = translate('confirm'),
+    cancelText = translate('cancel'),
     color = 'primary',
   ) => {
     setConfirmModalConfig({
@@ -26,16 +25,13 @@ const useConfirmationModal = () => {
       },
     })
   }
-
   const hideConfirmation = () => {
     setConfirmModalConfig({})
   }
-
   return {
     confirmModalConfig,
     showConfirmation,
     hideConfirmation,
   }
 }
-
 export default useConfirmationModal

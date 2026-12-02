@@ -1,3 +1,9 @@
+import { formatWeekday, formatMonth } from '../../i18n/formatters'
+import { getLocale } from '../../i18n/translate'
+import { localizeDatePattern } from '../../i18n/formatters'
+import { useLocale } from '../../i18n/useLocale'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Bedtime,
   CalendarMonth,
@@ -26,7 +32,6 @@ import { useEffect, useMemo, useState } from 'react'
 import Calendar from 'react-calendar'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
-
 const DueDatePickerField = ({
   dueDateOnly,
   dueTime,
@@ -38,6 +43,8 @@ const DueDatePickerField = ({
   emptyDisplay = 'icon-text',
   size = 'sm',
 }) => {
+  const locale = useLocale()
+  useTranslation('app')
   const [isOpen, setIsOpen] = useState(false)
   const { ResponsiveModal } = useResponsiveModal()
   const { firstDayOfWeek } = useLocalization()
@@ -55,23 +62,19 @@ const DueDatePickerField = ({
       setLocalUseCustomTime(useCustomTime)
     }
   }, [isOpen, dueDateOnly, dueTime, useCustomTime])
-
   const calendarType =
     firstDayOfWeek === 1
       ? 'iso8601'
       : firstDayOfWeek === 6
         ? 'islamic'
         : 'gregory'
-
   const pillListSx = {
     '--List-gap': '8px',
     '--ListItem-radius': '20px',
   }
-
   const getQuickScheduleDate = option => {
     const now = new Date()
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-
     switch (option) {
       case 'today':
         return today
@@ -101,12 +104,10 @@ const DueDatePickerField = ({
         return today
     }
   }
-
   const handleQuickSchedule = option => {
     const date = getQuickScheduleDate(option)
     setLocalDueDateOnly(date.toISOString().split('T')[0])
   }
-
   const handleQuickTime = timeStr => {
     // Tap the active chip again to deselect it
     if (localUseCustomTime && localDueTime === timeStr) {
@@ -120,44 +121,50 @@ const DueDatePickerField = ({
     setLocalUseCustomTime(true)
     setLocalDueTime(timeStr)
   }
-
   const handleCalendarChange = selected => {
     if (!selected || Array.isArray(selected)) return
     setLocalDueDateOnly(moment(selected).format('YYYY-MM-DD'))
   }
-
   const handleLocalTimeInputChange = e => {
     setLocalUseCustomTime(true)
     setLocalDueTime(e.target.value)
   }
-
   const handleSave = () => {
-    onDueDateChange?.({ target: { value: localDueDateOnly || '' } })
+    onDueDateChange?.({
+      target: {
+        value: localDueDateOnly || '',
+      },
+    })
     onUseCustomTimeChange?.(localUseCustomTime)
     if (localUseCustomTime && localDueTime) {
-      onDueTimeChange?.({ target: { value: localDueTime } })
+      onDueTimeChange?.({
+        target: {
+          value: localDueTime,
+        },
+      })
     } else {
-      onDueTimeChange?.({ target: { value: '' } })
+      onDueTimeChange?.({
+        target: {
+          value: '',
+        },
+      })
     }
     setIsOpen(false)
   }
-
   const hasDueDate = Boolean(dueDateOnly)
   const shouldShowLabel = hasDueDate || emptyDisplay === 'icon-text'
-
   const dueDateLabel = useMemo(() => {
     if (!dueDateOnly) {
-      return 'Due'
+      return translate('due')
     }
-
-    const formattedDate = moment(dueDateOnly).format('MMM D')
+    const formattedDate = moment(dueDateOnly).format(
+      localizeDatePattern('MMM D'),
+    )
     if (useCustomTime && dueTime) {
       return `${formattedDate}, ${dueTime}`
     }
-
     return formattedDate
-  }, [dueDateOnly, dueTime, useCustomTime])
-
+  }, [dueDateOnly, dueTime, useCustomTime, locale])
   return (
     <>
       <Box
@@ -183,7 +190,11 @@ const DueDatePickerField = ({
             transition: 'all 0.25s ease-in-out',
           }}
         >
-          <CalendarMonth sx={{ fontSize: '20px' }} />
+          <CalendarMonth
+            sx={{
+              fontSize: '20px',
+            }}
+          />
           <Typography
             level='body-sm'
             sx={{
@@ -222,7 +233,11 @@ const DueDatePickerField = ({
               },
             }}
           >
-            <Close sx={{ fontSize: '18px' }} />
+            <Close
+              sx={{
+                fontSize: '18px',
+              }}
+            />
           </IconButton>
         )}
       </Box>
@@ -230,10 +245,16 @@ const DueDatePickerField = ({
       <ResponsiveModal
         open={isOpen}
         onClose={() => setIsOpen(false)}
-        title='Due Date'
+        title={translate('dueDate')}
         fullWidth={false}
         footer={
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: 1,
+            }}
+          >
             {hasDueDate && (
               <Button
                 variant='plain'
@@ -243,9 +264,11 @@ const DueDatePickerField = ({
                   onClear?.()
                   setIsOpen(false)
                 }}
-                sx={{ mr: 'auto' }}
+                sx={{
+                  mr: 'auto',
+                }}
               >
-                Remove
+                {translate('remove')}
               </Button>
             )}
             <Button
@@ -254,7 +277,7 @@ const DueDatePickerField = ({
               size='lg'
               onClick={() => setIsOpen(false)}
             >
-              Cancel
+              {translate('cancel')}
             </Button>
             <Button
               variant='solid'
@@ -262,12 +285,17 @@ const DueDatePickerField = ({
               size='lg'
               onClick={handleSave}
             >
-              Apply
+              {translate('apply')}
             </Button>
           </Box>
         }
       >
-        <Box sx={{ fontFamily: 'var(--joy-fontFamily-body)', maxWidth: 360 }}>
+        <Box
+          sx={{
+            fontFamily: 'var(--joy-fontFamily-body)',
+            maxWidth: 360,
+          }}
+        >
           {/* Date shortcuts */}
           <Typography
             level='body-xs'
@@ -278,34 +306,71 @@ const DueDatePickerField = ({
               letterSpacing: '0.05em',
             }}
           >
-            Quick date
+            {translate('quickDate')}
           </Typography>
-          <List orientation='horizontal' wrap sx={{ ...pillListSx, mb: 1.5 }}>
+          <List
+            orientation='horizontal'
+            wrap
+            sx={{
+              ...pillListSx,
+              mb: 1.5,
+            }}
+          >
             {[
               {
                 key: 'today',
-                label: 'Today',
-                icon: <Today sx={{ fontSize: 14 }} />,
+                label: translate('today'),
+                icon: (
+                  <Today
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                ),
               },
               {
                 key: 'tomorrow',
-                label: 'Tomorrow',
-                icon: <WbSunny sx={{ fontSize: 14 }} />,
+                label: translate('tomorrow'),
+                icon: (
+                  <WbSunny
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                ),
               },
               {
                 key: 'weekend',
-                label: 'Weekend',
-                icon: <Weekend sx={{ fontSize: 14 }} />,
+                label: translate('weekend'),
+                icon: (
+                  <Weekend
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                ),
               },
               {
                 key: 'next-week',
-                label: 'Next week',
-                icon: <NextWeek sx={{ fontSize: 14 }} />,
+                label: translate('nextWeek_5a2076'),
+                icon: (
+                  <NextWeek
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                ),
               },
               {
                 key: 'next-month',
-                label: 'Next month',
-                icon: <EventNote sx={{ fontSize: 14 }} />,
+                label: translate('nextMonth'),
+                icon: (
+                  <EventNote
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                ),
               },
             ].map(opt => {
               const dateStr = getQuickScheduleDate(opt.key)
@@ -347,34 +412,71 @@ const DueDatePickerField = ({
               letterSpacing: '0.05em',
             }}
           >
-            Quick time
+            {translate('quickTime')}
           </Typography>
-          <List orientation='horizontal' wrap sx={{ ...pillListSx, mb: 1.5 }}>
+          <List
+            orientation='horizontal'
+            wrap
+            sx={{
+              ...pillListSx,
+              mb: 1.5,
+            }}
+          >
             {[
               {
                 time: '09:00',
-                label: 'Morning',
-                icon: <LightMode sx={{ fontSize: 14 }} />,
+                label: translate('morning'),
+                icon: (
+                  <LightMode
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                ),
               },
               {
                 time: '12:00',
-                label: 'Noon',
-                icon: <WbSunny sx={{ fontSize: 14 }} />,
+                label: translate('noon'),
+                icon: (
+                  <WbSunny
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                ),
               },
               {
                 time: '15:00',
-                label: 'Afternoon',
-                icon: <WbTwilight sx={{ fontSize: 14 }} />,
+                label: translate('afternoon'),
+                icon: (
+                  <WbTwilight
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                ),
               },
               {
                 time: '18:00',
-                label: 'Evening',
-                icon: <NightsStay sx={{ fontSize: 14 }} />,
+                label: translate('evening'),
+                icon: (
+                  <NightsStay
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                ),
               },
               {
                 time: '22:00',
-                label: 'Night',
-                icon: <Bedtime sx={{ fontSize: 14 }} />,
+                label: translate('night'),
+                icon: (
+                  <Bedtime
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                ),
               },
             ].map(opt => (
               <ListItem key={opt.time}>
@@ -386,7 +488,11 @@ const DueDatePickerField = ({
                   variant='soft'
                   label={
                     <Box
-                      sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                      }}
                     >
                       {opt.icon}
                       {opt.label}
@@ -551,6 +657,7 @@ const DueDatePickerField = ({
             }}
           >
             <Calendar
+              locale={getLocale()}
               formatDay={(_, date) => String(date.getDate())}
               value={
                 localDueDateOnly
@@ -560,23 +667,10 @@ const DueDatePickerField = ({
               calendarType={calendarType}
               onChange={handleCalendarChange}
               formatShortWeekday={(locale, date) =>
-                ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][date.getDay()]
+                formatWeekday(date.getDay(), 'narrow')
               }
               formatMonth={(locale, date) =>
-                [
-                  'Jan',
-                  'Feb',
-                  'Mar',
-                  'Apr',
-                  'May',
-                  'Jun',
-                  'Jul',
-                  'Aug',
-                  'Sep',
-                  'Oct',
-                  'Nov',
-                  'Dec',
-                ][date.getMonth()]
+                formatMonth(date.getMonth(), 'short')
               }
             />
           </Box>
@@ -590,7 +684,7 @@ const DueDatePickerField = ({
               letterSpacing: '0.05em',
             }}
           >
-            Custom time
+            {translate('customTime')}
           </Typography>
           <Input
             type='time'
@@ -598,10 +692,25 @@ const DueDatePickerField = ({
             value={localUseCustomTime ? localDueTime || '' : ''}
             disabled={!localDueDateOnly}
             onChange={handleLocalTimeInputChange}
-            sx={{ maxWidth: 200, mb: 1 }}
-            slotProps={{ input: { style: { fontFamily: 'inherit' } } }}
+            sx={{
+              maxWidth: 200,
+              mb: 1,
+            }}
+            slotProps={{
+              input: {
+                style: {
+                  fontFamily: 'inherit',
+                },
+              },
+            }}
           />
-          <Box sx={{ display: 'flex', gap: 0.75, mb: 0.5 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 0.75,
+              mb: 0.5,
+            }}
+          >
             <Button
               size='sm'
               variant={!localUseCustomTime ? 'soft' : 'plain'}
@@ -609,7 +718,7 @@ const DueDatePickerField = ({
               disabled={!localDueDateOnly}
               onClick={() => setLocalUseCustomTime(false)}
             >
-              Anytime
+              {translate('anytime')}
             </Button>
             <Button
               size='sm'
@@ -618,7 +727,7 @@ const DueDatePickerField = ({
               disabled={!localDueDateOnly}
               onClick={() => setLocalUseCustomTime(true)}
             >
-              Specific time
+              {translate('specificTime')}
             </Button>
           </Box>
         </Box>
@@ -626,5 +735,4 @@ const DueDatePickerField = ({
     </>
   )
 }
-
 export default DueDatePickerField

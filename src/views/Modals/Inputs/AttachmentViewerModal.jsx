@@ -1,21 +1,25 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Browser } from '@capacitor/browser'
 import { Capacitor } from '@capacitor/core'
 import { Close, Download } from '@mui/icons-material'
 import { Box, Button, CircularProgress, Typography } from '@mui/joy'
 import { useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
-
 const openUrl = async url => {
   if (Capacitor.isNativePlatform()) {
-    await Browser.open({ url })
+    await Browser.open({
+      url,
+    })
   } else {
     window.open(url, '_blank', 'noopener,noreferrer')
   }
 }
-
 const downloadUrl = (url, fileName) => {
   if (Capacitor.isNativePlatform()) {
-    Browser.open({ url })
+    Browser.open({
+      url,
+    })
   } else {
     const a = document.createElement('a')
     a.href = url
@@ -26,35 +30,38 @@ const downloadUrl = (url, fileName) => {
     document.body.removeChild(a)
   }
 }
-
 function AttachmentViewerModal({ config }) {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
   const [imgLoaded, setImgLoaded] = useState(false)
   const [imgError, setImgError] = useState(false)
-
   const { isOpen, url, fileName, onClose } = config || {}
-
   const handleClose = () => {
     setImgLoaded(false)
     setImgError(false)
     onClose?.()
   }
-
   return (
     <ResponsiveModal
       open={!!isOpen}
       onClose={handleClose}
-      title={fileName || 'Attachment'}
+      title={fileName || translate('attachment')}
       maxHeight='92vh'
       footer={
-        <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 1,
+            justifyContent: 'flex-end',
+          }}
+        >
           <Button
             variant='plain'
             color='neutral'
             startDecorator={<Close />}
             onClick={handleClose}
           >
-            Close
+            {translate('close')}
           </Button>
           <Button
             variant='soft'
@@ -63,7 +70,7 @@ function AttachmentViewerModal({ config }) {
             onClick={() => downloadUrl(url, fileName)}
             disabled={!url}
           >
-            Download
+            {translate('download')}
           </Button>
         </Box>
       }
@@ -79,13 +86,20 @@ function AttachmentViewerModal({ config }) {
       >
         {!imgLoaded && !imgError && (
           <CircularProgress
-            sx={{ position: 'absolute' }}
+            sx={{
+              position: 'absolute',
+            }}
             size='md'
           />
         )}
         {imgError ? (
-          <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-            Failed to load image.
+          <Typography
+            level='body-sm'
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
+            {translate('failedToLoadImage')}
           </Typography>
         ) : (
           <Box
@@ -112,5 +126,4 @@ function AttachmentViewerModal({ config }) {
     </ResponsiveModal>
   )
 }
-
 export default AttachmentViewerModal

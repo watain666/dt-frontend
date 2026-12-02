@@ -1,19 +1,22 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { Preferences } from '@capacitor/preferences'
 import { Button, Snackbar, Stack, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { registerPushNotifications } from '../../CapacitorListener'
-
 const NotificationAccessSnackbar = () => {
+  useTranslation('app')
   const [open, setOpen] = useState(false)
 
   // Define the function outside of useEffect
   const getNotificationPreferences = async () => {
-    const ret = await Preferences.get({ key: 'notificationPreferences' })
+    const ret = await Preferences.get({
+      key: 'notificationPreferences',
+    })
     return JSON.parse(ret.value) || {}
   }
-
   useEffect(() => {
     // Only run the effect on native platforms
     if (Capacitor.isNativePlatform()) {
@@ -31,7 +34,6 @@ const NotificationAccessSnackbar = () => {
   if (!Capacitor.isNativePlatform()) {
     return null
   }
-
   return (
     <Snackbar
       // autoHideDuration={5000}
@@ -41,24 +43,35 @@ const NotificationAccessSnackbar = () => {
       invertedColors
       open={open}
       onClose={() => setOpen(false)}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      anchorOrigin={{
+        vertical: 'bottom',
+        horizontal: 'center',
+      }}
       sx={theme => ({
         background: `linear-gradient(45deg, ${theme.palette.primary[600]} 30%, ${theme.palette.primary[500]} 90%})`,
         maxWidth: 360,
       })}
     >
       <div>
-        <Typography level='title-lg'>Need Notification?</Typography>
-        <Typography sx={{ mt: 1, mb: 2 }}>
-          You need to enable permission to receive notifications, do you want to
-          enable it?
+        <Typography level='title-lg'>
+          {translate('needNotification')}
+        </Typography>
+        <Typography
+          sx={{
+            mt: 1,
+            mb: 2,
+          }}
+        >
+          {translate('youNeedToEnablePermissionToReceiveNotificationsDo')}
         </Typography>
         <Stack direction='row' spacing={1}>
           <Button
             variant='solid'
             color='primary'
             onClick={async () => {
-              const notificationPreferences = { optOut: false }
+              const notificationPreferences = {
+                optOut: false,
+              }
               try {
                 const resp = await LocalNotifications.requestPermissions()
                 if (resp.display === 'granted') {
@@ -69,7 +82,6 @@ const NotificationAccessSnackbar = () => {
               } catch (error) {
                 console.error('Error setting up notifications:', error)
               }
-              
               await Preferences.set({
                 key: 'notificationPreferences',
                 value: JSON.stringify(notificationPreferences),
@@ -77,13 +89,15 @@ const NotificationAccessSnackbar = () => {
               setOpen(false)
             }}
           >
-            Yes
+            {translate('yes')}
           </Button>
           <Button
             variant='outlined'
             color='primary'
             onClick={() => {
-              const notificationPreferences = { optOut: true }
+              const notificationPreferences = {
+                optOut: true,
+              }
               Preferences.set({
                 key: 'notificationPreferences',
                 value: JSON.stringify(notificationPreferences),
@@ -91,12 +105,11 @@ const NotificationAccessSnackbar = () => {
               setOpen(false)
             }}
           >
-            No, Keep it Disabled
+            {translate('noKeepItDisabled')}
           </Button>
         </Stack>
       </div>
     </Snackbar>
   )
 }
-
 export default NotificationAccessSnackbar

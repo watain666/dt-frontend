@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import * as React from 'react'
 import Box from '@mui/joy/Box'
 import ListItemDecorator from '@mui/joy/ListItemDecorator'
@@ -8,8 +10,8 @@ import HomeRoundedIcon from '@mui/icons-material/HomeRounded'
 import FavoriteBorder from '@mui/icons-material/FavoriteBorder'
 import Search from '@mui/icons-material/Search'
 import Person from '@mui/icons-material/Person'
-
 export default function NavBarMobile() {
+  useTranslation('app')
   const [index, setIndex] = React.useState(0)
   const colors = ['primary', 'danger', 'success', 'warning']
   return (
@@ -18,13 +20,10 @@ export default function NavBarMobile() {
         position: 'absolute',
         width: '100%',
         bottom: 0,
-
         flexGrow: 1,
-
         p: 1,
         borderTopLeftRadius: '12px',
         borderTopRightRadius: '12px',
-
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
@@ -32,7 +31,7 @@ export default function NavBarMobile() {
     >
       <Tabs
         size='lg'
-        aria-label='Bottom Navigation'
+        aria-label={translate('bottomNavigation')}
         value={index}
         onChange={(event, value) => setIndex(value)}
         sx={theme => ({
@@ -58,47 +57,58 @@ export default function NavBarMobile() {
           variant='plain'
           size='sm'
           disableUnderline
-          sx={{ borderRadius: 'lg', p: 0 }}
+          sx={{
+            borderRadius: 'lg',
+            p: 0,
+          }}
         >
           <Tab
             disableIndicator
             orientation='vertical'
-            {...(index === 0 && { color: colors[0] })}
+            {...(index === 0 && {
+              color: colors[0],
+            })}
           >
             <ListItemDecorator>
               <HomeRoundedIcon />
             </ListItemDecorator>
-            Home
+            {translate('home')}
           </Tab>
           <Tab
             disableIndicator
             orientation='vertical'
-            {...(index === 1 && { color: colors[1] })}
+            {...(index === 1 && {
+              color: colors[1],
+            })}
           >
             <ListItemDecorator>
               <FavoriteBorder />
             </ListItemDecorator>
-            Likes
+            {translate('likes')}
           </Tab>
           <Tab
             disableIndicator
             orientation='vertical'
-            {...(index === 2 && { color: colors[2] })}
+            {...(index === 2 && {
+              color: colors[2],
+            })}
           >
             <ListItemDecorator>
               <Search />
             </ListItemDecorator>
-            Search
+            {translate('search')}
           </Tab>
           <Tab
             disableIndicator
             orientation='vertical'
-            {...(index === 3 && { color: colors[3] })}
+            {...(index === 3 && {
+              color: colors[3],
+            })}
           >
             <ListItemDecorator>
               <Person />
             </ListItemDecorator>
-            Profile
+            {translate('profile')}
           </Tab>
         </TabList>
       </Tabs>

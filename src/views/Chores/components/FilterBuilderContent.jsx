@@ -1,3 +1,4 @@
+import { translate } from '../../../i18n/translate'
 import { useTranslation } from 'react-i18next'
 import {
   CalendarMonth,
@@ -11,86 +12,164 @@ import {
 } from '@mui/icons-material'
 import { Avatar, Box, Chip, Divider, Input, Typography } from '@mui/joy'
 import Priorities from '../../../utils/Priorities'
-
 export const DUE_DATE_OPTIONS = [
   {
     value: 'isOverdue',
     labelKey: 'filter.due.isOverdue',
-    label: 'Overdue',
+    get label() {
+      return translate('overdue')
+    },
     color: 'danger',
   },
   {
     value: 'isDueToday',
     labelKey: 'filter.due.isDueToday',
-    label: 'Today',
+    get label() {
+      return translate('today')
+    },
     color: 'warning',
   },
   {
     value: 'isDueTomorrow',
     labelKey: 'filter.due.isDueTomorrow',
-    label: 'Tomorrow',
+    get label() {
+      return translate('tomorrow')
+    },
     color: 'primary',
   },
   {
     value: 'isDueThisWeek',
     labelKey: 'filter.due.isDueThisWeek',
-    label: 'This Week',
+    get label() {
+      return translate('thisWeek')
+    },
     color: 'primary',
   },
   {
     value: 'isDueThisMonth',
     labelKey: 'filter.due.isDueThisMonth',
-    label: 'This Month',
+    get label() {
+      return translate('thisMonth')
+    },
     color: 'neutral',
   },
   {
     value: 'hasNoDueDate',
     labelKey: 'filter.due.hasNoDueDate',
-    label: 'No Due Date',
+    get label() {
+      return translate('noDueDate')
+    },
     color: 'neutral',
   },
   {
     value: 'hasDueDate',
     labelKey: 'filter.due.hasDueDate',
-    label: 'Has Due Date',
+    get label() {
+      return translate('hasDueDate')
+    },
     color: 'neutral',
   },
 ]
-
 export const POINTS_OPERATORS = [
-  { value: 'greaterThan', label: '>' },
-  { value: 'greaterThanOrEqual', label: '>=' },
-  { value: 'equals', label: '=' },
-  { value: 'lessThanOrEqual', label: '<=' },
-  { value: 'lessThan', label: '<' },
+  {
+    value: 'greaterThan',
+    label: '>',
+  },
+  {
+    value: 'greaterThanOrEqual',
+    label: '>=',
+  },
+  {
+    value: 'equals',
+    label: '=',
+  },
+  {
+    value: 'lessThanOrEqual',
+    label: '<=',
+  },
+  {
+    value: 'lessThan',
+    label: '<',
+  },
 ]
-
 export const CHORE_STATUSES = [
-  { value: 0, labelKey: 'filter.statuses.0', label: 'Active' },
-  { value: 1, labelKey: 'filter.statuses.1', label: 'Started' },
-  { value: 2, labelKey: 'filter.statuses.2', label: 'In Progress' },
-  { value: 3, labelKey: 'filter.statuses.3', label: 'Pending Approval' },
+  {
+    value: 0,
+    labelKey: 'filter.statuses.0',
+    get label() {
+      return translate('active')
+    },
+  },
+  {
+    value: 1,
+    labelKey: 'filter.statuses.1',
+    get label() {
+      return translate('started')
+    },
+  },
+  {
+    value: 2,
+    labelKey: 'filter.statuses.2',
+    get label() {
+      return translate('inProgress')
+    },
+  },
+  {
+    value: 3,
+    labelKey: 'filter.statuses.3',
+    get label() {
+      return translate('pendingApproval')
+    },
+  },
 ]
-
 export const defaultSelections = () => ({
-  assignee: { operator: 'is', values: [] },
-  createdBy: { operator: 'is', values: [] },
-  status: { operator: 'is', values: [] },
-  priority: { operator: 'is', values: [] },
-  label: { operator: 'is', values: [] },
-  project: { operator: 'is', values: [] },
-  dueDate: { operator: null },
-  points: { operator: 'greaterThan', value: 0, active: false },
+  assignee: {
+    operator: 'is',
+    values: [],
+  },
+  createdBy: {
+    operator: 'is',
+    values: [],
+  },
+  status: {
+    operator: 'is',
+    values: [],
+  },
+  priority: {
+    operator: 'is',
+    values: [],
+  },
+  label: {
+    operator: 'is',
+    values: [],
+  },
+  project: {
+    operator: 'is',
+    values: [],
+  },
+  dueDate: {
+    operator: null,
+  },
+  points: {
+    operator: 'greaterThan',
+    value: 0,
+    active: false,
+  },
 })
-
 export const conditionsToSelections = conditions => {
   const sel = defaultSelections()
   if (!conditions) return sel
   conditions.forEach(c => {
     if (c.type === 'dueDate') {
-      sel.dueDate = { operator: c.operator }
+      sel.dueDate = {
+        operator: c.operator,
+      }
     } else if (c.type === 'points') {
-      sel.points = { operator: c.operator, value: c.value ?? 0, active: true }
+      sel.points = {
+        operator: c.operator,
+        value: c.value ?? 0,
+        active: true,
+      }
     } else if (c.type in sel) {
       sel[c.type] = {
         operator: c.operator ?? 'is',
@@ -104,7 +183,6 @@ export const conditionsToSelections = conditions => {
   })
   return sel
 }
-
 export const selectionsToConditions = selections => {
   const conditions = []
   ;['assignee', 'createdBy', 'status', 'priority', 'label', 'project'].forEach(
@@ -134,34 +212,61 @@ export const selectionsToConditions = selections => {
   }
   return conditions
 }
-
-const SectionHeader = ({ icon, label, children }) => (
-  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+const SectionHeader = ({ icon, label, children }) => {
+  useTranslation('app')
+  return (
     <Box
       sx={{
-        color: 'text.secondary',
         display: 'flex',
         alignItems: 'center',
-        '& svg': { fontSize: 18 },
+        gap: 1,
+        mb: 1.5,
       }}
     >
-      {icon}
+      <Box
+        sx={{
+          color: 'text.secondary',
+          display: 'flex',
+          alignItems: 'center',
+          '& svg': {
+            fontSize: 18,
+          },
+        }}
+      >
+        {icon}
+      </Box>
+      <Typography
+        level='title-sm'
+        sx={{
+          fontWeight: 600,
+        }}
+      >
+        {label}
+      </Typography>
+      {children}
     </Box>
-    <Typography level='title-sm' sx={{ fontWeight: 600 }}>
-      {label}
-    </Typography>
-    {children}
-  </Box>
-)
-
+  )
+}
 const IncludeExcludeToggle = ({ value, onChange, labels }) => {
   const { t } = useTranslation('chores')
   const options = labels || [t('filter.include'), t('filter.exclude')]
   return (
-    <Box sx={{ display: 'flex', gap: 0.5, ml: 'auto' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        gap: 0.5,
+        ml: 'auto',
+      }}
+    >
       {[
-        { op: 'is', label: options[0] },
-        { op: 'isNot', label: options[1] },
+        {
+          op: 'is',
+          label: options[0],
+        },
+        {
+          op: 'isNot',
+          label: options[1],
+        },
       ].map(o => (
         <Chip
           key={o.op}
@@ -209,37 +314,57 @@ const FilterBuilderContent = ({
       const next = cur.includes(value)
         ? cur.filter(v => v !== value)
         : [...cur, value]
-      return { ...prev, [type]: { ...prev[type], values: next } }
+      return {
+        ...prev,
+        [type]: {
+          ...prev[type],
+          values: next,
+        },
+      }
     })
-
   const setOperator = (type, op) =>
     onSelectionsChange(prev => ({
       ...prev,
-      [type]: { ...prev[type], operator: op },
+      [type]: {
+        ...prev[type],
+        operator: op,
+      },
     }))
-
   const toggleDueDate = op =>
     onSelectionsChange(prev => ({
       ...prev,
-      dueDate: { operator: prev.dueDate.operator === op ? null : op },
+      dueDate: {
+        operator: prev.dueDate.operator === op ? null : op,
+      },
     }))
-
   const setPointsOperator = op =>
     onSelectionsChange(prev => ({
       ...prev,
-      points: { ...prev.points, operator: op, active: true },
+      points: {
+        ...prev.points,
+        operator: op,
+        active: true,
+      },
     }))
-
   const setPointsValue = val =>
     onSelectionsChange(prev => ({
       ...prev,
-      points: { ...prev.points, value: val, active: val > 0 },
+      points: {
+        ...prev.points,
+        value: val,
+        active: val > 0,
+      },
     }))
-
   const chipRow = (type, options, getChipProps) => {
     const selected = selections[type].values || []
     return (
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 1,
+        }}
+      >
         {options.map(opt => {
           const isSelected = selected.includes(opt.value)
           const extra = getChipProps ? getChipProps(opt, isSelected) : {}
@@ -250,7 +375,11 @@ const FilterBuilderContent = ({
               color={isSelected ? (extra.color ?? 'primary') : 'neutral'}
               startDecorator={
                 isSelected ? (
-                  <Check sx={{ fontSize: 14 }} />
+                  <Check
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
                 ) : (
                   (extra.startDecorator ?? null)
                 )
@@ -269,11 +398,16 @@ const FilterBuilderContent = ({
       </Box>
     )
   }
-
   const personChipRow = type => {
     const selected = selections[type].values || []
     return (
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 1,
+        }}
+      >
         {members.map(m => {
           const isSelected = selected.includes(m.userId)
           return (
@@ -283,12 +417,18 @@ const FilterBuilderContent = ({
               color={isSelected ? 'primary' : 'neutral'}
               startDecorator={
                 isSelected ? (
-                  <Check sx={{ fontSize: 14 }} />
+                  <Check
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
                 ) : (
                   <Avatar
                     src={m.image}
                     alt={m.displayName}
-                    sx={{ '--Avatar-size': '20px' }}
+                    sx={{
+                      '--Avatar-size': '20px',
+                    }}
                   />
                 )
               }
@@ -306,9 +446,14 @@ const FilterBuilderContent = ({
       </Box>
     )
   }
-
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 0,
+      }}
+    >
       {/* Assignee */}
       {members.length > 0 && (
         <>
@@ -319,7 +464,11 @@ const FilterBuilderContent = ({
             />
           </SectionHeader>
           {personChipRow('assignee')}
-          <Divider sx={{ my: 2.5 }} />
+          <Divider
+            sx={{
+              my: 2.5,
+            }}
+          />
         </>
       )}
 
@@ -333,7 +482,11 @@ const FilterBuilderContent = ({
             />
           </SectionHeader>
           {personChipRow('createdBy')}
-          <Divider sx={{ my: 2.5 }} />
+          <Divider
+            sx={{
+              my: 2.5,
+            }}
+          />
         </>
       )}
 
@@ -345,7 +498,11 @@ const FilterBuilderContent = ({
         />
       </SectionHeader>
       {chipRow('status', CHORE_STATUSES)}
-      <Divider sx={{ my: 2.5 }} />
+      <Divider
+        sx={{
+          my: 2.5,
+        }}
+      />
 
       {/* Priority */}
       <SectionHeader icon={<PriorityHigh />} label={t('filter.priority')}>
@@ -356,7 +513,10 @@ const FilterBuilderContent = ({
       </SectionHeader>
       {chipRow(
         'priority',
-        Priorities.map(p => ({ value: p.value, label: p.name })),
+        Priorities.map(p => ({
+          value: p.value,
+          label: p.name,
+        })),
         (opt, isSelected) => ({
           color: isSelected
             ? Priorities.find(p => p.value === opt.value)?.color || 'primary'
@@ -366,11 +526,21 @@ const FilterBuilderContent = ({
             : null,
         }),
       )}
-      <Divider sx={{ my: 2.5 }} />
+      <Divider
+        sx={{
+          my: 2.5,
+        }}
+      />
 
       {/* Due Date */}
       <SectionHeader icon={<CalendarMonth />} label={t('filter.dueDate')} />
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 1,
+        }}
+      >
         {DUE_DATE_OPTIONS.map(opt => {
           const isSelected = selections.dueDate.operator === opt.value
           return (
@@ -379,7 +549,13 @@ const FilterBuilderContent = ({
               variant={isSelected ? 'solid' : 'soft'}
               color={isSelected ? (opt.color ?? 'primary') : 'neutral'}
               startDecorator={
-                isSelected ? <Check sx={{ fontSize: 14 }} /> : null
+                isSelected ? (
+                  <Check
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                ) : null
               }
               onClick={() => toggleDueDate(opt.value)}
               sx={{
@@ -393,7 +569,11 @@ const FilterBuilderContent = ({
           )
         })}
       </Box>
-      <Divider sx={{ my: 2.5 }} />
+      <Divider
+        sx={{
+          my: 2.5,
+        }}
+      />
 
       {/* Labels */}
       {labels.length > 0 && (
@@ -405,7 +585,13 @@ const FilterBuilderContent = ({
               labels={[t('filter.has'), t('filter.doesNotHave')]}
             />
           </SectionHeader>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 1,
+            }}
+          >
             {labels.map(lbl => {
               const isSelected = selections.label.values.includes(lbl.id)
               return (
@@ -425,7 +611,13 @@ const FilterBuilderContent = ({
                     />
                   }
                   endDecorator={
-                    isSelected ? <Check sx={{ fontSize: 12 }} /> : null
+                    isSelected ? (
+                      <Check
+                        sx={{
+                          fontSize: 12,
+                        }}
+                      />
+                    ) : null
                   }
                   onClick={() => toggleValue('label', lbl.id)}
                   sx={{
@@ -443,7 +635,11 @@ const FilterBuilderContent = ({
               )
             })}
           </Box>
-          <Divider sx={{ my: 2.5 }} />
+          <Divider
+            sx={{
+              my: 2.5,
+            }}
+          />
         </>
       )}
 
@@ -457,19 +653,34 @@ const FilterBuilderContent = ({
             />
           </SectionHeader>
           {chipRow('project', [
-            { value: 'default', label: t('toolbar.defaultProject') },
+            {
+              value: 'default',
+              label: t('toolbar.defaultProject'),
+            },
             ...projects
               .filter(p => p.id !== 'default')
-              .map(p => ({ value: p.id, label: p.name })),
+              .map(p => ({
+                value: p.id,
+                label: p.name,
+              })),
           ])}
-          <Divider sx={{ my: 2.5 }} />
+          <Divider
+            sx={{
+              my: 2.5,
+            }}
+          />
         </>
       )}
 
       {/* Points */}
       <SectionHeader icon={<Stars />} label={t('filter.points')} />
       <Box
-        sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}
+        sx={{
+          display: 'flex',
+          gap: 1,
+          alignItems: 'center',
+          flexWrap: 'wrap',
+        }}
       >
         {POINTS_OPERATORS.map(op => (
           <Chip
@@ -503,8 +714,14 @@ const FilterBuilderContent = ({
           size='sm'
           value={selections.points.value}
           onChange={e => setPointsValue(parseInt(e.target.value) || 0)}
-          sx={{ width: 80 }}
-          slotProps={{ input: { min: 0 } }}
+          sx={{
+            width: 80,
+          }}
+          slotProps={{
+            input: {
+              min: 0,
+            },
+          }}
         />
         {selections.points.active && (
           <Chip
@@ -514,10 +731,16 @@ const FilterBuilderContent = ({
             onClick={() =>
               onSelectionsChange(prev => ({
                 ...prev,
-                points: { ...prev.points, active: false, value: 0 },
+                points: {
+                  ...prev.points,
+                  active: false,
+                  value: 0,
+                },
               }))
             }
-            sx={{ cursor: 'pointer' }}
+            sx={{
+              cursor: 'pointer',
+            }}
           >
             {t('filter.clear')}
           </Chip>
@@ -526,5 +749,4 @@ const FilterBuilderContent = ({
     </Box>
   )
 }
-
 export default FilterBuilderContent

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 // create boilerplate for ResetPasswordView:
 import {
   Box,
@@ -11,12 +13,11 @@ import {
 } from '@mui/joy'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-
 import Logo from '../../Logo'
 import { useNotification } from '../../service/NotificationProvider'
 import { ChangePassword } from '../../utils/Fetcher'
-
 const UpdatePasswordView = () => {
+  useTranslation('app')
   const navigate = useNavigate()
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
@@ -25,14 +26,12 @@ const UpdatePasswordView = () => {
     useState(null)
   const [searchParams] = useSearchParams()
   const { showError, showNotification } = useNotification()
-
   const verifiticationCode = searchParams.get('c')
-
   const handlePasswordChange = e => {
     const password = e.target.value
     setPassword(password)
     if (password.length < 8 || password.length > 64) {
-      setPasswordError('Password must be between 8 and 64 characters')
+      setPasswordError(translate('passwordMustBeBetween8And64Characters'))
     } else {
       setPasswordError(null)
     }
@@ -40,25 +39,24 @@ const UpdatePasswordView = () => {
   const handlePasswordConfirmChange = e => {
     setPasswordConfirm(e.target.value)
     if (e.target.value !== password) {
-      setPasswordConfirmationError('Passwords do not match')
+      setPasswordConfirmationError(translate('passwordsDoNotMatch'))
     } else {
       setPasswordConfirmationError(null)
     }
   }
-
   const handleSubmit = async () => {
     if (passwordError != null || passworConfirmationError != null) {
       return
     }
     try {
       const response = await ChangePassword(verifiticationCode, password)
-
       if (response.ok) {
         showNotification({
           type: 'success',
-          title: 'Password Updated',
-          message:
-            'Your password has been updated successfully. Redirecting to login...',
+          title: translate('passwordUpdated'),
+          message: translate(
+            'yourPasswordHasBeenUpdatedSuccessfullyRedirectingToLogin',
+          ),
         })
         //  wait 3 seconds and then redirect to login:
         setTimeout(() => {
@@ -66,14 +64,14 @@ const UpdatePasswordView = () => {
         }, 3000)
       } else {
         showError({
-          title: 'Password Update Failed',
-          message: 'Failed to update password, please try again later',
+          title: translate('passwordUpdateFailed'),
+          message: translate('failedToUpdatePasswordPleaseTryAgainLater'),
         })
       }
     } catch (error) {
       showError({
-        title: 'Password Update Failed',
-        message: 'Failed to update password, please try again later',
+        title: translate('passwordUpdateFailed'),
+        message: translate('failedToUpdatePasswordPleaseTryAgainLater'),
       })
     }
   }
@@ -109,7 +107,7 @@ const UpdatePasswordView = () => {
           >
             <Logo />
             <Typography level='h2'>
-              Done
+              {translate('done')}
               <span
                 style={{
                   color: '#06b6d4',
@@ -119,13 +117,13 @@ const UpdatePasswordView = () => {
               </span>
             </Typography>
             <Typography level='body2' mb={4}>
-              Please enter your new password below
+              {translate('pleaseEnterYourNewPasswordBelow')}
             </Typography>
           </Box>
 
           <FormControl error>
             <Input
-              placeholder='Password'
+              placeholder={translate('password_8be3c9')}
               type='password'
               value={password}
               onChange={handlePasswordChange}
@@ -141,7 +139,7 @@ const UpdatePasswordView = () => {
 
           <FormControl error>
             <Input
-              placeholder='Confirm Password'
+              placeholder={translate('confirmPassword')}
               type='password'
               value={passwordConfirm}
               onChange={handlePasswordConfirmChange}
@@ -165,7 +163,7 @@ const UpdatePasswordView = () => {
             }}
             onClick={handleSubmit}
           >
-            Save Password
+            {translate('savePassword')}
           </Button>
           <Button
             fullWidth
@@ -175,12 +173,11 @@ const UpdatePasswordView = () => {
               navigate('/login')
             }}
           >
-            Cancel
+            {translate('cancel')}
           </Button>
         </Sheet>
       </Box>
     </Container>
   )
 }
-
 export default UpdatePasswordView

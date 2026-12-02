@@ -1,13 +1,13 @@
+import { translate } from '../i18n/translate'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { GetThingHistory } from '../utils/Fetcher'
-
 export const useThingHistory = (thingId, limit = 10) => {
   return useInfiniteQuery({
     queryKey: ['thingHistory', thingId],
     queryFn: async ({ pageParam = 0 }) => {
       const response = await GetThingHistory(thingId, pageParam)
       if (!response.ok) {
-        throw new Error('Failed to fetch thing history')
+        throw new Error(translate('failedToFetchThingHistory'))
       }
       const data = await response.json()
       return data

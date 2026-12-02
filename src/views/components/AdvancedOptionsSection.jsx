@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Add,
   Approval,
@@ -18,47 +20,81 @@ import {
   Switch,
   Typography,
 } from '@mui/joy'
-
 const STRATEGY_OPTIONS = [
-  { value: 'keep_last_assigned', label: 'Keep same assignee' },
-  { value: 'random', label: 'Random' },
-  { value: 'least_completed', label: 'Least completed' },
-  { value: 'round_robin', label: 'Round robin' },
+  {
+    value: 'keep_last_assigned',
+    get label() {
+      return translate('keepSameAssignee')
+    },
+  },
+  {
+    value: 'random',
+    get label() {
+      return translate('random')
+    },
+  },
+  {
+    value: 'least_completed',
+    get label() {
+      return translate('leastCompleted')
+    },
+  },
+  {
+    value: 'round_robin',
+    get label() {
+      return translate('roundRobin')
+    },
+  },
 ]
-
-const FieldRow = ({ label, description, children, onLabelClick }) => (
-  <Box
-    sx={{
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: 2,
-      py: 0.75,
-    }}
-  >
+const FieldRow = ({ label, description, children, onLabelClick }) => {
+  useTranslation('app')
+  return (
     <Box
       sx={{
-        minWidth: 0,
-        flex: '1 1 auto',
-        cursor: onLabelClick ? 'pointer' : undefined,
-        userSelect: onLabelClick ? 'none' : undefined,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 2,
+        py: 0.75,
       }}
-      onClick={onLabelClick}
     >
-      <Typography level='body-sm' fontWeight='md'>
-        {label}
-      </Typography>
-      {description && (
-        <Typography level='body-xs' textColor='text.tertiary' sx={{ mt: 0.25 }}>
-          {description}
+      <Box
+        sx={{
+          minWidth: 0,
+          flex: '1 1 auto',
+          cursor: onLabelClick ? 'pointer' : undefined,
+          userSelect: onLabelClick ? 'none' : undefined,
+        }}
+        onClick={onLabelClick}
+      >
+        <Typography level='body-sm' fontWeight='md'>
+          {label}
         </Typography>
-      )}
+        {description && (
+          <Typography
+            level='body-xs'
+            textColor='text.tertiary'
+            sx={{
+              mt: 0.25,
+            }}
+          >
+            {description}
+          </Typography>
+        )}
+      </Box>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          flexShrink: 0,
+        }}
+      >
+        {children}
+      </Box>
     </Box>
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
-      {children}
-    </Box>
-  </Box>
-)
+  )
+}
 
 // Trigger button — place this inside the chip/action row
 export const AdvancedOptionsTrigger = ({
@@ -67,11 +103,15 @@ export const AdvancedOptionsTrigger = ({
   activeCount = 0,
   emptyDisplay = 'icon-text',
 }) => {
+  useTranslation('app')
   const showLabel = emptyDisplay === 'icon-text' || open || activeCount > 0
-
   return (
     <Box
-      sx={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}
+      sx={{
+        position: 'relative',
+        display: 'inline-flex',
+        alignItems: 'center',
+      }}
     >
       <Button
         size='sm'
@@ -86,7 +126,11 @@ export const AdvancedOptionsTrigger = ({
           transition: 'all 0.25s ease-in-out',
         }}
       >
-        <MoreHoriz sx={{ fontSize: 20 }} />
+        <MoreHoriz
+          sx={{
+            fontSize: 20,
+          }}
+        />
         <Typography
           level='body-sm'
           sx={{
@@ -101,7 +145,7 @@ export const AdvancedOptionsTrigger = ({
               'max-width 0.25s ease-in-out, opacity 0.2s ease-in-out, transform 0.25s ease-in-out',
           }}
         >
-          More
+          {translate('more_4bab2d')}
         </Typography>
       </Button>
 
@@ -150,17 +194,15 @@ const AdvancedOptionsSection = ({
   hasMultipleAssignees,
   hasAssignees,
 }) => {
+  useTranslation('app')
   const displayPoints = points <= 0 ? 0 : points
-
   const handleDecrement = () => {
     const next = Math.max(0, displayPoints - 1)
     onPointsChange(next === 0 ? -1 : next)
   }
-
   const handleIncrement = () => {
     onPointsChange(displayPoints + 1)
   }
-
   const handlePointsInput = e => {
     const v = parseInt(e.target.value)
     if (isNaN(v) || v <= 0) {
@@ -169,7 +211,6 @@ const AdvancedOptionsSection = ({
       onPointsChange(Math.min(v, 9999))
     }
   }
-
   return (
     <Box
       sx={{
@@ -180,7 +221,11 @@ const AdvancedOptionsSection = ({
           'grid-template-rows 0.25s ease-in-out, opacity 0.2s ease-in-out',
       }}
     >
-      <Box sx={{ overflow: 'hidden' }}>
+      <Box
+        sx={{
+          overflow: 'hidden',
+        }}
+      >
         <Box
           sx={{
             mt: 2,
@@ -196,8 +241,8 @@ const AdvancedOptionsSection = ({
         >
           {/* Points */}
           <FieldRow
-            label='Points'
-            description='Award points for completing this task'
+            label={translate('points_4b2a6a')}
+            description={translate('awardPointsForCompletingThisTask')}
           >
             <IconButton
               size='sm'
@@ -206,7 +251,11 @@ const AdvancedOptionsSection = ({
               onClick={handleDecrement}
               disabled={displayPoints === 0}
             >
-              <Remove sx={{ fontSize: 16 }} />
+              <Remove
+                sx={{
+                  fontSize: 16,
+                }}
+              />
             </IconButton>
             <Input
               type='number'
@@ -214,12 +263,16 @@ const AdvancedOptionsSection = ({
               value={displayPoints === 0 ? '' : displayPoints}
               placeholder='0'
               onChange={handlePointsInput}
-              sx={{ width: 64 }}
+              sx={{
+                width: 64,
+              }}
               slotProps={{
                 input: {
                   min: 0,
                   max: 9999,
-                  style: { textAlign: 'center' },
+                  style: {
+                    textAlign: 'center',
+                  },
                 },
               }}
             />
@@ -229,14 +282,18 @@ const AdvancedOptionsSection = ({
               color='neutral'
               onClick={handleIncrement}
             >
-              <Add sx={{ fontSize: 16 }} />
+              <Add
+                sx={{
+                  fontSize: 16,
+                }}
+              />
             </IconButton>
           </FieldRow>
 
           {/* Require approval */}
           <FieldRow
-            label='Require approval'
-            description='Task needs admin sign-off before it can be closed'
+            label={translate('requireApproval')}
+            description={translate('taskNeedsAdminSignOffBeforeItCanBe')}
             onLabelClick={() => onRequireApprovalChange(!requireApproval)}
           >
             <Switch
@@ -248,11 +305,11 @@ const AdvancedOptionsSection = ({
 
           {/* Privacy */}
           <FieldRow
-            label='Limited visibility'
+            label={translate('limitedVisibility')}
             description={
               !hasAssignees
-                ? 'Assign someone to enable limited visibility'
-                : 'Only you and assignees can see this task'
+                ? translate('assignSomeoneToEnableLimitedVisibility')
+                : translate('onlyYouAndAssigneesCanSeeThisTask')
             }
             onLabelClick={
               hasAssignees ? () => onIsPrivateChange(!isPrivate) : undefined
@@ -269,14 +326,16 @@ const AdvancedOptionsSection = ({
           {/* Assignment strategy — only shown when there are multiple assignees */}
           {hasMultipleAssignees && (
             <FieldRow
-              label='Assign strategy'
-              description='How to pick the next assignee each recurrence'
+              label={translate('assignStrategy')}
+              description={translate('howToPickTheNextAssigneeEachRecurrence')}
             >
               <Select
                 size='sm'
                 value={assignStrategy}
                 onChange={(_, v) => onAssignStrategyChange(v)}
-                sx={{ minWidth: 190 }}
+                sx={{
+                  minWidth: 190,
+                }}
               >
                 {STRATEGY_OPTIONS.map(opt => (
                   <Option key={opt.value} value={opt.value}>
@@ -291,8 +350,10 @@ const AdvancedOptionsSection = ({
           {hasDueDate ? (
             <>
               <FieldRow
-                label='Available from'
-                description='Hours before the due date the task becomes available'
+                label={translate('availableFrom')}
+                description={translate(
+                  'hoursBeforeTheDueDateTheTaskBecomesAvailable',
+                )}
               >
                 <Input
                   type='number'
@@ -305,17 +366,23 @@ const AdvancedOptionsSection = ({
                   }}
                   endDecorator={
                     <Typography level='body-xs' textColor='text.tertiary'>
-                      hrs
+                      {translate('formatting.short.hour')}
                     </Typography>
                   }
-                  sx={{ width: 96 }}
-                  slotProps={{ input: { min: 0 } }}
+                  sx={{
+                    width: 96,
+                  }}
+                  slotProps={{
+                    input: {
+                      min: 0,
+                    },
+                  }}
                 />
               </FieldRow>
 
               <FieldRow
-                label='Expires after'
-                description='Hours after the due date when the task can no longer be completed'
+                label={translate('expiresAfter')}
+                description={translate('hoursAfterTheDueDateWhenTheTaskCan')}
               >
                 <Input
                   type='number'
@@ -328,11 +395,17 @@ const AdvancedOptionsSection = ({
                   }}
                   endDecorator={
                     <Typography level='body-xs' textColor='text.tertiary'>
-                      hrs
+                      {translate('formatting.short.hour')}
                     </Typography>
                   }
-                  sx={{ width: 96 }}
-                  slotProps={{ input: { min: 0 } }}
+                  sx={{
+                    width: 96,
+                  }}
+                  slotProps={{
+                    input: {
+                      min: 0,
+                    },
+                  }}
                 />
               </FieldRow>
             </>
@@ -340,9 +413,12 @@ const AdvancedOptionsSection = ({
             <Typography
               level='body-xs'
               textColor='text.tertiary'
-              sx={{ my: 0.5, fontStyle: 'italic' }}
+              sx={{
+                my: 0.5,
+                fontStyle: 'italic',
+              }}
             >
-              Set a due date to configure completion window and deadline.
+              {translate('setADueDateToConfigureCompletionWindowAnd')}
             </Typography>
           )}
         </Box>
@@ -350,5 +426,4 @@ const AdvancedOptionsSection = ({
     </Box>
   )
 }
-
 export default AdvancedOptionsSection

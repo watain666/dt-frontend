@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
 import {
   CheckCircle,
@@ -17,7 +19,6 @@ import {
 import { useRef, useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
 import { startNativeNFCWrite } from '../../../service/NFCWriter'
-
 const pulseKeyframes = `
   @keyframes nfc-pulse {
     0% { transform: scale(1); opacity: 0.6; }
@@ -33,12 +34,11 @@ const pulseKeyframes = `
     .nfc-pulse-ring { animation: none !important; }
   }
 `
-
 function NFCIcon({ status }) {
+  useTranslation('app')
   const isWaiting = status === 'waiting_for_tag'
   const isSuccess = status === 'success'
   const isError = status === 'error'
-
   return (
     <Box
       sx={{
@@ -97,9 +97,19 @@ function NFCIcon({ status }) {
         }}
       >
         {isSuccess ? (
-          <CheckCircle sx={{ fontSize: 40, color: 'success.500' }} />
+          <CheckCircle
+            sx={{
+              fontSize: 40,
+              color: 'success.500',
+            }}
+          />
         ) : isError ? (
-          <ErrorOutline sx={{ fontSize: 40, color: 'danger.500' }} />
+          <ErrorOutline
+            sx={{
+              fontSize: 40,
+              color: 'danger.500',
+            }}
+          />
         ) : (
           <Nfc
             sx={{
@@ -113,8 +123,8 @@ function NFCIcon({ status }) {
     </Box>
   )
 }
-
 function WriteNFCModal({ config }) {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
   const [nfcStatus, setNfcStatus] = useState('idle')
   const [errorMessage, setErrorMessage] = useState('')
@@ -122,13 +132,11 @@ function WriteNFCModal({ config }) {
   const [copied, setCopied] = useState(false)
   const cancelScanRef = useRef(null)
   const isNative = Capacitor.isNativePlatform()
-
   const getURL = () => {
     let url = config.url
     if (isAutoCompleteWhenScan) url += '?auto_complete=true'
     return url
   }
-
   const handleClose = async () => {
     if (cancelScanRef.current) {
       await cancelScanRef.current()
@@ -138,7 +146,6 @@ function WriteNFCModal({ config }) {
     setNfcStatus('idle')
     setErrorMessage('')
   }
-
   const handleCancel = async () => {
     if (cancelScanRef.current) {
       await cancelScanRef.current()
@@ -146,16 +153,13 @@ function WriteNFCModal({ config }) {
     }
     setNfcStatus('idle')
   }
-
   const handleCopy = () => {
     navigator.clipboard.writeText(getURL())
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
-
   const writeToNFC = async () => {
     const url = getURL()
-
     if (isNative) {
       setNfcStatus('writing')
       const cancel = await startNativeNFCWrite(url, {
@@ -176,47 +180,53 @@ function WriteNFCModal({ config }) {
         try {
           setNfcStatus('writing')
           const ndef = new window.NDEFReader()
-          await ndef.write({ records: [{ recordType: 'url', data: url }] })
+          await ndef.write({
+            records: [
+              {
+                recordType: 'url',
+                data: url,
+              },
+            ],
+          })
           setNfcStatus('success')
         } catch (error) {
           console.error('Error writing to NFC tag:', error)
           setNfcStatus('error')
-          setErrorMessage('Error writing to NFC tag. Please try again.')
+          setErrorMessage(translate('errorWritingToNFCTagPleaseTryAgain'))
         }
       } else {
         setNfcStatus('error')
-        setErrorMessage(
-          'NFC is not supported by this browser. Copy the URL and write it to an NFC tag using a compatible device.',
-        )
+        setErrorMessage(translate('nfcIsNotSupportedByThisBrowserCopyThe'))
       }
     }
   }
-
   const isWaiting = nfcStatus === 'waiting_for_tag' || nfcStatus === 'writing'
   const isSuccess = nfcStatus === 'success'
   const isError = nfcStatus === 'error'
-
   const title = isSuccess
-    ? 'Tag written!'
+    ? translate('tagWritten')
     : isError
-      ? 'Something went wrong'
+      ? translate('somethingWentWrong')
       : isWaiting
-        ? 'Hold near NFC tag'
-        : 'Write to NFC'
-
+        ? translate('holdNearNFCTag')
+        : translate('writeToNFC')
   const subtitle = isSuccess
-    ? 'Your NFC tag is ready to use.'
+    ? translate('yourNFCTagIsReadyToUse')
     : isError
       ? errorMessage
       : isWaiting
-        ? 'Keep your device near the tag until complete.'
-        : 'Encode this task link onto any NFC tag.'
-
+        ? translate('keepYourDeviceNearTheTagUntilComplete')
+        : translate('encodeThisTaskLinkOntoAnyNFCTag')
   return (
     <>
       <style>{pulseKeyframes}</style>
       <ResponsiveModal open={config?.isOpen} onClose={handleClose}>
-        <Box sx={{ px: 0.5, pb: 1 }}>
+        <Box
+          sx={{
+            px: 0.5,
+            pb: 1,
+          }}
+        >
           {/* Icon */}
           <NFCIcon status={nfcStatus} />
 
@@ -224,14 +234,21 @@ function WriteNFCModal({ config }) {
           <Typography
             level='title-lg'
             textAlign='center'
-            sx={{ mb: 0.75, fontWeight: 600 }}
+            sx={{
+              mb: 0.75,
+              fontWeight: 600,
+            }}
           >
             {title}
           </Typography>
           <Typography
             level='body-sm'
             textAlign='center'
-            sx={{ color: 'text.secondary', mb: 3, px: 2 }}
+            sx={{
+              color: 'text.secondary',
+              mb: 3,
+              px: 2,
+            }}
           >
             {subtitle}
           </Typography>
@@ -239,7 +256,11 @@ function WriteNFCModal({ config }) {
           {/* Idle / Error: URL + toggle + CTA */}
           {!isWaiting && !isSuccess && (
             <>
-              <Box sx={{ mb: 2 }}>
+              <Box
+                sx={{
+                  mb: 2,
+                }}
+              >
                 <Typography
                   level='body-xs'
                   sx={{
@@ -250,7 +271,7 @@ function WriteNFCModal({ config }) {
                     color: 'text.tertiary',
                   }}
                 >
-                  Tag URL
+                  {translate('tagURL')}
                 </Typography>
                 <Input
                   value={getURL()}
@@ -268,18 +289,26 @@ function WriteNFCModal({ config }) {
                       variant='plain'
                       color={copied ? 'success' : 'neutral'}
                       onClick={handleCopy}
-                      title='Copy URL'
+                      title={translate('copyURL')}
                     >
-                      <ContentCopy sx={{ fontSize: 16 }} />
+                      <ContentCopy
+                        sx={{
+                          fontSize: 16,
+                        }}
+                      />
                     </IconButton>
                   }
                 />
                 {copied && (
                   <Typography
                     level='body-xs'
-                    sx={{ color: 'success.500', mt: 0.5, textAlign: 'right' }}
+                    sx={{
+                      color: 'success.500',
+                      mt: 0.5,
+                      textAlign: 'right',
+                    }}
                   >
-                    Copied!
+                    {translate('copied')}
                   </Typography>
                 )}
               </Box>
@@ -298,10 +327,15 @@ function WriteNFCModal({ config }) {
               >
                 <Box>
                   <Typography level='body-sm' fontWeight={500}>
-                    Auto-complete on scan
+                    {translate('autoCompleteOnScan')}
                   </Typography>
-                  <Typography level='body-xs' sx={{ color: 'text.tertiary' }}>
-                    Mark task done when tag is tapped
+                  <Typography
+                    level='body-xs'
+                    sx={{
+                      color: 'text.tertiary',
+                    }}
+                  >
+                    {translate('markTaskDoneWhenTagIsTapped')}
                   </Typography>
                 </Box>
                 <Switch
@@ -311,19 +345,28 @@ function WriteNFCModal({ config }) {
                 />
               </Box>
 
-              <Box sx={{ display: 'flex', gap: 1.5 }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  gap: 1.5,
+                }}
+              >
                 <Button
                   size='lg'
                   variant='outlined'
                   color='neutral'
-                  sx={{ flex: 1 }}
+                  sx={{
+                    flex: 1,
+                  }}
                   onClick={isError ? handleClose : handleClose}
                 >
-                  Cancel
+                  {translate('cancel')}
                 </Button>
                 <Button
                   size='lg'
-                  sx={{ flex: 1 }}
+                  sx={{
+                    flex: 1,
+                  }}
                   onClick={writeToNFC}
                   disabled={nfcStatus === 'writing'}
                   startDecorator={
@@ -334,7 +377,9 @@ function WriteNFCModal({ config }) {
                     )
                   }
                 >
-                  {nfcStatus === 'writing' ? 'Starting…' : 'Write tag'}
+                  {nfcStatus === 'writing'
+                    ? translate('starting')
+                    : translate('writeTag')}
                 </Button>
               </Box>
             </>
@@ -349,14 +394,14 @@ function WriteNFCModal({ config }) {
               fullWidth
               onClick={handleCancel}
             >
-              Cancel
+              {translate('cancel')}
             </Button>
           )}
 
           {/* Success state */}
           {isSuccess && (
             <Button size='lg' fullWidth onClick={handleClose}>
-              Done
+              {translate('done')}
             </Button>
           )}
         </Box>
@@ -364,5 +409,4 @@ function WriteNFCModal({ config }) {
     </>
   )
 }
-
 export default WriteNFCModal

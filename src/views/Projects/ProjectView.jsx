@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import {
@@ -13,7 +15,6 @@ import {
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ProjectModal from '../Modals/Inputs/ProjectModal'
-
 import {
   Type as ListType,
   SwipeableList,
@@ -40,11 +41,11 @@ const ProjectCardContent = ({
   onCardClick,
   onToggleActions,
 }) => {
+  useTranslation('app')
   // Check if current user owns this project
   const isOwnedByCurrentUser = project.created_by === currentUserId
   const isDefaultProject = project.id === 'default'
   const taskCount = taskCounts[project.id] || 0
-
   return (
     <Box
       sx={{
@@ -144,13 +145,19 @@ const ProjectCardContent = ({
                 fontWeight: 'md',
               }}
             >
-              Default
+              {translate('default')}
             </Chip>
           )}
         </Typography>
 
         {/* Project Info */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.5,
+          }}
+        >
           {project.description && (
             <Typography
               level='body-xs'
@@ -178,7 +185,7 @@ const ProjectCardContent = ({
               color: 'primary.500',
             }}
           >
-            {taskCount} tasks
+            {taskCount} {translate('tasks_55d872')}
           </Chip>
 
           {!isOwnedByCurrentUser && !isDefaultProject && (
@@ -193,7 +200,7 @@ const ProjectCardContent = ({
                 fontWeight: 'md',
               }}
             >
-              Shared
+              {translate('shared')}
             </Chip>
           )}
         </Box>
@@ -209,22 +216,29 @@ const ProjectCardContent = ({
               onToggleActions()
             }}
           >
-            <MoreVert sx={{ fontSize: 18 }} />
+            <MoreVert
+              sx={{
+                fontSize: 18,
+              }}
+            />
           </IconButton>
         )}
       </Box>
     </Box>
   )
 }
-
 const ProjectView = () => {
+  useTranslation('app')
   const { data: projects, isProjectsLoading, isError } = useProjects()
   const { data: userProfile } = useUserProfile()
-  const { data: chores = { res: [] } } = useChores(false) // false to exclude archived
+  const {
+    data: chores = {
+      res: [],
+    },
+  } = useChores(false) // false to exclude archived
   const { data: projectsData = [], isLoading: projectsLoading } = useProjects()
   const { setSelectedProjectWithCache } = useProjectFilter(projectsData)
   const navigate = useNavigate()
-
   const [userProjects, setUserProjects] = useState([])
   const [modalOpen, setModalOpen] = useState(false)
   const [currentProject, setCurrentProject] = useState(null)
@@ -232,26 +246,25 @@ const ProjectView = () => {
   const queryClient = useQueryClient()
   const [confirmationModel, setConfirmationModel] = useState({})
   const [showMoreInfoId, setShowMoreInfoId] = useState(null)
-
   const handleAddProject = () => {
     setCurrentProject(null)
     setModalOpen(true)
   }
-
   const handleEditProject = project => {
     setCurrentProject(project)
     setModalOpen(true)
   }
-
   const handleDeleteClicked = id => {
     const project = userProjects.find(p => p.id === id)
     setConfirmationModel({
       isOpen: true,
-      title: 'Delete Project',
-      message: `Are you sure you want to delete "${project?.name}"? This will remove the project but keep all tasks (they'll move to the Default Project).`,
-      confirmText: 'Delete',
+      title: translate('deleteProject'),
+      message: translate('areYouSureYouWantToDeleteThisWill', {
+        value1: project?.name,
+      }),
+      confirmText: translate('delete'),
       color: 'danger',
-      cancelText: 'Cancel',
+      cancelText: translate('cancel'),
       onClose: confirmed => {
         if (confirmed === true) {
           handleDeleteProject(id)
@@ -260,7 +273,6 @@ const ProjectView = () => {
       },
     })
   }
-
   const handleDeleteProject = id => {
     DeleteProject(id).then(() => {
       const updatedProjects = userProjects.filter(project => project.id !== id)
@@ -277,11 +289,9 @@ const ProjectView = () => {
       }
     })
   }
-
   const handleSaveProject = () => {
     setModalOpen(false)
   }
-
   const handleCardClick = project => {
     // Always navigate to MyChores with project filter when clicking on the card
     // For default project, use 'default', for others use project ID
@@ -289,7 +299,6 @@ const ProjectView = () => {
     setSelectedProjectWithCache(project)
     navigate(`/chores?project=${encodeURIComponent(projectIdentifier)}`)
   }
-
   useEffect(() => {
     if (projects) {
       setUserProjects(projects)
@@ -320,14 +329,11 @@ const ProjectView = () => {
           const choreProjectId = chore.projectId || chore.project_id
           return choreProjectId === project.id
         }).length
-
         realCounts[project.id] = choreCount
       })
-
       setTaskCounts(realCounts)
     }
   }, [chores, userProjects])
-
   if (isProjectsLoading) {
     return (
       <Box
@@ -340,28 +346,50 @@ const ProjectView = () => {
       </Box>
     )
   }
-
   if (isError) {
     return (
       <Typography color='danger' textAlign='center'>
-        Failed to load projects. Please try again.
+        {translate('failedToLoadProjectsPleaseTryAgain')}
       </Typography>
     )
   }
-
   return (
-    <Container maxWidth='md' sx={{ px: 0 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, p: 2 }}>
-        <Stack sx={{ flex: 1 }}>
+    <Container
+      maxWidth='md'
+      sx={{
+        px: 0,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          mb: 2,
+          p: 2,
+        }}
+      >
+        <Stack
+          sx={{
+            flex: 1,
+          }}
+        >
           <Typography
             level='h3'
-            sx={{ fontWeight: 'lg', color: 'text.primary' }}
+            sx={{
+              fontWeight: 'lg',
+              color: 'text.primary',
+            }}
           >
-            Projects
+            {translate('projects')}
           </Typography>
-          <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-            Organize your tasks into projects. Create custom workspaces to keep
-            your tasks organized and easily accessible.
+          <Typography
+            level='body-sm'
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
+            {translate('organizeYourTasksIntoProjectsCreateCustomWorkspacesTo')}
           </Typography>
         </Stack>
       </Box>
@@ -375,18 +403,20 @@ const ProjectView = () => {
         <ProjectCardContent
           project={{
             id: 'default',
-            name: 'Default Project',
-            description: 'All tasks without a specific project',
+            name: translate('defaultProject'),
+            description: translate('allTasksWithoutASpecificProject'),
             icon: 'FolderOpen',
             color: '#1976d2',
             created_by: userProfile?.id,
           }}
           currentUserId={userProfile?.id}
-          taskCounts={{ default: taskCounts.default || 0 }}
+          taskCounts={{
+            default: taskCounts.default || 0,
+          }}
           onCardClick={() =>
             handleCardClick({
               id: 'default',
-              name: 'Default Project',
+              name: translate('defaultProject'),
               icon: 'FolderOpen',
               color: '#1976d2',
             })
@@ -424,9 +454,18 @@ const ProjectView = () => {
                           height: '100%',
                         }}
                       >
-                        <EditIcon sx={{ fontSize: 20 }} />
-                        <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                          Edit
+                        <EditIcon
+                          sx={{
+                            fontSize: 20,
+                          }}
+                        />
+                        <Typography
+                          level='body-xs'
+                          sx={{
+                            mt: 0.5,
+                          }}
+                        >
+                          {translate('edit')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -445,9 +484,18 @@ const ProjectView = () => {
                           height: '100%',
                         }}
                       >
-                        <DeleteIcon sx={{ fontSize: 20 }} />
-                        <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                          Delete
+                        <DeleteIcon
+                          sx={{
+                            fontSize: 20,
+                          }}
+                        />
+                        <Typography
+                          level='body-xs'
+                          sx={{
+                            mt: 0.5,
+                          }}
+                        >
+                          {translate('delete')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -483,7 +531,10 @@ const ProjectView = () => {
 
       <Box
         sx={{
-          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
+          ...getSafeBottomStyles({
+            bottom: 0,
+            padding: 16,
+          }),
           left: 10,
           display: 'flex',
           justifyContent: 'flex-end',
@@ -509,5 +560,4 @@ const ProjectView = () => {
     </Container>
   )
 }
-
 export default ProjectView

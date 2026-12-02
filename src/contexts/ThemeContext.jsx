@@ -1,3 +1,6 @@
+import { useMemo } from 'react'
+import { useLocale } from '../i18n/useLocale'
+import { translate } from '../i18n/translate'
 import { COLORS } from '@/constants/theme'
 import { CssBaseline } from '@mui/joy'
 import { CssVarsProvider, extendTheme } from '@mui/joy/styles'
@@ -71,8 +74,30 @@ const theme = extendTheme({
 })
 
 const ThemeContext = ({ children }) => {
+  const locale = useLocale()
+  const localizedTheme = useMemo(
+    () => ({
+      ...theme,
+      components: {
+        ...theme.components,
+        JoyAutocomplete: {
+          defaultProps: {
+            clearText: translate('controls.clear'),
+            closeText: translate('controls.close'),
+            openText: translate('controls.open'),
+            loadingText: translate('controls.loading'),
+            noOptionsText: translate('controls.noOptions'),
+          },
+        },
+        JoyModalClose: {
+          defaultProps: { 'aria-label': translate('controls.close') },
+        },
+      },
+    }),
+    [locale],
+  )
   return (
-    <CssVarsProvider theme={theme}>
+    <CssVarsProvider theme={localizedTheme}>
       <CssBaseline />
       {children}
     </CssVarsProvider>

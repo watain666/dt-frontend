@@ -1,19 +1,18 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Box, Button, Input } from '@mui/joy'
 import { useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
-
 function DateModal({ isOpen, onClose, onSave, current, title }) {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
-
   const [date, setDate] = useState(
     current ? new Date(current).toISOString().split('T')[0] : '',
   )
-
   const handleSave = () => {
     onSave(date)
     onClose()
   }
-
   return (
     <ResponsiveModal
       open={isOpen}
@@ -23,7 +22,9 @@ function DateModal({ isOpen, onClose, onSave, current, title }) {
       title={title}
     >
       <Input
-        sx={{ mt: 3 }}
+        sx={{
+          mt: 3,
+        }}
         type='date'
         value={date}
         onChange={e => setDate(e.target.value)}
@@ -75,14 +76,21 @@ function DateModal({ isOpen, onClose, onSave, current, title }) {
             Next week
           </Chip>
         </Stack>
-      </Box> */}
+       </Box> */}
 
       <Box display={'flex'} justifyContent={'space-around'} mt={4}>
-        <Button size='lg' onClick={handleSave} fullWidth sx={{ mr: 1 }}>
-          Save
+        <Button
+          size='lg'
+          onClick={handleSave}
+          fullWidth
+          sx={{
+            mr: 1,
+          }}
+        >
+          {translate('save')}
         </Button>
         <Button size='lg' onClick={onClose} variant='outlined'>
-          Cancel
+          {translate('cancel')}
         </Button>
       </Box>
     </ResponsiveModal>

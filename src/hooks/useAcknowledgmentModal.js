@@ -1,13 +1,12 @@
+import { translate } from '../i18n/translate'
 import { useState } from 'react'
-
 const useAcknowledgmentModal = () => {
   const [ackModalConfig, setAckModalConfig] = useState({})
-
   const showAcknowledgment = (
     message,
     title,
     onAcknowledge,
-    acknowledgeText = 'Got it',
+    acknowledgeText = translate('gotIt_5b8027'),
     color = 'primary',
   ) => {
     setAckModalConfig({
@@ -24,16 +23,13 @@ const useAcknowledgmentModal = () => {
       },
     })
   }
-
   const hideAcknowledgment = () => {
     setAckModalConfig({})
   }
-
   return {
     ackModalConfig,
     showAcknowledgment,
     hideAcknowledgment,
   }
 }
-
 export default useAcknowledgmentModal

@@ -1,12 +1,7 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Save } from '@mui/icons-material'
-import {
-  Box,
-  Button,
-  Chip,
-  Divider,
-  Input,
-  Typography,
-} from '@mui/joy'
+import { Box, Button, Chip, Divider, Input, Typography } from '@mui/joy'
 import { useEffect, useMemo, useState } from 'react'
 import BottomSheetModal from '../../../components/common/BottomSheetModal'
 import FilterBuilderContent, {
@@ -17,7 +12,6 @@ import FilterBuilderContent, {
 import { FILTER_COLORS } from '../../../utils/Colors'
 import { applyFilter } from '../../../utils/FilterEngine'
 import { useFilters } from '../../Filters/FilterQueries'
-
 const AdvancedFilterBuilder = ({
   isOpen,
   onClose,
@@ -29,17 +23,16 @@ const AdvancedFilterBuilder = ({
   userProfile = null,
   editingFilter = null,
 }) => {
+  useTranslation('app')
   const [filterName, setFilterName] = useState('')
   const [filterColor, setFilterColor] = useState(FILTER_COLORS[0].value)
   const [selections, setSelections] = useState(defaultSelections())
   const [error, setError] = useState('')
   const { data: existedFilters = [] } = useFilters()
-
   const filterNameExists = (name, excludeId = null) =>
     existedFilters.some(
       f => f.name.toLowerCase() === name.toLowerCase() && f.id !== excludeId,
     )
-
   useEffect(() => {
     if (!isOpen) return
     if (editingFilter) {
@@ -56,36 +49,42 @@ const AdvancedFilterBuilder = ({
     }
     setError('')
   }, [editingFilter, isOpen])
-
-  const conditions = useMemo(() => selectionsToConditions(selections), [selections])
-
+  const conditions = useMemo(
+    () => selectionsToConditions(selections),
+    [selections],
+  )
   const previewChores = useMemo(() => {
     if (conditions.length === 0) return []
     return applyFilter(
       allChores,
-      { conditions, operator: 'AND' },
-      { userId: userProfile?.id, members, labels, projects },
+      {
+        conditions,
+        operator: 'AND',
+      },
+      {
+        userId: userProfile?.id,
+        members,
+        labels,
+        projects,
+      },
     )
   }, [conditions, allChores, userProfile, members, labels, projects])
-
   const previewCount = previewChores.length
   const previewOverdueCount = previewChores.filter(
     c => c.nextDueDate && new Date(c.nextDueDate) < new Date(),
   ).length
-
   const activeConditionCount = conditions.length
-
   const handleSave = () => {
     if (!filterName.trim()) {
-      setError('Please enter a filter name')
+      setError(translate('pleaseEnterAFilterName'))
       return
     }
     if (filterNameExists(filterName.trim(), editingFilter?.id)) {
-      setError('A filter with this name already exists')
+      setError(translate('aFilterWithThisNameAlreadyExists'))
       return
     }
     if (conditions.length === 0) {
-      setError('Please configure at least one filter condition')
+      setError(translate('pleaseConfigureAtLeastOneFilterCondition'))
       return
     }
     onSave({
@@ -94,22 +93,34 @@ const AdvancedFilterBuilder = ({
       color: filterColor,
       conditions,
       operator: 'AND',
-      ...(editingFilter ? { id: editingFilter.id } : {}),
+      ...(editingFilter
+        ? {
+            id: editingFilter.id,
+          }
+        : {}),
     })
     onClose()
   }
-
   return (
     <BottomSheetModal
       open={isOpen}
       onClose={onClose}
       maxHeight='92vh'
       title={
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          {editingFilter ? 'Edit Filter' : 'New Filter'}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
+          {editingFilter
+            ? translate('editFilter_714cf9')
+            : translate('newFilter')}
           {activeConditionCount > 0 && (
             <Chip size='sm' variant='solid' color='primary'>
-              {activeConditionCount} condition{activeConditionCount !== 1 ? 's' : ''}
+              {activeConditionCount} {translate('condition')}
+              {activeConditionCount !== 1 ? 's' : ''}
             </Chip>
           )}
         </Box>
@@ -124,54 +135,91 @@ const AdvancedFilterBuilder = ({
           }}
         >
           {/* Preview */}
-          <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+              flexShrink: 0,
+            }}
+          >
             {conditions.length > 0 ? (
               <>
                 <Chip size='sm' variant='soft' color='neutral'>
-                  {previewCount} task{previewCount !== 1 ? 's' : ''}
+                  {previewCount} {translate('task_7fbb72')}
+                  {previewCount !== 1 ? 's' : ''}
                 </Chip>
                 {previewOverdueCount > 0 && (
                   <Chip size='sm' variant='solid' color='danger'>
-                    {previewOverdueCount} overdue
+                    {previewOverdueCount} {translate('overdue_ba2fff')}
                   </Chip>
                 )}
               </>
             ) : (
-              <Typography level='body-xs' sx={{ color: 'text.tertiary' }}>
-                Add conditions to preview
+              <Typography
+                level='body-xs'
+                sx={{
+                  color: 'text.tertiary',
+                }}
+              >
+                {translate('addConditionsToPreview')}
               </Typography>
             )}
           </Box>
 
           {/* Actions */}
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+            }}
+          >
             <Button variant='plain' color='neutral' size='sm' onClick={onClose}>
-              Cancel
+              {translate('cancel')}
             </Button>
             <Button
               variant='solid'
               color='primary'
               size='sm'
-              startDecorator={<Save sx={{ fontSize: 16 }} />}
+              startDecorator={
+                <Save
+                  sx={{
+                    fontSize: 16,
+                  }}
+                />
+              }
               onClick={handleSave}
             >
-              Save Filter
+              {translate('saveFilter')}
             </Button>
           </Box>
         </Box>
       }
     >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 0,
+        }}
+      >
         {/* Name */}
-        <Box sx={{ mb: 2 }}>
+        <Box
+          sx={{
+            mb: 2,
+          }}
+        >
           <Typography
             level='body-xs'
-            sx={{ mb: 0.75, color: 'text.secondary', fontWeight: 600 }}
+            sx={{
+              mb: 0.75,
+              color: 'text.secondary',
+              fontWeight: 600,
+            }}
           >
-            Filter Name
+            {translate('filterName')}
           </Typography>
           <Input
-            placeholder='e.g. Overdue tasks for Alice'
+            placeholder={translate('eGOverdueTasksForAlice')}
             value={filterName}
             onChange={e => {
               setFilterName(e.target.value)
@@ -181,21 +229,41 @@ const AdvancedFilterBuilder = ({
             autoFocus
           />
           {error && (
-            <Typography level='body-xs' color='danger' sx={{ mt: 0.5 }}>
+            <Typography
+              level='body-xs'
+              color='danger'
+              sx={{
+                mt: 0.5,
+              }}
+            >
               {error}
             </Typography>
           )}
         </Box>
 
         {/* Color */}
-        <Box sx={{ mb: 2 }}>
+        <Box
+          sx={{
+            mb: 2,
+          }}
+        >
           <Typography
             level='body-xs'
-            sx={{ mb: 0.75, color: 'text.secondary', fontWeight: 600 }}
+            sx={{
+              mb: 0.75,
+              color: 'text.secondary',
+              fontWeight: 600,
+            }}
           >
-            Color
+            {translate('color')}
           </Typography>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 1,
+            }}
+          >
             {FILTER_COLORS.map(c => (
               <Box
                 key={c.value}
@@ -214,14 +282,20 @@ const AdvancedFilterBuilder = ({
                   outlineOffset: '2px',
                   transition: 'all 0.15s ease',
                   flexShrink: 0,
-                  '&:hover': { transform: 'scale(1.2)' },
+                  '&:hover': {
+                    transform: 'scale(1.2)',
+                  },
                 }}
               />
             ))}
           </Box>
         </Box>
 
-        <Divider sx={{ mb: 2.5 }} />
+        <Divider
+          sx={{
+            mb: 2.5,
+          }}
+        />
 
         <FilterBuilderContent
           selections={selections}
@@ -234,5 +308,4 @@ const AdvancedFilterBuilder = ({
     </BottomSheetModal>
   )
 }
-
 export default AdvancedFilterBuilder

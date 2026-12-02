@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../i18n/translate'
 import {
   Adjust,
   CancelRounded,
@@ -22,7 +24,6 @@ import {
   Tooltip,
   Typography,
 } from '@mui/joy'
-
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -37,8 +38,8 @@ const CHORE_STATUS = {
   DUE_NOW: 'Due',
   OVER_DUE: 'Overdue',
 }
-
 const ChoresOverview = () => {
+  useTranslation('app')
   const [chores, setChores] = useState([])
   const [filteredChores, setFilteredChores] = useState([])
   const [performers, setPerformers] = useState([])
@@ -47,7 +48,6 @@ const ChoresOverview = () => {
   const [choreId, setChoreId] = useState(null)
   const [search, setSearch] = useState('')
   const Navigate = useNavigate()
-
   const getChoreStatus = chore => {
     if (chore.nextDueDate === null) {
       return CHORE_STATUS.NO_DUE_DATE
@@ -115,11 +115,10 @@ const ChoresOverview = () => {
       setActiveUserId(user.id)
     }
   }, [])
-
   return (
     <Container>
       <Typography level='h4' mb={1.5}>
-        Chores Overviews
+        {translate('choresOverviews')}
       </Typography>
       {/* <SummaryCard /> */}
       <Grid container>
@@ -132,7 +131,7 @@ const ChoresOverview = () => {
           gap={2}
         >
           <Input
-            placeholder='Search'
+            placeholder={translate('search')}
             value={search}
             onChange={e => {
               if (e.target.value === '') {
@@ -169,7 +168,7 @@ const ChoresOverview = () => {
               Navigate(`/chores/create`)
             }}
           >
-            New Chore
+            {translate('newChore')}
           </Button>
         </Grid>
       </Grid>
@@ -178,11 +177,17 @@ const ChoresOverview = () => {
         <thead>
           <tr>
             {/* first column has minium size because its icon */}
-            <th style={{ width: 100 }}>Due</th>
-            <th>Chore</th>
-            <th>Assignee</th>
-            <th>Due</th>
-            <th>Action</th>
+            <th
+              style={{
+                width: 100,
+              }}
+            >
+              {translate('due')}
+            </th>
+            <th>{translate('chore')}</th>
+            <th>{translate('assignee')}</th>
+            <th>{translate('due')}</th>
+            <th>{translate('action')}</th>
           </tr>
         </thead>
         <tbody>
@@ -191,7 +196,9 @@ const ChoresOverview = () => {
               {/* cirular icon if the chore is due will be red else yellow: */}
               <td>
                 <Chip color={getChoreStatusColor(chore)}>
-                  {getChoreStatus(chore)}
+                  {translate(
+                    `formatting.legacyStatus.${getChoreStatus(chore)}`,
+                  )}
                 </Chip>
               </td>
               <td
@@ -228,7 +235,7 @@ const ChoresOverview = () => {
                     color='warning'
                     startDecorator={<Avatar color='primary'>?</Avatar>}
                   >
-                    Unassigned
+                    {translate('unassigned')}
                   </Chip>
                 )}
               </td>
@@ -236,7 +243,7 @@ const ChoresOverview = () => {
                 <Tooltip
                   title={
                     chore.nextDueDate === null
-                      ? 'no due date'
+                      ? translate('noDueDate_5a0b8a')
                       : moment(chore.nextDueDate).format('YYYY-MM-DD')
                   }
                   size='sm'
@@ -315,13 +322,13 @@ const ChoresOverview = () => {
       <DateModal
         isOpen={isDateModalOpen}
         key={choreId}
-        title={`Change due date`}
+        title={translate('changeDueDate')}
         onClose={() => {
           setIsDateModalOpen(false)
         }}
         onSave={date => {
           if (activeUserId === null) {
-            alert('Please select a performer')
+            alert(translate('pleaseSelectAPerformer'))
             return
           }
           MarkChoreComplete(choreId, null, date, activeUserId).then(
@@ -343,5 +350,4 @@ const ChoresOverview = () => {
     </Container>
   )
 }
-
 export default ChoresOverview

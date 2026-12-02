@@ -1,3 +1,4 @@
+import { translate } from '../i18n/translate'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { networkManager } from '../hooks/NetworkManager'
@@ -25,7 +26,6 @@ import { cacheChoreImages } from '../utils/ImageCache'
 import { offlineDB } from '../utils/OfflineDB'
 import { isOfflineFeatureEnabled } from '../utils/OfflineFeatureToggle'
 import { syncEngine } from '../utils/SyncEngine'
-
 const mergePendingCreates = async chores => {
   const pending = await commandQueue.getPending()
   const pendingCreates = pending.filter(
@@ -36,9 +36,7 @@ const mergePendingCreates = async chores => {
       .filter(cmd => cmd.commandType === CommandType.DELETE_CHORE)
       .map(cmd => String(cmd.entityId)),
   )
-
   if (pendingCreates.length === 0) return chores
-
   const existingIds = new Set((chores || []).map(chore => String(chore.id)))
   const createdFromQueue = pendingCreates
     .filter(
@@ -55,7 +53,6 @@ const mergePendingCreates = async chores => {
         _pendingCreate: true,
       }
     })
-
   return [...(chores || []), ...createdFromQueue]
 }
 
@@ -66,14 +63,12 @@ const isNetworkError = error =>
   isOfflineFeatureEnabled() &&
   ((error instanceof TypeError && error.message === 'Failed to fetch') ||
     error?.name === 'AbortError')
-
 const buildOfflineChore = task => ({
   ...task,
   id: 'temp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
   nextDueDate: task.nextDueDate || task.dueDate || null,
   _pendingCreate: true,
 })
-
 export const useChores = (includeArchive = false) => {
   return useQuery({
     queryKey: ['chores', includeArchive],
@@ -89,7 +84,9 @@ export const useChores = (includeArchive = false) => {
           if (cursor > 0) {
             const cached = await offlineDB.getChores(includeArchive)
             const merged = await mergePendingCreates(cached || [])
-            return { res: merged }
+            return {
+              res: merged,
+            }
           }
         } catch (err) {
           // A broken cache must not brick the app — fall through to the API
@@ -108,16 +105,21 @@ export const useChores = (includeArchive = false) => {
           })
         }
         const merged = await mergePendingCreates(data?.res || [])
-        return { ...data, res: merged }
+        return {
+          ...data,
+          res: merged,
+        }
       } catch {
         // API failed — fall back to whatever is in the cache
         const cached = await offlineDB.getChores(includeArchive)
         const merged = await mergePendingCreates(cached || [])
         if (merged && merged.length > 0) {
-          return { res: merged }
+          return {
+            res: merged,
+          }
         }
         throw new Error(
-          'Unable to communicate with server and no data available',
+          translate('unableToCommunicateWithServerAndNoDataAvailable'),
         )
       }
     },
@@ -125,27 +127,25 @@ export const useChores = (includeArchive = false) => {
 }
 export const useDeleteChores = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async choreIds => {
       if (isOfflineFeatureEnabled() && !networkManager.isOnline) {
         await offlineDB.deleteChores(choreIds)
         await Promise.all(
           choreIds.map(async id => {
-            await commandQueue.enqueue(CommandType.DELETE_CHORE, id, { id })
+            await commandQueue.enqueue(CommandType.DELETE_CHORE, id, {
+              id,
+            })
           }),
         )
-
         const removeDeletedChores = oldData => {
           if (!oldData?.res) return oldData
-
           const deletedIds = new Set(choreIds.map(id => String(id)))
           return {
             ...oldData,
             res: oldData.res.filter(chore => !deletedIds.has(String(chore.id))),
           }
         }
-
         queryClient.setQueryData(['chores', false], removeDeletedChores)
         queryClient.setQueryData(['chores', true], removeDeletedChores)
         return
@@ -154,7 +154,11 @@ export const useDeleteChores = () => {
         choreIds.map(async id => {
           const resp = await DeleteChore(id)
           if (!resp || !resp.ok) {
-            throw new Error(`Failed to delete chore with ID: ${id}`)
+            throw new Error(
+              translate('failedToDeleteChoreWithID', {
+                value1: id,
+              }),
+            )
           }
         }),
       )
@@ -167,7 +171,6 @@ export const useDeleteChores = () => {
 }
 export const useCreateChore = () => {
   const queryClient = useQueryClient()
-
   const queueOfflineCreate = async newTask => {
     const offlineChore = buildOfflineChore(newTask)
     await commandQueue.enqueue(
@@ -175,39 +178,41 @@ export const useCreateChore = () => {
       offlineChore.id,
       newTask,
     )
-
     queryClient.setQueryData(['chores', false], oldData => {
       if (!oldData?.res) {
-        return { res: [offlineChore] }
+        return {
+          res: [offlineChore],
+        }
       }
-
       const alreadyExists = oldData.res.some(
         chore => String(chore.id) === String(offlineChore.id),
       )
       if (alreadyExists) return oldData
-
-      return { ...oldData, res: [...oldData.res, offlineChore] }
+      return {
+        ...oldData,
+        res: [...oldData.res, offlineChore],
+      }
     })
-
     return offlineChore
   }
-
   return useMutation({
     mutationFn: async newTask => {
       if (isOfflineFeatureEnabled() && !networkManager.isOnline) {
         return queueOfflineCreate(newTask)
       }
-
       try {
         const resp = await CreateChore(newTask)
         if (!resp || !resp.ok) {
-          throw new Error('Failed to create chore')
+          throw new Error(translate('failedToCreateChore'))
         }
         const createdChore = await resp.json()
         if (!createdChore) {
-          throw new Error('Failed to get created chore data')
+          throw new Error(translate('failedToGetCreatedChoreData'))
         }
-        return { ...newTask, id: createdChore.res }
+        return {
+          ...newTask,
+          id: createdChore.res,
+        }
       } catch (error) {
         if (isNetworkError(error)) {
           return queueOfflineCreate(newTask)
@@ -221,10 +226,8 @@ export const useCreateChore = () => {
     },
   })
 }
-
 export const useUpdateChore = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async updatedChore => {
       const queueOfflineUpdate = async () => {
@@ -233,11 +236,17 @@ export const useUpdateChore = () => {
           updatedChore.id,
           updatedChore,
         )
-        const pendingChore = { ...updatedChore, _pendingUpdate: true }
+        const pendingChore = {
+          ...updatedChore,
+          _pendingUpdate: true,
+        }
         // Persist to offline DB so cache fallback reads the updated data
         await offlineDB.saveChores([pendingChore])
         queryClient.setQueryData(['chores', false], oldData => {
-          if (!oldData) return { res: [pendingChore] }
+          if (!oldData)
+            return {
+              res: [pendingChore],
+            }
           return {
             res: oldData.res.map(chore =>
               chore.id === updatedChore.id ? pendingChore : chore,
@@ -245,23 +254,31 @@ export const useUpdateChore = () => {
           }
         })
         queryClient.setQueryData(['chore', updatedChore.id], oldData => {
-          if (!oldData) return { res: pendingChore }
-          return { ...oldData, res: pendingChore }
+          if (!oldData)
+            return {
+              res: pendingChore,
+            }
+          return {
+            ...oldData,
+            res: pendingChore,
+          }
         })
         return pendingChore
       }
-
       try {
         const resp = await SaveChore(updatedChore)
         if (!resp || !resp.ok) {
-          throw new Error('Failed to save chore')
+          throw new Error(translate('failedToSaveChore'))
         }
         const updatedChoreRes = await resp.json()
         if (!updatedChoreRes) {
-          throw new Error('Failed to get updated chore data')
+          throw new Error(translate('failedToGetUpdatedChoreData'))
         }
         queryClient.setQueryData(['chores', false], oldData => {
-          if (!oldData) return { res: [updatedChore] }
+          if (!oldData)
+            return {
+              res: [updatedChore],
+            }
           return {
             res: oldData.res.map(chore =>
               chore.id === updatedChore.id ? updatedChore : chore,
@@ -283,7 +300,6 @@ export const useUpdateChore = () => {
     },
   })
 }
-
 export const useChoresHistory = (initialLimit, includeMembers) => {
   const [limit, setLimit] = useState(initialLimit) // Initially, no limit is selected
 
@@ -307,14 +323,16 @@ export const useChoresHistory = (initialLimit, includeMembers) => {
     },
     staleTime: 0,
   })
-
   const handleLimitChange = newLimit => {
     setLimit(newLimit)
   }
-
-  return { data, error, isLoading, handleLimitChange }
+  return {
+    data,
+    error,
+    isLoading,
+    handleLimitChange,
+  }
 }
-
 export const useChoreDetails = choreId => {
   return useQuery({
     queryKey: ['choreDetails', choreId],
@@ -325,29 +343,28 @@ export const useChoreDetails = choreId => {
         if (response && response.ok) {
           return await response.json()
         }
-        throw new Error('Failed to fetch chore detail')
+        throw new Error(translate('failedToFetchChoreDetail'))
       } catch {
         // Fall back to cached chore (without timer details)
         const cached = await offlineDB.getChore(choreId)
         if (cached) {
-          return { res: cached }
+          return {
+            res: cached,
+          }
         }
-        throw new Error('Chore detail not available offline')
+        throw new Error(translate('choreDetailNotAvailableOffline'))
       }
     },
   })
 }
-
 export const useChore = choreId => {
   const queryClient = useQueryClient()
-
   return useQuery({
     queryKey: ['chore', choreId],
     queryFn: async () => {
       if (!choreId) {
-        throw new Error('Chore ID is required to fetch chore details')
+        throw new Error(translate('choreIDIsRequiredToFetchChoreDetails'))
       }
-
       try {
         const response = await GetChoreByID(choreId)
         if (response && response.ok) {
@@ -357,14 +374,16 @@ export const useChore = choreId => {
           if (data?.res) cacheChoreImages(data.res)
           return data
         }
-        throw new Error('Failed to fetch chore')
+        throw new Error(translate('failedToFetchChore'))
       } catch {
         // API failed — try offline cache
         const cached = await offlineDB.getChore(choreId)
         if (cached) {
-          return { res: cached }
+          return {
+            res: cached,
+          }
         }
-        throw new Error('Chore not available offline')
+        throw new Error(translate('choreNotAvailableOffline'))
       }
     },
     onSuccess: () => {
@@ -372,10 +391,8 @@ export const useChore = choreId => {
     },
   })
 }
-
 export const useArchiveChore = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: ArchiveChore,
     onSuccess: () => {
@@ -383,10 +400,8 @@ export const useArchiveChore = () => {
     },
   })
 }
-
 export const useUnArchiveChore = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: UnArchiveChore,
     onSuccess: () => {
@@ -394,13 +409,12 @@ export const useUnArchiveChore = () => {
     },
   })
 }
-
 export const useChoreHistory = choreId => {
   return useQuery({
     queryKey: ['choreHistory', choreId],
     queryFn: async () => {
       if (!choreId) {
-        throw new Error('Chore ID is required to fetch history')
+        throw new Error(translate('choreIDIsRequiredToFetchHistory'))
       }
       let json
       try {
@@ -408,17 +422,24 @@ export const useChoreHistory = choreId => {
         if (response && response.ok) {
           json = await response.json()
         } else {
-          throw new Error('Failed to fetch chore history')
+          throw new Error(translate('failedToFetchChoreHistory'))
         }
       } catch {
         const cached = await offlineDB.getHistoryByChore(choreId)
-        return { res: cached }
+        return {
+          res: cached,
+        }
       }
       // Cache for offline use — fire-and-forget so a cache failure never
       // degrades the online view. Inject choreId since the single-chore
       // endpoint may omit it from each entry.
       const entries = (json?.res || []).map(e =>
-        e.choreId != null ? e : { ...e, choreId: Number(choreId) },
+        e.choreId != null
+          ? e
+          : {
+              ...e,
+              choreId: Number(choreId),
+            },
       )
       if (entries.length > 0) {
         offlineDB
@@ -428,16 +449,17 @@ export const useChoreHistory = choreId => {
       return json
     },
     enabled: !!choreId,
-    staleTime: 0, // Always consider data stale
-    cacheTime: 0, // Don't cache the data
-    refetchOnMount: true, // Always refetch when component mounts
+    staleTime: 0,
+    // Always consider data stale
+    cacheTime: 0,
+    // Don't cache the data
+    refetchOnMount: true,
+    // Always refetch when component mounts
     refetchOnWindowFocus: true, // Refetch when window gains focus
   })
 }
-
 export const useUpdateChoreHistory = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async ({ choreId, historyId, historyData }) => {
       const applyOptimisticUpdate = async () => {
@@ -447,7 +469,11 @@ export const useUpdateChoreHistory = () => {
             ...oldData,
             res: oldData.res.map(entry =>
               entry.id === historyId
-                ? { ...entry, ...historyData, _pendingUpdate: true }
+                ? {
+                    ...entry,
+                    ...historyData,
+                    _pendingUpdate: true,
+                  }
                 : entry,
             ),
           }
@@ -456,18 +482,22 @@ export const useUpdateChoreHistory = () => {
           ...historyData,
           _pendingUpdate: true,
         })
-        return { queued: true }
+        return {
+          queued: true,
+        }
       }
-
       if (isOfflineFeatureEnabled() && !networkManager.isOnline) {
         await commandQueue.enqueue(
           CommandType.UPDATE_CHORE_HISTORY,
           `${choreId}:${historyId}`,
-          { choreId, historyId, historyData },
+          {
+            choreId,
+            historyId,
+            historyData,
+          },
         )
         return applyOptimisticUpdate()
       }
-
       try {
         const response = await UpdateChoreHistory(
           choreId,
@@ -475,7 +505,7 @@ export const useUpdateChoreHistory = () => {
           historyData,
         )
         if (!response || !response.ok) {
-          throw new Error('Failed to update chore history')
+          throw new Error(translate('failedToUpdateChoreHistory'))
         }
         return response
       } catch (error) {
@@ -483,7 +513,11 @@ export const useUpdateChoreHistory = () => {
           await commandQueue.enqueue(
             CommandType.UPDATE_CHORE_HISTORY,
             `${choreId}:${historyId}`,
-            { choreId, historyId, historyData },
+            {
+              choreId,
+              historyId,
+              historyData,
+            },
           )
           return applyOptimisticUpdate()
         }
@@ -498,10 +532,8 @@ export const useUpdateChoreHistory = () => {
     },
   })
 }
-
 export const useDeleteChoreHistory = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async ({ choreId, historyId }) => {
       const applyOptimisticDelete = async () => {
@@ -511,7 +543,10 @@ export const useDeleteChoreHistory = () => {
             ...oldData,
             res: oldData.res.map(entry =>
               entry.id === historyId
-                ? { ...entry, _pendingDelete: true }
+                ? {
+                    ...entry,
+                    _pendingDelete: true,
+                  }
                 : entry,
             ),
           }
@@ -519,22 +554,25 @@ export const useDeleteChoreHistory = () => {
         await offlineDB.updateHistoryEntry(choreId, historyId, {
           _pendingDelete: true,
         })
-        return { queued: true }
+        return {
+          queued: true,
+        }
       }
-
       if (isOfflineFeatureEnabled() && !networkManager.isOnline) {
         await commandQueue.enqueue(
           CommandType.DELETE_CHORE_HISTORY,
           `${choreId}:${historyId}`,
-          { choreId, historyId },
+          {
+            choreId,
+            historyId,
+          },
         )
         return applyOptimisticDelete()
       }
-
       try {
         const response = await DeleteChoreHistory(choreId, historyId)
         if (!response || !response.ok) {
-          throw new Error('Failed to delete chore history')
+          throw new Error(translate('failedToDeleteChoreHistory'))
         }
         return response
       } catch (error) {
@@ -542,7 +580,10 @@ export const useDeleteChoreHistory = () => {
           await commandQueue.enqueue(
             CommandType.DELETE_CHORE_HISTORY,
             `${choreId}:${historyId}`,
-            { choreId, historyId },
+            {
+              choreId,
+              historyId,
+            },
           )
           return applyOptimisticDelete()
         }
@@ -557,10 +598,8 @@ export const useDeleteChoreHistory = () => {
     },
   })
 }
-
 export const useMarkChoreComplete = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async ({ choreId, body, completedDate, performer }) => {
       if (isOfflineFeatureEnabled() && !networkManager.isOnline) {
@@ -585,13 +624,21 @@ export const useMarkChoreComplete = () => {
           if (!oldData) return oldData
           return {
             res: oldData.res.map(chore =>
-              chore.id === choreId ? { ...chore, _pending: 'complete' } : chore,
+              chore.id === choreId
+                ? {
+                    ...chore,
+                    _pending: 'complete',
+                  }
+                : chore,
             ),
           }
         })
-        return { res: { _pending: 'complete' } }
+        return {
+          res: {
+            _pending: 'complete',
+          },
+        }
       }
-
       const queueOfflineComplete = async () => {
         await commandQueue.enqueue(CommandType.COMPLETE_CHORE, choreId, {
           id: choreId,
@@ -613,13 +660,21 @@ export const useMarkChoreComplete = () => {
           if (!oldData) return oldData
           return {
             res: oldData.res.map(chore =>
-              chore.id === choreId ? { ...chore, _pending: 'complete' } : chore,
+              chore.id === choreId
+                ? {
+                    ...chore,
+                    _pending: 'complete',
+                  }
+                : chore,
             ),
           }
         })
-        return { res: { _pending: 'complete' } }
+        return {
+          res: {
+            _pending: 'complete',
+          },
+        }
       }
-
       try {
         return await MarkChoreComplete(choreId, body, completedDate, performer)
       } catch (error) {
@@ -637,10 +692,8 @@ export const useMarkChoreComplete = () => {
     },
   })
 }
-
 export const useSkipChore = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: async choreId => {
       if (isOfflineFeatureEnabled() && !networkManager.isOnline) {
@@ -652,13 +705,21 @@ export const useSkipChore = () => {
           if (!oldData) return oldData
           return {
             res: oldData.res.map(chore =>
-              chore.id === choreId ? { ...chore, _pending: 'skip' } : chore,
+              chore.id === choreId
+                ? {
+                    ...chore,
+                    _pending: 'skip',
+                  }
+                : chore,
             ),
           }
         })
-        return { res: { _pending: 'skip' } }
+        return {
+          res: {
+            _pending: 'skip',
+          },
+        }
       }
-
       try {
         return await SkipChore(choreId)
       } catch (error) {
@@ -670,11 +731,20 @@ export const useSkipChore = () => {
             if (!oldData) return oldData
             return {
               res: oldData.res.map(chore =>
-                chore.id === choreId ? { ...chore, _pending: 'skip' } : chore,
+                chore.id === choreId
+                  ? {
+                      ...chore,
+                      _pending: 'skip',
+                    }
+                  : chore,
               ),
             }
           })
-          return { res: { _pending: 'skip' } }
+          return {
+            res: {
+              _pending: 'skip',
+            },
+          }
         }
         throw error
       }
@@ -687,10 +757,8 @@ export const useSkipChore = () => {
     },
   })
 }
-
 export const useApproveChore = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: ApproveChore,
     onSuccess: (_, choreId) => {
@@ -700,10 +768,8 @@ export const useApproveChore = () => {
     },
   })
 }
-
 export const useRejectChore = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: RejectChore,
     onSuccess: (_, choreId) => {
@@ -713,7 +779,6 @@ export const useRejectChore = () => {
     },
   })
 }
-
 export const useChoreAttachments = (choreId, hasAttachments = true) => {
   return useQuery({
     queryKey: ['choreAttachments', choreId],
@@ -722,7 +787,7 @@ export const useChoreAttachments = (choreId, hasAttachments = true) => {
       if (response && response.ok) {
         return await response.json()
       }
-      throw new Error('Failed to fetch attachments')
+      throw new Error(translate('failedToFetchAttachments'))
     },
     enabled: !!choreId && hasAttachments,
     staleTime: 10 * 60 * 1000,

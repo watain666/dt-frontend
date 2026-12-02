@@ -1,15 +1,16 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { BarChart, Person } from '@mui/icons-material'
 import { Avatar, Box, Sheet, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useCircleMembers } from '../../queries/UserQueries'
 import { TASK_COLOR } from '../../utils/Colors'
 import { resolvePhotoURL } from '../../utils/Helpers'
-
 const TasksByAssigneeCard = ({ chores = [] }) => {
+  useTranslation('app')
   const [assigneeData, setAssigneeData] = useState([])
   const { data: circleMembersData, isLoading: isCircleMembersLoading } =
     useCircleMembers()
-
   useEffect(() => {
     if (
       !isCircleMembersLoading &&
@@ -21,7 +22,6 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
       setAssigneeData(data)
     }
   }, [chores, circleMembersData, isCircleMembersLoading])
-
   const processTasksByAssignee = (chores, members) => {
     const assigneeStats = {}
 
@@ -70,7 +70,6 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
       .filter(assignee => assignee.total > 0)
       .sort((a, b) => b.total - a.total)
   }
-
   const getStatusColor = status => {
     switch (status) {
       case 'inProgress':
@@ -85,9 +84,7 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
         return TASK_COLOR.DEFAULT
     }
   }
-
   const maxTasks = Math.max(...assigneeData.map(a => a.total), 1)
-
   if (isCircleMembersLoading) {
     return (
       <Sheet
@@ -104,12 +101,11 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
         }}
       >
         <Typography level='body-sm' color='neutral'>
-          Loading tasks by assignee...
+          {translate('loadingTasksByAssignee')}
         </Typography>
       </Sheet>
     )
   }
-
   if (assigneeData.length === 0) {
     return (
       <Sheet
@@ -127,14 +123,19 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
           mb: 1,
         }}
       >
-        <Person sx={{ fontSize: 48, opacity: 0.3, mb: 1 }} />
+        <Person
+          sx={{
+            fontSize: 48,
+            opacity: 0.3,
+            mb: 1,
+          }}
+        />
         <Typography level='body-sm' color='neutral'>
-          No assigned tasks found
+          {translate('noAssignedTasksFound')}
         </Typography>
       </Sheet>
     )
   }
-
   return (
     <Sheet
       variant='plain'
@@ -150,7 +151,11 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
       }}
     >
       {/* Header */}
-      <Box sx={{ mb: 2 }}>
+      <Box
+        sx={{
+          mb: 2,
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
@@ -160,7 +165,9 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
           }}
         >
           <BarChart color='' />
-          <Typography level='title-md'>Tasks by Assignee</Typography>
+          <Typography level='title-md'>
+            {translate('tasksByAssignee')}
+          </Typography>
         </Box>
       </Box>
 
@@ -177,22 +184,22 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
         {[
           {
             key: 'inProgress',
-            label: 'In Progress',
+            label: translate('inProgress'),
             color: getStatusColor('inProgress'),
           },
           {
             key: 'overdue',
-            label: 'Overdue',
+            label: translate('overdue'),
             color: getStatusColor('overdue'),
           },
           {
             key: 'scheduled',
-            label: 'Scheduled',
+            label: translate('scheduled'),
             color: getStatusColor('scheduled'),
           },
           {
             key: 'pendingReview',
-            label: 'Pending Review',
+            label: translate('pendingReview'),
             color: getStatusColor('pendingReview'),
           },
         ].map(status => (
@@ -230,7 +237,12 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
       </Box>
 
       {/* Chart Container */}
-      <Box sx={{ position: 'relative', height: 200 }}>
+      <Box
+        sx={{
+          position: 'relative',
+          height: 200,
+        }}
+      >
         {/* Chart */}
         <Box
           sx={{
@@ -245,7 +257,6 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
         >
           {assigneeData.slice(0, 6).map((assignee, index) => {
             const barHeight = Math.max((assignee.total / maxTasks) * 140, 8)
-
             return (
               <Box
                 key={assignee.id}
@@ -339,7 +350,13 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
                 </Box>
 
                 {/* Name */}
-                <Box sx={{ mt: 1, textAlign: 'center', width: '100%' }}>
+                <Box
+                  sx={{
+                    mt: 1,
+                    textAlign: 'center',
+                    width: '100%',
+                  }}
+                >
                   <Typography
                     level='body-xs'
                     sx={{
@@ -394,5 +411,4 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
     </Sheet>
   )
 }
-
 export default TasksByAssigneeCard

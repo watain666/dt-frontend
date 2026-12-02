@@ -1,13 +1,13 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Box, Button, FormLabel, Input } from '@mui/joy'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
-
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
 import ConfirmationModal from './Inputs/ConfirmationModal'
-
 function EditHistoryModal({ config, historyRecord }) {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
-
   const [completedDate, setCompletedDate] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [notes, setNotes] = useState('')
@@ -32,14 +32,13 @@ function EditHistoryModal({ config, historyRecord }) {
   if (!historyRecord?.performedAt) {
     return null
   }
-
   return (
     <ResponsiveModal
       open={config?.isOpen}
       onClose={config?.onClose}
       size='lg'
       // fullWidth={true}
-      title='Edit History'
+      title={translate('editHistory')}
       footer={
         <Box display={'flex'} justifyContent={'space-around'} mt={1}>
           <Button
@@ -53,9 +52,11 @@ function EditHistoryModal({ config, historyRecord }) {
               })
             }
             fullWidth
-            sx={{ mr: 1 }}
+            sx={{
+              mr: 1,
+            }}
           >
-            Save
+            {translate('save')}
           </Button>
           <Button
             fullWidth
@@ -63,35 +64,39 @@ function EditHistoryModal({ config, historyRecord }) {
             onClick={config.onClose}
             variant='outlined'
           >
-            Cancel
+            {translate('cancel')}
           </Button>
         </Box>
       }
     >
-      <FormLabel>Due Date</FormLabel>
+      <FormLabel>{translate('dueDate')}</FormLabel>
       <Input
         type='datetime-local'
         value={dueDate}
         onChange={e => {
           setDueDate(e.target.value)
         }}
-        sx={{ mb: 2 }}
+        sx={{
+          mb: 2,
+        }}
       />
-      <FormLabel>Completed Date</FormLabel>
+      <FormLabel>{translate('completedDate')}</FormLabel>
       <Input
         type='datetime-local'
         value={completedDate}
         onChange={e => {
           setCompletedDate(e.target.value)
         }}
-        sx={{ mb: 2 }}
+        sx={{
+          mb: 2,
+        }}
       />
-      <FormLabel>Note</FormLabel>
+      <FormLabel>{translate('note_2c924e')}</FormLabel>
       <Input
         fullWidth
         multiline
-        label='Additional Notes'
-        placeholder='Additional Notes'
+        label={translate('additionalNotes')}
+        placeholder={translate('additionalNotes')}
         value={notes}
         onChange={e => {
           if (e.target.value.trim() === '') {
@@ -115,10 +120,10 @@ function EditHistoryModal({ config, historyRecord }) {
             }
             setIsDeleteModalOpen(false)
           },
-          title: 'Delete History',
-          message: 'Are you sure you want to delete this history?',
-          confirmText: 'Delete',
-          cancelText: 'Cancel',
+          title: translate('deleteHistory'),
+          message: translate('areYouSureYouWantToDeleteThisHistory'),
+          confirmText: translate('delete'),
+          cancelText: translate('cancel'),
         }}
       />
     </ResponsiveModal>

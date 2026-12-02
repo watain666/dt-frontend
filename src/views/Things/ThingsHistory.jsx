@@ -1,3 +1,6 @@
+import { formatNumber, formatUnit } from '../../i18n/formatters'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Analytics,
   BarChart,
@@ -37,8 +40,8 @@ import {
 } from 'recharts'
 import { useThingHistory } from '../../queries/ThingQueries'
 import LoadingComponent from '../components/Loading'
-
 const ThingsHistory = () => {
+  useTranslation('app')
   const { id } = useParams()
   const theme = useTheme()
   const { fmt } = useLocalization()
@@ -69,12 +72,11 @@ const ThingsHistory = () => {
       const frequency = totalDuration / (thingsHistory.length - 1)
       avgUpdateFrequency =
         frequency < 1
-          ? `${Math.round(frequency * 60)} minutes`
+          ? `${Math.round(frequency * 60)} ${formatUnit('minutes', Math.round(frequency * 60))}`
           : frequency < 24
-            ? `${Math.round(frequency)} hours`
-            : `${Math.round(frequency / 24)} days`
+            ? `${Math.round(frequency)} ${formatUnit('hours', Math.round(frequency))}`
+            : `${Math.round(frequency / 24)} ${formatUnit('days', Math.round(frequency / 24))}`
     }
-
     const lastUpdated = thingsHistory[0]
       ? moment(thingsHistory[0].updatedAt).fromNow()
       : '--'
@@ -91,65 +93,59 @@ const ThingsHistory = () => {
         .filter(d => d !== null)
       const last = diffs[0]
       const prev = diffs[1]
-      if (last > prev) updateTrend = 'Interval increasing'
-      else if (last < prev) updateTrend = 'Interval decreasing'
-      else updateTrend = 'Interval stable'
+      if (last > prev) updateTrend = translate('intervalIncreasing')
+      else if (last < prev) updateTrend = translate('intervalDecreasing')
+      else updateTrend = translate('intervalStable')
     }
-
     return [
       {
         icon: <Speed />,
-        text: 'Update Frequency',
-        subtext: `Every ${avgUpdateFrequency}`,
+        text: translate('updateFrequency'),
+        subtext: translate('every_736b8e', {
+          value1: avgUpdateFrequency,
+        }),
       },
       {
         icon: <Update />,
-        text: 'Last Updated',
+        text: translate('lastUpdated_66f3e1'),
         subtext: lastUpdated,
       },
       {
         icon: <CallReceived />,
-        text: 'Last Value',
+        text: translate('lastValue'),
         subtext: thingsHistory[0]?.state ?? '--',
       },
       {
         icon: <TrendingUp />,
-        text: 'Update Trend',
+        text: translate('updateTrend'),
         subtext: updateTrend,
       },
     ]
   }
-
   const analyticsData = calculateAnalytics()
-
   const handleLoadMore = () => {
     fetchNextPage()
   }
-
   const formatTimeDifference = (startDate, endDate) => {
     const diffInMinutes = moment(startDate).diff(endDate, 'minutes')
     let timeValue = diffInMinutes
     let unit = 'minute'
-
     if (diffInMinutes >= 60) {
       const diffInHours = moment(startDate).diff(endDate, 'hours')
       timeValue = diffInHours
       unit = 'hour'
-
       if (diffInHours >= 24) {
         const diffInDays = moment(startDate).diff(endDate, 'days')
         timeValue = diffInDays
         unit = 'day'
       }
     }
-
-    return `${timeValue} ${unit}${timeValue !== 1 ? 's' : ''}`
+    return `${formatNumber(timeValue)} ${formatUnit(unit, timeValue)}`
   }
   // if loading show loading spinner:
   if (isLoading) {
     return <LoadingComponent />
   }
-
   if (error || !thingsHistory || thingsHistory.length === 0) {
     return (
       <Container
@@ -173,34 +169,62 @@ const ThingsHistory = () => {
         />
 
         <Typography level='h3' gutterBottom>
-          No history found
+          {translate('noHistoryFound')}
         </Typography>
         <Typography level='body1'>
-          It looks like there is no history for this thing yet.
+          {translate('itLooksLikeThereIsNoHistoryForThis')}
         </Typography>
-        <Button variant='soft' sx={{ mt: 2 }}>
-          <Link to='/things'>Go back to things</Link>
+        <Button
+          variant='soft'
+          sx={{
+            mt: 2,
+          }}
+        >
+          <Link to='/things'>{translate('goBackToThings')}</Link>
         </Button>
       </Container>
     )
   }
-
   return (
     <Container maxWidth='md'>
       {/* Enhanced Analytics Header Section */}
-      <Box sx={{ mb: 2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-          <BarChart sx={{ fontSize: '1.5rem' }} />
+      <Box
+        sx={{
+          mb: 2,
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
+            mb: 3,
+          }}
+        >
+          <BarChart
+            sx={{
+              fontSize: '1.5rem',
+            }}
+          />
           <Typography
             level='title-md'
-            sx={{ fontWeight: 'lg', color: 'text.primary' }}
+            sx={{
+              fontWeight: 'lg',
+              color: 'text.primary',
+            }}
           >
-            Things Overview
+            {translate('thingsOverview')}
           </Typography>
         </Box>
 
         {/* Statistics Cards Grid - Compact Design */}
-        <Grid container spacing={0.5} sx={{ mb: 2 }}>
+        <Grid
+          container
+          spacing={0.5}
+          sx={{
+            mb: 2,
+          }}
+        >
           {analyticsData.map((info, index) => (
             <Grid xs={6} sm={3} key={index}>
               <Card
@@ -217,7 +241,14 @@ const ThingsHistory = () => {
                   overflow: 'hidden',
                 }}
               >
-                <Box sx={{ opacity: 0.8, flexShrink: 0 }}>{info.icon}</Box>
+                <Box
+                  sx={{
+                    opacity: 0.8,
+                    flexShrink: 0,
+                  }}
+                >
+                  {info.icon}
+                </Box>
                 <Box
                   sx={{
                     display: 'flex',
@@ -269,20 +300,41 @@ const ThingsHistory = () => {
       {/* Chart Section Header */}
       {thingsHistory.every(history => !isNaN(history.state)) &&
         thingsHistory.length > 1 && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-            <Analytics sx={{ fontSize: '1.5rem' }} />
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            <Analytics
+              sx={{
+                fontSize: '1.5rem',
+              }}
+            />
             <Typography
               level='title-md'
-              sx={{ fontWeight: 'lg', color: 'text.primary' }}
+              sx={{
+                fontWeight: 'lg',
+                color: 'text.primary',
+              }}
             >
-              Data Visualization
+              {translate('dataVisualization')}
             </Typography>
           </Box>
         )}
       {/* check if all the states are number the show it: */}
       {thingsHistory.every(history => !isNaN(history.state)) &&
         thingsHistory.length > 1 && (
-          <Box sx={{ borderRadius: 'sm', p: 2, boxShadow: 'md', mb: 4 }}>
+          <Box
+            sx={{
+              borderRadius: 'sm',
+              p: 2,
+              boxShadow: 'md',
+              mb: 4,
+            }}
+          >
             <ResponsiveContainer width='100%' height={200}>
               <LineChart
                 width={500}
@@ -305,9 +357,7 @@ const ThingsHistory = () => {
                   tickLine='true'
                   axisLine='false'
                 />
-                <Tooltip
-                  labelFormatter={label => fmt.dateTime(label)}
-                />
+                <Tooltip labelFormatter={label => fmt.dateTime(label)} />
 
                 <Line
                   type='monotone'
@@ -331,17 +381,41 @@ const ThingsHistory = () => {
 
       {/* History Section Header */}
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-        <Timeline sx={{ fontSize: '1.5rem' }} />
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          mb: 2,
+        }}
+      >
+        <Timeline
+          sx={{
+            fontSize: '1.5rem',
+          }}
+        />
         <Typography
           level='title-md'
-          sx={{ fontWeight: 'lg', color: 'text.primary' }}
+          sx={{
+            fontWeight: 'lg',
+            color: 'text.primary',
+          }}
         >
-          Change History
+          {translate('changeHistory')}
         </Typography>
       </Box>
-      <Box sx={{ borderRadius: 'sm', p: 1, boxShadow: 'md' }}>
-        <List sx={{ p: 0 }}>
+      <Box
+        sx={{
+          borderRadius: 'sm',
+          p: 1,
+          boxShadow: 'md',
+        }}
+      >
+        <List
+          sx={{
+            p: 0,
+          }}
+        >
           {thingsHistory.map((history, index) => (
             <Box key={index}>
               <ListItem
@@ -374,7 +448,9 @@ const ThingsHistory = () => {
                           sx={{
                             width: 24,
                             height: 24,
-                            '& svg': { fontSize: '14px' },
+                            '& svg': {
+                              fontSize: '14px',
+                            },
                           }}
                         >
                           <TrendingUp />
@@ -385,10 +461,13 @@ const ThingsHistory = () => {
                           sx={{
                             color: 'text.secondary',
                             fontWeight: 'md',
-                            display: { xs: 'none', sm: 'block' },
+                            display: {
+                              xs: 'none',
+                              sm: 'block',
+                            },
                           }}
                         >
-                          Updated
+                          {translate('updated')}
                         </Typography>
 
                         <Chip
@@ -407,7 +486,10 @@ const ThingsHistory = () => {
                       <Box
                         sx={{
                           display: 'flex',
-                          justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+                          justifyContent: {
+                            xs: 'flex-start',
+                            sm: 'flex-end',
+                          },
                           alignItems: 'center',
                           gap: 1,
                         }}
@@ -416,7 +498,9 @@ const ThingsHistory = () => {
                           size='md'
                           variant='solid'
                           color='success'
-                          sx={{ fontWeight: 'bold' }}
+                          sx={{
+                            fontWeight: 'bold',
+                          }}
                         >
                           {history.state}
                         </Chip>
@@ -443,11 +527,12 @@ const ThingsHistory = () => {
                       fontSize: '0.75rem',
                     }}
                   >
-                    {formatTimeDifference(
-                      history.createdAt,
-                      thingsHistory[index + 1].createdAt,
-                    )}{' '}
-                    before
+                    {translate('formatting.timeBefore', {
+                      duration: formatTimeDifference(
+                        history.createdAt,
+                        thingsHistory[index + 1].createdAt,
+                      ),
+                    })}
                   </Typography>
                 </ListDivider>
               )}
@@ -471,14 +556,13 @@ const ThingsHistory = () => {
           disabled={!hasNextPage || isFetchingNextPage}
         >
           {isFetchingNextPage
-            ? 'Loading...'
+            ? translate('loading')
             : !hasNextPage
-              ? 'No more history'
-              : 'Load more'}
+              ? translate('noMoreHistory')
+              : translate('loadMore')}
         </Button>
       </Box>
     </Container>
   )
 }
-
 export default ThingsHistory

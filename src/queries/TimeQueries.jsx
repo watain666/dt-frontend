@@ -1,3 +1,4 @@
+import { translate } from '../i18n/translate'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ClearChoreTimer,
@@ -8,27 +9,24 @@ import {
   StartChore,
   UpdateTimeSession,
 } from '../utils/Fetcher'
-
 export const useChoreTimer = choreId => {
   return useQuery({
     queryKey: ['choreTimer', choreId],
     queryFn: async () => {
       if (!choreId) {
-        throw new Error('Chore ID is required to fetch timer')
+        throw new Error(translate('choreIDIsRequiredToFetchTimer'))
       }
       const response = await GetChoreTimer(choreId)
       if (response && response.ok) {
         return await response.json()
       }
-      throw new Error('Failed to fetch chore timer')
+      throw new Error(translate('failedToFetchChoreTimer'))
     },
     enabled: !!choreId,
   })
 }
-
 export const useStartChore = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: StartChore,
     onSuccess: (_, choreId) => {
@@ -38,10 +36,8 @@ export const useStartChore = () => {
     },
   })
 }
-
 export const usePauseChore = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: PauseChore,
     onSuccess: (_, choreId) => {
@@ -51,10 +47,8 @@ export const usePauseChore = () => {
     },
   })
 }
-
 export const useUpdateTimeSession = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: ({ choreId, sessionId, sessionData }) =>
       UpdateTimeSession(choreId, sessionId, sessionData),
@@ -65,10 +59,8 @@ export const useUpdateTimeSession = () => {
     },
   })
 }
-
 export const useDeleteTimeSession = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: ({ choreId, sessionId }) =>
       DeleteTimeSession(choreId, sessionId),
@@ -79,10 +71,8 @@ export const useDeleteTimeSession = () => {
     },
   })
 }
-
 export const useResetChoreTimer = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: ResetChoreTimer,
     onSuccess: (_, choreId) => {
@@ -92,10 +82,8 @@ export const useResetChoreTimer = () => {
     },
   })
 }
-
 export const useClearChoreTimer = () => {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: ClearChoreTimer,
     onSuccess: (_, choreId) => {

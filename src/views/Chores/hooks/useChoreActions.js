@@ -1,3 +1,4 @@
+import { translate } from '../../../i18n/translate'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import {
@@ -27,7 +28,6 @@ const isNetworkError = err =>
   isOfflineFeatureEnabled() &&
   err instanceof TypeError &&
   err.message === 'Failed to fetch'
-
 export const useChoreActions = ({
   chores,
   filteredChores,
@@ -52,7 +52,6 @@ export const useChoreActions = ({
   const unarchiveChore = useUnArchiveChore()
   const startChore = useStartChore()
   const pauseChore = usePauseChore()
-
   const updateChoreInState = useCallback(
     (updatedChore, event, { skipInvalidation = false } = {}) => {
       let newChores = chores.map(c =>
@@ -61,7 +60,6 @@ export const useChoreActions = ({
       let newFilteredChores = filteredChores.map(c =>
         c.id === updatedChore.id ? updatedChore : c,
       )
-
       if (
         event === 'archive' ||
         (event === 'completed' && updatedChore.frequencyType === 'once') ||
@@ -72,21 +70,17 @@ export const useChoreActions = ({
           c => c.id !== updatedChore.id,
         )
       }
-
       setChores(newChores)
       setFilteredChores(newFilteredChores)
-
       if (!skipInvalidation) {
         queryClient.invalidateQueries(['chores'])
       }
-
       const undoableActions = {
-        completed: 'Task completed',
-        approved: 'Task approved',
-        rejected: 'Task rejected',
-        skipped: 'Task skipped',
+        completed: translate('taskCompleted'),
+        approved: translate('taskApproved'),
+        rejected: translate('taskRejected'),
+        skipped: translate('taskSkipped'),
       }
-
       if (undoableActions[event]) {
         showSuccess({
           message: undoableActions[event],
@@ -96,73 +90,73 @@ export const useChoreActions = ({
               if (undoResponse.ok) {
                 queryClient.invalidateQueries(['chores'])
                 const undoMessages = {
-                  completed: 'Task completion has been undone.',
-                  approved: 'Task approval has been undone.',
-                  rejected: 'Task rejection has been undone.',
-                  skipped: 'Task skip has been undone.',
+                  completed: translate('taskCompletionHasBeenUndone'),
+                  approved: translate('taskApprovalHasBeenUndone'),
+                  rejected: translate('taskRejectionHasBeenUndone'),
+                  skipped: translate('taskSkipHasBeenUndone'),
                 }
                 showUndo({
-                  title: 'Undo Successful',
+                  title: translate('undoSuccessful'),
                   message: undoMessages[event],
                 })
               } else {
-                throw new Error('Failed to undo')
+                throw new Error(translate('failedToUndo'))
               }
             } catch (error) {
               showError({
-                title: 'Undo Failed',
-                message: 'Unable to undo the action. Please try again.',
+                title: translate('undoFailed'),
+                message: translate('unableToUndoTheActionPleaseTryAgain'),
               })
             }
           },
         })
         return
       }
-
       const notifications = {
         rescheduled: {
           type: 'success',
-          title: 'Task Rescheduled',
-          message: 'The task due date has been updated successfully.',
+          title: translate('taskRescheduled'),
+          message: translate('theTaskDueDateHasBeenUpdatedSuccessfully'),
         },
         'due-date-removed': {
           type: 'success',
-          title: 'Task Unplanned',
-          message: 'The task is now unplanned and has no due date.',
+          title: translate('taskUnplanned'),
+          message: translate('theTaskIsNowUnplannedAndHasNoDue'),
         },
         unarchive: {
           type: 'success',
-          title: 'Task Restored',
-          message: 'The task has been restored and is now active.',
+          title: translate('taskRestored'),
+          message: translate('theTaskHasBeenRestoredAndIsNowActive'),
         },
         archive: {
           type: 'success',
-          title: 'Task Archived',
-          message:
-            'The task has been archived and hidden from the active list.',
+          title: translate('taskArchived'),
+          message: translate('theTaskHasBeenArchivedAndHiddenFromThe'),
         },
         started: {
           type: 'success',
-          title: 'Task Started',
-          message: 'The task has been marked as started.',
+          title: translate('taskStarted'),
+          message: translate('theTaskHasBeenMarkedAsStarted'),
         },
         paused: {
           type: 'warning',
-          title: 'Task Paused',
-          message: 'The task has been paused.',
+          title: translate('taskPaused'),
+          message: translate('theTaskHasBeenPaused'),
         },
         deleted: {
           type: 'success',
-          title: 'Task Deleted',
-          message: 'The task has been deleted.',
+          title: translate('taskDeleted'),
+          message: translate('theTaskHasBeenDeleted'),
         },
       }
-
       const notification = notifications[event]
       if (notification) {
         const notifyFn =
           notification.type === 'warning' ? showWarning : showSuccess
-        notifyFn({ title: notification.title, message: notification.message })
+        notifyFn({
+          title: notification.title,
+          message: notification.message,
+        })
       }
     },
     [
@@ -177,7 +171,6 @@ export const useChoreActions = ({
       showUndo,
     ],
   )
-
   const handleChoreAction = useCallback(
     async (action, chore, extraData = {}) => {
       switch (action) {
@@ -186,7 +179,9 @@ export const useChoreActions = ({
             const response = await MarkChoreComplete(
               chore.id,
               impersonatedUser
-                ? { completedBy: impersonatedUser.userId }
+                ? {
+                    completedBy: impersonatedUser.userId,
+                  }
                 : null,
               null,
               null,
@@ -195,29 +190,34 @@ export const useChoreActions = ({
               // Online: hide the chore and show undo
               setChores(prev => prev.filter(c => c.id !== chore.id))
               setFilteredChores(prev => prev.filter(c => c.id !== chore.id))
-              queryClient.setQueriesData({ queryKey: ['chores'] }, oldData => {
-                if (!oldData || !oldData.res) return oldData
-                return {
-                  ...oldData,
-                  res: oldData.res.filter(c => c.id !== chore.id),
-                }
-              })
+              queryClient.setQueriesData(
+                {
+                  queryKey: ['chores'],
+                },
+                oldData => {
+                  if (!oldData || !oldData.res) return oldData
+                  return {
+                    ...oldData,
+                    res: oldData.res.filter(c => c.id !== chore.id),
+                  }
+                },
+              )
               showSuccess({
-                message: 'Task completed',
+                message: translate('taskCompleted'),
                 undoAction: async () => {
                   try {
                     const undoResponse = await UndoChoreAction(chore.id)
                     if (undoResponse.ok) {
                       queryClient.invalidateQueries(['chores'])
                       showUndo({
-                        title: 'Undo Successful',
-                        message: 'Task completion has been undone.',
+                        title: translate('undoSuccessful'),
+                        message: translate('taskCompletionHasBeenUndone'),
                       })
-                    } else throw new Error('Failed to undo')
+                    } else throw new Error(translate('failedToUndo'))
                   } catch {
                     showError({
-                      title: 'Undo Failed',
-                      message: 'Unable to undo the action. Please try again.',
+                      title: translate('undoFailed'),
+                      message: translate('unableToUndoTheActionPleaseTryAgain'),
                     })
                   }
                 },
@@ -235,7 +235,9 @@ export const useChoreActions = ({
                 {
                   id: chore.id,
                   body: impersonatedUser
-                    ? { completedBy: impersonatedUser.userId }
+                    ? {
+                        completedBy: impersonatedUser.userId,
+                      }
                     : null,
                   completedDate: null,
                   performer: null,
@@ -252,11 +254,14 @@ export const useChoreActions = ({
                 points: chore.points || 0,
                 pending: true,
               })
-              queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+              queryClient.invalidateQueries({
+                queryKey: ['pendingCommands'],
+              })
               showSuccess({
-                title: 'Task completion pending',
-                message:
-                  "You're offline — completion will sync when back online",
+                title: translate('taskCompletionPending'),
+                message: translate(
+                  'youReOfflineCompletionWillSyncWhenBackOnline',
+                ),
                 undoAction: async () => {
                   await commandQueue.cancel(cmdId)
                   queryClient.invalidateQueries({
@@ -266,15 +271,17 @@ export const useChoreActions = ({
               })
             } else {
               showError({
-                title: 'Failed to complete',
-                message: error?.message || 'Unable to complete chore',
+                title: translate('failedToComplete'),
+                message: error?.message || translate('unableToCompleteChore'),
               })
             }
           }
           break
-
         case 'start': {
-          const startedChore = { ...chore, status: 1 }
+          const startedChore = {
+            ...chore,
+            status: 1,
+          }
           try {
             await startChore.mutateAsync(chore.id)
             queryClient.cancelQueries(['chores'])
@@ -296,38 +303,49 @@ export const useChoreActions = ({
               const cmdId = await commandQueue.enqueue(
                 CommandType.START_CHORE,
                 chore.id,
-                { id: chore.id },
+                {
+                  id: chore.id,
+                },
               )
               updateChoreInState(startedChore, 'started', {
                 skipInvalidation: true,
               })
-              queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+              queryClient.invalidateQueries({
+                queryKey: ['pendingCommands'],
+              })
               showSuccess({
-                message: "You're offline — start will sync when back online",
+                message: translate('youReOfflineStartWillSyncWhenBackOnline'),
                 undoAction: async () => {
                   await commandQueue.cancel(cmdId)
                   queryClient.invalidateQueries({
                     queryKey: ['pendingCommands'],
                   })
                   updateChoreInState(
-                    { ...chore, status: previousStatus },
+                    {
+                      ...chore,
+                      status: previousStatus,
+                    },
                     previousStatus === 2 ? 'paused' : 'started',
-                    { skipInvalidation: true },
+                    {
+                      skipInvalidation: true,
+                    },
                   )
                 },
               })
             } else {
               showError({
-                title: 'Failed to start',
-                message: error?.message || 'Unable to start chore',
+                title: translate('failedToStart'),
+                message: error?.message || translate('unableToStartChore'),
               })
             }
           }
           break
         }
-
         case 'pause': {
-          const pausedChore = { ...chore, status: 2 }
+          const pausedChore = {
+            ...chore,
+            status: 2,
+          }
           try {
             await pauseChore.mutateAsync(chore.id)
             queryClient.cancelQueries(['chores'])
@@ -349,36 +367,44 @@ export const useChoreActions = ({
               const cmdId = await commandQueue.enqueue(
                 CommandType.PAUSE_CHORE,
                 chore.id,
-                { id: chore.id },
+                {
+                  id: chore.id,
+                },
               )
               updateChoreInState(pausedChore, 'paused', {
                 skipInvalidation: true,
               })
-              queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+              queryClient.invalidateQueries({
+                queryKey: ['pendingCommands'],
+              })
               showSuccess({
-                message: "You're offline — pause will sync when back online",
+                message: translate('youReOfflinePauseWillSyncWhenBackOnline'),
                 undoAction: async () => {
                   await commandQueue.cancel(cmdId)
                   queryClient.invalidateQueries({
                     queryKey: ['pendingCommands'],
                   })
                   updateChoreInState(
-                    { ...chore, status: previousStatus },
+                    {
+                      ...chore,
+                      status: previousStatus,
+                    },
                     previousStatus === 2 ? 'paused' : 'started',
-                    { skipInvalidation: true },
+                    {
+                      skipInvalidation: true,
+                    },
                   )
                 },
               })
             } else {
               showError({
-                title: 'Failed to pause',
-                message: error?.message || 'Unable to pause chore',
+                title: translate('failedToPause'),
+                message: error?.message || translate('unableToPauseChore'),
               })
             }
           }
           break
         }
-
         case 'approve':
           try {
             const response = await ApproveChore(chore.id)
@@ -388,12 +414,11 @@ export const useChoreActions = ({
             }
           } catch (error) {
             showError({
-              title: 'Failed to approve',
-              message: error.message || 'Unable to approve chore',
+              title: translate('failedToApprove'),
+              message: error.message || translate('unableToApproveChore'),
             })
           }
           break
-
         case 'reject':
           try {
             const response = await RejectChore(chore.id)
@@ -403,19 +428,18 @@ export const useChoreActions = ({
             }
           } catch (error) {
             showError({
-              title: 'Failed to reject',
-              message: error.message || 'Unable to reject chore',
+              title: translate('failedToReject'),
+              message: error.message || translate('unableToRejectChore'),
             })
           }
           break
-
         case 'delete':
           setConfirmModelConfig({
             isOpen: true,
-            title: 'Delete Chore',
-            confirmText: 'Delete',
-            cancelText: 'Cancel',
-            message: 'Are you sure you want to delete this chore?',
+            title: translate('deleteChore'),
+            confirmText: translate('delete'),
+            cancelText: translate('cancel'),
+            message: translate('areYouSureYouWantToDeleteThisChore'),
             onClose: async isConfirmed => {
               if (isConfirmed === true) {
                 try {
@@ -429,8 +453,8 @@ export const useChoreActions = ({
                     setFilteredChores(newFilteredChores)
                     queryClient.invalidateQueries(['chores'])
                     showSuccess({
-                      title: 'Task Deleted',
-                      message: 'The task has been deleted successfully.',
+                      title: translate('taskDeleted'),
+                      message: translate('theTaskHasBeenDeletedSuccessfully'),
                     })
                   }
                 } catch (error) {
@@ -438,7 +462,9 @@ export const useChoreActions = ({
                     const cmdId = await commandQueue.enqueue(
                       CommandType.DELETE_CHORE,
                       chore.id,
-                      { id: chore.id },
+                      {
+                        id: chore.id,
+                      },
                     )
                     setChores(prev => prev.filter(c => c.id !== chore.id))
                     setFilteredChores(prev =>
@@ -448,8 +474,9 @@ export const useChoreActions = ({
                       queryKey: ['pendingCommands'],
                     })
                     showSuccess({
-                      message:
-                        "You're offline — deletion will sync when back online",
+                      message: translate(
+                        'youReOfflineDeletionWillSyncWhenBackOnline',
+                      ),
                       undoAction: async () => {
                         await commandQueue.cancel(cmdId)
                         queryClient.invalidateQueries({
@@ -461,8 +488,9 @@ export const useChoreActions = ({
                     })
                   } else {
                     showError({
-                      title: 'Failed to delete',
-                      message: error?.message || 'Unable to delete chore',
+                      title: translate('failedToDelete'),
+                      message:
+                        error?.message || translate('unableToDeleteChore'),
                     })
                   }
                 }
@@ -471,7 +499,6 @@ export const useChoreActions = ({
             },
           })
           break
-
         case 'archive':
           try {
             await new Promise((resolve, reject) => {
@@ -485,10 +512,16 @@ export const useChoreActions = ({
                     const cmdId = await commandQueue.enqueue(
                       CommandType.ARCHIVE_CHORE,
                       chore.id,
-                      { id: chore.id },
+                      {
+                        id: chore.id,
+                      },
                     )
                     await offlineDB.saveChores([
-                      { ...chore, isActive: false, _pending: 'archive' },
+                      {
+                        ...chore,
+                        isActive: false,
+                        _pending: 'archive',
+                      },
                     ])
                     setChores(prev => prev.filter(c => c.id !== chore.id))
                     setFilteredChores(prev =>
@@ -498,12 +531,16 @@ export const useChoreActions = ({
                       queryKey: ['pendingCommands'],
                     })
                     showSuccess({
-                      message:
-                        "You're offline — archive will sync when back online",
+                      message: translate(
+                        'youReOfflineArchiveWillSyncWhenBackOnline',
+                      ),
                       undoAction: async () => {
                         await commandQueue.cancel(cmdId)
                         await offlineDB.saveChores([
-                          { ...chore, isActive: true },
+                          {
+                            ...chore,
+                            isActive: true,
+                          },
                         ])
                         queryClient.invalidateQueries({
                           queryKey: ['pendingCommands'],
@@ -515,8 +552,9 @@ export const useChoreActions = ({
                     resolve()
                   } else {
                     showError({
-                      title: 'Failed to archive',
-                      message: error.message || 'Unable to archive chore',
+                      title: translate('failedToArchive'),
+                      message:
+                        error.message || translate('unableToArchiveChore'),
                     })
                     reject(error)
                   }
@@ -525,13 +563,18 @@ export const useChoreActions = ({
             })
           } catch (error) {}
           break
-
         case 'unarchive':
           try {
             await new Promise((resolve, reject) => {
               unarchiveChore.mutate(chore.id, {
                 onSuccess: data => {
-                  updateChoreInState({ ...chore, isActive: true }, 'unarchive')
+                  updateChoreInState(
+                    {
+                      ...chore,
+                      isActive: true,
+                    },
+                    'unarchive',
+                  )
                   resolve(data)
                 },
                 onError: async error => {
@@ -539,21 +582,31 @@ export const useChoreActions = ({
                     const cmdId = await commandQueue.enqueue(
                       CommandType.UNARCHIVE_CHORE,
                       chore.id,
-                      { id: chore.id },
+                      {
+                        id: chore.id,
+                      },
                     )
                     await offlineDB.saveChores([
-                      { ...chore, isActive: true, _pending: 'unarchive' },
+                      {
+                        ...chore,
+                        isActive: true,
+                        _pending: 'unarchive',
+                      },
                     ])
                     queryClient.invalidateQueries({
                       queryKey: ['pendingCommands'],
                     })
                     showSuccess({
-                      message:
-                        "You're offline — restore will sync when back online",
+                      message: translate(
+                        'youReOfflineRestoreWillSyncWhenBackOnline',
+                      ),
                       undoAction: async () => {
                         await commandQueue.cancel(cmdId)
                         await offlineDB.saveChores([
-                          { ...chore, isActive: false },
+                          {
+                            ...chore,
+                            isActive: false,
+                          },
                         ])
                         queryClient.invalidateQueries({
                           queryKey: ['pendingCommands'],
@@ -563,8 +616,9 @@ export const useChoreActions = ({
                     resolve()
                   } else {
                     showError({
-                      title: 'Failed to restore',
-                      message: error.message || 'Unable to restore chore',
+                      title: translate('failedToRestore'),
+                      message:
+                        error.message || translate('unableToRestoreChore'),
                     })
                     reject(error)
                   }
@@ -573,7 +627,6 @@ export const useChoreActions = ({
             })
           } catch (error) {}
           break
-
         case 'skip':
           try {
             const response = await SkipChore(chore.id)
@@ -590,11 +643,15 @@ export const useChoreActions = ({
               const cmdId = await commandQueue.enqueue(
                 CommandType.SKIP_CHORE,
                 chore.id,
-                { id: chore.id },
+                {
+                  id: chore.id,
+                },
               )
-              queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+              queryClient.invalidateQueries({
+                queryKey: ['pendingCommands'],
+              })
               showSuccess({
-                message: "You're offline — skip will sync when back online",
+                message: translate('youReOfflineSkipWillSyncWhenBackOnline'),
                 undoAction: async () => {
                   await commandQueue.cancel(cmdId)
                   queryClient.invalidateQueries({
@@ -604,13 +661,12 @@ export const useChoreActions = ({
               })
             } else {
               showError({
-                title: 'Failed to skip',
-                message: error?.message || 'Unable to skip chore',
+                title: translate('failedToSkip'),
+                message: error?.message || translate('unableToSkipChore'),
               })
             }
           }
           break
-
         case 'changeDueDate':
           if (extraData && 'date' in extraData) {
             try {
@@ -635,13 +691,19 @@ export const useChoreActions = ({
                 const eventType =
                   extraData.date === null ? 'due-date-removed' : 'rescheduled'
                 updateChoreInState(
-                  { ...chore, nextDueDate: extraData.date },
+                  {
+                    ...chore,
+                    nextDueDate: extraData.date,
+                  },
                   eventType,
                 )
-                queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+                queryClient.invalidateQueries({
+                  queryKey: ['pendingCommands'],
+                })
                 showSuccess({
-                  message:
-                    "You're offline — reschedule will sync when back online",
+                  message: translate(
+                    'youReOfflineRescheduleWillSyncWhenBackOnline',
+                  ),
                   undoAction: async () => {
                     await commandQueue.cancel(cmdId)
                     queryClient.invalidateQueries({
@@ -650,7 +712,10 @@ export const useChoreActions = ({
                     const undoEventType =
                       oldDueDate === null ? 'due-date-removed' : 'rescheduled'
                     updateChoreInState(
-                      { ...chore, nextDueDate: oldDueDate },
+                      {
+                        ...chore,
+                        nextDueDate: oldDueDate,
+                      },
                       undoEventType,
                     )
                   },
@@ -659,9 +724,9 @@ export const useChoreActions = ({
                 showError({
                   title:
                     extraData.date === null
-                      ? 'Failed to remove due date'
-                      : 'Failed to reschedule',
-                  message: error.message || 'Unable to update due date',
+                      ? translate('failedToRemoveDueDate')
+                      : translate('failedToReschedule'),
+                  message: error.message || translate('unableToUpdateDueDate'),
                 })
               }
             }
@@ -669,29 +734,32 @@ export const useChoreActions = ({
             openModal(action, chore, extraData)
           }
           break
-
         case 'moveToProject': {
           const project = extraData?.project
           const projectId = project?.id === null ? null : project?.id
-          const updatedChore = { ...chore, projectId }
+          const updatedChore = {
+            ...chore,
+            projectId,
+          }
           try {
             const response = await SaveChore(updatedChore)
             if (response.ok) {
               updateChoreInState(updatedChore, 'moved-to-project')
               showSuccess({
-                title: 'Task Moved',
-                message: `Task moved to ${project?.name || 'Default Project'}.`,
+                title: translate('taskMoved'),
+                message: translate('taskMovedTo', {
+                  value1: project?.name || translate('defaultProject'),
+                }),
               })
             }
           } catch (error) {
             showError({
-              title: 'Failed to move task',
-              message: error?.message || 'Unable to move task to project',
+              title: translate('failedToMoveTask'),
+              message: error?.message || translate('unableToMoveTaskToProject'),
             })
           }
           break
         }
-
         case 'completeWithNote':
         case 'completeWithPastDate':
         case 'changeAssignee':
@@ -699,7 +767,6 @@ export const useChoreActions = ({
         case 'nudge':
           openModal(action, chore, extraData)
           break
-
         default:
           console.warn('Unknown action:', action)
       }
@@ -721,7 +788,6 @@ export const useChoreActions = ({
       pauseChore,
     ],
   )
-
   const handleChangeDueDate = useCallback(
     async newDate => {
       if (!modalChore) return
@@ -730,7 +796,10 @@ export const useChoreActions = ({
         const response = await UpdateDueDate(modalChore.id, newDate)
         if (response.ok) {
           updateChoreInState(
-            { ...modalChore, nextDueDate: newDate },
+            {
+              ...modalChore,
+              nextDueDate: newDate,
+            },
             'rescheduled',
           )
         }
@@ -746,25 +815,35 @@ export const useChoreActions = ({
             },
           )
           updateChoreInState(
-            { ...modalChore, nextDueDate: newDate },
+            {
+              ...modalChore,
+              nextDueDate: newDate,
+            },
             'rescheduled',
           )
-          queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+          queryClient.invalidateQueries({
+            queryKey: ['pendingCommands'],
+          })
           showSuccess({
-            message: "You're offline — reschedule will sync when back online",
+            message: translate('youReOfflineRescheduleWillSyncWhenBackOnline'),
             undoAction: async () => {
               await commandQueue.cancel(cmdId)
-              queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+              queryClient.invalidateQueries({
+                queryKey: ['pendingCommands'],
+              })
               updateChoreInState(
-                { ...modalChore, nextDueDate: oldDueDate },
+                {
+                  ...modalChore,
+                  nextDueDate: oldDueDate,
+                },
                 'rescheduled',
               )
             },
           })
         } else {
           showError({
-            title: 'Failed to reschedule',
-            message: error.message || 'Unable to update due date',
+            title: translate('failedToReschedule'),
+            message: error.message || translate('unableToUpdateDueDate'),
           })
         }
       }
@@ -778,13 +857,16 @@ export const useChoreActions = ({
       queryClient,
     ],
   )
-
   const handleCompleteWithPastDate = useCallback(
     newDate => {
       if (!modalChore) return
       MarkChoreComplete(
         modalChore.id,
-        impersonatedUser ? { completedBy: impersonatedUser.userId } : null,
+        impersonatedUser
+          ? {
+              completedBy: impersonatedUser.userId,
+            }
+          : null,
         new Date(newDate).toISOString(),
         null,
       ).then(response => {
@@ -799,7 +881,6 @@ export const useChoreActions = ({
     },
     [modalChore, impersonatedUser, updateChoreInState, closeModal],
   )
-
   const handleAssigneeChange = useCallback(
     assigneeId => {
       if (!modalChore) return
@@ -815,15 +896,19 @@ export const useChoreActions = ({
     },
     [modalChore, updateChoreInState, closeModal],
   )
-
   const handleCompleteWithNote = useCallback(
     note => {
       if (!modalChore) return
       MarkChoreComplete(
         modalChore.id,
         impersonatedUser
-          ? { note, completedBy: impersonatedUser.userId }
-          : { note },
+          ? {
+              note,
+              completedBy: impersonatedUser.userId,
+            }
+          : {
+              note,
+            },
         null,
         null,
       ).then(response => {
@@ -838,7 +923,6 @@ export const useChoreActions = ({
     },
     [modalChore, impersonatedUser, updateChoreInState, closeModal],
   )
-
   const handleNudge = useCallback(
     async ({ choreId, message, notifyAllAssignees }) => {
       try {
@@ -849,16 +933,16 @@ export const useChoreActions = ({
         if (response.ok) {
           const data = await response.json()
           showSuccess({
-            title: 'Nudge Sent!',
-            message: data.message || 'Nudge sent successfully',
+            title: translate('nudgeSent'),
+            message: data.message || translate('nudgeSentSuccessfully'),
           })
         } else {
-          throw new Error('Failed to send nudge')
+          throw new Error(translate('failedToSendNudge'))
         }
       } catch (error) {
         showError({
-          title: 'Failed to Send Nudge',
-          message: error.message || 'Unable to send nudge at this time',
+          title: translate('failedToSendNudge_556e27'),
+          message: error.message || translate('unableToSendNudgeAtThisTime'),
         })
       } finally {
         closeModal()
@@ -866,29 +950,31 @@ export const useChoreActions = ({
     },
     [showSuccess, showError, closeModal],
   )
-
   const handleBulkComplete = useCallback(async () => {
     const selectedData = getSelectedChoresData(chores)
     if (selectedData.length === 0) return
-
     setConfirmModelConfig({
       isOpen: true,
-      title: 'Complete Tasks',
-      confirmText: 'Complete',
-      cancelText: 'Cancel',
-      message: `Mark ${selectedData.length} task${selectedData.length > 1 ? 's' : ''} as completed?`,
+      title: translate('completeTasks'),
+      confirmText: translate('complete'),
+      cancelText: translate('cancel'),
+      message: translate('markTaskAsCompleted', {
+        value1: selectedData.length,
+        count: selectedData.length,
+      }),
       onClose: async isConfirmed => {
         if (isConfirmed === true) {
           try {
             const completedTasks = []
             const failedTasks = []
-
             for (const chore of selectedData) {
               try {
                 await MarkChoreComplete(
                   chore.id,
                   impersonatedUser
-                    ? { completedBy: impersonatedUser.userId }
+                    ? {
+                        completedBy: impersonatedUser.userId,
+                      }
                     : null,
                   null,
                   null,
@@ -898,27 +984,30 @@ export const useChoreActions = ({
                 failedTasks.push(chore)
               }
             }
-
             if (completedTasks.length > 0) {
               showSuccess({
-                title: '✅ Tasks Completed',
-                message: `Successfully completed ${completedTasks.length} task${completedTasks.length > 1 ? 's' : ''}.`,
+                title: translate('tasksCompleted'),
+                message: translate('successfullyCompletedTask', {
+                  value1: completedTasks.length,
+                  count: completedTasks.length,
+                }),
               })
             }
-
             if (failedTasks.length > 0) {
               showError({
-                title: 'Some Tasks Failed',
-                message: `${failedTasks.length} task${failedTasks.length > 1 ? 's' : ''} could not be completed.`,
+                title: translate('someTasksFailed'),
+                message: translate('taskCouldNotBeCompleted', {
+                  value1: failedTasks.length,
+                  count: failedTasks.length,
+                }),
               })
             }
-
             refetchChores()
             clearSelection()
           } catch (error) {
             showError({
-              title: 'Bulk Complete Failed',
-              message: 'An unexpected error occurred. Please try again.',
+              title: translate('bulkCompleteFailed'),
+              message: translate('anUnexpectedErrorOccurredPleaseTryAgain'),
             })
           }
         }
@@ -934,17 +1023,18 @@ export const useChoreActions = ({
     clearSelection,
     setConfirmModelConfig,
   ])
-
   const handleBulkArchive = useCallback(async () => {
     const selectedData = getSelectedChoresData(chores)
     if (selectedData.length === 0) return
-
     setConfirmModelConfig({
       isOpen: true,
-      title: 'Archive Tasks',
-      confirmText: 'Archive',
-      cancelText: 'Cancel',
-      message: `Archive ${selectedData.length} task${selectedData.length > 1 ? 's' : ''}?`,
+      title: translate('archiveTasks'),
+      confirmText: translate('archive'),
+      cancelText: translate('cancel'),
+      message: translate('archiveTask', {
+        value1: selectedData.length,
+        count: selectedData.length,
+      }),
       onClose: async isConfirmed => {
         if (isConfirmed === true) {
           try {
@@ -972,22 +1062,28 @@ export const useChoreActions = ({
             }
             if (archivedTasks.length > 0) {
               showSuccess({
-                title: '📦 Tasks Archived',
-                message: `Successfully archived ${archivedTasks.length} task${archivedTasks.length > 1 ? 's' : ''}.`,
+                title: translate('tasksArchived'),
+                message: translate('successfullyArchivedTask', {
+                  value1: archivedTasks.length,
+                  count: archivedTasks.length,
+                }),
               })
             }
             if (failedTasks.length > 0) {
               showError({
-                title: 'Some Tasks Failed',
-                message: `${failedTasks.length} task${failedTasks.length > 1 ? 's' : ''} could not be archived.`,
+                title: translate('someTasksFailed'),
+                message: translate('taskCouldNotBeArchived', {
+                  value1: failedTasks.length,
+                  count: failedTasks.length,
+                }),
               })
             }
             refetchChores()
             clearSelection()
           } catch (error) {
             showError({
-              title: 'Bulk Archive Failed',
-              message: 'An unexpected error occurred. Please try again.',
+              title: translate('bulkArchiveFailed'),
+              message: translate('anUnexpectedErrorOccurredPleaseTryAgain'),
             })
           }
         }
@@ -1005,23 +1101,23 @@ export const useChoreActions = ({
     clearSelection,
     setConfirmModelConfig,
   ])
-
   const handleBulkDelete = useCallback(async () => {
     const selectedData = getSelectedChoresData(chores)
     if (selectedData.length === 0) return
-
     setConfirmModelConfig({
       isOpen: true,
-      title: 'Delete Tasks',
-      confirmText: 'Delete',
-      cancelText: 'Cancel',
-      message: `Delete ${selectedData.length} task${selectedData.length > 1 ? 's' : ''}?\n\nThis action cannot be undone.`,
+      title: translate('deleteTasks'),
+      confirmText: translate('delete'),
+      cancelText: translate('cancel'),
+      message: translate('deleteTaskThisActionCannotBeUndone', {
+        value1: selectedData.length,
+        count: selectedData.length,
+      }),
       onClose: async isConfirmed => {
         if (isConfirmed === true) {
           try {
             const deletedTasks = []
             const failedTasks = []
-
             for (const chore of selectedData) {
               try {
                 await DeleteChore(chore.id)
@@ -1030,13 +1126,14 @@ export const useChoreActions = ({
                 failedTasks.push(chore)
               }
             }
-
             if (deletedTasks.length > 0) {
               showSuccess({
-                title: '🗑️ Tasks Deleted',
-                message: `Successfully deleted ${deletedTasks.length} task${deletedTasks.length > 1 ? 's' : ''}.`,
+                title: translate('tasksDeleted'),
+                message: translate('successfullyDeletedTask', {
+                  value1: deletedTasks.length,
+                  count: deletedTasks.length,
+                }),
               })
-
               const deletedIds = new Set(deletedTasks.map(c => c.id))
               const newChores = chores.filter(c => !deletedIds.has(c.id))
               const newFilteredChores = filteredChores.filter(
@@ -1045,19 +1142,21 @@ export const useChoreActions = ({
               setChores(newChores)
               setFilteredChores(newFilteredChores)
             }
-
             if (failedTasks.length > 0) {
               showError({
-                title: 'Some Tasks Failed',
-                message: `${failedTasks.length} task${failedTasks.length > 1 ? 's' : ''} could not be deleted.`,
+                title: translate('someTasksFailed'),
+                message: translate('taskCouldNotBeDeleted', {
+                  value1: failedTasks.length,
+                  count: failedTasks.length,
+                }),
               })
             }
             refetchChores()
             clearSelection()
           } catch (error) {
             showError({
-              title: 'Bulk Delete Failed',
-              message: 'An unexpected error occurred. Please try again.',
+              title: translate('bulkDeleteFailed'),
+              message: translate('anUnexpectedErrorOccurredPleaseTryAgain'),
             })
           }
         }
@@ -1076,23 +1175,23 @@ export const useChoreActions = ({
     clearSelection,
     setConfirmModelConfig,
   ])
-
   const handleBulkSkip = useCallback(async () => {
     const selectedData = getSelectedChoresData(chores)
     if (selectedData.length === 0) return
-
     setConfirmModelConfig({
       isOpen: true,
-      title: 'Skip Tasks',
-      confirmText: 'Skip',
-      cancelText: 'Cancel',
-      message: `Skip ${selectedData.length} task${selectedData.length > 1 ? 's' : ''} to next due date?`,
+      title: translate('skipTasks'),
+      confirmText: translate('skip'),
+      cancelText: translate('cancel'),
+      message: translate('skipTaskToNextDueDate', {
+        value1: selectedData.length,
+        count: selectedData.length,
+      }),
       onClose: async isConfirmed => {
         if (isConfirmed === true) {
           try {
             const skippedTasks = []
             const failedTasks = []
-
             for (const chore of selectedData) {
               try {
                 await SkipChore(chore.id)
@@ -1101,11 +1200,13 @@ export const useChoreActions = ({
                 failedTasks.push(chore)
               }
             }
-
             if (skippedTasks.length > 0) {
               showSuccess({
-                title: '⏭️ Tasks Skipped',
-                message: `Successfully skipped ${skippedTasks.length} task${skippedTasks.length > 1 ? 's' : ''}.`,
+                title: translate('tasksSkipped'),
+                message: translate('successfullySkippedTask', {
+                  value1: skippedTasks.length,
+                  count: skippedTasks.length,
+                }),
                 undoAction: async () => {
                   try {
                     for (const chore of skippedTasks) {
@@ -1113,32 +1214,35 @@ export const useChoreActions = ({
                     }
                     queryClient.invalidateQueries(['chores'])
                     showUndo({
-                      title: 'Undo Successful',
-                      message: `Undo skip for ${skippedTasks.length} task${skippedTasks.length > 1 ? 's' : ''}.`,
+                      title: translate('undoSuccessful'),
+                      message: translate('undoSkipForTask', {
+                        value1: skippedTasks.length,
+                        count: skippedTasks.length,
+                      }),
                     })
                   } catch (error) {
                     showError({
-                      title: 'Undo Failed',
-                      message: 'Unable to undo the action. Please try again.',
+                      title: translate('undoFailed'),
+                      message: translate('unableToUndoTheActionPleaseTryAgain'),
                     })
                   }
                 },
               })
             }
-
             if (failedTasks.length > 0) {
               showError({
-                title: 'Some Tasks Failed',
-                message: `${failedTasks.length > 1 ? 's' : ''} could not be skipped.`,
+                title: translate('someTasksFailed'),
+                message: translate('couldNotBeSkipped', {
+                  count: failedTasks.length,
+                }),
               })
             }
-
             refetchChores()
             clearSelection()
           } catch (error) {
             showError({
-              title: 'Bulk Skip Failed',
-              message: 'An unexpected error occurred. Please try again.',
+              title: translate('bulkSkipFailed'),
+              message: translate('anUnexpectedErrorOccurredPleaseTryAgain'),
             })
           }
         }
@@ -1154,7 +1258,6 @@ export const useChoreActions = ({
     clearSelection,
     setConfirmModelConfig,
   ])
-
   return {
     handleChoreAction,
     handleChangeDueDate,

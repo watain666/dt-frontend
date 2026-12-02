@@ -1,55 +1,59 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 /* eslint-disable react/jsx-key */
 import { CheckRounded } from '@mui/icons-material'
 import { Container, Typography } from '@mui/joy'
 import { useNavigate } from 'react-router-dom'
-
 const PricingSection = () => {
+  useTranslation('app')
   const navigate = useNavigate()
   const FEATURES_FREE = [
-    ['Create Tasks and Chores', <CheckRounded color='primary' />],
-    ['Limited Task History', <CheckRounded color='primary' />],
-    ['Circle up to two members', <CheckRounded color='primary' />],
+    [translate('createTasksAndChores'), <CheckRounded color='primary' />],
+    [translate('limitedTaskHistory'), <CheckRounded color='primary' />],
+    [translate('circleUpToTwoMembers'), <CheckRounded color='primary' />],
   ]
   const FEATURES_PREMIUM = [
-    ['All Basic Features', <CheckRounded color='primary' />],
-    ['Hosted on DoneTick servers', <CheckRounded color='primary' />],
-    ['Up to 8 Circle Members', <CheckRounded color='primary' />],
+    [translate('allBasicFeatures'), <CheckRounded color='primary' />],
+    [translate('hostedOnDoneTickServers'), <CheckRounded color='primary' />],
+    [translate('upTo8CircleMembers'), <CheckRounded color='primary' />],
     [
-      'Notification through Telegram (Discord coming soon)',
+      translate('notificationThroughTelegramDiscordComingSoon'),
       <CheckRounded color='primary' />,
     ],
-    ['Unlimited History', <CheckRounded color='primary' />],
+    [translate('unlimitedHistory'), <CheckRounded color='primary' />],
     [
-      'All circle members get the same features as the owner',
+      translate('allCircleMembersGetTheSameFeaturesAsThe'),
       <CheckRounded color='primary' />,
     ],
   ]
   const FEATURES_YEARLY = [
     // ['All Basic Features', <CheckRounded color='primary' />],
     // ['Up to 8 Circle Members', <CheckRounded color='primary' />],
-    ['Notification through Telegram bot', <CheckRounded color='primary' />],
-    ['Custom Webhook/API Integration', <CheckRounded color='primary' />],
-    ['Unlimited History', <CheckRounded color='primary' />],
-
-    ['Priority Support', <CheckRounded color='primary' />],
+    [
+      translate('notificationThroughTelegramBot'),
+      <CheckRounded color='primary' />,
+    ],
+    [
+      translate('customWebhookAPIIntegration'),
+      <CheckRounded color='primary' />,
+    ],
+    [translate('unlimitedHistory'), <CheckRounded color='primary' />],
+    [translate('prioritySupport'), <CheckRounded color='primary' />],
   ]
   const PRICEITEMS = [
     {
-      title: 'Basic',
-      description:
-        'Hosted on Donetick servers, supports up to 2 circle members and includes all the features of the free plan.',
+      title: translate('basic'),
+      description: translate('hostedOnDonetickServersSupportsUpTo2Circle'),
       price: 0,
       previousPrice: 0,
       interval: 'month',
       discount: false,
       features: FEATURES_FREE,
     },
-
     {
       title: 'Plus',
-      description:
-        // 'Supports up to 8 circle members and includes all the features of the Basic plan.',
-        'Hosted on Donetick servers, supports up to 8 circle members and includes all the features of the Basic plan.',
+      // 'Supports up to 8 circle members and includes all the features of the Basic plan.',
+      description: translate('hostedOnDonetickServersSupportsUpTo8Circle'),
       price: 30.0,
       //   previousPrice: 76.89,
       interval: 'year',
@@ -59,20 +63,27 @@ const PricingSection = () => {
   ]
   return (
     <Container
-      sx={{ textAlign: 'center', mb: 2 }}
+      sx={{
+        textAlign: 'center',
+        mb: 2,
+      }}
       maxWidth={'lg'}
       id='pricing-tiers'
     >
       <Typography level='h4' mt={2} mb={2}>
-        Pricing
+        {translate('pricing')}
       </Typography>
-      <Container maxWidth={'sm'} sx={{ mb: 8 }}>
+      <Container
+        maxWidth={'sm'}
+        sx={{
+          mb: 8,
+        }}
+      >
         <Typography level='body-md' color='neutral'>
-          Choose the plan that works best for you.
+          {translate('chooseThePlanThatWorksBestForYou')}
         </Typography>
       </Container>
     </Container>
   )
 }
-
 export default PricingSection

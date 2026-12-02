@@ -1,25 +1,26 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Close, NotificationsNone } from '@mui/icons-material'
 import { Box, Button, IconButton, Typography } from '@mui/joy'
 import { useEffect, useRef, useState } from 'react'
 import NotificationTemplate from '../../components/NotificationTemplate'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
-
 const getDisplayLabel = templates => {
-  if (!templates || templates.length === 0) return 'Remind'
+  if (!templates || templates.length === 0) return translate('remind')
   const count = templates.length
   if (count === 1) {
     const n = templates[0]
     const numericValue = Number(n.value)
-    if (numericValue === 0) return 'On due date'
-    const unitName =
-      n.unit === 'm' ? 'min' : n.unit === 'h' ? 'hr' : 'day'
+    if (numericValue === 0) return translate('onDueDate')
+    const unitName = n.unit === 'm' ? 'min' : n.unit === 'h' ? 'hr' : 'day'
     const absValue = Math.abs(numericValue)
     const plural = absValue !== 1 ? 's' : ''
     return `${absValue} ${unitName}${plural} ${numericValue < 0 ? 'before' : 'after'}`
   }
-  return `${count} reminders`
+  return translate('reminders', {
+    value1: count,
+  })
 }
-
 const NotificationPickerField = ({
   value,
   onChange,
@@ -27,28 +28,34 @@ const NotificationPickerField = ({
   emptyDisplay = 'icon-text',
   size = 'sm',
 }) => {
+  useTranslation('app')
   const [isOpen, setIsOpen] = useState(false)
   const latestTemplatesRef = useRef(value?.templates || [])
   const { ResponsiveModal } = useResponsiveModal()
-
   useEffect(() => {
     if (isOpen) {
       latestTemplatesRef.current = value?.templates || []
     }
   }, [isOpen, value])
-
   const templates = value?.templates || []
   const hasNotifications = templates.length > 0
   const shouldShowLabel = hasNotifications || emptyDisplay === 'icon-text'
   const displayLabel = getDisplayLabel(templates)
-
   const handleSave = () => {
-    onChange({ ...value, templates: latestTemplatesRef.current })
+    onChange({
+      ...value,
+      templates: latestTemplatesRef.current,
+    })
     setIsOpen(false)
   }
-
   const footer = (
-    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+        gap: 1,
+      }}
+    >
       {hasNotifications && (
         <Button
           variant='plain'
@@ -58,9 +65,11 @@ const NotificationPickerField = ({
             onClear?.()
             setIsOpen(false)
           }}
-          sx={{ mr: 'auto' }}
+          sx={{
+            mr: 'auto',
+          }}
         >
-          Remove all
+          {translate('removeAll')}
         </Button>
       )}
       <Button
@@ -69,17 +78,22 @@ const NotificationPickerField = ({
         size='lg'
         onClick={() => setIsOpen(false)}
       >
-        Cancel
+        {translate('cancel')}
       </Button>
       <Button variant='solid' color='primary' size='lg' onClick={handleSave}>
-        Apply
+        {translate('apply')}
       </Button>
     </Box>
   )
-
   return (
     <>
-      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <Box
+        sx={{
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
         <Button
           size={size}
           variant={hasNotifications ? 'soft' : 'outlined'}
@@ -96,7 +110,11 @@ const NotificationPickerField = ({
             transition: 'all 0.25s ease-in-out',
           }}
         >
-          <NotificationsNone sx={{ fontSize: '20px' }} />
+          <NotificationsNone
+            sx={{
+              fontSize: '20px',
+            }}
+          />
           <Typography
             level='body-sm'
             sx={{
@@ -131,10 +149,16 @@ const NotificationPickerField = ({
               maxHeight: 18,
               maxWidth: 18,
               borderRadius: '50%',
-              '&:hover': { bgcolor: 'danger.softBg' },
+              '&:hover': {
+                bgcolor: 'danger.softBg',
+              },
             }}
           >
-            <Close sx={{ fontSize: '18px' }} />
+            <Close
+              sx={{
+                fontSize: '18px',
+              }}
+            />
           </IconButton>
         )}
       </Box>
@@ -142,7 +166,7 @@ const NotificationPickerField = ({
       <ResponsiveModal
         open={isOpen}
         onClose={() => setIsOpen(false)}
-        title='Reminders'
+        title={translate('reminders_ae8c39')}
         footer={footer}
       >
         <NotificationTemplate
@@ -156,5 +180,4 @@ const NotificationPickerField = ({
     </>
   )
 }
-
 export default NotificationPickerField

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Add, Check } from '@mui/icons-material'
 import {
   Box,
@@ -13,7 +15,6 @@ import {
 import IconButton from '@mui/joy/IconButton'
 import { useEffect, useRef, useState } from 'react'
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
-
 const SortAndGrouping = ({
   label,
   k,
@@ -28,29 +29,26 @@ const SortAndGrouping = ({
   title,
   onCreateNewFilter,
 }) => {
+  useTranslation('app')
   const [anchorEl, setAnchorEl] = useState(null)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [isKeyboardNavigating, setIsKeyboardNavigating] = useState(false)
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false)
   const menuRef = useRef(null)
   const buttonRef = useRef(null)
-
   const handleMenuOpen = event => {
     setAnchorEl(event.currentTarget)
     setIsKeyboardNavigating(false)
   }
-
   const handleMenuClose = () => {
     setAnchorEl(null)
   }
-
   useEffect(() => {
     const handleMenuOutsideClick = event => {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
         handleMenuClose()
       }
     }
-
     document.addEventListener('mousedown', handleMenuOutsideClick)
     return () => {
       document.removeEventListener('mousedown', handleMenuOutsideClick)
@@ -77,16 +75,32 @@ const SortAndGrouping = ({
 
       // Only handle navigation keys when menu is open
       if (!anchorEl) return
-
       const groupByItems = [
-        { name: 'Smart', value: 'default' },
-        { name: 'Due Date', value: 'due_date' },
-        { name: 'Priority', value: 'priority' },
-        { name: 'Labels', value: 'labels' },
-        { name: 'Created Date', value: 'created_date' },
-        { name: 'Updated Date', value: 'updated_date' },
+        {
+          name: translate('smart'),
+          value: 'default',
+        },
+        {
+          name: translate('dueDate'),
+          value: 'due_date',
+        },
+        {
+          name: translate('priority'),
+          value: 'priority',
+        },
+        {
+          name: translate('labels'),
+          value: 'labels',
+        },
+        {
+          name: translate('createdDate'),
+          value: 'created_date',
+        },
+        {
+          name: translate('updatedDate'),
+          value: 'updated_date',
+        },
       ]
-
       const filterItems = [
         'anyone',
         'assigned_to_me',
@@ -96,7 +110,6 @@ const SortAndGrouping = ({
 
       // Total selectable items: 4 (group by) + 3 (filters) + 1 (create custom filter) = 8
       const totalItems = groupByItems.length + filterItems.length + 1
-
       switch (event.key) {
         case 'ArrowDown':
           event.preventDefault()
@@ -133,7 +146,6 @@ const SortAndGrouping = ({
           break
       }
     }
-
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
@@ -161,13 +173,11 @@ const SortAndGrouping = ({
         setShowKeyboardShortcuts(true)
       }
     }
-
     const handleKeyUp = event => {
       if (!event.ctrlKey && !event.metaKey) {
         setShowKeyboardShortcuts(false)
       }
     }
-
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('keyup', handleKeyUp)
     return () => {
@@ -175,8 +185,8 @@ const SortAndGrouping = ({
       document.removeEventListener('keyup', handleKeyUp)
     }
   }, [])
-
   const MenuItem_QuickFilter = props => {
+    useTranslation('app')
     return (
       <MenuItem
         key={props.key}
@@ -234,11 +244,15 @@ const SortAndGrouping = ({
       </MenuItem>
     )
   }
-
   return (
     <>
       {!label && (
-        <Box sx={{ position: 'relative', display: 'inline-flex' }}>
+        <Box
+          sx={{
+            position: 'relative',
+            display: 'inline-flex',
+          }}
+        >
           <IconButton
             ref={buttonRef}
             onClick={handleMenuOpen}
@@ -249,7 +263,7 @@ const SortAndGrouping = ({
               height: 24,
               borderRadius: 24,
             }}
-            title='Sort and Group (Ctrl+G)'
+            title={translate('sortAndGroupCtrlG')}
           >
             {icon}
             {label ? label : null}
@@ -267,7 +281,12 @@ const SortAndGrouping = ({
         </Box>
       )}
       {label && (
-        <Box sx={{ position: 'relative', display: 'inline-flex' }}>
+        <Box
+          sx={{
+            position: 'relative',
+            display: 'inline-flex',
+          }}
+        >
           <Button
             ref={buttonRef}
             onClick={handleMenuOpen}
@@ -279,7 +298,7 @@ const SortAndGrouping = ({
               height: 24,
               borderRadius: 24,
             }}
-            title='Sort and Group (Ctrl+G)'
+            title={translate('sortAndGroupCtrlG')}
           >
             {label}
           </Button>
@@ -321,21 +340,48 @@ const SortAndGrouping = ({
           }}
         >
           <ListItemContent>
-            <Typography level='title-sm' sx={{ fontWeight: 600 }}>
-              {title || 'Group By'}
+            <Typography
+              level='title-sm'
+              sx={{
+                fontWeight: 600,
+              }}
+            >
+              {title || translate('groupBy')}
             </Typography>
           </ListItemContent>
         </MenuItem>
 
-        <Divider sx={{ my: 1 }} />
+        <Divider
+          sx={{
+            my: 1,
+          }}
+        />
 
         {[
-          { name: 'Smart', value: 'default' },
-          { name: 'Due Date', value: 'due_date' },
-          { name: 'Priority', value: 'priority' },
-          { name: 'Labels', value: 'labels' },
-          { name: 'Created Date', value: 'created_date' },
-          { name: 'Updated Date', value: 'updated_date' },
+          {
+            name: translate('smart'),
+            value: 'default',
+          },
+          {
+            name: translate('dueDate'),
+            value: 'due_date',
+          },
+          {
+            name: translate('priority'),
+            value: 'priority',
+          },
+          {
+            name: translate('labels'),
+            value: 'labels',
+          },
+          {
+            name: translate('createdDate'),
+            value: 'created_date',
+          },
+          {
+            name: translate('updatedDate'),
+            value: 'updated_date',
+          },
         ].map((item, index) => (
           <MenuItem
             key={`${k}-${item?.value}`}
@@ -394,7 +440,11 @@ const SortAndGrouping = ({
           </MenuItem>
         ))}
 
-        <Divider sx={{ my: 1 }} />
+        <Divider
+          sx={{
+            my: 1,
+          }}
+        />
 
         <MenuItem
           disabled
@@ -405,8 +455,13 @@ const SortAndGrouping = ({
           }}
         >
           <ListItemContent>
-            <Typography level='title-sm' sx={{ fontWeight: 600 }}>
-              Quick Filters
+            <Typography
+              level='title-sm'
+              sx={{
+                fontWeight: 600,
+              }}
+            >
+              {translate('quickFilters')}
             </Typography>
           </ListItemContent>
         </MenuItem>
@@ -421,8 +476,13 @@ const SortAndGrouping = ({
           }}
         >
           <ListItemContent>
-            <Typography level='body-xs' sx={{ fontWeight: 600 }}>
-              Assigned to:
+            <Typography
+              level='body-xs'
+              sx={{
+                fontWeight: 600,
+              }}
+            >
+              {translate('assignedTo')}
             </Typography>
           </ListItemContent>
         </MenuItem>
@@ -431,31 +491,35 @@ const SortAndGrouping = ({
           key={`${k}-assignee-anyone`}
           index={4}
           filterKey='anyone'
-          label='Anyone'
+          label={translate('anyone')}
         />
 
         <MenuItem_QuickFilter
           key={`${k}-assignee-assigned-to-me`}
           index={5}
           filterKey='assigned_to_me'
-          label='Assigned to me'
+          label={translate('assignedToMe')}
         />
 
         <MenuItem_QuickFilter
           key={`${k}-assignee-available-for-me`}
           index={6}
           filterKey='available_for_me'
-          label='Available for me'
+          label={translate('availableForMe')}
         />
 
         <MenuItem_QuickFilter
           key={`${k}-assignee-assigned-to-others`}
           index={7}
           filterKey='assigned_to_others'
-          label='Assigned to others'
+          label={translate('assignedToOthers')}
         />
 
-        <Divider sx={{ my: 1 }} />
+        <Divider
+          sx={{
+            my: 1,
+          }}
+        />
 
         <MenuItem
           key={`${k}-custom-filter`}
@@ -475,7 +539,11 @@ const SortAndGrouping = ({
             },
           }}
         >
-          <ListItemDecorator sx={{ color: 'var(--joy-palette-success-500)' }}>
+          <ListItemDecorator
+            sx={{
+              color: 'var(--joy-palette-success-500)',
+            }}
+          >
             <Add />
           </ListItemDecorator>
           <ListItemContent>
@@ -485,13 +553,15 @@ const SortAndGrouping = ({
                 fontWeight: 500,
               }}
             >
-              Create Filter
+              {translate('createFilter')}
             </Typography>
             <Typography
               level='body-xs'
-              sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+              sx={{
+                color: 'var(--joy-palette-text-tertiary)',
+              }}
             >
-              Build advanced filter rules
+              {translate('buildAdvancedFilterRules')}
             </Typography>
           </ListItemContent>
         </MenuItem>
@@ -499,5 +569,4 @@ const SortAndGrouping = ({
     </>
   )
 }
-
 export default SortAndGrouping

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../i18n/translate'
 import { Sync, SyncDisabled } from '@mui/icons-material'
 import { Box, Card, Chip, FormHelperText, Switch, Typography } from '@mui/joy'
 import { useState } from 'react'
@@ -5,13 +7,12 @@ import { useSSEContext } from '../hooks/useSSEContext'
 import { useUserProfile } from '../queries/UserQueries'
 import { isPlusAccount } from '../utils/Helpers'
 import SSEConnectionStatus from './SSEConnectionStatus'
-
 const REALTIME_TYPES = {
   DISABLED: 'disabled',
   SSE: 'sse',
 }
-
 const RealTimeSettings = () => {
+  useTranslation('app')
   const { data: userProfile } = useUserProfile()
 
   // SSE context
@@ -22,14 +23,11 @@ const RealTimeSettings = () => {
     const sseEnabled = localStorage.getItem('sse_enabled') === 'true'
     return sseEnabled ? REALTIME_TYPES.SSE : REALTIME_TYPES.DISABLED
   }
-
   const [realtimeType, setRealtimeType] = useState(getCurrentRealtimeType())
-
   const handleRealtimeTypeChange = (event, newValue) => {
     if (!isPlusAccount(userProfile)) {
       return // Don't allow changes for non-Plus users
     }
-
     setRealtimeType(newValue)
 
     // Update localStorage and toggle connections
@@ -44,7 +42,6 @@ const RealTimeSettings = () => {
         break
     }
   }
-
   const getCurrentContext = () => {
     switch (realtimeType) {
       case REALTIME_TYPES.SSE:
@@ -58,33 +55,27 @@ const RealTimeSettings = () => {
         }
     }
   }
-
   const context = getCurrentContext()
-
   const getStatusDescription = () => {
     if (!isPlusAccount(userProfile)) {
-      return 'Real-time updates are not available in the Basic plan. Upgrade to Plus to receive instant notifications when tasks are updated.'
+      return translate('realTimeUpdatesAreNotAvailableInTheBasic')
     }
-
     if (realtimeType === REALTIME_TYPES.DISABLED) {
-      return 'Real-time updates are disabled. Enable them to see live changes when you or other circle members complete, skip, or modify tasks.'
+      return translate('realTimeUpdatesAreDisabledEnableThemToSee')
     }
-
     if (context.isConnected) {
-      return "Real-time updates are working. You'll see live changes when you or other circle members complete, skip, or modify tasks."
+      return translate('realTimeUpdatesAreWorkingYouLlSeeLive')
     }
-
     if (context.isConnecting) {
-      return 'Connecting to real-time updates...'
+      return translate('connectingToRealTimeUpdates')
     }
-
     if (context.error) {
-      return `Real-time updates are enabled but not working: ${context.error}`
+      return translate('realTimeUpdatesAreEnabledButNotWorking', {
+        value1: context.error,
+      })
     }
-
-    return 'Real-time updates are enabled but not currently connected.'
+    return translate('realTimeUpdatesAreEnabledButNotCurrentlyConnected')
   }
-
   const getConnectionStatusComponent = () => {
     switch (realtimeType) {
       case REALTIME_TYPES.SSE:
@@ -93,10 +84,21 @@ const RealTimeSettings = () => {
         return null
     }
   }
-
   return (
-    <Card sx={{ mt: 2, p: 3 }}>
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 2 }}>
+    <Card
+      sx={{
+        mt: 2,
+        p: 3,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 2,
+          mb: 2,
+        }}
+      >
         <Switch
           checked={realtimeType !== REALTIME_TYPES.DISABLED}
           onChange={e => {
@@ -109,9 +111,15 @@ const RealTimeSettings = () => {
             realtimeType !== REALTIME_TYPES.DISABLED ? 'success' : 'neutral'
           }
           disabled={!isPlusAccount(userProfile)}
-          inputProps={{ 'aria-label': 'Enable Real-time Updates' }}
+          inputProps={{
+            'aria-label': translate('enableRealTimeUpdates'),
+          }}
         />
-        <Box sx={{ flex: 1 }}>
+        <Box
+          sx={{
+            flex: 1,
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
@@ -121,10 +129,16 @@ const RealTimeSettings = () => {
             }}
           >
             <Typography level='title-md'>
-              Real-time Updates
+              {translate('realTimeUpdates')}
               {!isPlusAccount(userProfile) && (
-                <Chip variant='soft' color='warning' sx={{ ml: 1 }}>
-                  Plus Feature
+                <Chip
+                  variant='soft'
+                  color='warning'
+                  sx={{
+                    ml: 1,
+                  }}
+                >
+                  {translate('plusFeature')}
                 </Chip>
               )}
             </Typography>
@@ -137,7 +151,7 @@ const RealTimeSettings = () => {
             )}
           </Box>
           <Typography level='body-sm' color='neutral'>
-            Get instant notifications when tasks are updated
+            {translate('getInstantNotificationsWhenTasksAreUpdated')}
           </Typography>
         </Box>
       </Box>
@@ -159,15 +173,28 @@ const RealTimeSettings = () => {
           <Option value={REALTIME_TYPES.WEBSOCKET}>WebSocket</Option>
           <Option value={REALTIME_TYPES.SSE}>SSE</Option>
         </Select>
-      </FormControl> */}
+       </FormControl> */}
 
-      <FormHelperText sx={{ mb: 2 }}>{getStatusDescription()}</FormHelperText>
+      <FormHelperText
+        sx={{
+          mb: 2,
+        }}
+      >
+        {getStatusDescription()}
+      </FormHelperText>
 
       {realtimeType !== REALTIME_TYPES.DISABLED &&
         isPlusAccount(userProfile) && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              mt: 1,
+            }}
+          >
             <Typography level='body-xs' color='neutral'>
-              Status:
+              {translate('status')}
             </Typography>
             {getConnectionStatusComponent()}
             {context.error && (
@@ -179,14 +206,17 @@ const RealTimeSettings = () => {
         )}
 
       {!isPlusAccount(userProfile) && (
-        <Typography level='body-sm' color='warning' sx={{ mt: 1 }}>
-          Real-time updates are not available in the Basic plan. Upgrade to Plus
-          to receive instant notifications when you or other circle members
-          complete, skip, or modify tasks.
+        <Typography
+          level='body-sm'
+          color='warning'
+          sx={{
+            mt: 1,
+          }}
+        >
+          {translate('realTimeUpdatesAreNotAvailableInTheBasic_135d8d')}
         </Typography>
       )}
     </Card>
   )
 }
-
 export default RealTimeSettings

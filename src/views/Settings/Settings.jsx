@@ -1,3 +1,6 @@
+import { formatRole } from '../../i18n/formatters'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
 import { Delete, Refresh } from '@mui/icons-material'
 import {
@@ -54,14 +57,13 @@ import ProfileSettings from './ProfileSettings'
 import SidepanelSettings from './SidepanelSettings'
 import StorageSettings from './StorageSettings'
 import ThemeToggle from './ThemeToggle'
-
 const Settings = () => {
+  useTranslation('app')
   const { data: userProfile } = useUserProfile()
   const queryClient = useQueryClient()
   const { showNotification } = useNotification()
   const navigate = useNavigate()
   const { fmt } = useLocalization()
-
   const [userCircles, setUserCircles] = useState([])
   const [circleMemberRequests, setCircleMemberRequests] = useState([])
   const [circleInviteCode, setCircleInviteCode] = useState('')
@@ -71,19 +73,17 @@ const Settings = () => {
   const [isAdmin, setIsAdmin] = useState(false)
   const [lastRefresh, setLastRefresh] = useState(null)
   const [isRefreshing, setIsRefreshing] = useState(false)
-
   const [changePasswordModal, setChangePasswordModal] = useState(false)
   const [subscriptionModal, setSubscriptionModal] = useState(false)
   const [userDeletionModal, setUserDeletionModal] = useState(false)
   const [nativeCancelModal, setNativeCancelModal] = useState(false)
   const [confirmModalConfig, setConfirmModalConfig] = useState({})
-
   const showConfirmation = (
     message,
     title,
     onConfirm,
-    confirmText = 'Confirm',
-    cancelText = 'Cancel',
+    confirmText = translate('confirm'),
+    cancelText = translate('cancel'),
     color = 'primary',
   ) => {
     setConfirmModalConfig({
@@ -111,13 +111,12 @@ const Settings = () => {
     } catch (error) {
       showNotification({
         type: 'error',
-        message: 'Failed to refresh member requests',
+        message: translate('failedToRefreshMemberRequests'),
       })
     } finally {
       setIsRefreshing(false)
     }
   }
-
   useEffect(() => {
     GetUserCircle().then(resp => {
       resp.json().then(data => {
@@ -159,7 +158,6 @@ const Settings = () => {
       setIsAdmin(isUserAdmin)
     }
   }, [circleMembers, userProfile])
-
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash
@@ -186,23 +184,21 @@ const Settings = () => {
 
     // Listen for hash changes
     window.addEventListener('hashchange', handleHashChange)
-
     return () => {
       window.removeEventListener('hashchange', handleHashChange)
     }
   }, [])
-
   const getSubscriptionDetails = () => {
     if (userProfile?.subscription === 'active') {
-      return `You are currently subscribed to the Plus plan. Your subscription will renew on ${fmt.date(
-        userProfile?.expiration,
-      )}.`
+      return translate('youAreCurrentlySubscribedToThePlusPlanYour', {
+        value1: fmt.date(userProfile?.expiration),
+      })
     } else if (userProfile?.subscription === 'cancelled') {
-      return `You have cancelled your subscription. Your account will be downgraded to the Free plan on ${fmt.date(
-        userProfile?.expiration,
-      )}.`
+      return translate('youHaveCancelledYourSubscriptionYourAccountWillBe', {
+        value1: fmt.date(userProfile?.expiration),
+      })
     } else {
-      return `You are currently on the Free plan. Upgrade to the Plus plan to unlock more features.`
+      return translate('youAreCurrentlyOnTheFreePlanUpgradeTo')
     }
   }
   const getSubscriptionStatus = () => {
@@ -210,21 +206,24 @@ const Settings = () => {
       return `Plus`
     } else if (userProfile?.subscription === 'cancelled') {
       if (moment().isBefore(userProfile?.expiration)) {
-        return `Plus(until ${fmt.date(userProfile?.expiration)})`
+        return translate('plusUntil', {
+          value1: fmt.date(userProfile?.expiration),
+        })
       }
-      return `Free`
+      return translate('free')
     } else {
-      return `Free`
+      return translate('free')
     }
   }
-
   if (userProfile === null) {
     return (
       <Container className='flex h-full items-center justify-center'>
         <Box className='flex flex-col items-center justify-center'>
           <CircularProgress
             color='success'
-            sx={{ '--CircularProgress-size': '200px' }}
+            sx={{
+              '--CircularProgress-size': '200px',
+            }}
           >
             <Logo />
           </CircularProgress>
@@ -235,23 +234,21 @@ const Settings = () => {
   if (!userProfile) {
     return <LoadingComponent />
   }
-
   return (
     <Container>
       <ProfileSettings />
       <div className='grid gap-4 py-4' id='circle'>
-        <Typography level='h3'>Circle settings</Typography>
+        <Typography level='h3'>{translate('circleSettings_e0de42')}</Typography>
         <Divider />
         <Typography level='body-md'>
-          Your account is automatically connected to a Circle when you create or
-          join one. Easily invite friends by sharing the unique Circle code or
-          link below. You'll receive a notification below when someone requests
-          to join your Circle.
+          {translate('yourAccountIsAutomaticallyConnectedToACircleWhen')}
         </Typography>
         <Typography level='title-sm' mb={-1}>
           {userCircles[0]?.userRole === 'member'
-            ? `You part of ${userCircles[0]?.name} `
-            : `You circle code is:`}
+            ? translate('youPartOf', {
+                value1: userCircles[0]?.name,
+              })
+            : translate('youCircleCodeIs')}
 
           <Input
             value={userCircles[0]?.invite_code}
@@ -268,15 +265,17 @@ const Settings = () => {
               navigator.clipboard.writeText(userCircles[0]?.invite_code)
               showNotification({
                 type: 'success',
-                message: 'Code copied to clipboard',
+                message: translate('codeCopiedToClipboard'),
               })
             }}
           >
-            Copy Code
+            {translate('copyCode')}
           </Button>
           <Button
             variant='soft'
-            sx={{ ml: 1 }}
+            sx={{
+              ml: 1,
+            }}
             onClick={() => {
               navigator.clipboard.writeText(
                 window.location.protocol +
@@ -286,84 +285,96 @@ const Settings = () => {
               )
               showNotification({
                 type: 'success',
-                message: 'Link copied to clipboard',
+                message: translate('linkCopiedToClipboard'),
               })
             }}
           >
-            Copy Link
+            {translate('copyLink')}
           </Button>
           {userCircles.length > 0 && userCircles[0]?.userRole === 'member' && (
             <Button
               color='danger'
               variant='outlined'
-              sx={{ ml: 1 }}
+              sx={{
+                ml: 1,
+              }}
               onClick={() => {
                 showConfirmation(
-                  'Are you sure you want to leave your circle?',
-                  'Leave Circle',
+                  translate('areYouSureYouWantToLeaveYourCircle'),
+                  translate('leaveCircle'),
                   () => {
                     LeaveCircle(userCircles[0]?.id).then(resp => {
                       if (resp.ok) {
                         showNotification({
                           type: 'success',
-                          message: 'Left circle successfully',
+                          message: translate('leftCircleSuccessfully'),
                         })
                       } else {
                         showNotification({
                           type: 'error',
-                          message: 'Failed to leave circle',
+                          message: translate('failedToLeaveCircle'),
                         })
                       }
                     })
                   },
-                  'Leave',
-                  'Cancel',
+                  translate('leave'),
+                  translate('cancel'),
                   'danger',
                 )
               }}
             >
-              Leave Circle
+              {translate('leaveCircle')}
             </Button>
           )}
         </Typography>
 
-        <Typography level='title-md'>Circle Members</Typography>
+        <Typography level='title-md'>{translate('circleMembers')}</Typography>
         {circleMembers.map(member => (
           <Card key={member.id} className='p-4'>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+              }}
+            >
               <Box>
                 <Typography level='body-md'>
                   {member.displayName.charAt(0).toUpperCase() +
                     member.displayName.slice(1)}
-                  {member.userId === userProfile.id ? '(You)' : ''}{' '}
+                  {member.userId === userProfile.id ? translate('you') : ''}{' '}
                   <Chip>
                     {' '}
-                    {member.isActive ? member.role : 'Pending Approval'}
+                    {member.isActive
+                      ? member.role
+                      : translate('pendingApproval')}
                   </Chip>
                 </Typography>
                 {member.isActive ? (
                   <Typography level='body-sm'>
-                    Joined on {fmt.date(member.createdAt)}
+                    {translate('joinedOn')} {fmt.date(member.createdAt)}
                   </Typography>
                 ) : (
                   <Typography level='body-sm' color='danger'>
-                    Request to join{' '}
-                    {fmt.date(member.updatedAt)}
+                    {translate('requestToJoin')} {fmt.date(member.updatedAt)}
                   </Typography>
                 )}
               </Box>
 
-              <Box sx={{ display: 'flex', alignItems: 'center' }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
                 {member.userId !== userProfile.id && isAdmin && (
                   <Select
                     size='sm'
-                    sx={{ mr: 1 }}
+                    sx={{
+                      mr: 1,
+                    }}
                     value={member.role}
                     renderValue={() => (
-                      <Typography>
-                        {member.role.charAt(0).toUpperCase() +
-                          member.role.slice(1)}
-                      </Typography>
+                      <Typography>{formatRole(member.role)}</Typography>
                     )}
                     onChange={(e, value) => {
                       UpdateMemberRole(member.userId, value).then(resp => {
@@ -378,7 +389,7 @@ const Settings = () => {
                         } else {
                           showNotification({
                             type: 'error',
-                            message: 'Failed to update role',
+                            message: translate('failedToUpdateRole'),
                           })
                         }
                       })
@@ -387,16 +398,17 @@ const Settings = () => {
                     {[
                       {
                         value: 'member',
-                        description: 'Just a regular member of the circle',
+                        description: translate('justARegularMemberOfTheCircle'),
                       },
                       {
                         value: 'manager',
-                        description:
-                          'Can impersonate users and perform actions on their behalf',
+                        description: translate(
+                          'canImpersonateUsersAndPerformActionsOnTheirBehalf',
+                        ),
                       },
                       {
                         value: 'admin',
-                        description: 'Full access to the circle',
+                        description: translate('fullAccessToTheCircle'),
                       },
                     ].map((option, index) => (
                       <Option value={option.value} key={index}>
@@ -412,14 +424,21 @@ const Settings = () => {
                         >
                           <Typography
                             level='title-sm'
-                            sx={{ mb: 0, mt: 0, lineHeight: 1.1 }}
+                            sx={{
+                              mb: 0,
+                              mt: 0,
+                              lineHeight: 1.1,
+                            }}
                           >
-                            {option.value.charAt(0).toUpperCase() +
-                              option.value.slice(1)}
+                            {translate(`formatting.roles.${option.value}`)}
                           </Typography>
                           <Typography
                             level='body-sm'
-                            sx={{ mt: 0, mb: 0, lineHeight: 1.1 }}
+                            sx={{
+                              mt: 0,
+                              mb: 0,
+                              lineHeight: 1.1,
+                            }}
                           >
                             {option.description}
                           </Typography>
@@ -437,8 +456,10 @@ const Settings = () => {
                       size='sm'
                       onClick={() => {
                         showConfirmation(
-                          `Are you sure you want to remove ${member.displayName} from your circle?`,
-                          'Remove Member',
+                          translate('areYouSureYouWantToRemoveFromYour', {
+                            value1: member.displayName,
+                          }),
+                          translate('removeMember'),
                           () => {
                             DeleteCircleMember(
                               member.circleId,
@@ -447,7 +468,9 @@ const Settings = () => {
                               if (resp.ok) {
                                 showNotification({
                                   type: 'success',
-                                  message: 'Removed member successfully',
+                                  message: translate(
+                                    'removedMemberSuccessfully',
+                                  ),
                                 })
                                 // Invalidate and refetch circle-related queries
                                 queryClient.invalidateQueries(['circleMembers'])
@@ -463,8 +486,8 @@ const Settings = () => {
                               }
                             })
                           },
-                          'Remove',
-                          'Cancel',
+                          translate('remove'),
+                          translate('cancel'),
                           'danger',
                         )
                       }}
@@ -485,11 +508,19 @@ const Settings = () => {
             mb: 1,
           }}
         >
-          <Typography level='title-md'>Circle Member Requests</Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography level='title-md'>
+            {translate('circleMemberRequests')}
+          </Typography>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+            }}
+          >
             {lastRefresh && (
               <Typography level='body-sm' color='neutral'>
-                Last updated: {fmt.dateTime(lastRefresh)}
+                {translate('lastUpdated_f52767')} {fmt.dateTime(lastRefresh)}
               </Typography>
             )}
             <Button
@@ -501,7 +532,7 @@ const Settings = () => {
                 isRefreshing ? <CircularProgress size='sm' /> : <Refresh />
               }
             >
-              {isRefreshing ? 'Refreshing...' : 'Refresh'}
+              {isRefreshing ? translate('refreshing') : translate('refresh')}
             </Button>
           </Box>
         </Box>
@@ -509,21 +540,24 @@ const Settings = () => {
         {circleMemberRequests.map(request => (
           <Card key={request.id} className='p-4'>
             <Typography level='body-md'>
-              {request.displayName} wants to join your circle.
+              {request.displayName} {translate('wantsToJoinYourCircle')}
             </Typography>
             <Button
               variant='soft'
               color='success'
               onClick={() => {
                 showConfirmation(
-                  `Are you sure you want to accept ${request.displayName} (username: ${request.username}) to join your circle?`,
-                  'Accept Member Request',
+                  translate('areYouSureYouWantToAcceptUsernameTo', {
+                    value1: request.displayName,
+                    value2: request.username,
+                  }),
+                  translate('acceptMemberRequest'),
                   () => {
                     AcceptCircleMemberRequest(request.id).then(resp => {
                       if (resp.ok) {
                         showNotification({
                           type: 'success',
-                          message: 'Accepted request successfully',
+                          message: translate('acceptedRequestSuccessfully'),
                         })
                         // Invalidate and refetch circle-related queries
                         queryClient.invalidateQueries(['circleMembers'])
@@ -540,26 +574,25 @@ const Settings = () => {
                       }
                     })
                   },
-                  'Accept',
-                  'Cancel',
+                  translate('accept'),
+                  translate('cancel'),
                 )
               }}
             >
-              Accept
+              {translate('accept')}
             </Button>
           </Card>
         ))}
-        <Divider> or </Divider>
+        <Divider> {translate('or')} </Divider>
 
         <Typography level='body-md'>
-          if want to join someone else's Circle? Ask them for their unique
-          Circle code or join link. Enter the code below to join their Circle.
+          {translate('ifWantToJoinSomeoneElseSCircleAsk')}
         </Typography>
 
         <Typography level='title-sm' mb={-1}>
-          Enter Circle code:
+          {translate('enterCircleCode')}
           <Input
-            placeholder='Enter code'
+            placeholder={translate('enterCode')}
             value={circleInviteCode}
             onChange={e => setCircleInviteCode(e.target.value)}
             size='lg'
@@ -575,20 +608,21 @@ const Settings = () => {
                 if (resp.ok) {
                   showNotification({
                     type: 'success',
-                    message:
-                      'Joined circle successfully, wait for the circle owner to accept your request.',
+                    message: translate(
+                      'joinedCircleSuccessfullyWaitForTheCircleOwnerTo',
+                    ),
                   })
                   setTimeout(() => navigate('/'), 3000)
                 } else {
                   if (resp.status === 409) {
                     showNotification({
                       type: 'error',
-                      message: 'You are already a member of this circle',
+                      message: translate('youAreAlreadyAMemberOfThisCircle'),
                     })
                   } else {
                     showNotification({
                       type: 'error',
-                      message: 'Failed to join circle',
+                      message: translate('failedToJoinCircle'),
                     })
                   }
                   setTimeout(() => navigate('/'), 3000)
@@ -596,27 +630,34 @@ const Settings = () => {
               })
             }}
           >
-            Join Circle
+            {translate('joinCircle')}
           </Button>
         </Typography>
         {circleMembers.find(m => userProfile.id == m.userId)?.role ===
           'admin' && (
           <>
             <Typography level='title-lg' mt={2}>
-              Webhook
+              {translate('webhook')}
             </Typography>
             <Typography level='body-md' mt={-1}>
-              Webhooks allow you to send real-time notifications to other
-              services when events happen in your Circle. Configure a webhook
-              URL to receive real-time updates.
+              {translate('webhooksAllowYouToSendRealTimeNotificationsTo')}
             </Typography>
             {!isPlusAccount(userProfile) && (
-              <Typography level='body-sm' color='warning' sx={{ mt: 1 }}>
-                Webhook notifications are not available in the Basic plan.
-                Upgrade to Plus to receive real-time updates via webhooks.
+              <Typography
+                level='body-sm'
+                color='warning'
+                sx={{
+                  mt: 1,
+                }}
+              >
+                {translate('webhookNotificationsAreNotAvailableInTheBasicPlan')}
               </Typography>
             )}
-            <FormControl sx={{ mt: 1 }}>
+            <FormControl
+              sx={{
+                mt: 1,
+              }}
+            >
               <Checkbox
                 checked={webhookURL !== null}
                 onClick={() => {
@@ -627,7 +668,7 @@ const Settings = () => {
                   }
                 }}
                 variant='soft'
-                label='Enable Webhook'
+                label={translate('enableWebhook')}
                 disabled={!isPlusAccount(userProfile)}
                 overlay
               />
@@ -636,10 +677,12 @@ const Settings = () => {
                   opacity: !isPlusAccount(userProfile) ? 0.5 : 1,
                 }}
               >
-                Enable webhook notifications for tasks and things updates.{' '}
+                {translate(
+                  'enableWebhookNotificationsForTasksAndThingsUpdates',
+                )}{' '}
                 {userProfile && !isPlusAccount(userProfile) && (
                   <Chip variant='soft' color='warning'>
-                    Plus Feature
+                    {translate('plusFeature')}
                   </Chip>
                 )}
               </FormHelperText>
@@ -647,7 +690,9 @@ const Settings = () => {
 
             {webhookURL !== null && (
               <Box>
-                <Typography level='title-sm'>Webhook URL</Typography>
+                <Typography level='title-sm'>
+                  {translate('webhookURL')}
+                </Typography>
                 <Input
                   value={webhookURL ? webhookURL : ''}
                   onChange={e => setWebhookURL(e.target.value)}
@@ -664,25 +709,28 @@ const Settings = () => {
                 )}
                 <Button
                   variant='soft'
-                  sx={{ width: '110px', mt: 1 }}
+                  sx={{
+                    width: '110px',
+                    mt: 1,
+                  }}
                   onClick={() => {
                     PutWebhookURL(webhookURL).then(resp => {
                       if (resp.ok) {
                         showNotification({
                           type: 'success',
-                          message: 'Webhook URL updated successfully',
+                          message: translate('webhookURLUpdatedSuccessfully'),
                         })
                       } else {
                         showNotification({
                           type: 'error',
-                          message: 'Failed to update webhook URL',
+                          message: translate('failedToUpdateWebhookURL'),
                         })
                       }
                     })
                   }}
                   disabled={!isPlusAccount(userProfile)}
                 >
-                  Save
+                  {translate('save')}
                 </Button>
               </Box>
             )}
@@ -695,13 +743,13 @@ const Settings = () => {
       </div>
 
       <div className='grid gap-4 py-4' id='account'>
-        <Typography level='h3'>Account Settings</Typography>
+        <Typography level='h3'>{translate('accountSettings')}</Typography>
         <Divider />
         <Typography level='body-md'>
-          Change your account settings, type or update your password
+          {translate('changeYourAccountSettingsTypeOrUpdateYourPassword')}
         </Typography>
         <Typography level='title-md' mb={-1}>
-          Account Type : {getSubscriptionStatus()}
+          {translate('accountType')} {getSubscriptionStatus()}
         </Typography>
         <Typography level='body-sm'>{getSubscriptionDetails()}</Typography>
         <Box>
@@ -721,7 +769,6 @@ const Settings = () => {
                   const { RevenueCatUI } = await import(
                     '@revenuecat/purchases-capacitor-ui'
                   )
-
                   const offering = await Purchases.getOfferings()
                   await RevenueCatUI.presentPaywall({
                     offering: offering.current,
@@ -734,8 +781,9 @@ const Settings = () => {
                     queryClient.refetchQueries(['userProfile'])
                     showNotification({
                       type: 'success',
-                      message:
-                        'Purchase successful! Please restart the app to access Plus features.',
+                      message: translate(
+                        'purchaseSuccessfulPleaseRestartTheAppToAccessPlus',
+                      ),
                     })
                     // invalidate user profile to get new subscription status:
                   }
@@ -750,57 +798,65 @@ const Settings = () => {
                     // Store problem
                     showNotification({
                       type: 'error',
-                      message:
-                        'Store connection issue. Please check your network and try again.',
+                      message: translate(
+                        'storeConnectionIssuePleaseCheckYourNetworkAndTry',
+                      ),
                     })
                   } else if (error.code === '3') {
                     // Purchase not allowed
                     showNotification({
                       type: 'error',
-                      message:
-                        'Purchases are not allowed on this device. Please check your device restrictions.',
+                      message: translate(
+                        'purchasesAreNotAllowedOnThisDevicePleaseCheck',
+                      ),
                     })
                   } else if (error.code === '4') {
                     // Product not available
                     showNotification({
                       type: 'error',
-                      message:
-                        'This subscription is not available. Please try again later.',
+                      message: translate(
+                        'thisSubscriptionIsNotAvailablePleaseTryAgainLater',
+                      ),
                     })
                   } else if (error.code === '5') {
                     // Receipt already in use
                     showNotification({
                       type: 'error',
-                      message:
-                        'This purchase has already been processed. If you believe this is an error, please contact support.',
+                      message: translate(
+                        'thisPurchaseHasAlreadyBeenProcessedIfYouBelieve',
+                      ),
                     })
                   } else if (error.code === '6') {
                     // Missing receipt file
                     showNotification({
                       type: 'error',
-                      message:
-                        'Purchase receipt missing. Please try purchasing again.',
+                      message: translate(
+                        'purchaseReceiptMissingPleaseTryPurchasingAgain',
+                      ),
                     })
                   } else if (error.code === '7') {
                     // Network error
                     showNotification({
                       type: 'error',
-                      message:
-                        'Network error. Please check your connection and try again.',
+                      message: translate(
+                        'networkErrorPleaseCheckYourConnectionAndTryAgain',
+                      ),
                     })
                   } else if (error.code === '8') {
                     // Invalid receipt
                     showNotification({
                       type: 'error',
-                      message:
-                        'Invalid purchase receipt. Please contact support if this persists.',
+                      message: translate(
+                        'invalidPurchaseReceiptPleaseContactSupportIfThisPersists',
+                      ),
                     })
                   } else if (error.code === '9') {
                     // Payment pending
                     showNotification({
                       type: 'warning',
-                      message:
-                        'Payment is pending approval. You will receive access once approved.',
+                      message: translate(
+                        'paymentIsPendingApprovalYouWillReceiveAccessOnce',
+                      ),
                     })
                   } else {
                     // Generic error
@@ -809,7 +865,13 @@ const Settings = () => {
                     console.error('Error occurred in purchase flow')
                     showNotification({
                       type: 'error',
-                      message: `Purchase failed: ${error.message || 'Unknown error'}. Please try again or contact support.`,
+                      message: translate(
+                        'purchaseFailedPleaseTryAgainOrContactSupport',
+                        {
+                          value1:
+                            error.message || translate('unknownError_e5fd9a'),
+                        },
+                      ),
                     })
                   }
                 }
@@ -818,7 +880,7 @@ const Settings = () => {
               }
             }}
           >
-            Upgrade
+            {translate('upgrade')}
           </Button>
 
           {userProfile?.subscription === 'active' && (
@@ -834,14 +896,14 @@ const Settings = () => {
                 setNativeCancelModal(true)
               }}
             >
-              Cancel
+              {translate('cancel')}
             </Button>
           )}
         </Box>
         {import.meta.env.VITE_IS_SELF_HOSTED === 'true' && (
           <Box>
             <Typography level='title-md' mb={1}>
-              Password :
+              {translate('password_803280')}
             </Typography>
             <Typography mb={1} level='body-sm'></Typography>
             <Button
@@ -850,7 +912,7 @@ const Settings = () => {
                 setChangePasswordModal(true)
               }}
             >
-              Change Password
+              {translate('changePassword')}
             </Button>
             {changePasswordModal ? (
               <PassowrdChangeModal
@@ -861,12 +923,12 @@ const Settings = () => {
                       if (resp.ok) {
                         showNotification({
                           type: 'success',
-                          message: 'Password changed successfully',
+                          message: translate('passwordChangedSuccessfully'),
                         })
                       } else {
                         showNotification({
                           type: 'error',
-                          message: 'Password change failed',
+                          message: translate('passwordChangeFailed'),
                         })
                       }
                     })
@@ -880,18 +942,17 @@ const Settings = () => {
 
         <Box>
           <Typography level='title-md' mb={1} color='danger'>
-            Danger Zone
+            {translate('dangerZone')}
           </Typography>
           <Typography level='body-sm' mb={2} color='neutral'>
-            Once you delete your account, there is no going back. Please be
-            certain.
+            {translate('onceYouDeleteYourAccountThereIsNoGoing')}
           </Typography>
           <Button
             variant='outlined'
             color='danger'
             onClick={() => setUserDeletionModal(true)}
           >
-            Delete Account
+            {translate('deleteAccount')}
           </Button>
         </Box>
       </div>
@@ -900,32 +961,32 @@ const Settings = () => {
       <APITokenSettings />
       <StorageSettings />
       <div className='grid gap-4 py-4' id='sidepanel'>
-        <Typography level='h3'>Sidepanel Customization</Typography>
+        <Typography level='h3'>
+          {translate('sidepanelCustomization')}
+        </Typography>
         <Divider />
         <Typography level='body-md'>
-          Customize the layout and visibility of cards in the sidepanel. the
-          section only available on large screen devices such as tablets and
-          desktops..
+          {translate('customizeTheLayoutAndVisibilityOfCardsInThe')}
         </Typography>
         <SidepanelSettings />
       </div>
 
       <div className='grid gap-4 py-4' id='theme'>
-        <Typography level='h3'>Theme preferences</Typography>
+        <Typography level='h3'>{translate('themePreferences')}</Typography>
         <Divider />
         <Typography level='body-md'>
-          Choose how the site looks to you. Select a single theme, or sync with
-          your system and automatically switch between day and night themes.
+          {translate('chooseHowTheSiteLooksToYouSelectA')}
         </Typography>
         <ThemeToggle />
       </div>
 
       <div className='grid gap-4 py-4' id='localization'>
-        <Typography level='h3'>Localization</Typography>
+        <Typography level='h3'>{translate('localization')}</Typography>
         <Divider />
         <Typography level='body-md'>
-          Customize language, date format, and regional preferences for your
-          account. These settings will apply throughout the application.
+          {translate(
+            'customizeLanguageDateFormatAndRegionalPreferencesForYour',
+          )}
         </Typography>
         <LocalizationSettings />
       </div>
@@ -947,7 +1008,7 @@ const Settings = () => {
           if (success) {
             showNotification({
               type: 'success',
-              message: 'Account deleted successfully',
+              message: translate('accountDeletedSuccessfully'),
             })
           }
         }}
@@ -963,13 +1024,13 @@ const Settings = () => {
               if (resp.ok) {
                 showNotification({
                   type: 'success',
-                  message: 'Subscription cancelled',
+                  message: translate('subscriptionCancelled'),
                 })
                 window.location.reload()
               } else {
                 showNotification({
                   type: 'error',
-                  message: 'Failed to cancel subscription',
+                  message: translate('failedToCancelSubscription'),
                 })
               }
             })
@@ -979,5 +1040,4 @@ const Settings = () => {
     </Container>
   )
 }
-
 export default Settings

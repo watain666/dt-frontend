@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Widgets } from '@mui/icons-material'
 import {
   Autocomplete,
@@ -17,20 +19,20 @@ import { useNavigate } from 'react-router-dom'
 const isValidTrigger = (thing, condition, triggerState) => {
   const newErrors = {}
   if (!thing || !triggerState) {
-    newErrors.thing = 'Please select a thing and trigger state'
+    newErrors.thing = translate('pleaseSelectAThingAndTriggerState')
     return false
   }
   if (thing.type === 'boolean') {
     if (['true', 'false'].includes(triggerState)) {
       return true
     } else {
-      newErrors.type = 'Boolean type does not require a condition'
+      newErrors.type = translate('booleanTypeDoesNotRequireACondition')
       return false
     }
   }
   if (thing.type === 'number') {
     if (isNaN(triggerState)) {
-      newErrors.triggerState = 'Trigger state must be a number'
+      newErrors.triggerState = translate('triggerStateMustBeANumber')
       return false
     }
     if (['eq', 'neq', 'gt', 'gte', 'lt', 'lte'].includes(condition)) {
@@ -42,11 +44,9 @@ const isValidTrigger = (thing, condition, triggerState) => {
       return true
     }
   }
-  newErrors.triggerState = 'Trigger state must be a number'
-
+  newErrors.triggerState = translate('triggerStateMustBeANumber')
   return false
 }
-
 const ThingTriggerSection = ({
   things,
   onTriggerUpdate,
@@ -54,11 +54,11 @@ const ThingTriggerSection = ({
   selected,
   isAttepmtingToSave,
 }) => {
+  useTranslation('app')
   const [selectedThing, setSelectedThing] = useState(null)
   const [condition, setCondition] = useState(null)
   const [triggerState, setTriggerState] = useState(null)
   const navigate = useNavigate()
-
   useEffect(() => {
     if (selected) {
       setSelectedThing(things?.find(t => t.id === selected.thingId))
@@ -66,7 +66,6 @@ const ThingTriggerSection = ({
       setTriggerState(selected.triggerState)
     }
   }, [things])
-
   useEffect(() => {
     if (selectedThing && triggerState) {
       onTriggerUpdate({
@@ -81,16 +80,18 @@ const ThingTriggerSection = ({
       onValidate(false)
     }
   }, [selectedThing, condition, triggerState])
-
   return (
-    <Card sx={{ mt: 1 }}>
+    <Card
+      sx={{
+        mt: 1,
+      }}
+    >
       <Typography level='h5'>
-        Trigger a task when a thing state changes to a desired state
+        {translate('triggerATaskWhenAThingStateChangesTo')}
       </Typography>
       {things?.length === 0 && (
         <Typography level='body-sm'>
-          it's look like you don't have any things yet, create a thing to
-          trigger a task when the state changes.
+          {translate('itSLookLikeYouDonTHaveAny')}
           <Button
             startDecorator={<Widgets />}
             size='sm'
@@ -98,9 +99,9 @@ const ThingTriggerSection = ({
               navigate('/things')
             }}
           >
-            Go to Things
+            {translate('goToThings')}
           </Button>{' '}
-          to create a thing
+          {translate('toCreateAThing')}
         </Typography>
       )}
       <FormControl error={isAttepmtingToSave && !selectedThing}>
@@ -120,34 +121,42 @@ const ThingTriggerSection = ({
                   p: 1,
                 }}
               >
-                <Box sx={{ alignSelf: 'flex-start' }}>
+                <Box
+                  sx={{
+                    alignSelf: 'flex-start',
+                  }}
+                >
                   <Typography level='body-lg' textColor='primary'>
                     {option.name}
                   </Typography>
                 </Box>
                 <Box>
                   <Typography level='body2' textColor='text.secondary'>
-                    <Chip>type: {option.type}</Chip>{' '}
-                    <Chip>state: {option.state}</Chip>
+                    <Chip>
+                      {translate('type')}{' '}
+                      {translate(`formatting.types.${option.type}`)}
+                    </Chip>{' '}
+                    <Chip>
+                      {translate('state')} {option.state}
+                    </Chip>
                   </Typography>
                 </Box>
               </Box>
             </Box>
           )}
           renderInput={params => (
-            <TextField {...params} label='Select a thing' />
+            <TextField {...params} label={translate('selectAThing')} />
           )}
         />
       </FormControl>
       <Typography level='body-sm'>
-        Create a condition to trigger a task when the thing state changes to
-        desired state
+        {translate('createAConditionToTriggerATaskWhenThe')}
       </Typography>
       {selectedThing?.type == 'boolean' && (
         <Box>
           <Typography level='body-sm'>
-            When the state of {selectedThing.name} changes as specified below,
-            the task will become due.
+            {translate('whenTheStateOf')} {selectedThing.name}{' '}
+            {translate('changesAsSpecifiedBelowTheTaskWillBecomeDue')}
           </Typography>
           <Select
             value={triggerState}
@@ -163,7 +172,7 @@ const ThingTriggerSection = ({
                 value={state}
                 onClick={() => setTriggerState(state)}
               >
-                {state.charAt(0).toUpperCase() + state.slice(1)}
+                {translate(`formatting.booleans.${state}`)}
               </Option>
             ))}
           </Select>
@@ -172,20 +181,49 @@ const ThingTriggerSection = ({
       {selectedThing?.type == 'number' && (
         <Box>
           <Typography level='body-sm'>
-            When the state of {selectedThing.name} changes as specified below,
-            the task will become due.
+            {translate('whenTheStateOf')} {selectedThing.name}{' '}
+            {translate('changesAsSpecifiedBelowTheTaskWillBecomeDue')}
           </Typography>
 
-          <Box sx={{ display: 'flex', gap: 1, direction: 'row' }}>
-            <Typography level='body-sm'>State is</Typography>
-            <Select value={condition} sx={{ width: '50%' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+              direction: 'row',
+            }}
+          >
+            <Typography level='body-sm'>{translate('stateIs')}</Typography>
+            <Select
+              value={condition}
+              sx={{
+                width: '50%',
+              }}
+            >
               {[
-                { name: 'Equal', value: 'eq' },
-                { name: 'Not equal', value: 'neq' },
-                { name: 'Greater than', value: 'gt' },
-                { name: 'Greater than or equal', value: 'gte' },
-                { name: 'Less than', value: 'lt' },
-                { name: 'Less than or equal', value: 'lte' },
+                {
+                  name: translate('equal'),
+                  value: 'eq',
+                },
+                {
+                  name: translate('notEqual'),
+                  value: 'neq',
+                },
+                {
+                  name: translate('greaterThan'),
+                  value: 'gt',
+                },
+                {
+                  name: translate('greaterThanOrEqual'),
+                  value: 'gte',
+                },
+                {
+                  name: translate('lessThan'),
+                  value: 'lt',
+                },
+                {
+                  name: translate('lessThanOrEqual'),
+                  value: 'lte',
+                },
               ].map(condition => (
                 <Option
                   key={condition.value}
@@ -200,7 +238,9 @@ const ThingTriggerSection = ({
               type='number'
               value={triggerState}
               onChange={e => setTriggerState(e.target.value)}
-              sx={{ width: '50%' }}
+              sx={{
+                width: '50%',
+              }}
             />
           </Box>
         </Box>
@@ -208,19 +248,18 @@ const ThingTriggerSection = ({
       {selectedThing?.type == 'text' && (
         <Box>
           <Typography level='body-sm'>
-            When the state of {selectedThing.name} changes as specified below,
-            the task will become due.
+            {translate('whenTheStateOf')} {selectedThing.name}{' '}
+            {translate('changesAsSpecifiedBelowTheTaskWillBecomeDue')}
           </Typography>
 
           <Input
             value={triggerState}
             onChange={e => setTriggerState(e.target.value)}
-            label='Enter the text to trigger the task'
+            label={translate('enterTheTextToTriggerTheTask')}
           />
         </Box>
       )}
     </Card>
   )
 }
-
 export default ThingTriggerSection

@@ -1,3 +1,6 @@
+import { getLocale } from '../../i18n/translate'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { CalendarMonth } from '@mui/icons-material'
 import { Avatar, Box, Chip, Grid, Typography } from '@mui/joy'
 import moment from 'moment'
@@ -6,18 +9,16 @@ import { useNavigate } from 'react-router-dom'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { getPriorityColor, TASK_COLOR } from '../../utils/Colors'
-
 import CalendarMonthly from './CalendarMonthly'
-
 const getAssigneeColor = (assignee, userProfile) => {
   return assignee === userProfile.id
     ? TASK_COLOR.ASSIGNED_TO_ME
     : TASK_COLOR.ASSIGNED_TO_OTHER
 }
 const CalendarCard = ({ chores }) => {
+  useTranslation('app')
   const { data: userProfile } = useUserProfile()
   const { fmt } = useLocalization()
-
   const [selectedDate, setSeletedDate] = useState(null)
   const Navigate = useNavigate()
 
@@ -30,25 +31,22 @@ const CalendarCard = ({ chores }) => {
     if (!selectedDate) {
       return
     }
-
     const now = new Date()
     const tomorrow = new Date(now)
     tomorrow.setDate(tomorrow.getDate() + 1)
     tomorrow.setHours(0, 0, 0, 0) // Set to start of tomorrow
-    
-    const msUntilTomorrow = tomorrow.getTime() - now.getTime()
 
+    const msUntilTomorrow = tomorrow.getTime() - now.getTime()
     const timeout = setTimeout(() => {
       const today = new Date()
       const yesterday = new Date(today)
       yesterday.setDate(yesterday.getDate() - 1)
-      
+
       // Check if selected date is now yesterday and update to today
       if (selectedDate.toDateString() === yesterday.toDateString()) {
         setSeletedDate(today)
       }
     }, msUntilTomorrow)
-
     return () => clearTimeout(timeout)
   }, [selectedDate])
 
@@ -58,9 +56,8 @@ const CalendarCard = ({ chores }) => {
       return userProfile.displayName
     }
     const assignee = circleMembers.find(member => member.userId === assignedTo)
-    return assignee ? `${assignee.displayName}` : 'Assigned to other'
+    return assignee ? `${assignee.displayName}` : translate('assignedToOther')
   }
-
   return (
     <div
       style={{
@@ -83,7 +80,9 @@ const CalendarCard = ({ chores }) => {
         }}
       >
         <CalendarMonth />
-        <Typography level='title-md'>Calendar Overview</Typography>
+        <Typography level='title-md'>
+          {translate('calendarOverview')}
+        </Typography>
       </Box>
 
       <div>
@@ -119,25 +118,25 @@ const CalendarCard = ({ chores }) => {
             // Add priority levels that exist in the chores
             if (priorityLevels.has(1)) {
               legendItems.push({
-                name: 'High Priority',
+                name: translate('highPriority'),
                 color: TASK_COLOR.PRIORITY_1,
               })
             }
             if (priorityLevels.has(2)) {
               legendItems.push({
-                name: 'Medium Priority',
+                name: translate('mediumPriority'),
                 color: TASK_COLOR.PRIORITY_2,
               })
             }
             if (priorityLevels.has(3)) {
               legendItems.push({
-                name: 'Low Priority',
+                name: translate('lowPriority'),
                 color: TASK_COLOR.PRIORITY_3,
               })
             }
             if (priorityLevels.has(4)) {
               legendItems.push({
-                name: 'Lowest Priority',
+                name: translate('lowestPriority'),
                 color: TASK_COLOR.PRIORITY_4,
               })
             }
@@ -148,11 +147,10 @@ const CalendarCard = ({ chores }) => {
               )
             ) {
               legendItems.push({
-                name: 'No Priority',
+                name: translate('noPriority'),
                 color: TASK_COLOR.NO_PRIORITY,
               })
             }
-
             return legendItems.map((item, index) => (
               <Grid
                 key={index}
@@ -198,19 +196,20 @@ const CalendarCard = ({ chores }) => {
               width: '100%',
             }}
           >
-            <Typography level='title-md'>
-              {fmt.date(selectedDate)}
-            </Typography>
+            <Typography level='title-md'>{fmt.date(selectedDate)}</Typography>
             <Chip variant='soft' color='primary' size='md'>
               {(() => {
                 const count = chores.filter(chore => {
                   const choreDate = new Date(
                     chore.nextDueDate,
-                  ).toLocaleDateString()
-                  const selectedLocalDate = selectedDate.toLocaleDateString()
+                  ).toLocaleDateString(getLocale())
+                  const selectedLocalDate =
+                    selectedDate.toLocaleDateString(getLocale())
                   return choreDate === selectedLocalDate
                 }).length
-                return `${count} Tasks`
+                return translate('tasks_07177b', {
+                  value1: count,
+                })
               })()}
             </Chip>
           </Box>
@@ -223,7 +222,6 @@ const CalendarCard = ({ chores }) => {
               // maxHeight: 'calc(100vh - 500px)',
               overflowY: 'auto',
               maxHeight: '170px',
-
               p: 1,
             }}
           >
@@ -231,8 +229,9 @@ const CalendarCard = ({ chores }) => {
               .filter(chore => {
                 const choreDate = new Date(
                   chore.nextDueDate,
-                ).toLocaleDateString()
-                const selectedLocalDate = selectedDate.toLocaleDateString()
+                ).toLocaleDateString(getLocale())
+                const selectedLocalDate =
+                  selectedDate.toLocaleDateString(getLocale())
                 return choreDate === selectedLocalDate
               })
               .sort((a, b) => moment(a.nextDueDate).diff(moment(b.nextDueDate)))
@@ -300,9 +299,9 @@ const CalendarCard = ({ chores }) => {
                       sx={{
                         color: getAssigneeColor(chore.assignedTo, userProfile),
                       }}
-                    >
+                     >
                       {getAssigneeName(chore.assignedTo)}
-                    </Typography> */}
+                     </Typography> */}
                     <Chip
                       variant='soft'
                       color='neutral'
@@ -335,5 +334,4 @@ const CalendarCard = ({ chores }) => {
     </div>
   )
 }
-
 export default CalendarCard

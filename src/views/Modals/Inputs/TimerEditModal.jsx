@@ -1,3 +1,7 @@
+import { formatDuration } from '../../../i18n/formatters'
+import { localizeDatePattern } from '../../../i18n/formatters'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Add, Delete, Edit } from '@mui/icons-material'
 import {
   Alert,
@@ -21,11 +25,10 @@ import {
   useUpdateTimeSession,
 } from '../../../queries/TimeQueries'
 import ConfirmationModal from './ConfirmationModal'
-
 const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
   const { fmt } = useLocalization()
-
   const [timerData, setTimerData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [editingSessions, setEditingSessions] = useState({})
@@ -58,25 +61,12 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
       if (interval) clearInterval(interval)
     }
   }, [isOpen, timerData])
-
-
   const formatTime = seconds => {
     const hours = Math.floor(seconds / 3600)
     const minutes = Math.floor((seconds % 3600) / 60)
     const secs = seconds % 60
-    return `${hours.toString().padStart(2, '0')}:${minutes
-      .toString()
-      .padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
-
-  const formatDuration = seconds => {
-    if (seconds < 60) return `${seconds}s`
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ${seconds % 60}s`
-    const hours = Math.floor(seconds / 3600)
-    const minutes = Math.floor((seconds % 3600) / 60)
-    return `${hours}h ${minutes}m`
-  }
-
   const startEditingSession = () => {
     if (timerData) {
       setEditingSessions(prev => ({
@@ -93,7 +83,6 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
       }))
     }
   }
-
   const addPauseLogEntry = sessionId => {
     setEditingSessions(prev => ({
       ...prev,
@@ -111,12 +100,14 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
       },
     }))
   }
-
   const updatePauseLogEntry = (sessionId, pauseIndex, field, value) => {
     setEditingSessions(prev => {
       const updatedPauseLog = prev[sessionId].pauseLog.map((pause, index) => {
         if (index === pauseIndex) {
-          const updatedPause = { ...pause, [field]: value }
+          const updatedPause = {
+            ...pause,
+            [field]: value,
+          }
 
           // Auto-calculate duration if both start and end are present
           if (updatedPause.start && updatedPause.end) {
@@ -124,12 +115,10 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
             const endTime = new Date(updatedPause.end)
             updatedPause.duration = Math.floor((endTime - startTime) / 1000)
           }
-
           return updatedPause
         }
         return pause
       })
-
       return {
         ...prev,
         [sessionId]: {
@@ -139,7 +128,6 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
       }
     })
   }
-
   const deletePauseLogEntry = (sessionId, pauseIndex) => {
     setEditingSessions(prev => ({
       ...prev,
@@ -151,7 +139,6 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
       },
     }))
   }
-
   const cancelEditingSession = sessionId => {
     setEditingSessions(prev => {
       // eslint-disable-next-line no-unused-vars
@@ -159,11 +146,9 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
       return rest
     })
   }
-
   const saveSession = async sessionId => {
     const editingData = editingSessions[sessionId]
     if (!editingData) return
-
     setLoading(true)
     try {
       // Use the auto-calculated duration from the editing session
@@ -175,14 +160,17 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
         duration: editingData.duration,
         pauseLog: editingData.pauseLog,
       }
-
       updateTimeSession.mutate(
-        { choreId, sessionId, sessionData: updateData },
+        {
+          choreId,
+          sessionId,
+          sessionData: updateData,
+        },
         {
           onSuccess: () => {
             showSuccess({
-              title: 'Session updated',
-              message: 'Timer session has been updated successfully.',
+              title: translate('sessionUpdated'),
+              message: translate('timerSessionHasBeenUpdatedSuccessfully'),
             })
             refetchTimer()
             cancelEditingSession(sessionId)
@@ -190,38 +178,40 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
           },
           onError: () => {
             showError({
-              title: 'Failed to update session',
-              message: 'Please try again.',
+              title: translate('failedToUpdateSession'),
+              message: translate('pleaseTryAgain_83a6fd'),
             })
           },
         },
       )
     } catch (error) {
       showError({
-        title: 'Error updating session',
+        title: translate('errorUpdatingSession'),
         message: error.message,
       })
     } finally {
       setLoading(false)
     }
   }
-
   const deleteSession = async sessionId => {
     setLoading(true)
     deleteTimeSession.mutate(
-      { choreId, sessionId },
+      {
+        choreId,
+        sessionId,
+      },
       {
         onSuccess: () => {
           showSuccess({
-            title: 'Session deleted',
-            message: 'Timer session has been deleted successfully.',
+            title: translate('sessionDeleted'),
+            message: translate('timerSessionHasBeenDeletedSuccessfully'),
           })
           refetchTimer()
           onTimerUpdate?.()
         },
         onError: error => {
           showError({
-            title: 'Error deleting session',
+            title: translate('errorDeletingSession'),
             message: error.message,
           })
         },
@@ -231,14 +221,13 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
       },
     )
   }
-
   const confirmDeleteSession = sessionId => {
     setConfirmDeleteConfig({
       isOpen: true,
-      title: 'Delete Timer Session',
-      message: 'Are you sure you want to delete this timer session?',
-      confirmText: 'Delete',
-      cancelText: 'Cancel',
+      title: translate('deleteTimerSession'),
+      message: translate('areYouSureYouWantToDeleteThisTimer'),
+      confirmText: translate('delete'),
+      cancelText: translate('cancel'),
       color: 'danger',
       onClose: isConfirmed => {
         if (isConfirmed) {
@@ -250,7 +239,6 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
       },
     })
   }
-
   const handleClose = () => {
     setEditingSessions({})
     onClose?.()
@@ -259,22 +247,18 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
   // Calculate total duration from start to now/end (real-time)
   const calculateTotalDuration = () => {
     if (!timerData) return 0
-
     const startTime = new Date(timerData.startTime)
     const endTime = timerData.endTime
       ? new Date(timerData.endTime)
       : currentTime
-
     return Math.floor((endTime - startTime) / 1000) // in seconds
   }
 
   // Calculate current active duration (including ongoing session) (real-time)
   const calculateCurrentActiveDuration = () => {
     if (!timerData || !timerData.pauseLog) return 0
-
     let totalActive = 0
     const now = currentTime
-
     timerData.pauseLog.forEach(session => {
       if (session.start && session.end) {
         // Completed session
@@ -286,7 +270,6 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
         totalActive += Math.floor((now - new Date(session.start)) / 1000)
       }
     })
-
     return totalActive
   }
 
@@ -294,10 +277,8 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
   const calculateIdleTime = () => {
     const totalDuration = calculateTotalDuration()
     const activeDuration = calculateCurrentActiveDuration()
-
     return Math.max(0, totalDuration - activeDuration)
   }
-
   return (
     <>
       <ResponsiveModal
@@ -306,22 +287,37 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
         size='lg'
         fullWidth={true}
       >
-        <Typography level='h4'>Timer Details</Typography>
+        <Typography level='h4'>{translate('timerDetails')}</Typography>
 
         {loading && (
-          <Alert color='neutral' sx={{ mb: 2 }}>
-            Loading timer data...
+          <Alert
+            color='neutral'
+            sx={{
+              mb: 2,
+            }}
+          >
+            {translate('loadingTimerData')}
           </Alert>
         )}
 
         {!loading && !timerData && (
-          <Alert color='warning' sx={{ mb: 2 }}>
-            No timer data found for this chore.
+          <Alert
+            color='warning'
+            sx={{
+              mb: 2,
+            }}
+          >
+            {translate('noTimerDataFoundForThisChore')}
           </Alert>
         )}
 
         {!loading && timerData && (
-          <Box sx={{ maxHeight: '70vh', overflowY: 'auto' }}>
+          <Box
+            sx={{
+              maxHeight: '70vh',
+              overflowY: 'auto',
+            }}
+          >
             {/* Timer Summary */}
             <Card
               variant='plain'
@@ -376,7 +372,7 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                         color: 'text.primary',
                       }}
                     >
-                      Active Work
+                      {translate('activeWork')}
                     </Typography>
                   </Box>
                   <Box>
@@ -430,7 +426,7 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                         color: 'text.primary',
                       }}
                     >
-                      Break Time
+                      {translate('breakTime')}
                     </Typography>
                   </Box>
                   <Box>
@@ -484,7 +480,7 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                         color: 'text.primary',
                       }}
                     >
-                      Work Sessions
+                      {translate('workSessions')}
                     </Typography>
                   </Box>
                   <Box>
@@ -538,7 +534,7 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                         color: 'text.primary',
                       }}
                     >
-                      Total Time
+                      {translate('totalTime')}
                     </Typography>
                   </Box>
                   <Box>
@@ -557,7 +553,11 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
               </Box>
 
               {/* Progress Bar */}
-              <Box sx={{ mt: 3 }}>
+              <Box
+                sx={{
+                  mt: 3,
+                }}
+              >
                 <Box
                   sx={{
                     display: 'flex',
@@ -568,14 +568,28 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                 >
                   <Typography
                     level='body-xs'
-                    sx={{ color: 'text.secondary', fontWeight: 'medium' }}
+                    sx={{
+                      color: 'text.secondary',
+                      fontWeight: 'medium',
+                    }}
                   >
-                    Work vs Break Distribution
+                    {translate('workVsBreakDistribution')}
                   </Typography>
-                  <Typography level='body-xs' sx={{ color: 'text.tertiary' }}>
+                  <Typography
+                    level='body-xs'
+                    sx={{
+                      color: 'text.tertiary',
+                    }}
+                  >
                     {calculateCurrentActiveDuration() > 0
-                      ? `${Math.round((calculateCurrentActiveDuration() / calculateTotalDuration()) * 100)}% active`
-                      : 'No active time yet'}
+                      ? translate('active_23c4be', {
+                          value1: Math.round(
+                            (calculateCurrentActiveDuration() /
+                              calculateTotalDuration()) *
+                              100,
+                          ),
+                        })
+                      : translate('noActiveTimeYet')}
                   </Typography>
                 </Box>
                 <Box
@@ -602,8 +616,13 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
 
             {/* Time Session */}
             <Box>
-              <Typography level='h4' sx={{ mb: 2 }}>
-                Session Breakdown
+              <Typography
+                level='h4'
+                sx={{
+                  mb: 2,
+                }}
+              >
+                {translate('sessionBreakdown')}
               </Typography>
 
               <Box>
@@ -612,12 +631,20 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                     {/* Read-only view */}
                     {/* Sessions */}
                     {timerData.pauseLog && timerData.pauseLog.length > 0 && (
-                      <Box sx={{ mb: 2 }}>
+                      <Box
+                        sx={{
+                          mb: 2,
+                        }}
+                      >
                         <Typography
                           level='body-sm'
-                          sx={{ fontWeight: 'bold', mb: 2 }}
+                          sx={{
+                            fontWeight: 'bold',
+                            mb: 2,
+                          }}
                         >
-                          Work Sessions ({timerData.pauseLog.length})
+                          {translate('workSessions_dcc255')}
+                          {timerData.pauseLog.length})
                         </Typography>
 
                         <Box
@@ -632,13 +659,12 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                             .map((pause, pauseIndex) => {
                               const isOngoing = !pause.end
                               const sessionDate = moment(pause.start).format(
-                                'MMM DD',
+                                localizeDatePattern('MMM DD'),
                               )
                               const startTime = fmt.time(pause.start)
                               const endTime = pause.end
                                 ? fmt.time(pause.end)
                                 : null
-
                               const realTimeDuration = isOngoing
                                 ? Math.max(
                                     0,
@@ -648,7 +674,6 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                                     ),
                                   )
                                 : pause.duration
-
                               return (
                                 <Card
                                   key={pauseIndex}
@@ -660,7 +685,6 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                                     alignItems: 'center',
                                     gap: 2,
                                     minHeight: 'auto',
-
                                     borderColor: isOngoing
                                       ? 'success.300'
                                       : 'divider',
@@ -681,7 +705,11 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                                   />
 
                                   {/* Duration - Main focus */}
-                                  <Box sx={{ flexShrink: 0 }}>
+                                  <Box
+                                    sx={{
+                                      flexShrink: 0,
+                                    }}
+                                  >
                                     <Typography
                                       level='h4'
                                       sx={{
@@ -700,9 +728,11 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                                         size='sm'
                                         color='success'
                                         variant='soft'
-                                        sx={{ fontSize: '0.75rem' }}
+                                        sx={{
+                                          fontSize: '0.75rem',
+                                        }}
                                       >
-                                        Live
+                                        {translate('live')}
                                       </Chip>
                                     )}
                                   </Box>
@@ -724,7 +754,8 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                                         mb: 0.3,
                                       }}
                                     >
-                                      Session #{pauseIndex + 1} • {sessionDate}
+                                      {translate('session')}
+                                      {pauseIndex + 1} • {sessionDate}
                                     </Typography>
                                     <Typography
                                       level='body-xs'
@@ -734,7 +765,9 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                                       }}
                                     >
                                       {startTime}{' '}
-                                      {endTime ? `→ ${endTime}` : '→ ongoing'}
+                                      {endTime
+                                        ? `→ ${endTime}`
+                                        : translate('ongoing')}
                                     </Typography>
                                   </Box>
                                 </Card>
@@ -766,9 +799,11 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                         >
                           <Typography
                             level='body-sm'
-                            sx={{ fontWeight: 'bold' }}
+                            sx={{
+                              fontWeight: 'bold',
+                            }}
                           >
-                            Sessions
+                            {translate('sessions')}
                           </Typography>
                           <Button
                             size='sm'
@@ -776,7 +811,7 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                             startDecorator={<Add />}
                             onClick={() => addPauseLogEntry(timerData.id)}
                           >
-                            Add Session
+                            {translate('addSession')}
                           </Button>
                         </Box>
 
@@ -785,7 +820,10 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                             <Card
                               key={pauseIndex}
                               variant='soft'
-                              sx={{ mb: 2, p: 2 }}
+                              sx={{
+                                mb: 2,
+                                p: 2,
+                              }}
                             >
                               <Box
                                 sx={{
@@ -797,9 +835,12 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                               >
                                 <Typography
                                   level='body-sm'
-                                  sx={{ fontWeight: 'bold' }}
+                                  sx={{
+                                    fontWeight: 'bold',
+                                  }}
                                 >
-                                  Session #{pauseIndex + 1}
+                                  {translate('session')}
+                                  {pauseIndex + 1}
                                 </Typography>
                                 <Button
                                   size='sm'
@@ -826,9 +867,11 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                                 <FormControl size='sm'>
                                   <Typography
                                     level='body-xs'
-                                    sx={{ fontWeight: 'bold' }}
+                                    sx={{
+                                      fontWeight: 'bold',
+                                    }}
                                   >
-                                    Start Time
+                                    {translate('startTime')}
                                   </Typography>
                                   <Input
                                     type='datetime-local'
@@ -849,9 +892,11 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                                 <FormControl size='sm'>
                                   <Typography
                                     level='body-xs'
-                                    sx={{ fontWeight: 'bold' }}
+                                    sx={{
+                                      fontWeight: 'bold',
+                                    }}
                                   >
-                                    End Time
+                                    {translate('endTime')}
                                   </Typography>
                                   <Input
                                     type='datetime-local'
@@ -876,16 +921,19 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                                     }
                                   />
                                   <FormHelperText>
-                                    Leave empty if session is ongoing
+                                    {translate('leaveEmptyIfSessionIsOngoing')}
                                   </FormHelperText>
                                 </FormControl>
 
                                 <Box>
                                   <Typography
                                     level='body-xs'
-                                    sx={{ fontWeight: 'bold', mb: 0.5 }}
+                                    sx={{
+                                      fontWeight: 'bold',
+                                      mb: 0.5,
+                                    }}
                                   >
-                                    Duration (Auto-calculated)
+                                    {translate('durationAutoCalculated')}
                                   </Typography>
                                   <Typography
                                     level='body-xs'
@@ -898,7 +946,10 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                                     }}
                                   >
                                     {formatDuration(pause.duration)} (
-                                    {pause.duration}s)
+                                    {translate('formatting.durationSeconds', {
+                                      count: pause.duration,
+                                    })}
+                                    )
                                   </Typography>
                                 </Box>
                               </Box>
@@ -913,8 +964,13 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
             </Box>
 
             {!timerData && (
-              <Alert color='neutral' sx={{ mt: 2 }}>
-                No timer session found for this chore.
+              <Alert
+                color='neutral'
+                sx={{
+                  mt: 2,
+                }}
+              >
+                {translate('noTimerSessionFoundForThisChore')}
               </Alert>
             )}
           </Box>
@@ -928,13 +984,23 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
             gap: 1,
           }}
         >
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+            }}
+          >
             <Button variant='outlined' onClick={handleClose} color='neutral'>
-              Cancel
+              {translate('cancel')}
             </Button>
           </Box>
 
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+            }}
+          >
             {/* Action buttons on the right */}
             {!loading && timerData && !editingSessions[timerData.id] && (
               <>
@@ -944,14 +1010,14 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                   color='danger'
                   onClick={() => confirmDeleteSession(timerData.id)}
                 >
-                  Delete
+                  {translate('delete')}
                 </Button>
                 <Button
                   variant='outlined'
                   startDecorator={<Edit />}
                   onClick={() => startEditingSession()}
                 >
-                  Edit
+                  {translate('edit')}
                 </Button>
               </>
             )}
@@ -964,7 +1030,7 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
                 onClick={() => saveSession(timerData.id)}
                 loading={loading}
               >
-                Save
+                {translate('save')}
               </Button>
             )}
           </Box>
@@ -975,5 +1041,4 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
     </>
   )
 }
-
 export default TimerEditModal

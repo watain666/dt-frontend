@@ -1,6 +1,6 @@
+import { localizeDatePattern } from '../i18n/formatters'
 import moment from 'moment'
 import i18n from '../i18n/config'
-
 const allMonths = [
   'january',
   'february',
@@ -15,11 +15,13 @@ const allMonths = [
   'november',
   'december',
 ]
-
-const t = (key, options) => i18n.t(key, { ns: 'chores', ...options })
+const t = (key, options) =>
+  i18n.t(key, {
+    ns: 'chores',
+    ...options,
+  })
 const localizedMoment = date =>
   moment(date).locale(i18n.resolvedLanguage || i18n.language || 'en')
-
 export const getDueDateChipText = (
   nextDueDate,
   chore,
@@ -27,7 +29,6 @@ export const getDueDateChipText = (
 ) => {
   if (chore?.nextDueDate === null || nextDueDate === null)
     return t('due.noDate')
-
   const dueDate = localizedMoment(nextDueDate)
   const diff = dueDate.diff(moment(), 'hours')
   const calendarFormat = {
@@ -50,12 +51,15 @@ export const getDueDateChipText = (
         Math.abs(diff) <= 48
           ? dueDate.calendar(null, calendarFormat)
           : dueDate.fromNow()
-      return t('due.overdue', { time })
+      return t('due.overdue', {
+        time,
+      })
     }
     if (diff < 48 && diff > 0) return dueDate.calendar(null, calendarFormat)
-    return t('due.due', { time: dueDate.fromNow() })
+    return t('due.due', {
+      time: dueDate.fromNow(),
+    })
   }
-
   if (diff < 48 && diff > 0) {
     const withTime = Object.fromEntries(
       Object.entries(calendarFormat).map(([key, format]) => [
@@ -65,24 +69,21 @@ export const getDueDateChipText = (
     )
     return dueDate.calendar(null, withTime)
   }
-  return t('due.due', { time: dueDate.fromNow() })
+  return t('due.due', {
+    time: dueDate.fromNow(),
+  })
 }
-
 export const getDueDateChipColor = (nextDueDate, chore) => {
   if (chore?.nextDueDate === null || nextDueDate === null) return 'neutral'
-
   const diff = moment(nextDueDate).diff(moment(), 'hours')
-
   if (diff < 48 && diff > 0) {
     return 'warning'
   }
   if (diff < 0) {
     return 'danger'
   }
-
   return 'neutral'
 }
-
 export const getRecurrentChipText = chore => {
   const simpleTypes = [
     'once',
@@ -96,13 +97,11 @@ export const getRecurrentChipText = chore => {
   ]
   if (simpleTypes.includes(chore.frequencyType))
     return t(`recurrence.${chore.frequencyType}`)
-
   const metadata =
     typeof chore.frequencyMetadata === 'string'
       ? JSON.parse(chore.frequencyMetadata)
       : chore.frequencyMetadata
   const separator = t('recurrence.listSeparator')
-
   if (chore.frequencyType === 'days_of_the_week') {
     const weekdays = [
       'sunday',
@@ -133,18 +132,21 @@ export const getRecurrentChipText = chore => {
       .map(day => localizedMoment().day(day).format('ddd'))
       .join(separator)
   }
-
   if (chore.frequencyType === 'day_of_the_month') {
     const months = (metadata?.months || allMonths).map(month =>
       String(month).toLowerCase(),
     )
     const monthLabel = name => {
       const index = allMonths.indexOf(name)
-      return index < 0 ? name : localizedMoment().month(index).format('MMM')
+      return index < 0
+        ? name
+        : localizedMoment().month(index).format(localizeDatePattern('MMM'))
     }
     const day = localizedMoment('2024-01-01').date(chore.frequency).format('Do')
     if (months.length > 6) {
-      const schedule = t('recurrence.monthlyDay', { day })
+      const schedule = t('recurrence.monthlyDay', {
+        day,
+      })
       const excluded = allMonths.filter(month => !months.includes(month))
       return excluded.length === 0
         ? schedule
@@ -161,7 +163,6 @@ export const getRecurrentChipText = chore => {
         .join(separator),
     })
   }
-
   if (chore.frequencyType === 'interval') {
     return t('recurrence.interval', {
       count: chore.frequency,

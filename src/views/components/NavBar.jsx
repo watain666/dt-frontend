@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
 import {
   Archive,
@@ -23,7 +24,6 @@ import {
   ListItemDecorator,
   Typography,
 } from '@mui/joy'
-
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
@@ -32,21 +32,17 @@ import UserProfileAvatar from '../../components/UserProfileAvatar'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import NavBarLink from './NavBarLink'
 import SyncStatusIndicator from './SyncStatusIndicator'
-
 import { SafeArea } from 'capacitor-plugin-safe-area'
 import Z_INDEX from '../../constants/zIndex'
 import { useResource } from '../../queries/ResourceQueries'
 import { apiClient } from '../../utils/ApiClient'
-
 const publicPages = ['/landing', '/privacy', '/terms']
 const NavBar = () => {
   const { t } = useTranslation('common')
   const { isRTL } = useLocalization()
   const { data: resource } = useResource()
-
   const navigate = useNavigate()
   const [drawerOpen, setDrawerOpen] = useState(false)
-
   const links = [
     {
       to: '/chores',
@@ -112,7 +108,6 @@ const NavBar = () => {
       }
     })
   }, [])
-
   const getMenuIcon = () => {
     const menuRounded = (
       <IconButton
@@ -156,7 +151,6 @@ const NavBar = () => {
       </IconButton>
     )
   }
-
   if (
     [
       '/signup',
@@ -188,7 +182,6 @@ const NavBar = () => {
   ) {
     return null
   }
-
   return (
     <nav
       className='flex gap-2 p-3'
@@ -206,7 +199,13 @@ const NavBar = () => {
     >
       {getMenuIcon()}
       <Box className='flex-1' />
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+        }}
+      >
         <SyncStatusIndicator />
         <UserProfileAvatar />
         {/* <ThemeToggleButton /> */}
@@ -221,7 +220,13 @@ const NavBar = () => {
           '& .MuiDrawer-content': {
             position: 'fixed',
             // pt: 'calc(var(--safe-area-inset-top, 0px))',
-            ...(isRTL ? { right: 0 } : { left: 0 }),
+            ...(isRTL
+              ? {
+                  right: 0,
+                }
+              : {
+                  left: 0,
+                }),
             // pb: 'calc(var(--safe-area-inset-bottom, 0px))',
             // height:
             //   'calc(100vh - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px))',
@@ -233,10 +238,9 @@ const NavBar = () => {
         <div className='drawer-content'>
           {/* <div className='align-center flex px-5 pt-4'>
             <ModalClose size='sm' sx={{ top: 'unset', right: 20 }} />
-          </div> */}
+           </div> */}
           <List
             // sx={{ p: 2, height: 'min-content' }}
-
             size='md'
             onClick={openDrawer}
             sx={{
@@ -274,12 +278,12 @@ const NavBar = () => {
               sx={{
                 py: 1.2,
               }}
-            >
+             >
               <ListItemDecorator>
                 <SwitchAccessShortcutAdd />
               </ListItemDecorator>
               <ListItemContent>Upgrade to Plus</ListItemContent>
-            </ListItemButton> */}
+             </ListItemButton> */}
             <ListItemButton
               onClick={() => {
                 apiClient.handleLogout()
@@ -308,7 +312,8 @@ const NavBar = () => {
                 // mb: -2,
               }}
             >
-              V{version} (API: {resource?.api_version || t('unavailable')})
+              V{version} {translate('api')}{' '}
+              {resource?.api_version || t('unavailable')})
             </Typography>
           </List>
         </div>
@@ -316,5 +321,4 @@ const NavBar = () => {
     </nav>
   )
 }
-
 export default NavBar

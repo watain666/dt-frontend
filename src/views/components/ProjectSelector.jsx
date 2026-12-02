@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Add, Check, FolderOpen, Settings } from '@mui/icons-material'
 import {
   Avatar,
@@ -19,22 +21,20 @@ import LABEL_COLORS, {
 import { getIconComponent } from '../../utils/ProjectIcons'
 import ProjectModal from '../Modals/Inputs/ProjectModal'
 import { useProjects } from '../Projects/ProjectQueries'
-
 const ProjectSelector = ({
   selectedProject = 'Default Project',
   onProjectSelect,
   showKeyboardShortcuts = false,
 }) => {
+  useTranslation('app')
   const { data: projects = [], isLoading } = useProjects()
   const navigate = useNavigate()
-
   const [anchorEl, setAnchorEl] = useState(null)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [isKeyboardNavigating, setIsKeyboardNavigating] = useState(false)
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false)
   const menuRef = useRef(null)
   const buttonRef = useRef(null)
-
   const defaultProjects = projects
 
   // Check if selected project still exists, if not fallback to default
@@ -56,42 +56,34 @@ const ProjectSelector = ({
       }
     }
   }, [selectedProjectExists, selectedProject, defaultProjects, onProjectSelect])
-
   const handleMenuOpen = event => {
     setAnchorEl(event.currentTarget)
     setIsKeyboardNavigating(false)
   }
-
   const handleMenuClose = () => {
     setAnchorEl(null)
   }
-
   const handleProjectSelect = project => {
     onProjectSelect?.(project)
     handleMenuClose()
   }
-
   const handleAddProjectClick = () => {
     setIsProjectModalOpen(true)
     handleMenuClose()
   }
-
   const handleProjectModalSave = project => {
     handleProjectSelect(project)
   }
-
   const handleManageProjects = () => {
     navigate('/projects')
     handleMenuClose()
   }
-
   useEffect(() => {
     const handleMenuOutsideClick = event => {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
         handleMenuClose()
       }
     }
-
     document.addEventListener('mousedown', handleMenuOutsideClick)
     return () => {
       document.removeEventListener('mousedown', handleMenuOutsideClick)
@@ -118,7 +110,6 @@ const ProjectSelector = ({
 
       // Only handle navigation keys when menu is open
       if (!anchorEl) return
-
       switch (event.key) {
         case 'ArrowDown':
           event.preventDefault()
@@ -157,7 +148,6 @@ const ProjectSelector = ({
           break
       }
     }
-
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
@@ -175,10 +165,14 @@ const ProjectSelector = ({
   const currentProject = defaultProjects.find(
     p => p.name === effectiveSelectedProject,
   )
-
   return (
     <>
-      <Box sx={{ position: 'relative', display: 'inline-flex' }}>
+      <Box
+        sx={{
+          position: 'relative',
+          display: 'inline-flex',
+        }}
+      >
         <Button
           ref={buttonRef}
           onClick={handleMenuOpen}
@@ -195,7 +189,12 @@ const ProjectSelector = ({
             whiteSpace: 'nowrap',
             backgroundColor: currentProject?.color || LABEL_COLORS[0].value,
           }}
-          title={`Current project: ${effectiveSelectedProject} (Ctrl+E)`}
+          title={translate('currentProjectCtrlE', {
+            value1:
+              effectiveSelectedProject === 'Default Project'
+                ? translate('defaultProject')
+                : effectiveSelectedProject,
+          })}
         >
           {(() => {
             const IconComponent = getIconComponent(
@@ -260,17 +259,30 @@ const ProjectSelector = ({
             opacity: 1,
           }}
         >
-          <ListItemDecorator sx={{ color: 'var(--joy-palette-primary-500)' }}>
+          <ListItemDecorator
+            sx={{
+              color: 'var(--joy-palette-primary-500)',
+            }}
+          >
             <FolderOpen />
           </ListItemDecorator>
           <ListItemContent>
-            <Typography level='title-sm' sx={{ fontWeight: 600 }}>
-              Projects
+            <Typography
+              level='title-sm'
+              sx={{
+                fontWeight: 600,
+              }}
+            >
+              {translate('projects')}
             </Typography>
           </ListItemContent>
         </MenuItem>
 
-        <Divider sx={{ my: 1 }} />
+        <Divider
+          sx={{
+            my: 1,
+          }}
+        />
 
         <MenuItem
           key={'default-project'}
@@ -339,7 +351,7 @@ const ProjectSelector = ({
                       : 'var(--joy-palette-text-primary)',
                 }}
               >
-                Default Project
+                {translate('defaultProject')}
               </Typography>
               {effectiveSelectedProject === 'Default Project' && (
                 <Check
@@ -352,9 +364,11 @@ const ProjectSelector = ({
             </Box>
             <Typography
               level='body-xs'
-              sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+              sx={{
+                color: 'var(--joy-palette-text-tertiary)',
+              }}
             >
-              Built-in project workspace
+              {translate('builtInProjectWorkspace')}
             </Typography>
           </ListItemContent>
         </MenuItem>
@@ -368,7 +382,9 @@ const ProjectSelector = ({
               backgroundColor:
                 effectiveSelectedProject === project.name
                   ? 'var(--joy-palette-primary-softBg)'
-                  : selectedIndex === index + 1 && anchorEl && isKeyboardNavigating
+                  : selectedIndex === index + 1 &&
+                      anchorEl &&
+                      isKeyboardNavigating
                     ? 'var(--joy-palette-neutral-softHoverBg)'
                     : 'transparent',
               '&:hover': {
@@ -442,16 +458,22 @@ const ProjectSelector = ({
               {project.id === 'default' && (
                 <Typography
                   level='body-xs'
-                  sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+                  sx={{
+                    color: 'var(--joy-palette-text-tertiary)',
+                  }}
                 >
-                  Built-in project workspace
+                  {translate('builtInProjectWorkspace')}
                 </Typography>
               )}
             </ListItemContent>
           </MenuItem>
         ))}
 
-        <Divider sx={{ my: 1 }} />
+        <Divider
+          sx={{
+            my: 1,
+          }}
+        />
 
         <MenuItem
           onClick={handleAddProjectClick}
@@ -459,7 +481,9 @@ const ProjectSelector = ({
           sx={{
             borderRadius: 'var(--joy-radius-sm)',
             backgroundColor:
-              selectedIndex === defaultProjects.length + 1 && anchorEl && isKeyboardNavigating
+              selectedIndex === defaultProjects.length + 1 &&
+              anchorEl &&
+              isKeyboardNavigating
                 ? 'var(--joy-palette-success-softHoverBg)'
                 : 'transparent',
             '&:hover': {
@@ -467,7 +491,11 @@ const ProjectSelector = ({
             },
           }}
         >
-          <ListItemDecorator sx={{ color: 'var(--joy-palette-success-500)' }}>
+          <ListItemDecorator
+            sx={{
+              color: 'var(--joy-palette-success-500)',
+            }}
+          >
             <Add />
           </ListItemDecorator>
           <ListItemContent>
@@ -477,13 +505,15 @@ const ProjectSelector = ({
                 fontWeight: 500,
               }}
             >
-              Create New Project
+              {translate('createNewProject')}
             </Typography>
             <Typography
               level='body-xs'
-              sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+              sx={{
+                color: 'var(--joy-palette-text-tertiary)',
+              }}
             >
-              Add a custom project workspace
+              {translate('addACustomProjectWorkspace')}
             </Typography>
           </ListItemContent>
         </MenuItem>
@@ -494,7 +524,9 @@ const ProjectSelector = ({
           sx={{
             borderRadius: 'var(--joy-radius-sm)',
             backgroundColor:
-              selectedIndex === defaultProjects.length + 2 && anchorEl && isKeyboardNavigating
+              selectedIndex === defaultProjects.length + 2 &&
+              anchorEl &&
+              isKeyboardNavigating
                 ? 'var(--joy-palette-neutral-softHoverBg)'
                 : 'transparent',
             '&:hover': {
@@ -502,7 +534,11 @@ const ProjectSelector = ({
             },
           }}
         >
-          <ListItemDecorator sx={{ color: 'var(--joy-palette-neutral-500)' }}>
+          <ListItemDecorator
+            sx={{
+              color: 'var(--joy-palette-neutral-500)',
+            }}
+          >
             <Settings />
           </ListItemDecorator>
           <ListItemContent>
@@ -512,13 +548,15 @@ const ProjectSelector = ({
                 fontWeight: 500,
               }}
             >
-              Manage Projects
+              {translate('manageProjects')}
             </Typography>
             <Typography
               level='body-xs'
-              sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+              sx={{
+                color: 'var(--joy-palette-text-tertiary)',
+              }}
             >
-              View, edit, and organize all projects
+              {translate('viewEditAndOrganizeAllProjects')}
             </Typography>
           </ListItemContent>
         </MenuItem>
@@ -533,5 +571,4 @@ const ProjectSelector = ({
     </>
   )
 }
-
 export default ProjectSelector

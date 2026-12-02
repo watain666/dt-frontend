@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import {
@@ -12,7 +14,6 @@ import {
 } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import LabelModal from '../Modals/Inputs/LabelModal'
-
 import {
   Type as ListType,
   SwipeableList,
@@ -29,11 +30,10 @@ import { DeleteLabel } from '../../utils/Fetcher'
 import { getSafeBottomStyles } from '../../utils/SafeAreaUtils'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import { useLabels } from './LabelQueries'
-
 const LabelCardContent = ({ label, currentUserId, onToggleActions }) => {
+  useTranslation('app')
   // Check if current user owns this label
   const isOwnedByCurrentUser = label.created_by === currentUserId
-
   return (
     <Box
       sx={{
@@ -110,7 +110,13 @@ const LabelCardContent = ({ label, currentUserId, onToggleActions }) => {
         </Typography>
 
         {/* Color Info */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.5,
+          }}
+        >
           {!isOwnedByCurrentUser && (
             <Chip
               size='sm'
@@ -123,7 +129,7 @@ const LabelCardContent = ({ label, currentUserId, onToggleActions }) => {
                 fontWeight: 'md',
               }}
             >
-              Shared
+              {translate('shared')}
             </Chip>
           )}
         </Box>
@@ -139,47 +145,43 @@ const LabelCardContent = ({ label, currentUserId, onToggleActions }) => {
               onToggleActions()
             }}
           >
-            <MoreVert sx={{ fontSize: 18 }} />
+            <MoreVert
+              sx={{
+                fontSize: 18,
+              }}
+            />
           </IconButton>
         )}
       </Box>
     </Box>
   )
 }
-
 const LabelView = () => {
+  useTranslation('app')
   const { data: labels, isLabelsLoading, isError } = useLabels()
   const { data: userProfile } = useUserProfile()
-
   const [userLabels, setUserLabels] = useState([])
   const [modalOpen, setModalOpen] = useState(false)
-
   const [currentLabel, setCurrentLabel] = useState(null)
   const queryClient = useQueryClient()
   const [confirmationModel, setConfirmationModel] = useState({})
   const [showMoreInfoId, setShowMoreInfoId] = useState(null)
-
   const handleAddLabel = () => {
     setCurrentLabel(null)
     setModalOpen(true)
   }
-
   const handleEditLabel = label => {
     setCurrentLabel(label)
     setModalOpen(true)
   }
-
   const handleDeleteClicked = id => {
     setConfirmationModel({
       isOpen: true,
-      title: 'Delete Label',
-
-      message:
-        'Are you sure you want to delete this label? This will remove the label from all tasks.',
-
-      confirmText: 'Delete',
+      title: translate('deleteLabel'),
+      message: translate('areYouSureYouWantToDeleteThisLabel'),
+      confirmText: translate('delete'),
       color: 'danger',
-      cancelText: 'Cancel',
+      cancelText: translate('cancel'),
       onClose: confirmed => {
         if (confirmed === true) {
           handleDeleteLabel(id)
@@ -188,16 +190,13 @@ const LabelView = () => {
       },
     })
   }
-
   const handleDeleteLabel = id => {
     DeleteLabel(id).then(() => {
       const updatedLabels = userLabels.filter(label => label.id !== id)
       setUserLabels(updatedLabels)
-
       queryClient.invalidateQueries('labels')
     })
   }
-
   const handleSaveLabel = newOrUpdatedLabel => {
     queryClient.invalidateQueries('labels')
     setModalOpen(false)
@@ -206,13 +205,11 @@ const LabelView = () => {
     )
     setUserLabels(updatedLabels)
   }
-
   useEffect(() => {
     if (labels) {
       setUserLabels(labels)
     }
   }, [labels])
-
   if (isLabelsLoading) {
     return (
       <Box
@@ -225,30 +222,51 @@ const LabelView = () => {
       </Box>
     )
   }
-
   if (isError) {
     return (
       <Typography color='danger' textAlign='center'>
-        Failed to load labels. Please try again.
+        {translate('failedToLoadLabelsPleaseTryAgain')}
       </Typography>
     )
   }
-
   return (
-    <Container maxWidth='md' sx={{ px: 0 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, p: 2 }}>
+    <Container
+      maxWidth='md'
+      sx={{
+        px: 0,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          mb: 2,
+          p: 2,
+        }}
+      >
         {/* <EmojiEvents sx={{ fontSize: '2rem', color: '#FFD700' }} /> */}
-        <Stack sx={{ flex: 1 }}>
+        <Stack
+          sx={{
+            flex: 1,
+          }}
+        >
           <Typography
             level='h3'
-            sx={{ fontWeight: 'lg', color: 'text.primary' }}
+            sx={{
+              fontWeight: 'lg',
+              color: 'text.primary',
+            }}
           >
-            Labels
+            {translate('labels')}
           </Typography>
-          <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-            Manage your labels and organize your tasks effectively. Labels will
-            be automatically shared with your circle if they are used on a
-            shared task.
+          <Typography
+            level='body-sm'
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
+            {translate('manageYourLabelsAndOrganizeYourTasksEffectivelyLabels')}
           </Typography>
         </Stack>
       </Box>
@@ -268,7 +286,7 @@ const LabelView = () => {
             }}
           >
             <Typography level='title-md' gutterBottom>
-              No labels available. Add a new label to get started.
+              {translate('noLabelsAvailableAddANewLabelToGet')}
             </Typography>
           </Box>
         )}
@@ -299,9 +317,18 @@ const LabelView = () => {
                           height: '100%',
                         }}
                       >
-                        <EditIcon sx={{ fontSize: 20 }} />
-                        <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                          Edit
+                        <EditIcon
+                          sx={{
+                            fontSize: 20,
+                          }}
+                        />
+                        <Typography
+                          level='body-xs'
+                          sx={{
+                            mt: 0.5,
+                          }}
+                        >
+                          {translate('edit')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -318,9 +345,18 @@ const LabelView = () => {
                           height: '100%',
                         }}
                       >
-                        <DeleteIcon sx={{ fontSize: 20 }} />
-                        <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                          Delete
+                        <DeleteIcon
+                          sx={{
+                            fontSize: 20,
+                          }}
+                        />
+                        <Typography
+                          level='body-xs'
+                          sx={{
+                            mt: 0.5,
+                          }}
+                        >
+                          {translate('delete')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -355,7 +391,10 @@ const LabelView = () => {
 
       <Box
         sx={{
-          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
+          ...getSafeBottomStyles({
+            bottom: 0,
+            padding: 16,
+          }),
           left: 10,
           display: 'flex',
           justifyContent: 'flex-end',
@@ -380,5 +419,4 @@ const LabelView = () => {
     </Container>
   )
 }
-
 export default LabelView

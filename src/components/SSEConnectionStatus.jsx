@@ -1,42 +1,48 @@
+import { formatConnectionState } from '../i18n/formatters'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../i18n/translate'
 import { Circle, SignalWifi4Bar, SignalWifiOff } from '@mui/icons-material'
 import { Box, Chip, Tooltip, Typography } from '@mui/joy'
 import { useSSEContext } from '../hooks/useSSEContext'
-
 const SSEConnectionStatus = ({
   variant = 'minimal',
   showError = false,
   sx = {},
 }) => {
+  useTranslation('app')
   const { isConnected, isConnecting, error, getConnectionStatus } =
     useSSEContext()
-
   const getStatusColor = () => {
     if (isConnected) return 'success'
     if (isConnecting) return 'warning'
     return 'danger'
   }
-
   const getStatusIcon = () => {
     if (isConnected) return <SignalWifi4Bar />
     if (isConnecting) return <Circle />
     return <SignalWifiOff />
   }
-
   const getStatusText = () => {
-    if (isConnected) return 'Connected'
-    if (isConnecting) return 'Connecting...'
-    return 'Disconnected'
+    if (isConnected) return translate('connected')
+    if (isConnecting) return translate('connecting_b98e3f')
+    return translate('disconnected')
   }
-
   const getTooltipText = () => {
-    const status = getConnectionStatus()
-    if (error) return `Real-time updates (SSE): ${status} - ${error}`
+    const status = formatConnectionState(getConnectionStatus())
+    if (error)
+      return translate('realTimeUpdatesSSE_2eaf7d', {
+        value1: status,
+        value2: error,
+      })
     if (!isConnected && !isConnecting) {
-      return `Real-time updates (SSE): ${status} - Join a circle to enable real-time updates`
+      return translate('realTimeUpdatesSSEJoinACircleToEnable', {
+        value1: status,
+      })
     }
-    return `Real-time updates (SSE): ${status}`
+    return translate('realTimeUpdatesSSE_61433e', {
+      value1: status,
+    })
   }
-
   if (variant === 'minimal') {
     return (
       <Tooltip title={getTooltipText()} size='sm'>
@@ -68,7 +74,6 @@ const SSEConnectionStatus = ({
       </Tooltip>
     )
   }
-
   if (variant === 'chip') {
     return (
       <Tooltip title={getTooltipText()} size='sm'>
@@ -87,8 +92,21 @@ const SSEConnectionStatus = ({
 
   // Full variant
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, ...sx }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 1,
+        ...sx,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+        }}
+      >
         {getStatusIcon()}
         <Typography level='body-sm' color={getStatusColor()}>
           {getStatusText()}
@@ -102,5 +120,4 @@ const SSEConnectionStatus = ({
     </Box>
   )
 }
-
 export default SSEConnectionStatus

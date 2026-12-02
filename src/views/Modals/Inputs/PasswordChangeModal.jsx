@@ -1,17 +1,18 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import {
-    Box,
-    Button,
-    FormControl,
-    FormHelperText,
-    Input,
-    Typography,
+  Box,
+  Button,
+  FormControl,
+  FormHelperText,
+  Input,
+  Typography,
 } from '@mui/joy'
 import React, { useEffect } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
-
 function PassowrdChangeModal({ isOpen, onClose }) {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
-
   const [password, setPassword] = React.useState('')
   const [confirmPassword, setConfirmPassword] = React.useState('')
   const [passwordError, setPasswordError] = React.useState(false)
@@ -22,16 +23,15 @@ function PassowrdChangeModal({ isOpen, onClose }) {
     if (!passwordTouched || !confirmPasswordTouched) {
       return
     } else if (password !== confirmPassword) {
-      setPasswordError('Passwords do not match')
+      setPasswordError(translate('passwordsDoNotMatch'))
     } else if (password.length < 8) {
-      setPasswordError('Password must be at least 8 characters')
+      setPasswordError(translate('passwordMustBeAtLeast8Characters'))
     } else if (password.length > 64) {
-      setPasswordError('Password must be less than 64 characters')
+      setPasswordError(translate('passwordMustBeLessThan64Characters'))
     } else {
       setPasswordError(null)
     }
   }, [password, confirmPassword, passwordTouched, confirmPasswordTouched])
-
   const handleAction = isConfirmed => {
     if (!isConfirmed) {
       onClose(null)
@@ -39,31 +39,30 @@ function PassowrdChangeModal({ isOpen, onClose }) {
     }
     onClose(password)
   }
-
   return (
     <ResponsiveModal
       open={isOpen}
       onClose={onClose}
       size='lg'
       fullWidth={true}
-      title='Change Password'
+      title={translate('changePassword')}
     >
       <Typography level='body-md' gutterBottom>
-        Please enter your new password.
+        {translate('pleaseEnterYourNewPassword')}
       </Typography>
       <FormControl>
         <Typography level='body2' alignSelf={'start'}>
-          New Password
+          {translate('newPassword')}
         </Typography>
         <Input
           margin='normal'
           required
           fullWidth
           name='password'
-          label='Password'
+          label={translate('password_8be3c9')}
           type='password'
           id='password'
-          placeholder='Enter password (8-64 characters)'
+          placeholder={translate('enterPassword864Characters')}
           value={password}
           onChange={e => {
             setPasswordTouched(true)
@@ -74,14 +73,14 @@ function PassowrdChangeModal({ isOpen, onClose }) {
 
       <FormControl>
         <Typography level='body2' alignSelf={'start'}>
-          Confirm Password
+          {translate('confirmPassword')}
         </Typography>
         <Input
           margin='normal'
           required
           fullWidth
           name='confirmPassword'
-          label='confirmPassword'
+          label={translate('confirmpassword')}
           type='password'
           id='confirmPassword'
           value={confirmPassword}
@@ -101,9 +100,11 @@ function PassowrdChangeModal({ isOpen, onClose }) {
             handleAction(true)
           }}
           fullWidth
-          sx={{ mr: 1 }}
+          sx={{
+            mr: 1,
+          }}
         >
-          Change Password
+          {translate('changePassword')}
         </Button>
         <Button
           size='lg'
@@ -112,7 +113,7 @@ function PassowrdChangeModal({ isOpen, onClose }) {
           }}
           variant='outlined'
         >
-          Cancel
+          {translate('cancel')}
         </Button>
       </Box>
     </ResponsiveModal>

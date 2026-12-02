@@ -1,18 +1,18 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Box, Container, Sheet, Typography } from '@mui/joy'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Logo from '../../Logo'
-
 const PaymentSuccessView = () => {
+  useTranslation('app')
   const navigate = useNavigate()
-
   useEffect(() => {
     const timer = setTimeout(() => {
       navigate('/settings')
     }, 5000)
     return () => clearTimeout(timer)
   }, [navigate])
-
   return (
     <Container component='main' maxWidth='xs'>
       <Box
@@ -36,16 +36,26 @@ const PaymentSuccessView = () => {
           }}
         >
           <Logo />
-          <Typography level='h2' sx={{ mt: 2, mb: 1 }}>
-            Payment Successful!
+          <Typography
+            level='h2'
+            sx={{
+              mt: 2,
+              mb: 1,
+            }}
+          >
+            {translate('paymentSuccessful')}
           </Typography>
-          <Typography level='body-md' sx={{ mb: 2 }}>
-            You will be redirected to the settings page shortly.
+          <Typography
+            level='body-md'
+            sx={{
+              mb: 2,
+            }}
+          >
+            {translate('youWillBeRedirectedToTheSettingsPageShortly')}
           </Typography>
         </Sheet>
       </Box>
     </Container>
   )
 }
-
 export default PaymentSuccessView

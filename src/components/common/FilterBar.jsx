@@ -1,3 +1,6 @@
+import { getLocale } from '../../i18n/translate'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Check, FilterList, Tune } from '@mui/icons-material'
 import {
   Avatar,
@@ -34,80 +37,121 @@ import ActiveFilterChips from './filter/ActiveFilterChips'
 
 const d = (date, h = 0, m = 0, s = 0, ms = 0) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m, s, ms)
-
 const DATE_RANGE_PRESETS = [
   {
     value: 'today',
-    label: 'Today',
+    get label() {
+      return translate('today')
+    },
     getRange: () => {
       const t = d(new Date())
-      return { from: t.toISOString(), to: d(new Date(), 23, 59, 59, 999).toISOString() }
+      return {
+        from: t.toISOString(),
+        to: d(new Date(), 23, 59, 59, 999).toISOString(),
+      }
     },
   },
   {
     value: 'yesterday',
-    label: 'Yesterday',
+    get label() {
+      return translate('yesterday')
+    },
     getRange: () => {
       const t = d(new Date())
-      const y = new Date(t); y.setDate(t.getDate() - 1)
-      return { from: d(y).toISOString(), to: d(y, 23, 59, 59, 999).toISOString() }
+      const y = new Date(t)
+      y.setDate(t.getDate() - 1)
+      return {
+        from: d(y).toISOString(),
+        to: d(y, 23, 59, 59, 999).toISOString(),
+      }
     },
   },
   {
     value: 'this-week',
-    label: 'This Week',
+    get label() {
+      return translate('thisWeek')
+    },
     getRange: () => {
       const t = d(new Date())
-      const start = new Date(t); start.setDate(t.getDate() - t.getDay())
-      const end = new Date(start); end.setDate(start.getDate() + 6)
-      return { from: d(start).toISOString(), to: d(end, 23, 59, 59, 999).toISOString() }
+      const start = new Date(t)
+      start.setDate(t.getDate() - t.getDay())
+      const end = new Date(start)
+      end.setDate(start.getDate() + 6)
+      return {
+        from: d(start).toISOString(),
+        to: d(end, 23, 59, 59, 999).toISOString(),
+      }
     },
   },
   {
     value: 'last-7-days',
-    label: 'Last 7 Days',
+    get label() {
+      return translate('last7Days')
+    },
     getRange: () => {
       const t = d(new Date())
-      const start = new Date(t); start.setDate(t.getDate() - 6)
-      return { from: d(start).toISOString(), to: d(new Date(), 23, 59, 59, 999).toISOString() }
+      const start = new Date(t)
+      start.setDate(t.getDate() - 6)
+      return {
+        from: d(start).toISOString(),
+        to: d(new Date(), 23, 59, 59, 999).toISOString(),
+      }
     },
   },
   {
     value: 'this-month',
-    label: 'This Month',
+    get label() {
+      return translate('thisMonth')
+    },
     getRange: () => {
       const n = new Date()
       const start = new Date(n.getFullYear(), n.getMonth(), 1)
       const end = new Date(n.getFullYear(), n.getMonth() + 1, 0)
-      return { from: start.toISOString(), to: d(end, 23, 59, 59, 999).toISOString() }
+      return {
+        from: start.toISOString(),
+        to: d(end, 23, 59, 59, 999).toISOString(),
+      }
     },
   },
   {
     value: 'last-30-days',
-    label: 'Last 30 Days',
+    get label() {
+      return translate('last30Days')
+    },
     getRange: () => {
       const t = d(new Date())
-      const start = new Date(t); start.setDate(t.getDate() - 29)
-      return { from: d(start).toISOString(), to: d(new Date(), 23, 59, 59, 999).toISOString() }
+      const start = new Date(t)
+      start.setDate(t.getDate() - 29)
+      return {
+        from: d(start).toISOString(),
+        to: d(new Date(), 23, 59, 59, 999).toISOString(),
+      }
     },
   },
   {
     value: 'last-3-months',
-    label: 'Last 3 Months',
+    get label() {
+      return translate('last3Months')
+    },
     getRange: () => {
       const t = d(new Date())
-      const start = new Date(t); start.setMonth(t.getMonth() - 3)
-      return { from: d(start).toISOString(), to: d(new Date(), 23, 59, 59, 999).toISOString() }
+      const start = new Date(t)
+      start.setMonth(t.getMonth() - 3)
+      return {
+        from: d(start).toISOString(),
+        to: d(new Date(), 23, 59, 59, 999).toISOString(),
+      }
     },
   },
 ]
-
 const toInputDate = iso => (iso ? iso.split('T')[0] : '')
-
 const fmtDisplayDate = iso => {
   if (!iso) return null
   const dt = new Date(iso)
-  return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  return dt.toLocaleDateString(getLocale(), {
+    month: 'short',
+    day: 'numeric',
+  })
 }
 
 // ── Component ────────────────────────────────────────────────────────────────
@@ -120,6 +164,7 @@ const FilterBar = ({
   resultCount,
   totalCount,
 }) => {
+  useTranslation('app')
   const [isOpen, setIsOpen] = useState(false)
 
   // ── Active count ───────────────────────────────────────────────────────────
@@ -127,14 +172,13 @@ const FilterBar = ({
   const activeFilterCount = filterDefs.filter(def => {
     const value = activeFilters[def.id]
     if (value === undefined || value === null) return false
-    if (def.defaultValue !== undefined && value === def.defaultValue) return false
+    if (def.defaultValue !== undefined && value === def.defaultValue)
+      return false
     if (Array.isArray(value) && value.length === 0) return false
     if (def.type === 'date-range') return !!(value?.from || value?.to)
     return true
   }).length
-
   const hasActive = activeFilterCount > 0
-
   const selectableChipSx = {
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -148,9 +192,10 @@ const FilterBar = ({
     '& .MuiChip-label': {
       lineHeight: 1.2,
     },
-    '&:hover': { opacity: 0.85 },
+    '&:hover': {
+      opacity: 0.85,
+    },
   }
-
   const sectionBadgeChipSx = {
     ml: 'auto',
     fontSize: '0.7rem',
@@ -163,7 +208,6 @@ const FilterBar = ({
       px: 0,
     },
   }
-
   const modalCountChipSx = {
     ml: 0.5,
     minHeight: 22,
@@ -181,34 +225,43 @@ const FilterBar = ({
   const getActiveChipLabel = def => {
     const value = activeFilters[def.id]
     if (value === undefined || value === null) return null
-
     if (def.type === 'single-select') {
-      if (def.defaultValue !== undefined && value === def.defaultValue) return null
+      if (def.defaultValue !== undefined && value === def.defaultValue)
+        return null
       return def.options?.find(o => o.value === value)?.label ?? def.label
     }
-
     if (def.type === 'boolean') return def.label
-
-    if (def.type === 'multi-select' && Array.isArray(value) && value.length > 0) {
+    if (
+      def.type === 'multi-select' &&
+      Array.isArray(value) &&
+      value.length > 0
+    ) {
       if (value.length === 1) {
         return def.options?.find(o => o.value === value[0])?.label ?? def.label
       }
       return `${def.label} (${value.length})`
     }
-
     if (def.type === 'date-range') {
       if (!value?.from && !value?.to) return null
       if (value.preset) {
-        return DATE_RANGE_PRESETS.find(p => p.value === value.preset)?.label ?? 'Date Range'
+        return (
+          DATE_RANGE_PRESETS.find(p => p.value === value.preset)?.label ??
+          translate('dateRange')
+        )
       }
       const from = fmtDisplayDate(value.from)
       const to = fmtDisplayDate(value.to)
       if (from && to) return `${from} – ${to}`
-      if (from) return `From ${from}`
-      if (to) return `Until ${to}`
+      if (from)
+        return translate('from', {
+          value1: from,
+        })
+      if (to)
+        return translate('until', {
+          value1: to,
+        })
       return null
     }
-
     return null
   }
 
@@ -221,15 +274,12 @@ const FilterBar = ({
       : [...current, optValue]
     onSetFilter(defId, next.length > 0 ? next : null)
   }
-
   const handleSingleToggle = (defId, optValue) => {
     onSetFilter(defId, activeFilters[defId] === optValue ? null : optValue)
   }
-
   const handleBoolToggle = defId => {
     onSetFilter(defId, activeFilters[defId] ? null : true)
   }
-
   const handleDateRangePreset = (defId, presetValue) => {
     const current = activeFilters[defId] || {}
     if (current.preset === presetValue) {
@@ -237,20 +287,30 @@ const FilterBar = ({
       return
     }
     const preset = DATE_RANGE_PRESETS.find(p => p.value === presetValue)
-    onSetFilter(defId, { preset: presetValue, ...preset.getRange() })
+    onSetFilter(defId, {
+      preset: presetValue,
+      ...preset.getRange(),
+    })
   }
-
   const handleDateRangeInput = (defId, field, dateStr) => {
     const current = activeFilters[defId] || {}
     if (!dateStr) {
-      const next = { ...current, preset: null, [field]: null }
+      const next = {
+        ...current,
+        preset: null,
+        [field]: null,
+      }
       onSetFilter(defId, next.from || next.to ? next : null)
     } else {
       const iso =
         field === 'to'
           ? new Date(dateStr + 'T23:59:59').toISOString()
           : new Date(dateStr + 'T00:00:00').toISOString()
-      onSetFilter(defId, { ...current, preset: null, [field]: iso })
+      onSetFilter(defId, {
+        ...current,
+        preset: null,
+        [field]: iso,
+      })
     }
   }
 
@@ -259,19 +319,39 @@ const FilterBar = ({
   return (
     <>
       {/* ── Inline bar ─────────────────────────────────────── */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          flexWrap: 'wrap',
+          mb: 2,
+        }}
+      >
         <Badge
           badgeContent={activeFilterCount || null}
           color='primary'
           size='sm'
-          anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-          sx={{ display: 'flex', alignItems: 'center' }}
+          anchorOrigin={{
+            vertical: 'top',
+            horizontal: 'right',
+          }}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+          }}
         >
           <Button
             size='md'
             variant={hasActive ? 'solid' : 'outlined'}
             color={hasActive ? 'primary' : 'neutral'}
-            startDecorator={<FilterList sx={{ fontSize: 16 }} />}
+            startDecorator={
+              <FilterList
+                sx={{
+                  fontSize: 16,
+                }}
+              />
+            }
             onClick={() => setIsOpen(true)}
             sx={{
               borderRadius: 'xl',
@@ -286,13 +366,16 @@ const FilterBar = ({
               },
             }}
           >
-            Filters
+            {translate('filters')}
           </Button>
         </Badge>
 
         <ActiveFilterChips
           chips={filterDefs
-            .map(def => ({ def, label: getActiveChipLabel(def) }))
+            .map(def => ({
+              def,
+              label: getActiveChipLabel(def),
+            }))
             .filter(({ label }) => !!label)
             .map(({ def, label }) => ({
               key: def.id,
@@ -313,18 +396,40 @@ const FilterBar = ({
         open={isOpen}
         onClose={() => setIsOpen(false)}
         title={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Tune sx={{ fontSize: 20 }} />
-            Filters
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+            }}
+          >
+            <Tune
+              sx={{
+                fontSize: 20,
+              }}
+            />
+            {translate('filters')}
             {hasActive && (
-              <Chip size='sm' variant='solid' color='primary' sx={modalCountChipSx}>
+              <Chip
+                size='sm'
+                variant='solid'
+                color='primary'
+                sx={modalCountChipSx}
+              >
                 {activeFilterCount}
               </Chip>
             )}
           </Box>
         }
         footer={
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 1,
+            }}
+          >
             <Button
               variant='plain'
               color='danger'
@@ -332,48 +437,109 @@ const FilterBar = ({
               disabled={!hasActive}
               onClick={onClearAll}
             >
-              Clear all
+              {translate('clearAll')}
             </Button>
-            <Button onClick={() => setIsOpen(false)} sx={{ minWidth: 140 }}>
+            <Button
+              onClick={() => setIsOpen(false)}
+              sx={{
+                minWidth: 140,
+              }}
+            >
               {resultCount !== undefined
-                ? `Show ${resultCount} result${resultCount !== 1 ? 's' : ''}`
-                : 'Done'}
+                ? translate('showResult', {
+                    value1: resultCount,
+                    count: resultCount,
+                  })
+                : translate('done')}
             </Button>
           </Box>
         }
       >
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 0,
+          }}
+        >
           {filterDefs.map((def, idx) => (
             <Box key={def.id}>
-              {idx > 0 && <Divider sx={{ my: 2.5 }} />}
+              {idx > 0 && (
+                <Divider
+                  sx={{
+                    my: 2.5,
+                  }}
+                />
+              )}
 
               {/* Section header */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  mb: 1.5,
+                }}
+              >
                 {def.icon && (
-                  <Box sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', '& svg': { fontSize: 18 } }}>
+                  <Box
+                    sx={{
+                      color: 'text.secondary',
+                      display: 'flex',
+                      alignItems: 'center',
+                      '& svg': {
+                        fontSize: 18,
+                      },
+                    }}
+                  >
                     {def.icon}
                   </Box>
                 )}
-                <Typography level='title-sm' sx={{ fontWeight: 600 }}>
+                <Typography
+                  level='title-sm'
+                  sx={{
+                    fontWeight: 600,
+                  }}
+                >
                   {def.label}
                 </Typography>
 
                 {/* active badge in header */}
-                {def.type === 'multi-select' && (activeFilters[def.id]?.length ?? 0) > 0 && (
-                  <Chip size='sm' variant='solid' color='primary' sx={sectionBadgeChipSx}>
-                    {activeFilters[def.id].length} selected
-                  </Chip>
-                )}
-                {def.type === 'single-select' && activeFilters[def.id] != null && (() => {
-                  const opt = def.options?.find(o => o.value === activeFilters[def.id])
-                  return opt ? (
-                    <Chip size='sm' variant='solid' color='primary' sx={sectionBadgeChipSx}>
-                      {opt.label}
+                {def.type === 'multi-select' &&
+                  (activeFilters[def.id]?.length ?? 0) > 0 && (
+                    <Chip
+                      size='sm'
+                      variant='solid'
+                      color='primary'
+                      sx={sectionBadgeChipSx}
+                    >
+                      {activeFilters[def.id].length} {translate('selected')}
                     </Chip>
-                  ) : null
-                })()}
+                  )}
+                {def.type === 'single-select' &&
+                  activeFilters[def.id] != null &&
+                  (() => {
+                    const opt = def.options?.find(
+                      o => o.value === activeFilters[def.id],
+                    )
+                    return opt ? (
+                      <Chip
+                        size='sm'
+                        variant='solid'
+                        color='primary'
+                        sx={sectionBadgeChipSx}
+                      >
+                        {opt.label}
+                      </Chip>
+                    ) : null
+                  })()}
                 {def.type === 'date-range' && getActiveChipLabel(def) && (
-                  <Chip size='sm' variant='solid' color='primary' sx={sectionBadgeChipSx}>
+                  <Chip
+                    size='sm'
+                    variant='solid'
+                    color='primary'
+                    sx={sectionBadgeChipSx}
+                  >
                     {getActiveChipLabel(def)}
                   </Chip>
                 )}
@@ -381,20 +547,42 @@ const FilterBar = ({
 
               {/* multi-select */}
               {def.type === 'multi-select' && (
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 1,
+                  }}
+                >
                   {def.options?.map(opt => {
-                    const isSelected = (activeFilters[def.id] || []).includes(opt.value)
+                    const isSelected = (activeFilters[def.id] || []).includes(
+                      opt.value,
+                    )
                     return (
                       <Chip
                         key={opt.value}
                         variant={isSelected ? 'solid' : 'soft'}
-                        color={isSelected ? (opt.color ?? 'primary') : 'neutral'}
+                        color={
+                          isSelected ? (opt.color ?? 'primary') : 'neutral'
+                        }
                         startDecorator={
                           opt.avatar ? (
-                            <Avatar src={opt.avatar} alt={opt.label} sx={{ '--Avatar-size': '20px' }} />
+                            <Avatar
+                              src={opt.avatar}
+                              alt={opt.label}
+                              sx={{
+                                '--Avatar-size': '20px',
+                              }}
+                            />
                           ) : isSelected ? (
-                            <Check sx={{ fontSize: 14 }} />
-                          ) : (opt.icon ?? null)
+                            <Check
+                              sx={{
+                                fontSize: 14,
+                              }}
+                            />
+                          ) : (
+                            (opt.icon ?? null)
+                          )
                         }
                         onClick={() => handleMultiToggle(def.id, opt.value)}
                         sx={selectableChipSx}
@@ -408,20 +596,40 @@ const FilterBar = ({
 
               {/* single-select */}
               {def.type === 'single-select' && (
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 1,
+                  }}
+                >
                   {def.options?.map(opt => {
                     const isSelected = activeFilters[def.id] === opt.value
                     return (
                       <Chip
                         key={opt.value}
                         variant={isSelected ? 'solid' : 'soft'}
-                        color={isSelected ? (opt.color ?? 'primary') : 'neutral'}
+                        color={
+                          isSelected ? (opt.color ?? 'primary') : 'neutral'
+                        }
                         startDecorator={
                           opt.avatar ? (
-                            <Avatar src={opt.avatar} alt={opt.label} sx={{ '--Avatar-size': '20px' }} />
+                            <Avatar
+                              src={opt.avatar}
+                              alt={opt.label}
+                              sx={{
+                                '--Avatar-size': '20px',
+                              }}
+                            />
                           ) : isSelected ? (
-                            <Check sx={{ fontSize: 14 }} />
-                          ) : (opt.icon ?? null)
+                            <Check
+                              sx={{
+                                fontSize: 14,
+                              }}
+                            />
+                          ) : (
+                            (opt.icon ?? null)
+                          )
                         }
                         onClick={() => handleSingleToggle(def.id, opt.value)}
                         sx={selectableChipSx}
@@ -438,7 +646,15 @@ const FilterBar = ({
                 <Chip
                   variant={activeFilters[def.id] ? 'solid' : 'soft'}
                   color={activeFilters[def.id] ? 'primary' : 'neutral'}
-                  startDecorator={activeFilters[def.id] ? <Check sx={{ fontSize: 14 }} /> : null}
+                  startDecorator={
+                    activeFilters[def.id] ? (
+                      <Check
+                        sx={{
+                          fontSize: 14,
+                        }}
+                      />
+                    ) : null
+                  }
                   onClick={() => handleBoolToggle(def.id)}
                   sx={selectableChipSx}
                 >
@@ -447,54 +663,107 @@ const FilterBar = ({
               )}
 
               {/* date-range */}
-              {def.type === 'date-range' && (() => {
-                const val = activeFilters[def.id] || {}
-                return (
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                    {/* Preset chips */}
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                      {DATE_RANGE_PRESETS.map(preset => {
-                        const isSelected = val.preset === preset.value
-                        return (
-                          <Chip
-                            key={preset.value}
-                            variant={isSelected ? 'solid' : 'soft'}
-                            color={isSelected ? 'primary' : 'neutral'}
-                            startDecorator={isSelected ? <Check sx={{ fontSize: 14 }} /> : null}
-                            onClick={() => handleDateRangePreset(def.id, preset.value)}
-                            sx={selectableChipSx}
-                          >
-                            {preset.label}
-                          </Chip>
-                        )
-                      })}
-                    </Box>
+              {def.type === 'date-range' &&
+                (() => {
+                  const val = activeFilters[def.id] || {}
+                  return (
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 1.5,
+                      }}
+                    >
+                      {/* Preset chips */}
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          gap: 1,
+                        }}
+                      >
+                        {DATE_RANGE_PRESETS.map(preset => {
+                          const isSelected = val.preset === preset.value
+                          return (
+                            <Chip
+                              key={preset.value}
+                              variant={isSelected ? 'solid' : 'soft'}
+                              color={isSelected ? 'primary' : 'neutral'}
+                              startDecorator={
+                                isSelected ? (
+                                  <Check
+                                    sx={{
+                                      fontSize: 14,
+                                    }}
+                                  />
+                                ) : null
+                              }
+                              onClick={() =>
+                                handleDateRangePreset(def.id, preset.value)
+                              }
+                              sx={selectableChipSx}
+                            >
+                              {preset.label}
+                            </Chip>
+                          )
+                        })}
+                      </Box>
 
-                    {/* Custom date inputs */}
-                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                      <Input
-                        type='date'
-                        size='sm'
-                        value={toInputDate(val.from)}
-                        onChange={e => handleDateRangeInput(def.id, 'from', e.target.value)}
-                        slotProps={{ input: { max: toInputDate(val.to) || undefined } }}
-                        sx={{ flex: 1, fontSize: '0.8rem' }}
-                      />
-                      <Typography level='body-xs' sx={{ color: 'text.tertiary', flexShrink: 0 }}>
-                        –
-                      </Typography>
-                      <Input
-                        type='date'
-                        size='sm'
-                        value={toInputDate(val.to)}
-                        onChange={e => handleDateRangeInput(def.id, 'to', e.target.value)}
-                        slotProps={{ input: { min: toInputDate(val.from) || undefined } }}
-                        sx={{ flex: 1, fontSize: '0.8rem' }}
-                      />
+                      {/* Custom date inputs */}
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          gap: 1,
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Input
+                          type='date'
+                          size='sm'
+                          value={toInputDate(val.from)}
+                          onChange={e =>
+                            handleDateRangeInput(def.id, 'from', e.target.value)
+                          }
+                          slotProps={{
+                            input: {
+                              max: toInputDate(val.to) || undefined,
+                            },
+                          }}
+                          sx={{
+                            flex: 1,
+                            fontSize: '0.8rem',
+                          }}
+                        />
+                        <Typography
+                          level='body-xs'
+                          sx={{
+                            color: 'text.tertiary',
+                            flexShrink: 0,
+                          }}
+                        >
+                          –
+                        </Typography>
+                        <Input
+                          type='date'
+                          size='sm'
+                          value={toInputDate(val.to)}
+                          onChange={e =>
+                            handleDateRangeInput(def.id, 'to', e.target.value)
+                          }
+                          slotProps={{
+                            input: {
+                              min: toInputDate(val.from) || undefined,
+                            },
+                          }}
+                          sx={{
+                            flex: 1,
+                            fontSize: '0.8rem',
+                          }}
+                        />
+                      </Box>
                     </Box>
-                  </Box>
-                )
-              })()}
+                  )
+                })()}
             </Box>
           ))}
         </Box>
@@ -502,5 +771,4 @@ const FilterBar = ({
     </>
   )
 }
-
 export default FilterBar

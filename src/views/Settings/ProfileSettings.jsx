@@ -1,3 +1,5 @@
+import { getLocale } from '../../i18n/translate'
+import { translate } from '../../i18n/translate'
 import {
   Autocomplete,
   Avatar,
@@ -21,7 +23,6 @@ import { UpdateUserDetails } from '../../utils/Fetcher'
 import { resolvePhotoURL } from '../../utils/Helpers'
 import { getCroppedImg } from '../../utils/imageCropUtils'
 import SettingsLayout from './SettingsLayout'
-
 const ProfileSettings = () => {
   const { t } = useTranslation('settings')
   const queryClient = useQueryClient()
@@ -34,7 +35,10 @@ const ProfileSettings = () => {
   const [isUploading, setIsUploading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const fileInputRef = useRef()
-  const [crop, setCrop] = useState({ x: 0, y: 0 })
+  const [crop, setCrop] = useState({
+    x: 0,
+    y: 0,
+  })
   const [zoom, setZoom] = useState(1)
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null)
   const [showCropper, setShowCropper] = useState(false)
@@ -42,18 +46,15 @@ const ProfileSettings = () => {
 
   // Get available timezones
   const timezones = Intl.supportedValuesOf('timeZone')
-
   const onCropComplete = (croppedArea, croppedAreaPixels) => {
     setCroppedAreaPixels(croppedAreaPixels)
   }
-
   const handlePhotoChange = e => {
     const file = e.target.files[0]
     if (!file) return
     setSelectedFile(URL.createObjectURL(file))
     setShowCropper(true)
   }
-
   const handleCropSave = async () => {
     setIsUploading(true)
     try {
@@ -67,29 +68,27 @@ const ProfileSettings = () => {
 
       // Compress the cropped image
       const compressionOptions = {
-        maxSizeMB: 0.02, // Smaller size for profile images
-        maxWidthOrHeight: 160, // Match the cropped dimensions
+        maxSizeMB: 0.02,
+        // Smaller size for profile images
+        maxWidthOrHeight: 160,
+        // Match the cropped dimensions
         useWebWorker: true,
         fileType: 'image/jpeg',
         initialQuality: 0.8,
       }
-
       const compressedFile = await imageCompression(
         croppedBlob,
         compressionOptions,
       )
-
       console.log(`Original size: ${(croppedBlob.size / 1024).toFixed(2)} KB`)
       console.log(
         `Compressed size: ${(compressedFile.size / 1024).toFixed(2)} KB`,
       )
-
       const formData = new FormData()
       formData.append('file', compressedFile, 'profile.jpg')
       const response = await apiClient.upload('/users/profile_photo', formData)
-      if (!response.ok) throw new Error('Upload failed')
+      if (!response.ok) throw new Error(translate('uploadFailed_ad0d06'))
       await response.json()
-
       refetchUserProfile() // Refresh user profile to get the new photoURL
       showSuccess({
         title: t('profile.photoUpdated'),
@@ -106,27 +105,27 @@ const ProfileSettings = () => {
       setSelectedFile(null)
     }
   }
-
   const handleSave = async () => {
     setIsSaving(true)
     try {
-      const userDetails = { displayName, timezone }
+      const userDetails = {
+        displayName,
+        timezone,
+      }
       const response = await UpdateUserDetails(userDetails)
       // invalidate user profile cache here if using react-query or similar:
       queryClient.invalidateQueries(['userProfile'])
       queryClient.refetchQueries(['userProfile'])
-
       if (response.ok) {
         showSuccess({
           title: t('profile.profileUpdated'),
           message: t('profile.profileUpdatedMessage'),
         })
       } else {
-        throw new Error('Failed to update profile')
+        throw new Error(translate('failedToUpdateProfile'))
       }
     } catch (err) {
       console.log(err)
-
       showError({
         title: t('profile.updateFailed'),
         message: t('profile.updateFailedMessage'),
@@ -141,9 +140,7 @@ const ProfileSettings = () => {
   return (
     <SettingsLayout title={t('profile.title')}>
       <div className='grid gap-4 py-4' id='profile'>
-        <Typography level='body-md'>
-          {t('profile.description')}
-        </Typography>
+        <Typography level='body-md'>{t('profile.description')}</Typography>
         <Card
           sx={{
             display: 'flex',
@@ -153,14 +150,26 @@ const ProfileSettings = () => {
             maxWidth: 400,
           }}
         >
-          <Avatar src={resolvePhotoURL(userProfile?.image)} sx={{ width: 64, height: 64 }} />
-          <Box sx={{ flex: 1 }}>
+          <Avatar
+            src={resolvePhotoURL(userProfile?.image)}
+            sx={{
+              width: 64,
+              height: 64,
+            }}
+          />
+          <Box
+            sx={{
+              flex: 1,
+            }}
+          >
             <Button
               variant='soft'
               color='primary'
               onClick={() => fileInputRef.current.click()}
               loading={isUploading}
-              sx={{ mb: 1 }}
+              sx={{
+                mb: 1,
+              }}
             >
               {t('profile.changePhoto')}
             </Button>
@@ -168,7 +177,9 @@ const ProfileSettings = () => {
               ref={fileInputRef}
               type='file'
               accept='image/*'
-              style={{ display: 'none' }}
+              style={{
+                display: 'none',
+              }}
               onChange={handlePhotoChange}
             />
           </Box>
@@ -196,7 +207,14 @@ const ProfileSettings = () => {
               minHeight: 420,
             }}
           >
-            <Box sx={{ width: 320, height: 320, position: 'relative', mt: 2 }}>
+            <Box
+              sx={{
+                width: 320,
+                height: 320,
+                position: 'relative',
+                mt: 2,
+              }}
+            >
               <Cropper
                 image={selectedFile}
                 crop={crop}
@@ -224,7 +242,9 @@ const ProfileSettings = () => {
                 variant='solid'
                 color='primary'
                 size='md'
-                sx={{ mr: 1 }}
+                sx={{
+                  mr: 1,
+                }}
               >
                 {t('profile.save')}
               </Button>
@@ -241,18 +261,35 @@ const ProfileSettings = () => {
             </Box>
           </ModalDialog>
         </Modal>
-        <Box sx={{ maxWidth: 400, mt: 3 }}>
-          <Typography level='body-sm' sx={{ mb: 0.5 }}>
+        <Box
+          sx={{
+            maxWidth: 400,
+            mt: 3,
+          }}
+        >
+          <Typography
+            level='body-sm'
+            sx={{
+              mb: 0.5,
+            }}
+          >
             {t('profile.displayName')}
           </Typography>
           <Input
             value={displayName}
             onChange={e => setDisplayName(e.target.value)}
             placeholder={t('profile.displayNamePlaceholder')}
-            sx={{ mb: 2 }}
+            sx={{
+              mb: 2,
+            }}
           />
 
-          <Typography level='body-sm' sx={{ mb: 0.5 }}>
+          <Typography
+            level='body-sm'
+            sx={{
+              mb: 0.5,
+            }}
+          >
             {t('profile.timezone')}
           </Typography>
           <Autocomplete
@@ -261,7 +298,7 @@ const ProfileSettings = () => {
             options={timezones}
             getOptionLabel={tz => {
               const formattedTimezone = tz.replace(/_/g, ' ')
-              const currentTime = new Date().toLocaleString('en-US', {
+              const currentTime = new Date().toLocaleString(getLocale(), {
                 timeZone: tz,
                 timeStyle: 'short',
               })
@@ -269,12 +306,10 @@ const ProfileSettings = () => {
             }}
             filterOptions={(options, { inputValue }) => {
               if (!inputValue) return options
-
               const searchTerms = inputValue.toLowerCase().split(/\s+/)
               return options.filter(tz => {
                 const timezoneLower = tz.toLowerCase()
                 const timezoneParts = tz.toLowerCase().split(/[/_]/)
-
                 return searchTerms.every(
                   term =>
                     timezoneLower.includes(term) ||
@@ -283,7 +318,9 @@ const ProfileSettings = () => {
               })
             }}
             placeholder={t('profile.timezonePlaceholder')}
-            sx={{ mb: 2 }}
+            sx={{
+              mb: 2,
+            }}
           />
 
           <Button
@@ -291,7 +328,9 @@ const ProfileSettings = () => {
             color='primary'
             onClick={handleSave}
             loading={isSaving}
-            sx={{ width: 120 }}
+            sx={{
+              width: 120,
+            }}
           >
             {t('profile.save')}
           </Button>
@@ -300,5 +339,4 @@ const ProfileSettings = () => {
     </SettingsLayout>
   )
 }
-
 export default ProfileSettings

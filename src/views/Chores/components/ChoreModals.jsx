@@ -1,15 +1,15 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
 import DateModal from '../../Modals/Inputs/DateModal'
 import NudgeModal from '../../Modals/Inputs/NudgeModal'
 import SelectModal from '../../Modals/Inputs/SelectModal'
 import TextModal from '../../Modals/Inputs/TextModal'
 import WriteNFCModal from '../../Modals/Inputs/WriteNFCModal'
-
 const getNFCUrl = choreId =>
   Capacitor.getPlatform() === 'android' || Capacitor.getPlatform() === 'ios'
     ? `donetick://chores/${choreId}`
     : `${window.location.origin}/chores/${choreId}`
-
 const ChoreModals = ({
   activeModal,
   modalChore,
@@ -21,6 +21,7 @@ const ChoreModals = ({
   onNudge,
   onClose,
 }) => {
+  useTranslation('app')
   return (
     <>
       {activeModal === 'changeDueDate' && modalChore && (
@@ -28,7 +29,7 @@ const ChoreModals = ({
           isOpen={true}
           key={'changeDueDate' + modalChore.id}
           current={modalChore.nextDueDate}
-          title='Change due date'
+          title={translate('changeDueDate')}
           onClose={onClose}
           onSave={onChangeDueDate}
         />
@@ -39,7 +40,7 @@ const ChoreModals = ({
           isOpen={true}
           key={'completedInPast' + modalChore.id}
           current={modalChore.nextDueDate}
-          title='Save Chore that you completed in the past'
+          title={translate('saveChoreThatYouCompletedInThePast')}
           onClose={onClose}
           onSave={onCompleteWithPastDate}
         />
@@ -50,8 +51,8 @@ const ChoreModals = ({
           isOpen={true}
           options={membersData?.res || []}
           displayKey='displayName'
-          title='Delegate to someone else'
-          placeholder='Select a performer'
+          title={translate('delegateToSomeoneElse')}
+          placeholder={translate('selectAPerformer')}
           onClose={onClose}
           onSave={selected => onAssigneeChange(selected.id)}
         />
@@ -60,9 +61,9 @@ const ChoreModals = ({
       {activeModal === 'completeWithNote' && modalChore && (
         <TextModal
           isOpen={true}
-          title='Add note to attach to this completion:'
+          title={translate('addNoteToAttachToThisCompletion')}
           onClose={onClose}
-          okText='Complete'
+          okText={translate('complete')}
           onSave={onCompleteWithNote}
         />
       )}
@@ -90,5 +91,4 @@ const ChoreModals = ({
     </>
   )
 }
-
 export default ChoreModals

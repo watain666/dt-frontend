@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Box,
   Card,
@@ -17,6 +19,7 @@ const ASSIGN_STRATEGIES = [
   'keep_last_assigned',
 ]
 const DemoAssignee = () => {
+  useTranslation('app')
   const [assignStrategy, setAssignStrategy] = useState('random')
   const [assignees, setAssignees] = useState([
     {
@@ -52,8 +55,8 @@ const DemoAssignee = () => {
           data-aos-anchor='[data-aos-create-chore-assignee]'
           data-aos='fade-right'
         >
-          <Typography level='h4'>Assignees:</Typography>
-          <Typography level='h5'>Who can do this chore?</Typography>
+          <Typography level='h4'>{translate('assignees_40afaf')}</Typography>
+          <Typography level='h5'>{translate('whoCanDoThisChore')}</Typography>
           <Card>
             <List
               orientation='horizontal'
@@ -74,7 +77,12 @@ const DemoAssignee = () => {
                           assignees.filter(i => i.userId !== item.id),
                         )
                       } else {
-                        setAssignees([...assignees, { userId: item.id }])
+                        setAssignees([
+                          ...assignees,
+                          {
+                            userId: item.id,
+                          },
+                        ])
                       }
                     }}
                     overlay
@@ -93,16 +101,16 @@ const DemoAssignee = () => {
           data-aos-anchor='[data-aos-create-chore-assignee]'
           data-aos='fade-right'
         >
-          <Typography level='h4'>Assigned:</Typography>
+          <Typography level='h4'>{translate('assigned')}</Typography>
           <Typography level='h5'>
-            Who is assigned the next due chore?
+            {translate('whoIsAssignedTheNextDueChore')}
           </Typography>
 
           <Select
             placeholder={
               assignees.length === 0
-                ? 'No Assignees yet can perform this chore'
-                : 'Select an assignee for this chore'
+                ? translate('noAssigneesYetCanPerformThisChore')
+                : translate('selectAnAssigneeForThisChore')
             }
             disabled={assignees.length === 0}
             value={assignedTo > -1 ? assignedTo : null}
@@ -117,7 +125,7 @@ const DemoAssignee = () => {
                 >
                   {item.displayName}
                   {/* <Chip size='sm' color='neutral' variant='soft'>
-                </Chip> */}
+                   </Chip> */}
                 </Option>
               ))}
           </Select>
@@ -128,9 +136,9 @@ const DemoAssignee = () => {
           data-aos-anchor='[data-aos-create-chore-assignee]'
           data-aos='fade-right'
         >
-          <Typography level='h4'>Picking Mode:</Typography>
+          <Typography level='h4'>{translate('pickingMode')}</Typography>
           <Typography level='h5'>
-            How to pick the next assignee for the following chore?
+            {translate('howToPickTheNextAssigneeForTheFollowing_65929a')}
           </Typography>
 
           <Card>
@@ -151,10 +159,7 @@ const DemoAssignee = () => {
                     overlay
                     disableIcon
                     variant='soft'
-                    label={item
-                      .split('_')
-                      .map(x => x.charAt(0).toUpperCase() + x.slice(1))
-                      .join(' ')}
+                    label={translate(`formatting.strategy.${item}`)}
                   />
                 </ListItem>
               ))}
@@ -172,21 +177,28 @@ const DemoAssignee = () => {
           data-aos-anchor='[data-aos-create-chore-section-assignee]'
           data-aos='fade-left'
         >
-          <Typography level='h3' textAlign='center' sx={{ mt: 2, mb: 4 }}>
-            Flexible Task Assignment
+          <Typography
+            level='h3'
+            textAlign='center'
+            sx={{
+              mt: 2,
+              mb: 4,
+            }}
+          >
+            {translate('flexibleTaskAssignment')}
           </Typography>
-          <Typography level='body-lg' textAlign='center' sx={{ mb: 4 }}>
-            Whether you’re a solo user managing personal tasks or coordinating
-            chores with others, Donetick provides robust assignment options.
-            Assign tasks to different people and choose specific rotation
-            strategies, such as assigning tasks based on who completed the most
-            or least, randomly rotating assignments, or sticking with the last
-            assigned person.
+          <Typography
+            level='body-lg'
+            textAlign='center'
+            sx={{
+              mb: 4,
+            }}
+          >
+            {translate('whetherYouReASoloUserManagingPersonalTasks')}
           </Typography>
         </Card>
       </Grid>
     </>
   )
 }
-
 export default DemoAssignee

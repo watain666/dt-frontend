@@ -1,16 +1,17 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import {
-    Avatar,
-    Box,
-    Button,
-    FormControl,
-    FormLabel,
-    Grid,
-    Typography,
+  Avatar,
+  Box,
+  Button,
+  FormControl,
+  FormLabel,
+  Grid,
+  Typography,
 } from '@mui/joy'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
 import { getTextColorFromBackgroundColor } from '../../../utils/Colors'
 import PROJECT_ICONS from '../../../utils/ProjectIcons'
-
 const IconPickerModal = ({
   isOpen,
   onClose,
@@ -18,13 +19,12 @@ const IconPickerModal = ({
   currentIcon,
   projectColor,
 }) => {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
-
   const handleIconClick = iconValue => {
     onSelect(iconValue)
     onClose()
   }
-
   return (
     <ResponsiveModal
       open={isOpen}
@@ -32,15 +32,18 @@ const IconPickerModal = ({
       size='lg'
       fullWidth={true}
       unmountDelay={250}
-      title='Choose Project Icon'
+      title={translate('chooseProjectIcon')}
     >
-
       <FormControl>
-        <FormLabel>Available Icons</FormLabel>
+        <FormLabel>{translate('availableIcons')}</FormLabel>
         <Grid
           container
           spacing={1}
-          sx={{ maxHeight: '300px', overflowY: 'auto', mb: 2 }}
+          sx={{
+            maxHeight: '300px',
+            overflowY: 'auto',
+            mb: 2,
+          }}
         >
           {PROJECT_ICONS.map(iconData => {
             const IconComponent = iconData.icon
@@ -58,7 +61,9 @@ const IconPickerModal = ({
                     border: '2px solid',
                     borderColor: isCurrentIcon ? 'primary.500' : 'transparent',
                     '&:hover': {
-                      borderColor: isCurrentIcon ? 'primary.600' : 'neutral.300',
+                      borderColor: isCurrentIcon
+                        ? 'primary.600'
+                        : 'neutral.300',
                     },
                     transition: 'border-color 0.2s',
                   }}
@@ -99,11 +104,10 @@ const IconPickerModal = ({
 
       <Box display='flex' justifyContent='center' mt={3}>
         <Button variant='outlined' onClick={onClose} fullWidth size='lg'>
-          Cancel
+          {translate('cancel')}
         </Button>
       </Box>
     </ResponsiveModal>
   )
 }
-
 export default IconPickerModal

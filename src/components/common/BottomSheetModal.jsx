@@ -1,8 +1,9 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Close } from '@mui/icons-material'
 import { Divider, IconButton, Modal, Sheet, Typography } from '@mui/joy'
 import { forwardRef, useEffect, useState } from 'react'
 import { Z_INDEX } from '../../constants/zIndex'
-
 const BottomSheetModal = forwardRef(
   (
     {
@@ -21,6 +22,7 @@ const BottomSheetModal = forwardRef(
     },
     ref,
   ) => {
+    useTranslation('app')
     const [isExpanded, setIsExpanded] = useState(false)
     const [isClosing, setIsClosing] = useState(false)
     const [internalOpen, setInternalOpen] = useState(open)
@@ -60,7 +62,6 @@ const BottomSheetModal = forwardRef(
           onClose?.()
         }
       }
-
       if (internalOpen) {
         document.addEventListener('keydown', handleEscape)
         // Prevent body scroll when modal is open
@@ -69,7 +70,6 @@ const BottomSheetModal = forwardRef(
         // Restore scroll immediately when modal starts closing
         // document.body.style.overflow = 'unset'
       }
-
       return () => {
         document.removeEventListener('keydown', handleEscape)
         document.body.style.overflow = 'unset'
@@ -85,7 +85,6 @@ const BottomSheetModal = forwardRef(
       unmountDelay: _unmountDelay,
       ...modalProps
     } = props
-
     return (
       <Modal
         open={internalOpen}
@@ -178,7 +177,7 @@ const BottomSheetModal = forwardRef(
                   marginBottom: 16,
                 }}
                 onClick={handleToggleExpansion}
-                title={isExpanded ? 'Collapse' : 'Expand'}
+                title={isExpanded ? translate('collapse') : translate('expand')}
               >
                 <div
                   style={{
@@ -201,7 +200,8 @@ const BottomSheetModal = forwardRef(
                   padding: showHandle
                     ? '0 20px 16px 20px'
                     : '16px 20px 16px 20px',
-                  paddingRight: showCloseButton ? '60px' : '20px', // Add space for close button
+                  paddingRight: showCloseButton ? '60px' : '20px',
+                  // Add space for close button
                   minHeight: 24,
                 }}
               >
@@ -248,7 +248,5 @@ const BottomSheetModal = forwardRef(
     )
   },
 )
-
 BottomSheetModal.displayName = 'BottomSheetModal'
-
 export default BottomSheetModal

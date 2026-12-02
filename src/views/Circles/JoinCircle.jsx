@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Box, Container, Input, Sheet, Typography } from '@mui/joy'
 import Logo from '../../Logo'
-
 import { Button } from '@mui/joy'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -9,17 +10,15 @@ import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { JoinCircle } from '../../utils/Fetcher'
 import AcknowledgmentModal from '../Modals/Inputs/AcknowledgmentModal'
-
 const JoinCircleView = () => {
+  useTranslation('app')
   const { data: userProfile } = useUserProfile()
   const { showError } = useNotification()
   const { ackModalConfig, showAcknowledgment } = useAcknowledgmentModal()
   const [isJoining, setIsJoining] = useState(false)
-
   let [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const code = searchParams.get('code')
-
   return (
     <Container
       component='main'
@@ -51,7 +50,7 @@ const JoinCircleView = () => {
           <Logo />
 
           <Typography level='h2'>
-            Done
+            {translate('done')}
             <span
               style={{
                 color: '#06b6d4',
@@ -63,12 +62,12 @@ const JoinCircleView = () => {
           {code && userProfile && (
             <>
               <Typography level='body-md' alignSelf={'center'}>
-                Hi {userProfile?.displayName}, you have been invited to join the
-                circle{' '}
+                {translate('hi')} {userProfile?.displayName}
+                {translate('youHaveBeenInvitedToJoinTheCircle')}{' '}
               </Typography>
               <Input
                 fullWidth
-                placeholder='Enter code'
+                placeholder={translate('enterCode')}
                 value={code}
                 disabled={!!code}
                 size='lg'
@@ -78,40 +77,45 @@ const JoinCircleView = () => {
                 }}
               />
               <Typography level='body-md' alignSelf={'center'}>
-                Joining will give you access to the circle's chores and members.
+                {translate('joiningWillGiveYouAccessToTheCircleS')}
               </Typography>
               <Typography level='body-md' alignSelf={'center'}>
-                You can leave the circle later from you Settings page.
+                {translate('youCanLeaveTheCircleLaterFromYouSettings')}
               </Typography>
               <Button
                 fullWidth
                 size='lg'
-                sx={{ mt: 3, mb: 2 }}
+                sx={{
+                  mt: 3,
+                  mb: 2,
+                }}
                 disabled={isJoining}
                 onClick={() => {
                   setIsJoining(true)
                   JoinCircle(code).then(resp => {
                     if (resp.ok) {
                       showAcknowledgment(
-                        'Your join request has been sent successfully! The circle admin will need to approve your request before you can access the circle and its chores. You will receive a notification once your request is approved.',
-                        'Join Request Sent!',
+                        translate(
+                          'yourJoinRequestHasBeenSentSuccessfullyTheCircle',
+                        ),
+                        translate('joinRequestSent'),
                         () => navigate('/'),
-                        'Got it',
+                        translate('gotIt_5b8027'),
                         'success',
                       )
                     } else {
                       setIsJoining(false)
                       if (resp.status === 409) {
-                        showError('You are already a member of this circle')
+                        showError(translate('youAreAlreadyAMemberOfThisCircle'))
                       } else {
-                        showError('Failed to join circle')
+                        showError(translate('failedToJoinCircle'))
                       }
                       navigate('/')
                     }
                   })
                 }}
               >
-                {isJoining ? 'Joining...' : 'Join Circle'}
+                {isJoining ? translate('joining') : translate('joinCircle')}
               </Button>
               <Button
                 fullWidth
@@ -128,7 +132,7 @@ const JoinCircleView = () => {
                   navigate('/chores')
                 }}
               >
-                Cancel
+                {translate('cancel')}
               </Button>
             </>
           )}
@@ -136,20 +140,29 @@ const JoinCircleView = () => {
             (!userProfile && (
               <>
                 <Typography level='body-md' alignSelf={'center'}>
-                  You need to be logged in to join a circle
+                  {translate('youNeedToBeLoggedInToJoinA')}
                 </Typography>
-                <Typography level='body-md' alignSelf={'center'} sx={{ mb: 9 }}>
-                  Login or sign up to continue
+                <Typography
+                  level='body-md'
+                  alignSelf={'center'}
+                  sx={{
+                    mb: 9,
+                  }}
+                >
+                  {translate('loginOrSignUpToContinue')}
                 </Typography>
                 <Button
                   fullWidth
                   size='lg'
-                  sx={{ mt: 3, mb: 2 }}
+                  sx={{
+                    mt: 3,
+                    mb: 2,
+                  }}
                   onClick={() => {
                     navigate('/login')
                   }}
                 >
-                  Login
+                  {translate('login')}
                 </Button>
               </>
             ))}
@@ -159,5 +172,4 @@ const JoinCircleView = () => {
     </Container>
   )
 }
-
 export default JoinCircleView

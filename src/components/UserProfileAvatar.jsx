@@ -1,3 +1,4 @@
+import { translate } from '../i18n/translate'
 import { useTranslation } from 'react-i18next'
 import {
   AdminPanelSettings,
@@ -36,7 +37,6 @@ import { apiClient } from '../utils/ApiClient'
 import { isPlusAccount, resolvePhotoURL } from '../utils/Helpers'
 import UserModal from '../views/Modals/Inputs/UserModal'
 import SubscriptionModal from './SubscriptionModal'
-
 const UserProfileAvatar = () => {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
@@ -54,46 +54,35 @@ const UserProfileAvatar = () => {
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false)
   const [themeMode, setThemeMode] = useStickyState(mode, 'themeMode')
   const isLargeScreen = useMediaQuery(theme => theme.breakpoints.up('lg'))
-
   if (!userProfile) return null
-
   const currentUser = getEffectiveUser(userProfile)
   const isAdmin = canImpersonate(userProfile, circleMembersData?.res)
   const isPlusUser = isPlusAccount(userProfile)
-
   const getSubscriptionStatus = () => {
-    if (!userProfile) return 'Free'
-
+    if (!userProfile) return translate('free')
     if (userProfile.subscription === 'active') {
       return 'Plus'
     }
-
     if (
       userProfile.subscription === 'cancelled' &&
       moment().isBefore(userProfile.expiration)
     ) {
-      return 'Plus (expires soon)'
+      return translate('plusExpiresSoon')
     }
-
-    return 'Free'
+    return translate('free')
   }
-
   const handleLogout = () => {
     apiClient.handleLogout()
   }
-
   const handleSupportEmail = () => {
     window.location.href = 'mailto:support@donetick.com'
   }
-
   const isDarkMode = themeMode === 'dark'
-
   const handleThemeToggle = () => {
     const newThemeMode = isDarkMode ? 'light' : 'dark'
     setThemeMode(newThemeMode)
     setMode(newThemeMode)
   }
-
   return (
     <>
       <Dropdown>
@@ -114,9 +103,17 @@ const UserProfileAvatar = () => {
             },
           }}
         >
-          <Box sx={{ position: 'relative' }}>
+          <Box
+            sx={{
+              position: 'relative',
+            }}
+          >
             {isImpersonating ? (
-              <Box sx={{ position: 'relative' }}>
+              <Box
+                sx={{
+                  position: 'relative',
+                }}
+              >
                 <Avatar
                   src={resolvePhotoURL(currentUser?.image)}
                   alt={currentUser?.displayName || currentUser?.name}
@@ -161,7 +158,12 @@ const UserProfileAvatar = () => {
                     boxShadow: '0 1px 2px rgba(0,0,0,0.2)',
                   }}
                 >
-                  <SwapHoriz sx={{ fontSize: 8, color: 'white' }} />
+                  <SwapHoriz
+                    sx={{
+                      fontSize: 8,
+                      color: 'white',
+                    }}
+                  />
                 </Box>
               </Box>
             ) : (
@@ -190,8 +192,20 @@ const UserProfileAvatar = () => {
             borderRadius: 'var(--joy-radius-md)',
           }}
         >
-          <Sheet sx={{ p: 2, borderRadius: 'var(--joy-radius-sm)', mb: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Sheet
+            sx={{
+              p: 2,
+              borderRadius: 'var(--joy-radius-sm)',
+              mb: 1,
+            }}
+          >
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 2,
+              }}
+            >
               <Avatar
                 src={resolvePhotoURL(currentUser?.image || currentUser?.avatar)}
                 alt={currentUser?.displayName || currentUser?.name}
@@ -202,7 +216,12 @@ const UserProfileAvatar = () => {
                   border: '2px solid var(--joy-palette-background-surface)',
                 }}
               />
-              <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Box
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
                 <Typography
                   level='title-md'
                   sx={{
@@ -216,7 +235,13 @@ const UserProfileAvatar = () => {
                 >
                   {currentUser?.displayName || currentUser?.name}
                 </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.5,
+                  }}
+                >
                   <Typography
                     level='body-sm'
                     sx={{
@@ -289,12 +314,19 @@ const UserProfileAvatar = () => {
                 }}
               >
                 <ListItemDecorator
-                  sx={{ color: 'var(--joy-palette-primary-500)' }}
+                  sx={{
+                    color: 'var(--joy-palette-primary-500)',
+                  }}
                 >
                   <AdminPanelSettings />
                 </ListItemDecorator>
                 <ListItemContent>
-                  <Typography level='body-sm' sx={{ fontWeight: 500 }}>
+                  <Typography
+                    level='body-sm'
+                    sx={{
+                      fontWeight: 500,
+                    }}
+                  >
                     {t(
                       isImpersonating
                         ? 'menu.switchUser'
@@ -303,7 +335,9 @@ const UserProfileAvatar = () => {
                   </Typography>
                   <Typography
                     level='body-xs'
-                    sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+                    sx={{
+                      color: 'var(--joy-palette-text-tertiary)',
+                    }}
                   >
                     {t('menu.actAsUser')}
                   </Typography>
@@ -321,17 +355,26 @@ const UserProfileAvatar = () => {
                   }}
                 >
                   <ListItemDecorator
-                    sx={{ color: 'var(--joy-palette-success-500)' }}
+                    sx={{
+                      color: 'var(--joy-palette-success-500)',
+                    }}
                   >
                     <Person />
                   </ListItemDecorator>
                   <ListItemContent>
-                    <Typography level='body-sm' sx={{ fontWeight: 500 }}>
+                    <Typography
+                      level='body-sm'
+                      sx={{
+                        fontWeight: 500,
+                      }}
+                    >
                       {t('menu.stopImpersonating')}
                     </Typography>
                     <Typography
                       level='body-xs'
-                      sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+                      sx={{
+                        color: 'var(--joy-palette-text-tertiary)',
+                      }}
                     >
                       {t('menu.returnToAccount')}
                     </Typography>
@@ -339,7 +382,11 @@ const UserProfileAvatar = () => {
                 </MenuItem>
               )}
 
-              <Divider sx={{ my: 1 }} />
+              <Divider
+                sx={{
+                  my: 1,
+                }}
+              />
             </>
           )}
 
@@ -352,16 +399,27 @@ const UserProfileAvatar = () => {
               },
             }}
           >
-            <ListItemDecorator sx={{ color: 'var(--joy-palette-neutral-500)' }}>
+            <ListItemDecorator
+              sx={{
+                color: 'var(--joy-palette-neutral-500)',
+              }}
+            >
               <Settings />
             </ListItemDecorator>
             <ListItemContent>
-              <Typography level='body-sm' sx={{ fontWeight: 500 }}>
+              <Typography
+                level='body-sm'
+                sx={{
+                  fontWeight: 500,
+                }}
+              >
                 {t('settings')}
               </Typography>
               <Typography
                 level='body-xs'
-                sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+                sx={{
+                  color: 'var(--joy-palette-text-tertiary)',
+                }}
               >
                 {t('menu.preferences')}
               </Typography>
@@ -377,16 +435,27 @@ const UserProfileAvatar = () => {
               },
             }}
           >
-            <ListItemDecorator sx={{ color: 'var(--joy-palette-primary-500)' }}>
+            <ListItemDecorator
+              sx={{
+                color: 'var(--joy-palette-primary-500)',
+              }}
+            >
               <GroupAdd />
             </ListItemDecorator>
             <ListItemContent>
-              <Typography level='body-sm' sx={{ fontWeight: 500 }}>
+              <Typography
+                level='body-sm'
+                sx={{
+                  fontWeight: 500,
+                }}
+              >
                 {t('menu.invite')}
               </Typography>
               <Typography
                 level='body-xs'
-                sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+                sx={{
+                  color: 'var(--joy-palette-text-tertiary)',
+                }}
               >
                 {t('menu.inviteDescription')}
               </Typography>
@@ -403,17 +472,26 @@ const UserProfileAvatar = () => {
               }}
             >
               <ListItemDecorator
-                sx={{ color: 'var(--joy-palette-neutral-500)' }}
+                sx={{
+                  color: 'var(--joy-palette-neutral-500)',
+                }}
               >
                 <Tune />
               </ListItemDecorator>
               <ListItemContent>
-                <Typography level='body-sm' sx={{ fontWeight: 500 }}>
+                <Typography
+                  level='body-sm'
+                  sx={{
+                    fontWeight: 500,
+                  }}
+                >
                   {t('menu.sidepanel')}
                 </Typography>
                 <Typography
                   level='body-xs'
-                  sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+                  sx={{
+                    color: 'var(--joy-palette-text-tertiary)',
+                  }}
                 >
                   {t('menu.sidepanelDescription')}
                 </Typography>
@@ -430,16 +508,27 @@ const UserProfileAvatar = () => {
               },
             }}
           >
-            <ListItemDecorator sx={{ color: 'var(--joy-palette-neutral-500)' }}>
+            <ListItemDecorator
+              sx={{
+                color: 'var(--joy-palette-neutral-500)',
+              }}
+            >
               {isDarkMode ? <LightModeOutlined /> : <DarkModeOutlined />}
             </ListItemDecorator>
             <ListItemContent>
-              <Typography level='body-sm' sx={{ fontWeight: 500 }}>
+              <Typography
+                level='body-sm'
+                sx={{
+                  fontWeight: 500,
+                }}
+              >
                 {t(isDarkMode ? 'menu.switchLight' : 'menu.switchDark')}
               </Typography>
               <Typography
                 level='body-xs'
-                sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+                sx={{
+                  color: 'var(--joy-palette-text-tertiary)',
+                }}
               >
                 {t('menu.themeDescription')}
               </Typography>
@@ -457,7 +546,9 @@ const UserProfileAvatar = () => {
               }}
             >
               <ListItemDecorator
-                sx={{ color: 'var(--joy-palette-warning-500)' }}
+                sx={{
+                  color: 'var(--joy-palette-warning-500)',
+                }}
               >
                 <WorkspacePremium />
               </ListItemDecorator>
@@ -470,7 +561,9 @@ const UserProfileAvatar = () => {
                 >
                   {t('menu.upgrade')}
                 </Typography>
-                <Typography level='body-xs'>Unlock premium features</Typography>
+                <Typography level='body-xs'>
+                  {translate('unlockPremiumFeatures')}
+                </Typography>
               </ListItemContent>
             </MenuItem>
           )}
@@ -483,15 +576,14 @@ const UserProfileAvatar = () => {
                 backgroundColor: 'var(--joy-palette-neutral-softHoverBg)',
               },
             }}
-          >
+           >
             <ListItemDecorator sx={{ color: 'var(--joy-palette-info-500)' }}>
               <Email />
             </ListItemDecorator>
             <ListItemContent>
               <Typography level='body-sm' sx={{ fontWeight: 500 }}>
                 {t('menu.support')}
-
-              </Typography>
+               </Typography>
               <Typography
                 level='body-xs'
                 sx={{ color: 'var(--joy-palette-text-tertiary)' }}
@@ -499,9 +591,13 @@ const UserProfileAvatar = () => {
                 support@donetick.com
               </Typography>
             </ListItemContent>
-          </MenuItem> */}
+           </MenuItem> */}
 
-          <Divider sx={{ my: 1 }} />
+          <Divider
+            sx={{
+              my: 1,
+            }}
+          />
 
           <MenuItem
             onClick={handleLogout}
@@ -512,13 +608,20 @@ const UserProfileAvatar = () => {
               },
             }}
           >
-            <ListItemDecorator sx={{ color: 'var(--joy-palette-danger-500)' }}>
+            <ListItemDecorator
+              sx={{
+                color: 'var(--joy-palette-danger-500)',
+              }}
+            >
               <Logout />
             </ListItemDecorator>
             <ListItemContent>
               <Typography
                 level='body-sm'
-                sx={{ fontWeight: 500, color: 'var(--joy-palette-danger-500)' }}
+                sx={{
+                  fontWeight: 500,
+                  color: 'var(--joy-palette-danger-500)',
+                }}
               >
                 {t('logout')}
               </Typography>
@@ -544,5 +647,4 @@ const UserProfileAvatar = () => {
     </>
   )
 }
-
 export default UserProfileAvatar

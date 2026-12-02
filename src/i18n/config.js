@@ -38,10 +38,17 @@ i18n
     },
 
     backend: {
-      loadPath: '/locales/{{lng}}/{{ns}}.json',
+      loadPath: (languages, namespaces) => {
+        const namespace = namespaces[0]
+        const language =
+          namespace === 'app' && !['en', 'zh-TW'].includes(languages[0])
+            ? 'en'
+            : languages[0]
+        return `/locales/${language}/${namespace}.json`
+      },
     },
 
-    ns: ['common', 'settings', 'chores'],
+    ns: ['common', 'settings', 'chores', 'app'],
     defaultNS: 'common',
 
     detection: {

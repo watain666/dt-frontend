@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import {
   Check,
   Delete,
@@ -18,7 +20,6 @@ import {
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getTextColorFromBackgroundColor } from '../../../utils/Colors'
-
 const CustomFilterChips = ({
   filters = [],
   activeFilterId,
@@ -27,52 +28,45 @@ const CustomFilterChips = ({
   onFilterPin,
   onFilterEdit,
 }) => {
+  useTranslation('app')
   const navigate = useNavigate()
   const [menuAnchor, setMenuAnchor] = useState(null)
   const [selectedFilter, setSelectedFilter] = useState(null)
-
   if (filters.length === 0) return null
-
   const handleContextMenu = (event, filter) => {
     event.preventDefault()
     event.stopPropagation()
     setMenuAnchor(event.currentTarget)
     setSelectedFilter(filter)
   }
-
   const handleMenuClose = () => {
     setMenuAnchor(null)
     setSelectedFilter(null)
   }
-
   const handleDelete = () => {
     if (selectedFilter) {
       onFilterDelete(selectedFilter.id)
     }
     handleMenuClose()
   }
-
   const handlePin = () => {
     if (selectedFilter) {
       onFilterPin(selectedFilter.id)
     }
     handleMenuClose()
   }
-
   const handleEdit = () => {
     if (selectedFilter && onFilterEdit) {
       onFilterEdit(selectedFilter)
     }
     handleMenuClose()
   }
-
   const sortedFilters = [...filters].sort((a, b) => {
     if (a.isPinned && !b.isPinned) return -1
     if (!a.isPinned && b.isPinned) return 1
     return (b.usageCount || 0) - (a.usageCount || 0)
   })
   if (sortedFilters.filter(f => f.isPinned).length === 0) return null
-
   return (
     <Box
       sx={{
@@ -83,7 +77,8 @@ const CustomFilterChips = ({
         '&::-webkit-scrollbar': {
           display: 'none',
         },
-        scrollbarWidth: 'none', // Firefox
+        scrollbarWidth: 'none',
+        // Firefox
         msOverflowStyle: 'none', // IE and Edge
       }}
     >
@@ -94,14 +89,26 @@ const CustomFilterChips = ({
         const textColor = hasCustomColor
           ? getTextColorFromBackgroundColor(filter.color)
           : undefined
-
         return (
           <Tooltip
             key={filter.id}
             title={
               hasWarning
-                ? `Filter has issues: ${filter.validationIssues?.join(', ')}`
-                : `${filter.description ? filter.description + ' - ' : ''}${filter.count} tasks${filter.overdueCount > 0 ? ` (${filter.overdueCount} overdue)` : ''}`
+                ? translate('filterHasIssues', {
+                    value1: filter.validationIssues?.join(', '),
+                  })
+                : translate('tasks', {
+                    value1: filter.description
+                      ? filter.description + ' - '
+                      : '',
+                    value2: filter.count,
+                    value3:
+                      filter.overdueCount > 0
+                        ? translate('overdue_4f514b', {
+                            value1: filter.overdueCount,
+                          })
+                        : '',
+                  })
             }
             placement='bottom'
           >
@@ -118,7 +125,6 @@ const CustomFilterChips = ({
                   height: 32,
                   display: 'flex',
                   alignItems: 'center',
-
                   opacity: hasWarning ? 0.7 : isActive ? 1 : 0.85,
                   ...(hasCustomColor && {
                     backgroundColor: `${filter.color} !important`,
@@ -131,7 +137,13 @@ const CustomFilterChips = ({
                   }),
                 }}
                 startDecorator={
-                  <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      gap: 0.5,
+                      alignItems: 'center',
+                    }}
+                  >
                     {isActive ? (
                       <Check
                         sx={{
@@ -230,25 +242,41 @@ const CustomFilterChips = ({
             <MenuItem onClick={handlePin}>
               {selectedFilter.isPinned ? (
                 <>
-                  <StarBorder sx={{ mr: 1 }} />
-                  Unpin filter
+                  <StarBorder
+                    sx={{
+                      mr: 1,
+                    }}
+                  />
+                  {translate('unpinFilter')}
                 </>
               ) : (
                 <>
-                  <Star sx={{ mr: 1 }} />
-                  Pin filter
+                  <Star
+                    sx={{
+                      mr: 1,
+                    }}
+                  />
+                  {translate('pinFilter')}
                 </>
               )}
             </MenuItem>
             {onFilterEdit && (
               <MenuItem onClick={handleEdit}>
-                <Edit sx={{ mr: 1 }} />
-                Edit filter
+                <Edit
+                  sx={{
+                    mr: 1,
+                  }}
+                />
+                {translate('editFilter')}
               </MenuItem>
             )}
             <MenuItem onClick={handleDelete} color='danger'>
-              <Delete sx={{ mr: 1 }} />
-              Delete filter
+              <Delete
+                sx={{
+                  mr: 1,
+                }}
+              />
+              {translate('deleteFilter')}
             </MenuItem>
           </>
         )}
@@ -256,5 +284,4 @@ const CustomFilterChips = ({
     </Box>
   )
 }
-
 export default CustomFilterChips

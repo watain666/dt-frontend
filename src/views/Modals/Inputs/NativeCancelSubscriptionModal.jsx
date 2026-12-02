@@ -1,102 +1,115 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import { Box, Button, Typography } from '@mui/joy'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
-
 const NativeCancelSubscriptionModal = ({ isOpen, onClose }) => {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
-
   return (
     <ResponsiveModal open={isOpen} onClose={onClose} size='md' fullWidth>
-      <Typography level='h4' sx={{ mb: 2 }}>
-        Cancel Subscription
+      <Typography
+        level='h4'
+        sx={{
+          mb: 2,
+        }}
+      >
+        {translate('cancelSubscription')}
       </Typography>
-      <Box sx={{ p: 2 }}>
+      <Box
+        sx={{
+          p: 2,
+        }}
+      >
         <Typography level='body-md' mb={3}>
-          To cancel your subscription, please follow the instructions for your
-          platform (you should cancel through the same platform you used to
-          subscribe).
+          {translate('toCancelYourSubscriptionPleaseFollowTheInstructionsFor')}
         </Typography>
 
         <Box mb={3}>
           <Typography level='title-md' mb={2} color='primary'>
-            For iOS (iPhone/iPad):
+            {translate('forIOSIPhoneIPad')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            1. Open the <strong>Settings</strong> app on your device
+            {translate('text1OpenThe')} <strong>{translate('settings')}</strong>{' '}
+            {translate('appOnYourDevice')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            2. Tap your name at the top of the screen
+            {translate('text2TapYourNameAtTheTopOfThe')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            3. Tap <strong>Subscriptions</strong>
+            {translate('text3Tap')}{' '}
+            <strong>{translate('subscriptions')}</strong>
           </Typography>
           <Typography level='body-sm' mb={1}>
-            4. Find and tap <strong>Donetick</strong>
+            {translate('text4FindAndTap')} <strong>Donetick</strong>
           </Typography>
           <Typography level='body-sm' mb={2}>
-            5. Tap <strong>Cancel Subscription</strong>
+            {translate('text5Tap')}{' '}
+            <strong>{translate('cancelSubscription')}</strong>
           </Typography>
           <Typography level='body-sm' mb={2} color='warning'>
-            <strong>Note:</strong> If you subscribed through iOS and are using
-            the web/desktop version, you must cancel through iOS Settings as
-            described above.
+            <strong>{translate('note_83423c')}</strong>{' '}
+            {translate('ifYouSubscribedThroughIOSAndAreUsingThe')}
           </Typography>
         </Box>
 
         <Box mb={3}>
           <Typography level='title-md' mb={2} color='primary'>
-            For Android:
+            {translate('forAndroid')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            1. Open the <strong>Google Play Store</strong> app
+            {translate('text1OpenThe')}{' '}
+            <strong>{translate('googlePlayStore')}</strong> {translate('app')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            2. Tap the profile icon in the top right
+            {translate('text2TapTheProfileIconInTheTopRight')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            3. Tap <strong>Payments & subscriptions</strong>
+            {translate('text3Tap')}{' '}
+            <strong>{translate('paymentsSubscriptions')}</strong>
           </Typography>
           <Typography level='body-sm' mb={1}>
-            4. Tap <strong>Subscriptions</strong>
+            {translate('text4Tap')}{' '}
+            <strong>{translate('subscriptions')}</strong>
           </Typography>
           <Typography level='body-sm' mb={1}>
-            5. Find and tap <strong>Donetick</strong>
+            {translate('text5FindAndTap')} <strong>Donetick</strong>
           </Typography>
           <Typography level='body-sm' mb={2}>
-            6. Tap <strong>Cancel subscription</strong>
+            {translate('text6Tap')}{' '}
+            <strong>{translate('cancelSubscription_6d7f05')}</strong>
           </Typography>
           <Typography level='body-sm' mb={2} color='warning'>
-            <strong>Note:</strong> If you subscribed through Google Play and are
-            using the web/desktop version, you must cancel through Google Play
-            as described above.
+            <strong>{translate('note_83423c')}</strong>{' '}
+            {translate('ifYouSubscribedThroughGooglePlayAndAreUsing')}
           </Typography>
         </Box>
 
         <Box mb={3}>
           <Typography level='title-md' mb={2} color='primary'>
-            For Web/Desktop Subscriptions:
+            {translate('forWebDesktopSubscriptions')}
           </Typography>
           <Typography level='body-sm' mb={2}>
-            If you originally subscribed through our website or desktop app, you
-            can cancel your subscription by going to the Account Settings
-            section on our website. using a web browser
+            {translate('ifYouOriginallySubscribedThroughOurWebsiteOrDesktop')}
           </Typography>
           <Typography level='body-sm' mb={2} color='warning'>
-            <strong>Important:</strong> You must cancel your subscription
-            through the same platform where you originally subscribed. If you
-            subscribed through the iOS App Store or Google Play Store (even if
-            you're now using the web/desktop version), you must cancel through
-            that original platform using the instructions above.
+            <strong>{translate('important')}</strong>{' '}
+            {translate('youMustCancelYourSubscriptionThroughTheSamePlatform')}
           </Typography>
         </Box>
 
         <Typography level='body-sm' mb={3} color='neutral'>
-          Your subscription will remain active until the end of your current
-          billing period.
+          {translate('yourSubscriptionWillRemainActiveUntilTheEndOf')}
         </Typography>
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+          }}
+        >
           <Button size='lg' onClick={onClose} variant='outlined' fullWidth>
-            I'll cancel from my app store
+            {translate('iLlCancelFromMyAppStore')}
           </Button>
           <Button
             size='lg'
@@ -105,15 +118,14 @@ const NativeCancelSubscriptionModal = ({ isOpen, onClose }) => {
             color='danger'
             fullWidth
           >
-            I subscribed via desktop - Cancel now
+            {translate('iSubscribedViaDesktopCancelNow')}
           </Button>
           <Button size='lg' onClick={onClose} fullWidth>
-            Dismiss
+            {translate('dismiss')}
           </Button>
         </Box>
       </Box>
     </ResponsiveModal>
   )
 }
-
 export default NativeCancelSubscriptionModal

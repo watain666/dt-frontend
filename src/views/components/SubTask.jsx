@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   DndContext,
   PointerSensor,
@@ -34,7 +36,6 @@ import { useLocalization } from '../../contexts/LocalizationContext'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { useUserProfile } from '../../queries/UserQueries'
 import { CompleteSubTask } from '../../utils/Fetcher'
-
 function getVisibleOrder(tasks, expandedIds) {
   const result = []
   const addTask = task => {
@@ -52,11 +53,9 @@ function getVisibleOrder(tasks, expandedIds) {
     .forEach(addTask)
   return result
 }
-
 function nextTempId(tasks) {
   return Math.min(0, ...tasks.map(t => t.id)) - 1
 }
-
 function SortableItem({
   task,
   allTasks,
@@ -70,16 +69,17 @@ function SortableItem({
   onKeyDown,
   performers,
 }) {
+  useTranslation('app')
   const { fmt } = useLocalization()
   const { attributes, listeners, setNodeRef, transform, transition } =
-    useSortable({ id: task.id })
-
+    useSortable({
+      id: task.id,
+    })
   const expanded = expandedIds.has(task.id)
   const childTasks = allTasks
     .filter(t => t.parentId === task.id)
     .sort((a, b) => a.orderId - b.orderId)
   const hasChildren = childTasks.length > 0
-
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -88,7 +88,6 @@ function SortableItem({
     touchAction: 'auto',
     paddingLeft: `${level * 24}px`,
   }
-
   return (
     <>
       <ListItem ref={setNodeRef} style={style} {...attributes}>
@@ -97,7 +96,10 @@ function SortableItem({
             {...listeners}
             size='sm'
             data-drag-handle='true'
-            sx={{ touchAction: 'none', cursor: 'grab' }}
+            sx={{
+              touchAction: 'none',
+              cursor: 'grab',
+            }}
           >
             <DragIndicator />
           </IconButton>
@@ -113,10 +115,21 @@ function SortableItem({
             {expanded ? <ExpandMore /> : <ChevronRight />}
           </IconButton>
         ) : level > 0 ? (
-          <Box sx={{ width: 28 }} />
+          <Box
+            sx={{
+              width: 28,
+            }}
+          />
         ) : null}
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            flex: 1,
+          }}
+        >
           {!editMode && (
             <Checkbox
               checked={!!task.completedAt}
@@ -134,11 +147,16 @@ function SortableItem({
                 },
               }}
               value={task.name}
-              placeholder='Task name...'
+              placeholder={translate('taskName')}
               onChange={e =>
                 setTasks(prev =>
                   prev.map(t =>
-                    t.id === task.id ? { ...t, name: e.target.value } : t,
+                    t.id === task.id
+                      ? {
+                          ...t,
+                          name: e.target.value,
+                        }
+                      : t,
                   ),
                 )
               }
@@ -175,7 +193,12 @@ function SortableItem({
                 {task.name}
               </Typography>
               {task.completedAt && (
-                <Typography sx={{ color: 'text.secondary', fontSize: 'sm' }}>
+                <Typography
+                  sx={{
+                    color: 'text.secondary',
+                    fontSize: 'sm',
+                  }}
+                >
                   {fmt.dateTime(task.completedAt)}
                   {performers?.find(p => p.userId === task.completedBy) && (
                     <Chip>
@@ -192,12 +215,17 @@ function SortableItem({
         </Box>
 
         {editMode && (
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+            }}
+          >
             <IconButton
               variant='soft'
               color='danger'
               size='sm'
-              title='Delete (Shift+Backspace)'
+              title={translate('deleteShiftBackspace')}
               onClick={() =>
                 onKeyDown(
                   {
@@ -238,7 +266,6 @@ function SortableItem({
     </>
   )
 }
-
 const SubTasks = ({
   editMode = true,
   choreId = 0,
@@ -247,32 +274,31 @@ const SubTasks = ({
   performers,
   shouldFocus = false,
 }) => {
+  useTranslation('app')
   const [newTask, setNewTask] = useState('')
   const [expandedIds, setExpandedIds] = useState(new Set())
   const { data: userProfile } = useUserProfile()
   const { impersonatedUser } = useImpersonateUser()
   const inputRefs = useRef({})
-
   const focusId = id => {
     setTimeout(() => {
       inputRefs.current[id]?.focus()
     }, 50)
   }
-
   const topLevelTasks = tasks.filter(task => task.parentId === null)
-
   const sensors = useSensors(
     useSensor(PointerSensor, {
-      activationConstraint: { delay: 100, tolerance: 8 },
+      activationConstraint: {
+        delay: 100,
+        tolerance: 8,
+      },
     }),
   )
-
   const handleToggle = taskId => {
     const updatedTask = tasks.find(task => task.id === taskId)
     const newCompletedAt = updatedTask.completedAt
       ? null
       : new Date().toISOString()
-
     const updatedTasks = tasks.map(task =>
       task.id === taskId
         ? {
@@ -282,7 +308,6 @@ const SubTasks = ({
           }
         : task,
     )
-
     if (newCompletedAt) {
       const completeChildren = parentId => {
         const children = updatedTasks.filter(t => t.parentId === parentId)
@@ -299,14 +324,11 @@ const SubTasks = ({
       }
       completeChildren(taskId)
     }
-
     CompleteSubTask(taskId, Number(choreId), newCompletedAt).then(res => {
       if (res.status !== 200) console.log('Error updating task')
     })
-
     setTasks(updatedTasks)
   }
-
   const handleDelete = useCallback(
     taskId => {
       const findDescendants = id => {
@@ -331,7 +353,6 @@ const SubTasks = ({
     },
     [tasks, setTasks],
   )
-
   const handleToggleExpand = useCallback(taskId => {
     setExpandedIds(prev => {
       const next = new Set(prev)
@@ -339,7 +360,6 @@ const SubTasks = ({
       return next
     })
   }, [])
-
   const handleKeyDown = useCallback(
     (e, task) => {
       const input = inputRefs.current[task.id]
@@ -363,7 +383,10 @@ const SubTasks = ({
         setTasks(prev => [
           ...prev.map(t =>
             t.parentId === task.parentId && t.orderId > task.orderId
-              ? { ...t, orderId: t.orderId + 1 }
+              ? {
+                  ...t,
+                  orderId: t.orderId + 1,
+                }
               : t,
           ),
           newTaskObj,
@@ -435,7 +458,10 @@ const SubTasks = ({
                 t.orderId >= parent.orderId &&
                 t.id !== task.id
               )
-                return { ...t, orderId: t.orderId + 1 }
+                return {
+                  ...t,
+                  orderId: t.orderId + 1,
+                }
               return t
             }),
           )
@@ -445,8 +471,16 @@ const SubTasks = ({
         const prev = siblings[idx - 1]
         setTasks(all =>
           all.map(t => {
-            if (t.id === task.id) return { ...t, orderId: prev.orderId }
-            if (t.id === prev.id) return { ...t, orderId: task.orderId }
+            if (t.id === task.id)
+              return {
+                ...t,
+                orderId: prev.orderId,
+              }
+            if (t.id === prev.id)
+              return {
+                ...t,
+                orderId: task.orderId,
+              }
             return t
           }),
         )
@@ -479,7 +513,10 @@ const SubTasks = ({
                 t.orderId > parent.orderId &&
                 t.id !== task.id
               )
-                return { ...t, orderId: t.orderId + 1 }
+                return {
+                  ...t,
+                  orderId: t.orderId + 1,
+                }
               return t
             }),
           )
@@ -489,8 +526,16 @@ const SubTasks = ({
         const next = siblings[idx + 1]
         setTasks(all =>
           all.map(t => {
-            if (t.id === task.id) return { ...t, orderId: next.orderId }
-            if (t.id === next.id) return { ...t, orderId: task.orderId }
+            if (t.id === task.id)
+              return {
+                ...t,
+                orderId: next.orderId,
+              }
+            if (t.id === next.id)
+              return {
+                ...t,
+                orderId: task.orderId,
+              }
             return t
           }),
         )
@@ -502,7 +547,6 @@ const SubTasks = ({
       const shouldOutdent =
         (e.key === 'ArrowLeft' && e.shiftKey && cursorAtStart) ||
         (e.key === 'Tab' && e.shiftKey)
-
       if (shouldOutdent) {
         e.preventDefault()
         if (task.parentId === null) return
@@ -512,13 +556,20 @@ const SubTasks = ({
         setTasks(prev =>
           prev.map(t => {
             if (t.id === task.id)
-              return { ...t, parentId: parent.parentId, orderId: newOrderId }
+              return {
+                ...t,
+                parentId: parent.parentId,
+                orderId: newOrderId,
+              }
             if (
               t.parentId === parent.parentId &&
               t.orderId >= newOrderId &&
               t.id !== task.id
             )
-              return { ...t, orderId: t.orderId + 1 }
+              return {
+                ...t,
+                orderId: t.orderId + 1,
+              }
             return t
           }),
         )
@@ -530,7 +581,6 @@ const SubTasks = ({
       const shouldIndent =
         (e.key === 'ArrowRight' && e.shiftKey && cursorAtEnd) ||
         (e.key === 'Tab' && !e.shiftKey)
-
       if (shouldIndent) {
         e.preventDefault()
         const siblings = tasks
@@ -546,7 +596,11 @@ const SubTasks = ({
         setTasks(prev =>
           prev.map(t =>
             t.id === task.id
-              ? { ...t, parentId: newParent.id, orderId: newChildCount }
+              ? {
+                  ...t,
+                  parentId: newParent.id,
+                  orderId: newChildCount,
+                }
               : t,
           ),
         )
@@ -582,9 +636,7 @@ const SubTasks = ({
     },
     [tasks, expandedIds, setTasks, handleDelete],
   )
-
   const addInputRef = useRef(null)
-
   const handleAdd = () => {
     if (!newTask.trim()) return
     const id1 = nextTempId(tasks)
@@ -599,42 +651,48 @@ const SubTasks = ({
           orderId: 0,
           parentId: null,
         },
-        { id: id2, name: '', completedAt: null, orderId: 1, parentId: null },
+        {
+          id: id2,
+          name: '',
+          completedAt: null,
+          orderId: 1,
+          parentId: null,
+        },
       ])
       setNewTask('')
     })
     inputRefs.current[id2]?.focus()
   }
-
   const onDragEnd = event => {
     const { active, over } = event
     if (!over || active.id === over.id) return
-
     setTasks(items => {
       const oldIndex = items.findIndex(item => item.id === active.id)
       const newIndex = items.findIndex(item => item.id === over.id)
       if (oldIndex === -1 || newIndex === -1) return items
-
       const activeItem = items[oldIndex]
       const overItem = items[newIndex]
-
       const reordered = [...items]
       reordered.splice(oldIndex, 1)
       reordered.splice(newIndex, 0, activeItem)
-
       const parentId = overItem.parentId
       const siblings = reordered.filter(item => item.parentId === parentId)
-
       return reordered.map(item => {
         if (item.id === activeItem.id)
-          return { ...item, parentId, orderId: siblings.indexOf(item) }
+          return {
+            ...item,
+            parentId,
+            orderId: siblings.indexOf(item),
+          }
         return item.parentId === parentId
-          ? { ...item, orderId: siblings.indexOf(item) }
+          ? {
+              ...item,
+              orderId: siblings.indexOf(item),
+            }
           : item
       })
     })
   }
-
   return (
     <DndContext
       collisionDetection={closestCenter}
@@ -670,12 +728,22 @@ const SubTasks = ({
             ))}
 
           {editMode && tasks.length === 0 && (
-            <ListItem sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <ListItem
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+              }}
+            >
               <Input
                 autoFocus={shouldFocus}
-                placeholder='Add new task... (Enter to add)'
+                placeholder={translate('addNewTaskEnterToAdd')}
                 value={newTask}
-                slotProps={{ input: { ref: addInputRef } }}
+                slotProps={{
+                  input: {
+                    ref: addInputRef,
+                  },
+                }}
                 onChange={e => setNewTask(e.target.value)}
                 onKeyDown={e => {
                   if (e.key === 'Enter') {
@@ -683,7 +751,9 @@ const SubTasks = ({
                     handleAdd()
                   }
                 }}
-                sx={{ flex: 1 }}
+                sx={{
+                  flex: 1,
+                }}
               />
               <IconButton onClick={handleAdd}>
                 <KeyboardReturn />
@@ -695,5 +765,4 @@ const SubTasks = ({
     </DndContext>
   )
 }
-
 export default SubTasks

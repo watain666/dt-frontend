@@ -1,3 +1,6 @@
+import { getLocale } from '../../i18n/translate'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
 import { Device } from '@capacitor/device'
 import { LocalNotifications } from '@capacitor/local-notifications'
@@ -18,7 +21,6 @@ import {
   Typography,
 } from '@mui/joy'
 import { useEffect, useState } from 'react'
-
 import { PushNotifications } from '@capacitor/push-notifications'
 import { registerPushNotifications } from '../../CapacitorListener'
 import { useDeviceTokens, useUserProfile } from '../../queries/UserQueries'
@@ -29,45 +31,49 @@ import {
   UpdateNotificationTarget,
 } from '../../utils/Fetcher'
 import SettingsLayout from './SettingsLayout'
-
 const NotificationSetting = () => {
+  useTranslation('app')
   const { showWarning } = useNotification()
   const { data: userProfile, refetch: refetchUserProfile } = useUserProfile()
   const { data: deviceTokens, refetch: refetchDevices } = useDeviceTokens()
-
   const getNotificationPreferences = async () => {
-    const ret = await Preferences.get({ key: 'notificationPreferences' })
+    const ret = await Preferences.get({
+      key: 'notificationPreferences',
+    })
     return JSON.parse(ret.value)
   }
   const setNotificationPreferences = async value => {
     if (value.granted === false) {
       await Preferences.set({
         key: 'notificationPreferences',
-        value: JSON.stringify({ granted: false }),
+        value: JSON.stringify({
+          granted: false,
+        }),
       })
       return
     }
     const currentSettings = await getNotificationPreferences()
     await Preferences.set({
       key: 'notificationPreferences',
-      value: JSON.stringify({ ...currentSettings, ...value }),
+      value: JSON.stringify({
+        ...currentSettings,
+        ...value,
+      }),
     })
   }
-
   const getPushNotificationPreferences = async () => {
-    const ret = await Preferences.get({ key: 'pushNotificationPreferences' })
+    const ret = await Preferences.get({
+      key: 'pushNotificationPreferences',
+    })
     return JSON.parse(ret.value)
   }
-
   const setPushNotificationPreferences = async value => {
     await Preferences.set({
       key: 'pushNotificationPreferences',
       value: JSON.stringify(value),
     })
   }
-
   const [deviceNotification, setDeviceNotification] = useState(false)
-
   const [dueNotification, setDueNotification] = useState(true)
   const [preDueNotification, setPreDueNotification] = useState(false)
   const [naggingNotification, setNaggingNotification] = useState(false)
@@ -76,7 +82,6 @@ const NotificationSetting = () => {
   const [currentDevice, setCurrentDevice] = useState(null)
   const [isCurrentDeviceRegistered, setIsCurrentDeviceRegistered] =
     useState(true)
-
   useEffect(() => {
     getNotificationPreferences().then(resp => {
       if (resp) {
@@ -108,7 +113,6 @@ const NotificationSetting = () => {
           const deviceId = await Device.getId()
           const platform =
             Capacitor.getPlatform() === 'android' ? 'android' : 'ios'
-
           setCurrentDevice({
             id: deviceId.identifier,
             platform,
@@ -122,13 +126,11 @@ const NotificationSetting = () => {
       getCurrentDeviceInfo()
     }
   }, [])
-
   const [notificationTarget, setNotificationTarget] = useState(
     userProfile?.notification_target
       ? String(userProfile.notification_target.type)
       : '0',
   )
-
   const [chatID, setChatID] = useState(
     userProfile?.notification_target?.target_id ?? 0,
   )
@@ -149,26 +151,23 @@ const NotificationSetting = () => {
     const handleDeviceRegistered = () => {
       refetchDevices()
       showWarning({
-        title: 'Success',
-        message: 'Device registered successfully for push notifications.',
+        title: translate('success'),
+        message: translate('deviceRegisteredSuccessfullyForPushNotifications'),
       })
     }
-
     const handleDeviceRegistrationFailed = event => {
       const { status, error } = event.detail || {}
-
       if (status === 409) {
         showWarning({
-          title: 'Device Limit Reached',
-          message:
-            'You have reached the maximum limit of 5 registered devices. Please remove a device before registering this one.',
+          title: translate('deviceLimitReached'),
+          message: translate('youHaveReachedTheMaximumLimitOf5Registered'),
         })
       } else {
         showWarning({
-          title: 'Registration Failed',
+          title: translate('registrationFailed'),
           message:
             error ||
-            'Failed to register device automatically. Please try again.',
+            translate('failedToRegisterDeviceAutomaticallyPleaseTryAgain'),
         })
       }
     }
@@ -179,7 +178,6 @@ const NotificationSetting = () => {
       'deviceTokenRegistrationFailed',
       handleDeviceRegistrationFailed,
     )
-
     return () => {
       window.removeEventListener(
         'deviceTokenRegistered',
@@ -195,16 +193,16 @@ const NotificationSetting = () => {
     switch (notificationTarget) {
       case '1':
         if (chatID === '') {
-          setError('Chat ID is required')
+          setError(translate('chatIDIsRequired'))
           return false
         } else if (isNaN(chatID) || chatID === '0') {
-          setError('Invalid Chat ID')
+          setError(translate('invalidChatID'))
           return false
         }
         break
       case '2':
         if (chatID === '') {
-          setError('User key is required')
+          setError(translate('userKeyIsRequired'))
           return false
         }
         break
@@ -216,21 +214,22 @@ const NotificationSetting = () => {
   }
   const handleSave = () => {
     if (!SaveValidation()) return
-
     UpdateNotificationTarget({
       target: chatID,
       type: Number(notificationTarget),
     }).then(resp => {
       if (resp.status != 200) {
-        alert(`Error while updating notification target: ${resp.statusText}`)
+        alert(
+          translate('errorWhileUpdatingNotificationTarget', {
+            value1: resp.statusText,
+          }),
+        )
         return
       }
-
       refetchUserProfile()
-      alert('Notification target updated')
+      alert(translate('notificationTargetUpdated'))
     })
   }
-
   const handleRegisterCurrentDevice = async () => {
     if (!currentDevice) return
 
@@ -238,22 +237,20 @@ const NotificationSetting = () => {
     const currentDeviceCount = deviceTokens ? deviceTokens.length : 0
     if (currentDeviceCount >= 5) {
       showWarning({
-        title: 'Device Limit Reached',
-        message:
-          'You have reached the maximum limit of 5 registered devices. Please remove a device before registering this one.',
+        title: translate('deviceLimitReached'),
+        message: translate('youHaveReachedTheMaximumLimitOf5Registered'),
       })
       return
     }
-
     try {
       // First request push notification permission
       const permStatus = await PushNotifications.requestPermissions()
-
       if (permStatus.receive !== 'granted') {
         showWarning({
-          title: 'Permission Required',
-          message:
-            'Push notification permission is required to register this device.',
+          title: translate('permissionRequired'),
+          message: translate(
+            'pushNotificationPermissionIsRequiredToRegisterThisDevice',
+          ),
         })
         return
       }
@@ -263,29 +260,32 @@ const NotificationSetting = () => {
       await registerPushNotifications()
 
       // Store registration preferences immediately since permission was granted
-      await setPushNotificationPreferences({ granted: true })
+      await setPushNotificationPreferences({
+        granted: true,
+      })
       setPushNotification(true)
-
       showWarning({
-        title: 'Registration Initiated',
-        message:
-          'Push notification registration has been initiated. The device will be registered automatically.',
+        title: translate('registrationInitiated'),
+        message: translate(
+          'pushNotificationRegistrationHasBeenInitiatedTheDeviceWill',
+        ),
       })
     } catch (error) {
       console.error('Error registering device:', error)
       showWarning({
-        title: 'Error',
-        message: 'Failed to register device. Please try again.',
+        title: translate('error_7f2f6a'),
+        message: translate('failedToRegisterDevicePleaseTryAgain'),
       })
     }
   }
   return (
-
-    <SettingsLayout title='Notification Settings'>
+    <SettingsLayout title={translate('notificationSettings')}>
       <div className='grid gap-4 py-4' id='notifications'>
-        <Typography level='h3'>Device Notification</Typography>
+        <Typography level='h3'>{translate('deviceNotification')}</Typography>
         <Divider />
-        <Typography level='body-md'>Manage your Device Notification</Typography>
+        <Typography level='body-md'>
+          {translate('manageYourDeviceNotification')}
+        </Typography>
 
         <FormControl orientation='horizontal'>
           <Switch
@@ -297,15 +297,20 @@ const NotificationSetting = () => {
                 LocalNotifications.requestPermissions().then(resp => {
                   if (resp.display === 'granted') {
                     setDeviceNotification(true)
-                    setNotificationPreferences({ granted: true })
+                    setNotificationPreferences({
+                      granted: true,
+                    })
                   } else if (resp.display === 'denied') {
                     showWarning({
-                      title: 'Notification Permission Denied',
-                      message:
-                        'You have denied notification permissions. You can enable them later in your device settings.',
+                      title: translate('notificationPermissionDenied'),
+                      message: translate(
+                        'youHaveDeniedNotificationPermissionsYouCanEnableThem',
+                      ),
                     })
                     setDeviceNotification(false)
-                    setNotificationPreferences({ granted: false })
+                    setNotificationPreferences({
+                      granted: false,
+                    })
                   }
                 })
               } else {
@@ -321,14 +326,20 @@ const NotificationSetting = () => {
                 },
               },
             }}
-            sx={{ mr: 2 }}
+            sx={{
+              mr: 2,
+            }}
           />
           <div>
-            <FormLabel>Device Notification</FormLabel>
-            <FormHelperText sx={{ mt: 0 }}>
+            <FormLabel>{translate('deviceNotification')}</FormLabel>
+            <FormHelperText
+              sx={{
+                mt: 0,
+              }}
+            >
               {Capacitor.isNativePlatform()
-                ? 'Receive notification on your device when a task is due'
-                : 'This feature is only available on mobile devices'}{' '}
+                ? translate('receiveNotificationOnYourDeviceWhenATaskIs')
+                : translate('thisFeatureIsOnlyAvailableOnMobileDevices')}{' '}
             </FormHelperText>
           </div>
         </FormControl>
@@ -345,10 +356,12 @@ const NotificationSetting = () => {
             LocalNotifications.schedule({
               notifications: [
                 {
-                  title: 'Test Notification',
-                  body: 'You have a task due soon',
+                  title: translate('testNotification'),
+                  body: translate('youHaveATaskDueSoon'),
                   id: 1,
-                  schedule: { at: new Date(Date.now() + 2000) },
+                  schedule: {
+                    at: new Date(Date.now() + 2000),
+                  },
                   sound: null,
                   attachments: null,
                   actionTypeId: '',
@@ -358,32 +371,32 @@ const NotificationSetting = () => {
             })
           }}
         >
-          Test Notification{' '}
+          {translate('testNotification')}{' '}
         </Button>
         {deviceNotification && (
           <Card>
             {[
               {
-                title: 'Due Date Notification',
+                title: translate('dueDateNotification'),
                 checked: dueNotification,
                 set: setDueNotification,
-                label: 'Notification when the task is due',
+                label: translate('notificationWhenTheTaskIsDue'),
                 property: 'dueNotification',
                 disabled: false,
               },
               {
-                title: 'Pre-Due Date Notification',
+                title: translate('preDueDateNotification'),
                 checked: preDueNotification,
                 set: setPreDueNotification,
-                label: 'Notification a few hours before the task is due',
+                label: translate('notificationAFewHoursBeforeTheTaskIsDue'),
                 property: 'preDueNotification',
                 disabled: false,
               },
               {
-                title: 'Overdue Notification',
+                title: translate('overdueNotification'),
                 checked: naggingNotification,
                 set: setNaggingNotification,
-                label: 'Notification when the task is overdue',
+                label: translate('notificationWhenTheTaskIsOverdue'),
                 property: 'naggingNotification',
                 disabled: false,
               },
@@ -391,11 +404,20 @@ const NotificationSetting = () => {
               <FormControl
                 key={item.property}
                 orientation='horizontal'
-                sx={{ width: 385, justifyContent: 'space-between' }}
+                sx={{
+                  width: 385,
+                  justifyContent: 'space-between',
+                }}
               >
                 <div>
                   <FormLabel>{item.title}</FormLabel>
-                  <FormHelperText sx={{ mt: 0 }}>{item.label} </FormHelperText>
+                  <FormHelperText
+                    sx={{
+                      mt: 0,
+                    }}
+                  >
+                    {item.label}{' '}
+                  </FormHelperText>
                 </div>
 
                 <Switch
@@ -409,8 +431,16 @@ const NotificationSetting = () => {
                   }}
                   color={item.checked ? 'success' : ''}
                   variant='solid'
-                  endDecorator={item.checked ? 'On' : 'Off'}
-                  slotProps={{ endDecorator: { sx: { minWidth: 24 } } }}
+                  endDecorator={
+                    item.checked ? translate('on') : translate('off')
+                  }
+                  slotProps={{
+                    endDecorator: {
+                      sx: {
+                        minWidth: 24,
+                      },
+                    },
+                  }}
                 />
               </FormControl>
             ))}
@@ -419,14 +449,23 @@ const NotificationSetting = () => {
         {isOfficialInstance && (
           <FormControl
             orientation='horizontal'
-            sx={{ width: 400, justifyContent: 'space-between' }}
+            sx={{
+              width: 400,
+              justifyContent: 'space-between',
+            }}
           >
             <div>
-              <FormLabel>Push Notifications</FormLabel>
-              <FormHelperText sx={{ mt: 0 }}>
+              <FormLabel>{translate('pushNotifications')}</FormLabel>
+              <FormHelperText
+                sx={{
+                  mt: 0,
+                }}
+              >
                 {Capacitor.isNativePlatform()
-                  ? 'Receive Nudges, Announcements, and Chore Assignments via Push Notifications'
-                  : 'This feature is only available on mobile devices'}{' '}
+                  ? translate(
+                      'receiveNudgesAnnouncementsAndChoreAssignmentsViaPushNotifications',
+                    )
+                  : translate('thisFeatureIsOnlyAvailableOnMobileDevices')}{' '}
               </FormHelperText>
             </div>
             <Switch
@@ -440,18 +479,23 @@ const NotificationSetting = () => {
                     console.log('user PushNotifications permission', resp)
                     if (resp.receive === 'granted') {
                       setPushNotification(true)
-                      setPushNotificationPreferences({ granted: true })
+                      setPushNotificationPreferences({
+                        granted: true,
+                      })
                       // Register push notifications after permission is granted
                       await registerPushNotifications()
                     }
                     if (resp.receive !== 'granted') {
                       showWarning({
-                        title: 'Push Notification Permission Denied',
-                        message:
-                          'Push notifications have been disabled. You can enable them in your device settings if needed.',
+                        title: translate('pushNotificationPermissionDenied'),
+                        message: translate(
+                          'pushNotificationsHaveBeenDisabledYouCanEnableThem',
+                        ),
                       })
                       setPushNotification(false)
-                      setPushNotificationPreferences({ granted: false })
+                      setPushNotificationPreferences({
+                        granted: false,
+                      })
                       console.log('User denied permission', resp)
                     }
                   } catch (error) {
@@ -463,7 +507,9 @@ const NotificationSetting = () => {
               }}
               color={pushNotification ? 'success' : 'neutral'}
               variant={pushNotification ? 'solid' : 'outlined'}
-              endDecorator={pushNotification ? 'On' : 'Off'}
+              endDecorator={
+                pushNotification ? translate('on') : translate('off')
+              }
               slotProps={{
                 endDecorator: {
                   sx: {
@@ -477,12 +523,25 @@ const NotificationSetting = () => {
 
         {isOfficialInstance && (
           <>
-            <Typography level='h4' sx={{ mt: 2 }}>
-              Registered Devices ({deviceTokens ? deviceTokens.length : 0}/5)
+            <Typography
+              level='h4'
+              sx={{
+                mt: 2,
+              }}
+            >
+              {translate('registeredDevices')}
+              {deviceTokens ? deviceTokens.length : 0}/5)
             </Typography>
             <Divider />
-            <Typography level='body-md' sx={{ mb: 2 }}>
-              Devices registered to receive push notifications for your account
+            <Typography
+              level='body-md'
+              sx={{
+                mb: 2,
+              }}
+            >
+              {translate(
+                'devicesRegisteredToReceivePushNotificationsForYourAccount',
+              )}
             </Typography>
 
             {/* Show register current device option if not registered */}
@@ -491,7 +550,11 @@ const NotificationSetting = () => {
               !isCurrentDeviceRegistered && (
                 <Card
                   variant='outlined'
-                  sx={{ p: 2, mb: 2, bgcolor: 'background.level1' }}
+                  sx={{
+                    p: 2,
+                    mb: 2,
+                    bgcolor: 'background.level1',
+                  }}
                 >
                   <Box
                     sx={{
@@ -500,20 +563,43 @@ const NotificationSetting = () => {
                       alignItems: 'center',
                     }}
                   >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 2,
+                      }}
+                    >
                       {currentDevice.platform === 'ios' ? (
-                        <Apple sx={{ fontSize: 24, color: '#007AFF' }} />
+                        <Apple
+                          sx={{
+                            fontSize: 24,
+                            color: '#007AFF',
+                          }}
+                        />
                       ) : (
-                        <Android sx={{ fontSize: 24, color: '#3DDC84' }} />
+                        <Android
+                          sx={{
+                            fontSize: 24,
+                            color: '#3DDC84',
+                          }}
+                        />
                       )}
                       <Box>
-                        <Typography level='body-md' sx={{ fontWeight: 'bold' }}>
-                          Current Device:{' '}
+                        <Typography
+                          level='body-md'
+                          sx={{
+                            fontWeight: 'bold',
+                          }}
+                        >
+                          {translate('currentDevice')}{' '}
                           {currentDevice.platform === 'ios' ? 'iOS' : 'Android'}{' '}
                           {currentDevice.model}
                         </Typography>
                         <Typography level='body-sm' color='neutral'>
-                          This device is not registered for push notifications
+                          {translate(
+                            'thisDeviceIsNotRegisteredForPushNotifications',
+                          )}
                         </Typography>
                       </Box>
                     </Box>
@@ -525,17 +611,29 @@ const NotificationSetting = () => {
                       onClick={handleRegisterCurrentDevice}
                     >
                       {deviceTokens && deviceTokens.length >= 5
-                        ? 'Limit Reached'
-                        : 'Register Device'}
+                        ? translate('limitReached')
+                        : translate('registerDevice')}
                     </Button>
                   </Box>
                 </Card>
               )}
 
             {deviceTokens && deviceTokens.length > 0 ? (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 1,
+                }}
+              >
                 {deviceTokens.map(device => (
-                  <Card key={device.id} variant='outlined' sx={{ p: 2 }}>
+                  <Card
+                    key={device.id}
+                    variant='outlined'
+                    sx={{
+                      p: 2,
+                    }}
+                  >
                     <Box
                       sx={{
                         display: 'flex',
@@ -544,26 +642,44 @@ const NotificationSetting = () => {
                       }}
                     >
                       <Box
-                        sx={{ display: 'flex', alignItems: 'center', gap: 2 }}
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 2,
+                        }}
                       >
                         {device.platform === 'ios' ? (
-                          <Apple sx={{ fontSize: 24, color: '#007AFF' }} />
+                          <Apple
+                            sx={{
+                              fontSize: 24,
+                              color: '#007AFF',
+                            }}
+                          />
                         ) : (
-                          <Android sx={{ fontSize: 24, color: '#3DDC84' }} />
+                          <Android
+                            sx={{
+                              fontSize: 24,
+                              color: '#3DDC84',
+                            }}
+                          />
                         )}
                         <Box>
                           <Typography
                             level='body-md'
-                            sx={{ fontWeight: 'bold' }}
+                            sx={{
+                              fontWeight: 'bold',
+                            }}
                           >
                             {device.platform === 'ios' ? 'iOS' : 'Android'}{' '}
-                            {device.deviceModel || 'Unknown Device'}
+                            {device.deviceModel || translate('unknownDevice')}
                           </Typography>
 
                           {device.createdAt && (
                             <Typography level='body-sm' color='neutral'>
-                              Created At:{' '}
-                              {new Date(device.createdAt).toLocaleDateString()}
+                              {translate('createdAt')}{' '}
+                              {new Date(device.createdAt).toLocaleDateString(
+                                getLocale(),
+                              )}
                             </Typography>
                           )}
                         </Box>
@@ -582,19 +698,19 @@ const NotificationSetting = () => {
                               refetchDevices()
                             } else {
                               showWarning({
-                                title: 'Error',
-                                message: 'Failed to unregister device',
+                                title: translate('error_7f2f6a'),
+                                message: translate('failedToUnregisterDevice'),
                               })
                             }
                           } catch (error) {
                             showWarning({
-                              title: 'Error',
-                              message: 'Failed to unregister device',
+                              title: translate('error_7f2f6a'),
+                              message: translate('failedToUnregisterDevice'),
                             })
                           }
                         }}
                       >
-                        Remove
+                        {translate('remove')}
                       </Button>
                     </Box>
                   </Card>
@@ -602,16 +718,16 @@ const NotificationSetting = () => {
               </Box>
             ) : (
               <Typography level='body-md' color='neutral'>
-                No devices registered for push notifications
+                {translate('noDevicesRegisteredForPushNotifications')}
               </Typography>
             )}
           </>
         )}
 
-        <Typography level='h3'>Custom Notification</Typography>
+        <Typography level='h3'>{translate('customNotification')}</Typography>
         <Divider />
         <Typography level='body-md'>
-          Notification through other platform like Telegram or Pushover
+          {translate('notificationThroughOtherPlatformLikeTelegramOrPushover')}
         </Typography>
 
         <FormControl orientation='horizontal'>
@@ -646,12 +762,18 @@ const NotificationSetting = () => {
                 },
               },
             }}
-            sx={{ mr: 2 }}
+            sx={{
+              mr: 2,
+            }}
           />
           <div>
-            <FormLabel>Custom Notification</FormLabel>
-            <FormHelperText sx={{ mt: 0 }}>
-              Receive notification on other platform
+            <FormLabel>{translate('customNotification')}</FormLabel>
+            <FormHelperText
+              sx={{
+                mt: 0,
+              }}
+            >
+              {translate('receiveNotificationOnOtherPlatform')}
             </FormHelperText>
           </div>
         </FormControl>
@@ -665,19 +787,20 @@ const NotificationSetting = () => {
           >
             <Select
               value={notificationTarget}
-              sx={{ maxWidth: '200px' }}
+              sx={{
+                maxWidth: '200px',
+              }}
               onChange={(e, selected) => setNotificationTarget(selected)}
             >
-              <Option value='0'>None</Option>
+              <Option value='0'>{translate('none')}</Option>
               <Option value='1'>Telegram</Option>
               <Option value='2'>Pushover</Option>
-              <Option value='3'>Webhooks</Option>
+              <Option value='3'>{translate('webhooks')}</Option>
             </Select>
             {notificationTarget === '1' && (
               <>
                 <Typography level='body-xs'>
-                  You need to initiate a message to the bot in order for the
-                  Telegram notification to work{' '}
+                  {translate('youNeedToInitiateAMessageToTheBot')}{' '}
                   <a
                     style={{
                       textDecoration: 'underline',
@@ -685,24 +808,23 @@ const NotificationSetting = () => {
                     }}
                     href='https://t.me/DonetickTiauiBot'
                   >
-                    @DonetickTiauiBot
+                    {translate('doneticktiauibot')}
                   </a>{' '}
-                  to start a chat
+                  {translate('toStartAChat')}
                 </Typography>
 
-                <Typography level='body-sm'>Chat ID</Typography>
+                <Typography level='body-sm'>{translate('chatID')}</Typography>
 
                 <Input
                   value={chatID}
                   onChange={e => setChatID(e.target.value)}
-                  placeholder='User ID / Chat ID'
+                  placeholder={translate('userIDChatID')}
                   sx={{
                     width: '200px',
                   }}
                 />
                 <Typography mt={0} level='body-xs'>
-                  If you don't know your Chat ID, start chat with userinfobot
-                  and it will send you your Chat ID.{' '}
+                  {translate('ifYouDonTKnowYourChatIDStart')}{' '}
                   <a
                     style={{
                       textDecoration: 'underline',
@@ -710,19 +832,19 @@ const NotificationSetting = () => {
                     }}
                     href='https://t.me/userinfobot'
                   >
-                    Click here
+                    {translate('clickHere')}
                   </a>{' '}
-                  to start chat with userinfobot{' '}
+                  {translate('toStartChatWithUserinfobot')}{' '}
                 </Typography>
               </>
             )}
             {notificationTarget === '2' && (
               <>
-                <Typography level='body-sm'>User key</Typography>
+                <Typography level='body-sm'>{translate('userKey')}</Typography>
                 <Input
                   value={chatID}
                   onChange={e => setChatID(e.target.value)}
-                  placeholder='User ID'
+                  placeholder={translate('userID')}
                   sx={{
                     width: '200px',
                   }}
@@ -742,7 +864,7 @@ const NotificationSetting = () => {
               }}
               onClick={handleSave}
             >
-              Save
+              {translate('save')}
             </Button>
           </Box>
         )}
@@ -750,5 +872,4 @@ const NotificationSetting = () => {
     </SettingsLayout>
   )
 }
-
 export default NotificationSetting

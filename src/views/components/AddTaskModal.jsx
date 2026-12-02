@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Add } from '@mui/icons-material'
 import { Box, Button, Typography } from '@mui/joy'
 import { useMediaQuery } from '@mui/material'
@@ -20,7 +22,6 @@ import {
   parseRepeatV2,
 } from './CustomParsers'
 import SmartTaskTitleInput from './SmartTaskTitleInput'
-
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
 import { useDocumentScanner } from '../../hooks/useDocumentScanner'
 import { localAIService } from '../../service/LocalAIService'
@@ -45,19 +46,30 @@ const getDefaultNotification = () => {
     return JSON.parse(storedDefault)
   }
   const defaultNotification = [
-    { value: 1, unit: 'days', type: 'before' },
-    { value: 0, unit: 'minutes', type: 'ondue' },
-    { value: 1, unit: 'days', type: 'after' },
+    {
+      value: 1,
+      unit: 'days',
+      type: 'before',
+    },
+    {
+      value: 0,
+      unit: 'minutes',
+      type: 'ondue',
+    },
+    {
+      value: 1,
+      unit: 'days',
+      type: 'after',
+    },
   ]
-
   localStorage.setItem(
     'defaultNotificationTemplate',
     JSON.stringify(defaultNotification),
   )
   return defaultNotification
 }
-
 const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
   const isMobile = useMediaQuery(theme => theme.breakpoints.down('sm'))
   const pickerEmptyDisplay = isMobile ? 'icon' : 'icon-text'
@@ -66,7 +78,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
     useCircleMembers()
   const { isLoading: isProjectsLoading } = useProjects()
   const createChoreMutation = useCreateChore()
-
   const { data: userProfile } = useUserProfile()
 
   // Get initial project from localStorage (current active project)
@@ -82,11 +93,9 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
     }
     return 'default'
   }
-
   const [taskText, setTaskText] = useState('')
   const [taskTitle, setTaskTitle] = useState('')
   const [renderedParts, setRenderedParts] = useState([])
-
   const richTextEditorRef = useRef(null)
   const latestRef = useRef({})
   const [priority, setPriority] = useState(0)
@@ -115,14 +124,12 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false)
   const [projectId, setProjectId] = useState(getInitialProject())
   const [attachments, setAttachments] = useState([])
-
   const [draftId, setDraftId] = useState(() => generateUUID())
   const [showScan, setShowScan] = useState(false)
   const [scanAutoCapture, setScanAutoCapture] = useState(false)
   const [pendingPhotoUrl, setPendingPhotoUrl] = useState(null)
   const [llmAvailable, setLlmAvailable] = useState(false)
   const { isNativeScanner } = useDocumentScanner()
-
   useEffect(() => {
     localAIService.isAvailable().then(setLlmAvailable)
   }, [])
@@ -135,7 +142,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
     3: TASK_COLOR.PRIORITY_3,
     4: TASK_COLOR.PRIORITY_4,
   }
-
   const priorityLabels = {
     0: '--',
     1: 'P1',
@@ -153,7 +159,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
       }, 100)
     }
   }, [hasDescription])
-
   useEffect(() => {
     const handleKeyDown = event => {
       const {
@@ -208,7 +213,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
         return
       }
     }
-
     const handleKeyUp = event => {
       if (event.key === 'Control' || event.key === 'Meta') {
         setShowKeyboardShortcuts(false)
@@ -221,7 +225,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
       window.removeEventListener('keyup', handleKeyUp)
     }
   }, [])
-
   const renderHighlightedSentence = useCallback(
     (
       sentence,
@@ -240,27 +243,47 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
       const allHighlights = []
       if (repeatHighlight) {
         repeatHighlight.forEach(h =>
-          allHighlights.push({ ...h, type: 'repeat', priority: 60 }),
+          allHighlights.push({
+            ...h,
+            type: 'repeat',
+            priority: 60,
+          }),
         )
       }
       if (priorityHighlight) {
         priorityHighlight.forEach(h =>
-          allHighlights.push({ ...h, type: 'priority', priority: 50 }),
+          allHighlights.push({
+            ...h,
+            type: 'priority',
+            priority: 50,
+          }),
         )
       }
       if (pointsHighlight) {
         pointsHighlight.forEach(h =>
-          allHighlights.push({ ...h, type: 'points', priority: 45 }),
+          allHighlights.push({
+            ...h,
+            type: 'points',
+            priority: 45,
+          }),
         )
       }
       if (assigneesHighlight) {
         assigneesHighlight.forEach(h =>
-          allHighlights.push({ ...h, type: 'assignee', priority: 40 }),
+          allHighlights.push({
+            ...h,
+            type: 'assignee',
+            priority: 40,
+          }),
         )
       }
       if (labelsHighlight) {
         labelsHighlight.forEach(h =>
-          allHighlights.push({ ...h, type: 'label', priority: 30 }),
+          allHighlights.push({
+            ...h,
+            type: 'label',
+            priority: 30,
+          }),
         )
       }
       if (dueDateHighlight) {
@@ -270,13 +293,11 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
           priority: 20,
         })
       }
-
       allHighlights.sort((a, b) => a.start - b.start)
       const resolvedHighlights = []
       for (let i = 0; i < allHighlights.length; i++) {
         const current = allHighlights[i]
         const previous = resolvedHighlights[resolvedHighlights.length - 1]
-
         if (previous && current.start < previous.end) {
           if (current.priority > previous.priority) {
             resolvedHighlights.pop()
@@ -286,14 +307,12 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
           resolvedHighlights.push(current)
         }
       }
-
       for (const highlight of resolvedHighlights) {
         if (highlight.start > lastIndex) {
           const textBefore = sentence.substring(lastIndex, highlight.start)
           parts.push(textBefore)
           plainText += textBefore
         }
-
         let className = ''
         switch (highlight.type) {
           case 'repeat':
@@ -317,7 +336,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
           default:
             break
         }
-
         const highlightedText = sentence.substring(
           highlight.start,
           highlight.end,
@@ -335,16 +353,13 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
             {highlightedText}
           </span>,
         )
-
         lastIndex = highlight.end
       }
-
       if (lastIndex < sentence.length) {
         const remainingText = sentence.substring(lastIndex)
         parts.push(remainingText)
         plainText += remainingText
       }
-
       return {
         parts,
         plainText,
@@ -352,13 +367,11 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
     },
     [],
   )
-
   const processText = useCallback(
     sentence => {
       const priority = parsePriority(sentence)
       const pointsParsed = parsePoints(sentence)
       const labels = parseLabels(sentence, userLabels || [])
-
       const circleMembersList = circleMembers?.res || []
       const assigneesForParsing = circleMembersList.map(member => ({
         userId: member.userId,
@@ -369,7 +382,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
         name: member.displayName,
         id: member.userId,
       }))
-
       const assigneesResult = parseAssignees(sentence, assigneesForParsing)
       const repeat = parseRepeatV2(sentence)
       const dueDateParsed = parseDueDate(sentence, chrono)
@@ -384,7 +396,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
           .map(label => label.id)
         setLabelsV2(labelIds)
       }
-
       if (assigneesResult.isAnyone) {
         // @Anyone was used - set empty assignees (anyone can do the task)
         setIsAnyoneTask(true)
@@ -406,11 +417,9 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
           ])
         }
       }
-
       if (repeat.result) {
         setFrequency(repeat.result)
       }
-
       const syncDueDateStates = parsedDate => {
         const m = moment(parsedDate)
         const dateOnly = m.format('YYYY-MM-DD')
@@ -425,7 +434,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
           setDueTime(null)
         }
       }
-
       let dueDateHighlight = null
       if (dueDateParsed.result) {
         syncDueDateStates(dueDateParsed.result)
@@ -470,7 +478,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
         if (dueDateReparse.result)
           cleanedSentence = dueDateReparse.cleanedSentence
       }
-
       setTaskText(sentence)
       setTaskTitle(cleanedSentence.trim())
 
@@ -484,12 +491,10 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
         pointsParsed.highlight,
         assigneesResult.highlight,
       )
-
       setRenderedParts(parts)
     },
     [userLabels, renderHighlightedSentence, circleMembers, userProfile],
   )
-
   useEffect(() => {
     if (
       !isModalOpen ||
@@ -499,7 +504,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
     ) {
       return
     }
-
     processText(taskText)
   }, [
     taskText,
@@ -509,7 +513,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
     userProfile,
     processText,
   ])
-
   const handleDueDateChange = e => {
     const dateValue = e.target.value
     setDueDateOnly(dateValue)
@@ -523,7 +526,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
       setDueDate(moment(dateValue).endOf('day').format('YYYY-MM-DDTHH:mm:ss'))
     }
   }
-
   const handleDueTimeChange = e => {
     const timeValue = e.target.value
     setDueTime(timeValue)
@@ -541,7 +543,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
       }
     }
   }
-
   const handleUseCustomTimeChange = checked => {
     setUseCustomTime(checked)
     if (checked) {
@@ -563,11 +564,9 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
       }
     }
   }
-
   const handleEnterPressed = () => {
     createChore()
   }
-
   const handleTaskExtracted = ({
     taskName,
     description: extractedDesc,
@@ -588,7 +587,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
       }
     }
   }
-
   const handleCloseModal = forceRefetch => {
     onClose(forceRefetch)
     setShowScan(false)
@@ -618,26 +616,27 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
     setAttachments([])
     setDraftId(generateUUID())
   }
-
   const createChore = () => {
     // Handle different assignee scenarios
     let finalAssignees = assignees
     let finalAssignedTo = null
     let finalAssignStrategy = assignStrategy
-
     if (isAnyoneTask) {
       finalAssignees = []
       finalAssignedTo = null
       finalAssignStrategy = 'no_assignee'
     } else if (assignees.length === 0) {
-      finalAssignees = [{ userId: userProfile?.id }]
+      finalAssignees = [
+        {
+          userId: userProfile?.id,
+        },
+      ]
       finalAssignedTo = userProfile?.id
       finalAssignStrategy = assignStrategy
     } else {
       finalAssignedTo = assignees[0].userId
       finalAssignStrategy = assignStrategy
     }
-
     const chore = {
       name: taskTitle,
       description: description,
@@ -662,7 +661,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
       projectId: projectId === 'default' ? null : projectId,
       draftId: draftId,
     }
-
     if (frequency) {
       chore.frequencyType = frequency.frequencyType
       chore.frequencyMetadata = frequency.frequencyMetadata
@@ -677,7 +675,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
       chore.nextDueDate = new Date(dueDate).toISOString()
       chore.notificationMetadata = notificationMetadata
     }
-
     createChoreMutation
       .mutateAsync(chore)
       .then(result => {
@@ -701,7 +698,6 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
       })
     handleCloseModal(false)
   }
-
   latestRef.current = {
     isModalOpen,
     hasDescription,
@@ -709,11 +705,9 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
     createChore,
     handleCloseModal,
   }
-
   if (isCircleMembersLoading || isProjectsLoading) {
     return <></>
   }
-
   return (
     <>
       <ResponsiveModal
@@ -721,7 +715,7 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
         onClose={handleCloseModal}
         size='lg'
         fullWidth={true}
-        title='Create new task'
+        title={translate('createNewTask')}
         footer={
           <Box
             sx={{
@@ -737,11 +731,13 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
               color='neutral'
               onClick={handleCloseModal}
             >
-              Cancel
+              {translate('cancel')}
               {showKeyboardShortcuts && (
                 <KeyboardShortcutHint
                   shortcut='Esc'
-                  sx={{ ml: 1 }}
+                  sx={{
+                    ml: 1,
+                  }}
                   withCtrl={false}
                 />
               )}
@@ -753,9 +749,14 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
               disabled={!taskTitle.trim()}
               onClick={createChore}
             >
-              Create
+              {translate('create')}
               {showKeyboardShortcuts && (
-                <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
+                <KeyboardShortcutHint
+                  shortcut='Enter'
+                  sx={{
+                    ml: 1,
+                  }}
+                />
               )}
             </Button>
           </Box>
@@ -771,45 +772,67 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
                   alignItems: 'center',
                 }}
               >
-                <Typography level='body-sm'>Task in a sentence:</Typography>
+                <Typography level='body-sm'>
+                  {translate('taskInASentence')}
+                </Typography>
                 <LearnMoreButton
                   content={
                     <>
-                      <Typography level='body-sm' sx={{ mb: 1 }}>
-                        This feature lets you create a task simply by typing a
-                        sentence. It attempt parses the sentence to identify the
-                        task&apos;s due date, priority, and frequency.
+                      <Typography
+                        level='body-sm'
+                        sx={{
+                          mb: 1,
+                        }}
+                      >
+                        {translate('thisFeatureLetsYouCreateATaskSimplyBy')}
                       </Typography>
 
                       <Typography
                         level='body-sm'
-                        sx={{ fontWeight: 'bold', mt: 2 }}
+                        sx={{
+                          fontWeight: 'bold',
+                          mt: 2,
+                        }}
                       >
-                        Examples:
+                        {translate('examples')}
                       </Typography>
 
                       <Typography
                         level='body-sm'
                         component='ul'
-                        sx={{ pl: 2, mt: 1, listStyle: 'disc' }}
+                        sx={{
+                          pl: 2,
+                          mt: 1,
+                          listStyle: 'disc',
+                        }}
                       >
                         <li>
-                          <strong>Priority:</strong>For highest priority any of
-                          the following keyword <em>P1</em>, <em>Urgent</em>,{' '}
-                          <em>Important</em>, or <em>ASAP</em>. For lower
-                          priorities, use <em>P2</em>, <em>P3</em>, or{' '}
-                          <em>P4</em>.
+                          <strong>{translate('priority_01eb22')}</strong>
+                          {translate(
+                            'forHighestPriorityAnyOfTheFollowingKeyword',
+                          )}{' '}
+                          <em>P1</em>, <em>{translate('urgent')}</em>,{' '}
+                          <em>{translate('important_4b6d6a')}</em>
+                          {translate('or_b366d1')} <em>{translate('asap')}</em>
+                          {translate('forLowerPrioritiesUse')} <em>P2</em>,{' '}
+                          <em>P3</em>
+                          {translate('or_b366d1')} <em>P4</em>.
                         </li>
                         <li>
-                          <strong>Due date:</strong> Specify dates with phrases
-                          like <em>tomorrow</em>, <em>next week</em>,{' '}
-                          <em>Monday</em>, or <em>August 1st at 12pm</em>.
+                          <strong>{translate('dueDate_265a23')}</strong>{' '}
+                          {translate('specifyDatesWithPhrasesLike')}{' '}
+                          <em>tomorrow</em>, <em>{translate('nextWeek')}</em>,{' '}
+                          <em>{translate('monday')}</em>
+                          {translate('or_b366d1')}{' '}
+                          <em>{translate('august1stAt12pm')}</em>.
                         </li>
                         <li>
-                          <strong>Frequency:</strong> Set recurring tasks with
-                          terms like <em>daily</em>, <em>weekly</em>,{' '}
-                          <em>monthly</em>, <em>yearly</em>, or patterns such as{' '}
-                          <em>every Tuesday and Thursday</em>.
+                          <strong>{translate('frequency')}</strong>{' '}
+                          {translate('setRecurringTasksWithTermsLike')}{' '}
+                          <em>daily</em>, <em>weekly</em>, <em>monthly</em>,{' '}
+                          <em>yearly</em>
+                          {translate('orPatternsSuchAs')}{' '}
+                          <em>{translate('everyTuesdayAndThursday')}</em>.
                         </li>
                       </Typography>
                     </>
@@ -838,7 +861,7 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
                       }
                     : undefined
                 }
-                placeholder='Type your task...'
+                placeholder={translate('typeYourTask')}
                 onChange={text => {
                   setTaskText(text)
                   if (!text) setTaskTitle('')
@@ -861,17 +884,32 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
                     value: 'id',
                     display: 'name',
                     options: [
-                      { id: '1', name: 'P1' },
-                      { id: '2', name: 'P2' },
-                      { id: '3', name: 'P3' },
-                      { id: '4', name: 'P4' },
+                      {
+                        id: '1',
+                        name: 'P1',
+                      },
+                      {
+                        id: '2',
+                        name: 'P2',
+                      },
+                      {
+                        id: '3',
+                        name: 'P3',
+                      },
+                      {
+                        id: '4',
+                        name: 'P4',
+                      },
                     ],
                   },
                   '@': {
                     value: 'userId',
                     display: 'displayName',
                     options: [
-                      { userId: 'anyone', displayName: 'Anyone' },
+                      {
+                        userId: 'anyone',
+                        displayName: translate('anyone'),
+                      },
                       ...(circleMembers?.res || []),
                     ],
                   },
@@ -879,12 +917,30 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
                     value: 'id',
                     display: 'name',
                     options: [
-                      { id: '1', name: '1 point' },
-                      { id: '5', name: '5 points' },
-                      { id: '10', name: '10 points' },
-                      { id: '25', name: '25 points' },
-                      { id: '50', name: '50 points' },
-                      { id: '100', name: '100 points' },
+                      {
+                        id: '1',
+                        name: translate('text1Point'),
+                      },
+                      {
+                        id: '5',
+                        name: translate('text5Points'),
+                      },
+                      {
+                        id: '10',
+                        name: translate('text10Points'),
+                      },
+                      {
+                        id: '25',
+                        name: translate('text25Points'),
+                      },
+                      {
+                        id: '50',
+                        name: translate('text50Points'),
+                      },
+                      {
+                        id: '100',
+                        name: translate('text100Points'),
+                      },
                     ],
                   },
                 }}
@@ -899,7 +955,9 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
                 flexDirection: 'row',
                 gap: 1.5,
                 overflowX: 'auto',
-                '&::-webkit-scrollbar': { display: 'none' },
+                '&::-webkit-scrollbar': {
+                  display: 'none',
+                },
                 flexWrap: isMobile ? 'nowrap' : 'wrap',
               }}
             >
@@ -942,7 +1000,11 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
                     setAssignees([])
                   } else {
                     setIsAnyoneTask(false)
-                    setAssignees(userIds.map(userId => ({ userId })))
+                    setAssignees(
+                      userIds.map(userId => ({
+                        userId,
+                      })),
+                    )
                   }
                 }}
                 onClear={() => {
@@ -970,7 +1032,11 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
               <NotificationPickerField
                 value={notificationMetadata}
                 onChange={setNotificationMetadata}
-                onClear={() => setNotificationMetadata({ templates: [] })}
+                onClear={() =>
+                  setNotificationMetadata({
+                    templates: [],
+                  })
+                }
                 emptyDisplay={pickerEmptyDisplay}
               />
             </Box>
@@ -1004,9 +1070,18 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
                     transition: 'all 0.25s ease-in-out',
                   }}
                 >
-                  <Add sx={{ fontSize: 20 }} />
-                  <Typography level='body-sm' sx={{ color: 'inherit' }}>
-                    Description
+                  <Add
+                    sx={{
+                      fontSize: 20,
+                    }}
+                  />
+                  <Typography
+                    level='body-sm'
+                    sx={{
+                      color: 'inherit',
+                    }}
+                  >
+                    {translate('description')}
                   </Typography>
                 </Button>
               )}
@@ -1029,9 +1104,18 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
                     transition: 'all 0.25s ease-in-out',
                   }}
                 >
-                  <Add sx={{ fontSize: 20 }} />
-                  <Typography level='body-sm' sx={{ color: 'inherit' }}>
-                    Subtasks
+                  <Add
+                    sx={{
+                      fontSize: 20,
+                    }}
+                  />
+                  <Typography
+                    level='body-sm'
+                    sx={{
+                      color: 'inherit',
+                    }}
+                  >
+                    {translate('subtasks')}
                   </Typography>
                 </Button>
               )}
@@ -1071,7 +1155,9 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
 
             {hasDescription && (
               <Box>
-                <Typography level='body-sm'>Description:</Typography>
+                <Typography level='body-sm'>
+                  {translate('description_9b6f3f')}
+                </Typography>
                 <div>
                   <RichTextEditor
                     ref={richTextEditorRef}
@@ -1085,7 +1171,9 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
             )}
             {hasSubTasks && (
               <Box>
-                <Typography level='body-sm'>Subtasks:</Typography>
+                <Typography level='body-sm'>
+                  {translate('subtasks_84d9ed')}
+                </Typography>
                 <SubTasks
                   editMode={true}
                   tasks={subTasks ? subTasks : []}
@@ -1114,5 +1202,4 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
     </>
   )
 }
-
 export default TaskInput

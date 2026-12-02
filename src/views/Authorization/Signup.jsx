@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Box,
   Button,
@@ -15,8 +17,8 @@ import { useNavigate } from 'react-router-dom'
 import Logo from '../../Logo'
 import { useNotification } from '../../service/NotificationProvider'
 import { login, signUp } from '../../utils/Fetcher'
-
 const SignupView = () => {
+  useTranslation('app')
   const [username, setUsername] = React.useState('')
   const [password, setPassword] = React.useState('')
   const Navigate = useNavigate()
@@ -37,7 +39,6 @@ const SignupView = () => {
 
           // Invalidate user profile queries to ensure fresh data
           queryClient.invalidateQueries(['userProfile'])
-
           Navigate('/chores')
         })
       } else {
@@ -53,51 +54,47 @@ const SignupView = () => {
     setPasswordError(null)
     setDisplayNameError(null)
     setEmailError(null)
-
     let isValid = true
-
     if (!username.trim()) {
-      setUsernameError('Username is required')
+      setUsernameError(translate('usernameIsRequired'))
       isValid = false
     }
     if (username.length < 4) {
-      setUsernameError('Username must be at least 4 characters')
+      setUsernameError(translate('usernameMustBeAtLeast4Characters'))
       isValid = false
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setEmailError('Invalid email address')
+      setEmailError(translate('invalidEmailAddress'))
       isValid = false
     }
-
     if (password.length < 8) {
-      setPasswordError('Password must be between 8 and 64 characters')
+      setPasswordError(translate('passwordMustBeBetween8And64Characters'))
       isValid = false
     }
-
     if (password.length > 64) {
-      setPasswordError('Password must be between 8 and 64 characters')
+      setPasswordError(translate('passwordMustBeBetween8And64Characters'))
       isValid = false
     }
-
     if (!displayName.trim()) {
-      setDisplayNameError('Display name is required')
+      setDisplayNameError(translate('displayNameIsRequired'))
       isValid = false
     }
 
     // display name should only contain letters and spaces and numbers:
     if (!/^[a-zA-Z0-9 ]+$/.test(displayName)) {
-      setDisplayNameError('Display name can only contain letters and numbers')
+      setDisplayNameError(
+        translate('displayNameCanOnlyContainLettersAndNumbers'),
+      )
       isValid = false
     }
 
     // username should only contain lowercase letters, dot and dash:
     if (!/^[a-z.-]+$/.test(username)) {
       setUsernameError(
-        'Username can only contain lowercase letters, dot and dash',
+        translate('usernameCanOnlyContainLowercaseLettersDotAndDash'),
       )
       isValid = false
     }
-
     return isValid
   }
   const handleSubmit = async e => {
@@ -110,21 +107,20 @@ const SignupView = () => {
         handleLogin(username, password)
       } else if (response.status === 403) {
         showError({
-          title: 'Signup Failed',
-          message: 'Signup disabled, please contact admin',
+          title: translate('signupFailed'),
+          message: translate('signupDisabledPleaseContactAdmin'),
         })
       } else {
         console.log('Signup failed')
         response.json().then(res => {
           showError({
-            title: 'Signup Failed',
-            message: res.error || 'An error occurred during signup',
+            title: translate('signupFailed'),
+            message: res.error || translate('anErrorOccurredDuringSignup'),
           })
         })
       }
     })
   }
-
   return (
     <Container component='main' maxWidth='xs'>
       <Box
@@ -157,7 +153,7 @@ const SignupView = () => {
           >
             <Logo />
             <Typography level='h2'>
-              Done
+              {translate('done')}
               <span
                 style={{
                   color: '#06b6d4',
@@ -167,18 +163,18 @@ const SignupView = () => {
               </span>
             </Typography>
             <Typography level='body2'>
-              Create an account to get started!
+              {translate('createAnAccountToGetStarted')}
             </Typography>
           </Box>
           <Typography level='body2' alignSelf={'start'} mt={4}>
-            Username
+            {translate('username')}
           </Typography>
           <Input
             margin='normal'
             required
             fullWidth
             id='username'
-            label='Username'
+            label={translate('username')}
             name='username'
             autoComplete='username'
             autoFocus
@@ -193,14 +189,14 @@ const SignupView = () => {
           </FormControl>
           {/* Error message display */}
           <Typography level='body2' alignSelf={'start'}>
-            Email
+            {translate('email')}
           </Typography>
           <Input
             margin='normal'
             required
             fullWidth
             id='email'
-            label='email'
+            label={translate('email')}
             name='email'
             autoComplete='email'
             value={email}
@@ -213,17 +209,17 @@ const SignupView = () => {
             <FormHelperText c>{emailError}</FormHelperText>
           </FormControl>
           <Typography level='body2' alignSelf={'start'}>
-            Password:
+            {translate('password')}
           </Typography>
           <Input
             margin='normal'
             required
             fullWidth
             name='password'
-            label='Password'
+            label={translate('password_8be3c9')}
             type='password'
             id='password'
-            placeholder='Enter password (8-64 characters)'
+            placeholder={translate('enterPassword864Characters')}
             value={password}
             onChange={e => {
               setPasswordError(null)
@@ -234,16 +230,16 @@ const SignupView = () => {
             <FormHelperText>{passwordError}</FormHelperText>
           </FormControl>
           <Typography level='body2' alignSelf={'start'}>
-            Display Name:
+            {translate('displayName')}
           </Typography>
           <Input
             margin='normal'
             required
             fullWidth
             name='displayName'
-            label='Display Name'
+            label={translate('displayName_8d6b34')}
             id='displayName'
-            placeholder='How others see your name'
+            placeholder={translate('howOthersSeeYourName')}
             value={displayName}
             onChange={e => {
               setDisplayNameError(null)
@@ -255,21 +251,29 @@ const SignupView = () => {
           </FormControl>
           <Typography
             level='body2'
-            sx={{ mt: 2, mb: 1, textAlign: 'center', color: 'text.secondary' }}
+            sx={{
+              mt: 2,
+              mb: 1,
+              textAlign: 'center',
+              color: 'text.secondary',
+            }}
           >
-            By signing up, you agree to our Terms of Service and Privacy Policy
+            {translate('bySigningUpYouAgreeToOurTermsOf')}
           </Typography>
           <Button
             // type='submit'
             size='lg'
             fullWidth
             variant='solid'
-            sx={{ mt: 1, mb: 1 }}
+            sx={{
+              mt: 1,
+              mb: 1,
+            }}
             onClick={handleSubmit}
           >
-            Sign Up
+            {translate('signUp')}
           </Button>
-          <Divider> or </Divider>
+          <Divider> {translate('or')} </Divider>
           <Button
             size='lg'
             onClick={() => {
@@ -279,11 +283,16 @@ const SignupView = () => {
             variant='soft'
             // sx={{ mt: 3, mb: 2 }}
           >
-            Login
+            {translate('login')}
           </Button>
 
           <Box
-            sx={{ display: 'flex', justifyContent: 'center', gap: 2, mt: 2 }}
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              gap: 2,
+              mt: 2,
+            }}
           >
             <Button
               variant='plain'
@@ -292,7 +301,7 @@ const SignupView = () => {
                 window.open('https://donetick.com/privacy-policy', '_blank')
               }}
             >
-              Privacy Policy
+              {translate('privacyPolicy')}
             </Button>
             <Button
               variant='plain'
@@ -301,7 +310,7 @@ const SignupView = () => {
                 window.open('https://donetick.com/terms', '_blank')
               }}
             >
-              Terms of Use
+              {translate('termsOfUse')}
             </Button>
           </Box>
         </Sheet>
@@ -309,5 +318,4 @@ const SignupView = () => {
     </Container>
   )
 }
-
 export default SignupView

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { CreditCard, Person, Toll } from '@mui/icons-material'
 import {
   Avatar,
@@ -14,20 +16,16 @@ import {
   Typography,
 } from '@mui/joy'
 import { useEffect, useState } from 'react'
-
 import { useResponsiveModal } from '../../hooks/useResponsiveModal.js'
 import { resolvePhotoURL } from '../../utils/Helpers.jsx'
-
 function RedeemPointsModal({ config }) {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
-
   const [points, setPoints] = useState(0)
   const predefinedPoints = [1, 5, 10, 25, 50]
-
   useEffect(() => {
     setPoints(0)
   }, [config])
-
   const handlePointsChange = value => {
     const numValue = Number(value)
     if (numValue > config.available) {
@@ -40,7 +38,6 @@ function RedeemPointsModal({ config }) {
     }
     setPoints(numValue)
   }
-
   const addPredefinedPoints = point => {
     const newPoints = points + point
     if (newPoints > config.available) {
@@ -49,21 +46,30 @@ function RedeemPointsModal({ config }) {
     }
     setPoints(newPoints)
   }
-
   const canRedeem = points > 0 && points <= config.available
-
   return (
     <ResponsiveModal open={config?.isOpen} onClose={config?.onClose} size='md'>
       {/* Header Section */}
       <Stack spacing={2}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+          }}
+        >
           <CreditCard
             sx={{
               fontSize: '1.5rem',
             }}
           />
-          <Typography level='h4' sx={{ fontWeight: 600 }}>
-            Redeem Points
+          <Typography
+            level='h4'
+            sx={{
+              fontWeight: 600,
+            }}
+          >
+            {translate('redeemPoints')}
           </Typography>
         </Box>
 
@@ -87,18 +93,29 @@ function RedeemPointsModal({ config }) {
             >
               <Person />
             </Avatar>
-            <Box sx={{ flex: 1 }}>
-              <Typography level='title-sm' sx={{ fontWeight: 600 }}>
-                {config?.user?.displayName || 'User'}
+            <Box
+              sx={{
+                flex: 1,
+              }}
+            >
+              <Typography
+                level='title-sm'
+                sx={{
+                  fontWeight: 600,
+                }}
+              >
+                {config?.user?.displayName || translate('user')}
               </Typography>
               <Chip
                 size='sm'
                 variant='soft'
                 color='success'
                 startDecorator={<Toll />}
-                sx={{ mt: 0.5 }}
+                sx={{
+                  mt: 0.5,
+                }}
               >
-                {config?.available || 0} points available
+                {config?.available || 0} {translate('pointsAvailable')}
               </Chip>
             </Box>
           </Stack>
@@ -106,8 +123,13 @@ function RedeemPointsModal({ config }) {
 
         {/* Points Input Section */}
         <FormControl>
-          <FormLabel sx={{ fontWeight: 600, mb: 1 }}>
-            Points to Redeem
+          <FormLabel
+            sx={{
+              fontWeight: 600,
+              mb: 1,
+            }}
+          >
+            {translate('pointsToRedeem')}
           </FormLabel>
           <Input
             type='number'
@@ -119,7 +141,7 @@ function RedeemPointsModal({ config }) {
               input: {
                 min: 0,
                 max: config?.available || 0,
-                placeholder: 'Enter points...',
+                placeholder: translate('enterPoints'),
               },
             }}
             onChange={e => handlePointsChange(e.target.value)}
@@ -134,16 +156,28 @@ function RedeemPointsModal({ config }) {
             }}
           />
           {points > config?.available && (
-            <Typography level='body-xs' sx={{ color: 'danger.500', mt: 0.5 }}>
-              Cannot exceed available points
+            <Typography
+              level='body-xs'
+              sx={{
+                color: 'danger.500',
+                mt: 0.5,
+              }}
+            >
+              {translate('cannotExceedAvailablePoints')}
             </Typography>
           )}
         </FormControl>
 
         {/* Quick Selection Buttons */}
         <Box>
-          <Typography level='body-sm' sx={{ fontWeight: 600, mb: 1.5 }}>
-            Quick Add:
+          <Typography
+            level='body-sm'
+            sx={{
+              fontWeight: 600,
+              mb: 1.5,
+            }}
+          >
+            {translate('quickAdd')}
           </Typography>
           <Stack
             direction='row'
@@ -192,20 +226,32 @@ function RedeemPointsModal({ config }) {
                 'linear-gradient(135deg, rgba(25,118,210,0.1) 0%, rgba(25,118,210,0.05) 100%)',
             }}
           >
-            <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-              You are about to redeem
+            <Typography
+              level='body-sm'
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
+              {translate('youAreAboutToRedeem')}
             </Typography>
             <Typography
               level='h4'
-              sx={{ color: 'primary.600', fontWeight: 700 }}
+              sx={{
+                color: 'primary.600',
+                fontWeight: 700,
+              }}
             >
-              {points} points
+              {points} {translate('points_819f41')}
             </Typography>
             <Typography
               level='body-xs'
-              sx={{ color: 'text.secondary', mt: 0.5 }}
+              sx={{
+                color: 'text.secondary',
+                mt: 0.5,
+              }}
             >
-              Remaining: {(config?.available || 0) - points} points
+              {translate('remaining')} {(config?.available || 0) - points}{' '}
+              {translate('points_819f41')}
             </Typography>
           </Card>
         )}
@@ -226,7 +272,7 @@ function RedeemPointsModal({ config }) {
               },
             }}
           >
-            Cancel
+            {translate('cancel')}
           </Button>
           <Button
             size='lg'
@@ -243,12 +289,11 @@ function RedeemPointsModal({ config }) {
               transition: 'all 0.2s ease',
             }}
           >
-            Redeem
+            {translate('redeem')}
           </Button>
         </Stack>
       </Stack>
     </ResponsiveModal>
   )
 }
-
 export default RedeemPointsModal

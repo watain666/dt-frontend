@@ -1,25 +1,26 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../../i18n/translate'
 import {
-    Alert,
-    Box,
-    Button,
-    FormControl,
-    FormLabel,
-    Switch,
-    Textarea,
-    Typography,
+  Alert,
+  Box,
+  Button,
+  FormControl,
+  FormLabel,
+  Switch,
+  Textarea,
+  Typography,
 } from '@mui/joy'
 import { useCallback, useEffect, useState } from 'react'
 import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHint'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
 import { isOfficialDonetickInstanceSync } from '../../../utils/FeatureToggle'
-
 function NudgeModal({ config }) {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false)
   const [message, setMessage] = useState('')
   const [notifyAllAssignees, setNotifyAllAssignees] = useState(false)
   const [isOfficialInstance, setIsOfficialInstance] = useState(false)
-
   const handleAction = useCallback(
     isConfirmed => {
       if (isConfirmed) {
@@ -82,24 +83,20 @@ function NudgeModal({ config }) {
         return
       }
     }
-
     const handleKeyUp = event => {
       if (!event.ctrlKey && !event.metaKey) {
         setShowKeyboardShortcuts(false)
       }
     }
-
     if (config?.isOpen) {
       document.addEventListener('keydown', handleKeyDown)
       document.addEventListener('keyup', handleKeyUp)
     }
-
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUp)
     }
   }, [config?.isOpen, handleAction])
-
   return (
     <ResponsiveModal
       open={config?.isOpen}
@@ -107,31 +104,32 @@ function NudgeModal({ config }) {
       size='lg'
       fullWidth={true}
       unmountDelay={250}
-      title='Send Nudge'
+      title={translate('sendNudge')}
     >
       <Typography level='body-md' mb={2}>
-        Send a gentle reminder to the assignee about this task. You can
-        customize the message and choose who gets notified.
+        {translate('sendAGentleReminderToTheAssigneeAboutThis')}
       </Typography>
 
       {!isOfficialInstance && (
-        <Alert color='warning' sx={{ mb: 2 }}>
+        <Alert
+          color='warning'
+          sx={{
+            mb: 2,
+          }}
+        >
           <Typography level='body-sm'>
-            <strong>Heads up!</strong>This feature avaiable on Donetick Cloud!
-            Since you're using a self-hosted instance, nudges will requires you
-            to setup Google cloud account and Firebase Cloud Messaging (FCM).
-            and build the Android or the iOS app by yourself.
+            <strong>{translate('headsUp')}</strong>
+            {translate('thisFeatureAvaiableOnDonetickCloudSinceYouRe')}
             <br />
-            Will update if we come up with a solution to make this easier for to
-            configure. for selfhosters
+            {translate('willUpdateIfWeComeUpWithASolution')}
           </Typography>
         </Alert>
       )}
 
       <FormControl mb={2}>
-        <FormLabel>Custom Message (optional)</FormLabel>
+        <FormLabel>{translate('customMessageOptional')}</FormLabel>
         <Textarea
-          placeholder='Add a personal message with your nudge...'
+          placeholder={translate('addAPersonalMessageWithYourNudge')}
           value={message}
           onChange={e => setMessage(e.target.value)}
           minRows={3}
@@ -139,12 +137,20 @@ function NudgeModal({ config }) {
         />
       </FormControl>
 
-      <FormControl orientation='horizontal' sx={{ mb: 3 }}>
-        <Box sx={{ flex: 1 }}>
-          <FormLabel>Notify All Assignees</FormLabel>
+      <FormControl
+        orientation='horizontal'
+        sx={{
+          mb: 3,
+        }}
+      >
+        <Box
+          sx={{
+            flex: 1,
+          }}
+        >
+          <FormLabel>{translate('notifyAllAssignees_840540')}</FormLabel>
           <Typography level='body-sm' color='text.secondary'>
-            If enabled, all members who can see this task will be notified.
-            Otherwise, only the assigned person will receive the nudge.
+            {translate('ifEnabledAllMembersWhoCanSeeThisTask')}
           </Typography>
         </Box>
         <Switch
@@ -164,7 +170,7 @@ function NudgeModal({ config }) {
             <KeyboardShortcutHint shortcut='Y' show={showKeyboardShortcuts} />
           }
         >
-          Send Nudge
+          {translate('sendNudge')}
         </Button>
 
         <Button
@@ -176,11 +182,10 @@ function NudgeModal({ config }) {
             <KeyboardShortcutHint shortcut='X' show={showKeyboardShortcuts} />
           }
         >
-          Cancel
+          {translate('cancel')}
         </Button>
       </Box>
     </ResponsiveModal>
   )
 }
-
 export default NudgeModal

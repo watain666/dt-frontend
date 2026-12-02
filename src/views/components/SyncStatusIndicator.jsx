@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   CheckCircleOutline,
   ClearAll,
@@ -35,33 +37,55 @@ import {
   subscribeToOfflineFeature,
 } from '../../utils/OfflineFeatureToggle'
 import { syncEngine } from '../../utils/SyncEngine'
-
 const COMMAND_LABELS = {
-  create_chore: 'Create chore',
-  update_chore: 'Update chore',
-  update_chore_history: 'Edit history',
-  complete_chore: 'Complete chore',
-  skip_chore: 'Skip chore',
-  start_chore: 'Start chore',
-  pause_chore: 'Pause chore',
-  delete_chore: 'Delete chore',
-  delete_chore_history: 'Delete history',
-  reschedule_chore: 'Reschedule chore',
-  archive_chore: 'Archive chore',
-  unarchive_chore: 'Restore chore',
+  get create_chore() {
+    return translate('createChore')
+  },
+  get update_chore() {
+    return translate('updateChore')
+  },
+  get update_chore_history() {
+    return translate('editHistory_528df6')
+  },
+  get complete_chore() {
+    return translate('completeChore')
+  },
+  get skip_chore() {
+    return translate('skipChore')
+  },
+  get start_chore() {
+    return translate('startChore')
+  },
+  get pause_chore() {
+    return translate('pauseChore')
+  },
+  get delete_chore() {
+    return translate('deleteChore_96ae67')
+  },
+  get delete_chore_history() {
+    return translate('deleteHistory_40d51b')
+  },
+  get reschedule_chore() {
+    return translate('rescheduleChore')
+  },
+  get archive_chore() {
+    return translate('archiveChore')
+  },
+  get unarchive_chore() {
+    return translate('restoreChore')
+  },
 }
-
 const formatCommandLabel = commandType => {
   return (
     COMMAND_LABELS[commandType] ||
     commandType
       ?.replace(/_/g, ' ')
       ?.replace(/\b\w/g, letter => letter.toUpperCase()) ||
-    'Pending action'
+    translate('pendingAction')
   )
 }
-
 function SyncStatusIndicator() {
+  useTranslation('app')
   const queryClient = useQueryClient()
   const [pendingCommands, setPendingCommands] = useState([])
   const [failedCommands, setFailedCommands] = useState([])
@@ -72,7 +96,9 @@ function SyncStatusIndicator() {
   })
   const [isOnline, setIsOnline] = useState(networkManager.isOnline)
   const [offlineSince, setOfflineSince] = useState(networkManager.offlineSince)
-  const [offlineReason, setOfflineReason] = useState(networkManager.offlineReason)
+  const [offlineReason, setOfflineReason] = useState(
+    networkManager.offlineReason,
+  )
 
   // Mirror the actual intervals used by useSyncOnReconnect so the countdown is accurate
   const retryInterval = useMemo(
@@ -82,30 +108,28 @@ function SyncStatusIndicator() {
         : PENDING_POLL_MS / 1000,
     [isOnline, offlineReason],
   )
-
   const [retryIn, setRetryIn] = useState(retryInterval)
   const [offlineFeatureEnabled, setOfflineFeatureEnabled] = useState(
     isOfflineFeatureEnabled(),
   )
-
   useEffect(() => {
     const unsubscribe = subscribeToOfflineFeature(setOfflineFeatureEnabled)
     return unsubscribe
   }, [])
-
   useEffect(() => {
     const unsubscribe = syncEngine.onSyncStateChange(state => {
-      setSyncState(prev => ({ ...prev, ...state }))
+      setSyncState(prev => ({
+        ...prev,
+        ...state,
+      }))
     })
     return unsubscribe
   }, [])
-
   useEffect(() => {
     if (!syncState.syncing) {
       setRetryIn(retryInterval)
     }
   }, [syncState.syncing, syncState.lastSync, retryInterval])
-
   useEffect(() => {
     networkManager.registerNetworkListener(online => {
       setIsOnline(online)
@@ -113,7 +137,6 @@ function SyncStatusIndicator() {
       if (!online) setOfflineSince(networkManager.offlineSince)
     })
   }, [])
-
   useEffect(() => {
     // Run countdown both when online (pending commands) and when server-unreachable (probe interval)
     if (syncState.syncing) return
@@ -145,7 +168,6 @@ function SyncStatusIndicator() {
     pendingCommands.length,
     retryInterval,
   ])
-
   useEffect(() => {
     const update = async () => {
       try {
@@ -163,7 +185,6 @@ function SyncStatusIndicator() {
     const interval = setInterval(update, 5000)
     return () => clearInterval(interval)
   }, [syncState])
-
   const refreshCommands = async () => {
     const [pending, failed] = await Promise.all([
       commandQueue.getPending(),
@@ -172,18 +193,15 @@ function SyncStatusIndicator() {
     setPendingCommands(pending)
     setFailedCommands(failed)
   }
-
   const handleForceSync = async () => {
     const didSync = await syncEngine.sync()
     if (didSync) queryClient.invalidateQueries()
     await refreshCommands()
   }
-
   const handleDismissFailed = async id => {
     await commandQueue.cancel(id)
     await refreshCommands()
   }
-
   const handleCancelAll = async () => {
     const [pending, failed] = await Promise.all([
       commandQueue.getPending(),
@@ -193,53 +211,95 @@ function SyncStatusIndicator() {
     await Promise.all(allCommands.map(cmd => commandQueue.cancel(cmd.id)))
     await refreshCommands()
   }
-
   const formatTime = timestamp => {
-    if (!timestamp) return 'Never'
+    if (!timestamp) return translate('never')
     const seconds = Math.floor((Date.now() - timestamp) / 1000)
-    if (seconds < 10) return 'Just now'
-    if (seconds < 60) return `${seconds}s ago`
+    if (seconds < 10) return translate('justNow')
+    if (seconds < 60)
+      return translate('sAgo', {
+        value1: seconds,
+      })
     const minutes = Math.floor(seconds / 60)
-    if (minutes < 60) return `${minutes}m ago`
-    return `${Math.floor(minutes / 60)}h ago`
+    if (minutes < 60)
+      return translate('mAgo', {
+        value1: minutes,
+      })
+    return translate('hAgo', {
+      value1: Math.floor(minutes / 60),
+    })
   }
-
   const formatOfflineDuration = timestamp => {
     if (!timestamp) return ''
     const minutes = Math.floor((Date.now() - timestamp) / 60000)
-    if (minutes < 1) return 'just now'
-    if (minutes < 60) return `${minutes}m ago`
-    return `${Math.floor(minutes / 60)}h ago`
+    if (minutes < 1) return translate('justNow_a7f8e7')
+    if (minutes < 60)
+      return translate('mAgo', {
+        value1: minutes,
+      })
+    return translate('hAgo', {
+      value1: Math.floor(minutes / 60),
+    })
   }
-
   const groupedPending = Object.entries(
     pendingCommands.reduce((acc, cmd) => {
       acc[cmd.commandType] = (acc[cmd.commandType] || 0) + 1
       return acc
     }, {}),
   )
-
   const pendingCount = pendingCommands.length
   const failedCount = failedCommands.length
   const totalBadge = pendingCount + failedCount
-
   const getStatusIcon = () => {
     if (syncState.syncing)
-      return <CloudSync sx={{ fontSize: 20, color: 'primary.500' }} />
-    if (!isOnline) return <WifiOff sx={{ fontSize: 20, color: 'danger.500' }} />
+      return (
+        <CloudSync
+          sx={{
+            fontSize: 20,
+            color: 'primary.500',
+          }}
+        />
+      )
+    if (!isOnline)
+      return (
+        <WifiOff
+          sx={{
+            fontSize: 20,
+            color: 'danger.500',
+          }}
+        />
+      )
     if (failedCount > 0)
-      return <CloudQueue sx={{ fontSize: 20, color: 'danger.400' }} />
+      return (
+        <CloudQueue
+          sx={{
+            fontSize: 20,
+            color: 'danger.400',
+          }}
+        />
+      )
     if (pendingCount > 0)
-      return <CloudQueue sx={{ fontSize: 20, color: 'warning.500' }} />
-    return <CloudDone sx={{ fontSize: 20, color: 'success.500' }} />
+      return (
+        <CloudQueue
+          sx={{
+            fontSize: 20,
+            color: 'warning.500',
+          }}
+        />
+      )
+    return (
+      <CloudDone
+        sx={{
+          fontSize: 20,
+          color: 'success.500',
+        }}
+      />
+    )
   }
-
   if (!offlineFeatureEnabled) return null
-
   return (
     <Dropdown>
       <MenuButton
-        aria-label='Open sync and network status'
+        aria-label={translate('openSyncAndNetworkStatus')}
         variant='plain'
         sx={{
           p: 0.5,
@@ -252,7 +312,11 @@ function SyncStatusIndicator() {
         }}
       >
         <Box
-          sx={{ display: 'flex', alignItems: 'center', position: 'relative' }}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            position: 'relative',
+          }}
         >
           {syncState.syncing && (
             <CircularProgress
@@ -298,7 +362,13 @@ function SyncStatusIndicator() {
         }}
       >
         {/* Header */}
-        <Sheet sx={{ p: 1.5, borderRadius: 'var(--joy-radius-sm)', mb: 1 }}>
+        <Sheet
+          sx={{
+            p: 1.5,
+            borderRadius: 'var(--joy-radius-sm)',
+            mb: 1,
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
@@ -307,7 +377,13 @@ function SyncStatusIndicator() {
               mb: 0.5,
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+              }}
+            >
               <Box
                 sx={{
                   width: 8,
@@ -318,42 +394,58 @@ function SyncStatusIndicator() {
                     : 'var(--joy-palette-danger-500)',
                 }}
               />
-              <Typography level='title-sm' sx={{ fontWeight: 600 }}>
-                {isOnline ? 'Online' : 'Offline'}
+              <Typography
+                level='title-sm'
+                sx={{
+                  fontWeight: 600,
+                }}
+              >
+                {isOnline ? translate('online') : translate('offline')}
               </Typography>
             </Box>
             {syncState.syncing && (
               <Typography
                 level='body-xs'
-                sx={{ color: 'var(--joy-palette-primary-500)' }}
+                sx={{
+                  color: 'var(--joy-palette-primary-500)',
+                }}
               >
-                Syncing...
+                {translate('syncing_e5c772')}
               </Typography>
             )}
           </Box>
 
           <Typography
             level='body-xs'
-            sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+            sx={{
+              color: 'var(--joy-palette-text-tertiary)',
+            }}
           >
-            Last sync: {formatTime(syncState.lastSync)}
+            {translate('lastSync_a563a3')} {formatTime(syncState.lastSync)}
           </Typography>
 
           {!isOnline && offlineSince && (
             <Typography
               level='body-xs'
-              sx={{ color: 'var(--joy-palette-danger-400)', mt: 0.25 }}
+              sx={{
+                color: 'var(--joy-palette-danger-400)',
+                mt: 0.25,
+              }}
             >
-              Offline since {formatOfflineDuration(offlineSince)}
+              {translate('offlineSince_f8831d')}{' '}
+              {formatOfflineDuration(offlineSince)}
             </Typography>
           )}
 
           {syncState.error && (
             <Typography
               level='body-xs'
-              sx={{ color: 'var(--joy-palette-danger-500)', mt: 0.25 }}
+              sx={{
+                color: 'var(--joy-palette-danger-500)',
+                mt: 0.25,
+              }}
             >
-              Error: {syncState.error}
+              {translate('error_787aa1')} {syncState.error}
             </Typography>
           )}
         </Sheet>
@@ -361,7 +453,12 @@ function SyncStatusIndicator() {
         {/* Pending actions */}
         {groupedPending.length > 0 && (
           <>
-            <Box sx={{ px: 1, py: 0.5 }}>
+            <Box
+              sx={{
+                px: 1,
+                py: 0.5,
+              }}
+            >
               <Typography
                 level='body-xs'
                 sx={{
@@ -371,7 +468,8 @@ function SyncStatusIndicator() {
                   letterSpacing: '0.05em',
                 }}
               >
-                Pending ({pendingCount})
+                {translate('pending_972fcc')}
+                {pendingCount})
               </Typography>
             </Box>
             {groupedPending.map(([type, count]) => (
@@ -394,14 +492,23 @@ function SyncStatusIndicator() {
                 </Chip>
               </Box>
             ))}
-            <Divider sx={{ my: 0.5 }} />
+            <Divider
+              sx={{
+                my: 0.5,
+              }}
+            />
           </>
         )}
 
         {/* Failed actions */}
         {failedCommands.length > 0 && (
           <>
-            <Box sx={{ px: 1, py: 0.5 }}>
+            <Box
+              sx={{
+                px: 1,
+                py: 0.5,
+              }}
+            >
               <Typography
                 level='body-xs'
                 sx={{
@@ -411,7 +518,8 @@ function SyncStatusIndicator() {
                   letterSpacing: '0.05em',
                 }}
               >
-                Failed ({failedCount})
+                {translate('failed')}
+                {failedCount})
               </Typography>
             </Box>
             {failedCommands.map(cmd => (
@@ -445,23 +553,35 @@ function SyncStatusIndicator() {
                     size='sm'
                     variant='plain'
                     color='danger'
-                    sx={{ fontSize: 11, py: 0, minHeight: 'unset', px: 0.5 }}
+                    sx={{
+                      fontSize: 11,
+                      py: 0,
+                      minHeight: 'unset',
+                      px: 0.5,
+                    }}
                     onClick={() => handleDismissFailed(cmd.id)}
                   >
-                    Dismiss
+                    {translate('dismiss')}
                   </Button>
                 </Box>
                 {cmd.error && (
                   <Typography
                     level='body-xs'
-                    sx={{ color: 'var(--joy-palette-danger-500)', mt: 0.25 }}
+                    sx={{
+                      color: 'var(--joy-palette-danger-500)',
+                      mt: 0.25,
+                    }}
                   >
                     {cmd.error}
                   </Typography>
                 )}
               </Box>
             ))}
-            <Divider sx={{ my: 0.5 }} />
+            <Divider
+              sx={{
+                my: 0.5,
+              }}
+            />
           </>
         )}
 
@@ -477,52 +597,85 @@ function SyncStatusIndicator() {
             }}
           >
             <CheckCircleOutline
-              sx={{ fontSize: 16, color: 'var(--joy-palette-success-500)' }}
+              sx={{
+                fontSize: 16,
+                color: 'var(--joy-palette-success-500)',
+              }}
             />
             <Typography
               level='body-sm'
-              sx={{ color: 'var(--joy-palette-text-secondary)' }}
+              sx={{
+                color: 'var(--joy-palette-text-secondary)',
+              }}
             >
-              All changes synced
+              {translate('allChangesSynced')}
             </Typography>
           </Box>
         )}
 
         {/* Next retry / offline hint */}
         {isOnline && !syncState.syncing && pendingCount > 0 && (
-          <Box sx={{ px: 1, pb: 0.5 }}>
+          <Box
+            sx={{
+              px: 1,
+              pb: 0.5,
+            }}
+          >
             <Typography
               level='body-xs'
-              sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+              sx={{
+                color: 'var(--joy-palette-text-tertiary)',
+              }}
             >
-              Next auto-sync in {retryIn}s
+              {translate('nextAutoSyncIn')}{' '}
+              {translate('formatting.durationSeconds', { count: retryIn })}
             </Typography>
           </Box>
         )}
         {!isOnline && offlineReason === 'server' && (
-          <Box sx={{ px: 1, pb: 0.5 }}>
+          <Box
+            sx={{
+              px: 1,
+              pb: 0.5,
+            }}
+          >
             <Typography
               level='body-xs'
-              sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+              sx={{
+                color: 'var(--joy-palette-text-tertiary)',
+              }}
             >
               {syncState.syncing
-                ? 'Checking server...'
-                : `Retrying in ${retryIn}s`}
+                ? translate('checkingServer')
+                : translate('retryingInS', {
+                    value1: retryIn,
+                  })}
             </Typography>
           </Box>
         )}
         {!isOnline && offlineReason !== 'server' && (
-          <Box sx={{ px: 1, pb: 0.5 }}>
+          <Box
+            sx={{
+              px: 1,
+              pb: 0.5,
+            }}
+          >
             <Typography
               level='body-xs'
-              sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+              sx={{
+                color: 'var(--joy-palette-text-tertiary)',
+              }}
             >
-              Will sync when back online
+              {translate('willSyncWhenBackOnline')}
             </Typography>
           </Box>
         )}
 
-        <Divider sx={{ my: 0.5 }} />
+        <Divider
+          sx={{
+            my: 0.5,
+          }}
+        />
 
         <MenuItem
           disabled={syncState.syncing || totalBadge === 0}
@@ -535,10 +688,19 @@ function SyncStatusIndicator() {
           }}
         >
           <ListItemDecorator>
-            <ClearAll sx={{ fontSize: 18 }} />
+            <ClearAll
+              sx={{
+                fontSize: 18,
+              }}
+            />
           </ListItemDecorator>
-          <Typography level='body-sm' sx={{ fontWeight: 500 }}>
-            Cancel All
+          <Typography
+            level='body-sm'
+            sx={{
+              fontWeight: 500,
+            }}
+          >
+            {translate('cancelAll_239d36')}
           </Typography>
         </MenuItem>
 
@@ -557,16 +719,26 @@ function SyncStatusIndicator() {
             {syncState.syncing ? (
               <CircularProgress size='sm' />
             ) : (
-              <Refresh sx={{ fontSize: 18 }} />
+              <Refresh
+                sx={{
+                  fontSize: 18,
+                }}
+              />
             )}
           </ListItemDecorator>
-          <Typography level='body-sm' sx={{ fontWeight: 500 }}>
-            {syncState.syncing ? 'Syncing...' : 'Sync Now'}
+          <Typography
+            level='body-sm'
+            sx={{
+              fontWeight: 500,
+            }}
+          >
+            {syncState.syncing
+              ? translate('syncing_e5c772')
+              : translate('syncNow')}
           </Typography>
         </MenuItem>
       </Menu>
     </Dropdown>
   )
 }
-
 export default SyncStatusIndicator

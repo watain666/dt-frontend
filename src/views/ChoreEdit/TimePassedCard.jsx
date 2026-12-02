@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Flag,
   OpenInFull,
@@ -9,8 +11,8 @@ import { Box, Card, Chip, Typography } from '@mui/joy'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLocalization } from '../../contexts/LocalizationContext'
-
 const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
+  useTranslation('app')
   const navigate = useNavigate()
   const { fmt } = useLocalization()
   const [time, setTime] = useState(0)
@@ -39,7 +41,6 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
         const timeSinceStart = Math.floor(
           (Date.now() - new Date(chore.timerUpdatedAt).getTime()) / 1000,
         )
-
         return timeSinceStart + (chore.duration || 0)
       }
       // Not active: just return accumulated duration
@@ -73,14 +74,12 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
       }
     }
   }, [chore.status, chore.duration, chore.timerUpdatedAt])
-
   const formatTime = seconds => {
     const hours = Math.floor(seconds / 3600)
     const minutes = Math.floor((seconds % 3600) / 60)
     const secs = seconds % 60
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
-
   return (
     <Card
       variant='soft'
@@ -123,7 +122,9 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
           cursor: 'pointer',
           color: 'text.secondary',
           fontSize: '15px',
-          '&:hover': { color: 'primary.main' },
+          '&:hover': {
+            color: 'primary.main',
+          },
         }}
         onClick={e => {
           e.stopPropagation()
@@ -150,31 +151,50 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
       </Typography>
 
       {/* Status and info section */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          mt: 0,
+        }}
+      >
         {/* Show start time and user if active */}
         {chore.status === 1 ? (
           <Chip
             variant='soft'
             color='warning'
             size='md'
-            startDecorator={<Pause sx={{ fontSize: 14 }} />}
+            startDecorator={
+              <Pause
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            }
             onClick={() => {
               handleAction('pause')
             }}
           >
-            Pause
+            {translate('pause')}
           </Chip>
         ) : (
           <Chip
             variant='solid'
             color='success'
             size='md'
-            startDecorator={<PlayArrow sx={{ fontSize: 14 }} />}
+            startDecorator={
+              <PlayArrow
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            }
             onClick={() => {
               handleAction('resume')
             }}
           >
-            Resume
+            {translate('resume')}
           </Chip>
         )}
 
@@ -187,7 +207,13 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
                 variant='plain'
                 color='primary'
                 size='md'
-                startDecorator={<Flag sx={{ fontSize: 14 }} />}
+                startDecorator={
+                  <Flag
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                }
               >
                 {fmt.time(chore.startTime)}
               </Chip>
@@ -199,7 +225,13 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
                 variant='plain'
                 color='neutral'
                 size='md'
-                startDecorator={<Schedule sx={{ fontSize: 14 }} />}
+                startDecorator={
+                  <Schedule
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+                }
               >
                 {fmt.time(chore.timerUpdatedAt)}
               </Chip>
@@ -213,7 +245,13 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
             variant='plain'
             color='neutral'
             size='md'
-            startDecorator={<Schedule sx={{ fontSize: 14 }} />}
+            startDecorator={
+              <Schedule
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            }
           >
             {fmt.time(chore.timerUpdatedAt)}
           </Chip>
@@ -222,5 +260,4 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
     </Card>
   )
 }
-
 export default TimePassedCard

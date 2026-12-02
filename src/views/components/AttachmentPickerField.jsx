@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { AttachFile, Close, DeleteOutline, Image } from '@mui/icons-material'
 import {
   Box,
@@ -12,7 +14,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Z_INDEX } from '../../constants/zIndex'
 import { useFileUpload } from '../../hooks/useFileUpload'
 import { DeleteDraftAttachment } from '../../utils/Fetcher'
-
 const AttachmentPickerField = ({
   attachments = [],
   onChange,
@@ -22,11 +23,15 @@ const AttachmentPickerField = ({
   entityId,
   draftId,
 }) => {
+  useTranslation('app')
   const [isOpen, setIsOpen] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const buttonRef = useRef(null)
-  const { uploadFile } = useFileUpload({ entityType, entityId, draftId })
-
+  const { uploadFile } = useFileUpload({
+    entityType,
+    entityId,
+    draftId,
+  })
   useEffect(() => {
     if (!isOpen) return
     const handleEscape = e => {
@@ -35,7 +40,6 @@ const AttachmentPickerField = ({
     document.addEventListener('keydown', handleEscape)
     return () => document.removeEventListener('keydown', handleEscape)
   }, [isOpen])
-
   const handleAddFile = () => {
     const input = document.createElement('input')
     input.setAttribute('type', 'file')
@@ -50,7 +54,11 @@ const AttachmentPickerField = ({
         if (uploaded) {
           onChange([
             ...attachments,
-            { url: uploaded.url, path: uploaded.path, name: uploaded.fileName },
+            {
+              url: uploaded.url,
+              path: uploaded.path,
+              name: uploaded.fileName,
+            },
           ])
         }
       } finally {
@@ -58,7 +66,6 @@ const AttachmentPickerField = ({
       }
     }
   }
-
   const handleRemove = async index => {
     const attachment = attachments[index]
     // Draft uploads exist server-side too — delete there so they are not
@@ -74,19 +81,22 @@ const AttachmentPickerField = ({
     onChange(updated)
     if (updated.length === 0) setIsOpen(false)
   }
-
   const handleClear = e => {
     e.stopPropagation()
     onClear?.()
     setIsOpen(false)
   }
-
   const isEmpty = attachments.length === 0
   const shouldShowLabel = !isEmpty || emptyDisplay === 'icon-text'
-
   return (
     <>
-      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <Box
+        sx={{
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
         <Button
           ref={buttonRef}
           size='sm'
@@ -107,10 +117,16 @@ const AttachmentPickerField = ({
           {isUploading ? (
             <CircularProgress
               size='sm'
-              sx={{ '--CircularProgress-size': '16px' }}
+              sx={{
+                '--CircularProgress-size': '16px',
+              }}
             />
           ) : (
-            <AttachFile sx={{ fontSize: '20px' }} />
+            <AttachFile
+              sx={{
+                fontSize: '20px',
+              }}
+            />
           )}
           <Typography
             level='body-sm'
@@ -126,8 +142,11 @@ const AttachmentPickerField = ({
             }}
           >
             {isEmpty
-              ? 'Attachments'
-              : `${attachments.length} file${attachments.length !== 1 ? 's' : ''}`}
+              ? translate('attachments')
+              : translate('file_1026b3', {
+                  value1: attachments.length,
+                  count: attachments.length,
+                })}
           </Typography>
         </Button>
         {!isEmpty && onClear && (
@@ -144,10 +163,16 @@ const AttachmentPickerField = ({
               maxHeight: 18,
               maxWidth: 18,
               borderRadius: '50%',
-              '&:hover': { bgcolor: 'danger.softBg' },
+              '&:hover': {
+                bgcolor: 'danger.softBg',
+              },
             }}
           >
-            <Close sx={{ fontSize: '18px' }} />
+            <Close
+              sx={{
+                fontSize: '18px',
+              }}
+            />
           </IconButton>
         )}
       </Box>
@@ -158,13 +183,22 @@ const AttachmentPickerField = ({
           anchorEl={buttonRef.current}
           placement='top-start'
           modifiers={[
-            { name: 'offset', options: { offset: [0, 8] } },
+            {
+              name: 'offset',
+              options: {
+                offset: [0, 8],
+              },
+            },
             {
               name: 'flip',
-              options: { fallbackPlacements: ['bottom-start', 'top-start'] },
+              options: {
+                fallbackPlacements: ['bottom-start', 'top-start'],
+              },
             },
           ]}
-          sx={{ zIndex: Z_INDEX.MODAL_CLOSE_BUTTON + 1 }}
+          sx={{
+            zIndex: Z_INDEX.MODAL_CLOSE_BUTTON + 1,
+          }}
         >
           <ClickAwayListener onClickAway={() => setIsOpen(false)}>
             <Sheet
@@ -196,7 +230,9 @@ const AttachmentPickerField = ({
                         gap: 1,
                         p: 0.5,
                         borderRadius: 'sm',
-                        '&:hover': { bgcolor: 'background.level1' },
+                        '&:hover': {
+                          bgcolor: 'background.level1',
+                        },
                       }}
                     >
                       <Box
@@ -228,7 +264,12 @@ const AttachmentPickerField = ({
                           flexShrink: 0,
                         }}
                       >
-                        <Image sx={{ fontSize: 20, color: 'text.tertiary' }} />
+                        <Image
+                          sx={{
+                            fontSize: 20,
+                            color: 'text.tertiary',
+                          }}
+                        />
                       </Box>
                       <Typography
                         level='body-xs'
@@ -246,9 +287,15 @@ const AttachmentPickerField = ({
                         variant='plain'
                         color='danger'
                         onClick={() => handleRemove(index)}
-                        sx={{ flexShrink: 0 }}
+                        sx={{
+                          flexShrink: 0,
+                        }}
                       >
-                        <DeleteOutline sx={{ fontSize: 16 }} />
+                        <DeleteOutline
+                          sx={{
+                            fontSize: 16,
+                          }}
+                        />
                       </IconButton>
                     </Box>
                   ))}
@@ -264,16 +311,22 @@ const AttachmentPickerField = ({
                   isUploading ? (
                     <CircularProgress
                       size='sm'
-                      sx={{ '--CircularProgress-size': '14px' }}
+                      sx={{
+                        '--CircularProgress-size': '14px',
+                      }}
                     />
                   ) : (
-                    <AttachFile sx={{ fontSize: 16 }} />
+                    <AttachFile
+                      sx={{
+                        fontSize: 16,
+                      }}
+                    />
                   )
                 }
                 onClick={handleAddFile}
                 disabled={isUploading}
               >
-                {isUploading ? 'Uploading…' : 'Add image'}
+                {isUploading ? translate('uploading') : translate('addImage')}
               </Button>
             </Sheet>
           </ClickAwayListener>
@@ -282,5 +335,4 @@ const AttachmentPickerField = ({
     </>
   )
 }
-
 export default AttachmentPickerField

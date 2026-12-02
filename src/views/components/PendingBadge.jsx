@@ -1,3 +1,6 @@
+import { getLocale } from '../../i18n/translate'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { Close, CloudSync } from '@mui/icons-material'
 import {
   Box,
@@ -13,73 +16,101 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
 import { commandQueue } from '../../utils/CommandQueue'
-
 const LABELS = {
-  complete_chore: 'Complete pending',
-  skip_chore: 'Skip pending',
-  update_chore: 'Update pending',
-  create_chore: 'Create pending',
-  delete_chore: 'Delete pending',
-  update_chore_history: 'Edit history pending',
-  delete_chore_history: 'Delete history pending',
-  reschedule_chore: 'Reschedule pending',
-  archive_chore: 'Archive pending',
-  unarchive_chore: 'Restore pending',
-  start_chore: 'Start pending',
-  pause_chore: 'Pause pending',
+  get complete_chore() {
+    return translate('completePending')
+  },
+  get skip_chore() {
+    return translate('skipPending')
+  },
+  get update_chore() {
+    return translate('updatePending')
+  },
+  get create_chore() {
+    return translate('createPending')
+  },
+  get delete_chore() {
+    return translate('deletePending')
+  },
+  get update_chore_history() {
+    return translate('editHistoryPending')
+  },
+  get delete_chore_history() {
+    return translate('deleteHistoryPending')
+  },
+  get reschedule_chore() {
+    return translate('reschedulePending')
+  },
+  get archive_chore() {
+    return translate('archivePending')
+  },
+  get unarchive_chore() {
+    return translate('restorePending')
+  },
+  get start_chore() {
+    return translate('startPending')
+  },
+  get pause_chore() {
+    return translate('pausePending')
+  },
 }
-
 const formatCommandLabel = commandType => {
   return (
     LABELS[commandType] ||
     commandType
       ?.replace(/_/g, ' ')
       ?.replace(/\b\w/g, letter => letter.toUpperCase()) ||
-    'Pending action'
+    translate('pendingAction')
   )
 }
-
 function PendingBadge({ commands, size = 'sm', sx = {} }) {
+  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
   const queryClient = useQueryClient()
   const [isOpen, setIsOpen] = useState(false)
   const [cancelingIds, setCancelingIds] = useState({})
   const [isCancelingAll, setIsCancelingAll] = useState(false)
-
-  const pendingSyncLabel = `${commands?.length || 0} pending action${commands?.length === 1 ? '' : 's'} to sync`
-
+  const pendingSyncLabel = translate('pendingActionToSync', {
+    value1: commands?.length || 0,
+    count: commands?.length,
+  })
   if (!commands || commands.length === 0) return null
-
   const stopEvent = e => {
     e.stopPropagation()
   }
-
   const invalidatePending = async () => {
-    await queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
-    await queryClient.invalidateQueries({ queryKey: ['chores'] })
-    await queryClient.invalidateQueries({ queryKey: ['choreHistory'] })
+    await queryClient.invalidateQueries({
+      queryKey: ['pendingCommands'],
+    })
+    await queryClient.invalidateQueries({
+      queryKey: ['chores'],
+    })
+    await queryClient.invalidateQueries({
+      queryKey: ['choreHistory'],
+    })
   }
-
   const handleUndo = async (e, cmdId) => {
     e.stopPropagation()
-    setCancelingIds(prev => ({ ...prev, [cmdId]: true }))
-
+    setCancelingIds(prev => ({
+      ...prev,
+      [cmdId]: true,
+    }))
     try {
       await commandQueue.cancel(cmdId)
       await invalidatePending()
     } finally {
       setCancelingIds(prev => {
-        const next = { ...prev }
+        const next = {
+          ...prev,
+        }
         delete next[cmdId]
         return next
       })
     }
   }
-
   const handleCancelAll = async e => {
     e.stopPropagation()
     if (commands.length === 0) return
-
     setIsCancelingAll(true)
     try {
       await Promise.all(commands.map(cmd => commandQueue.cancel(cmd.id)))
@@ -90,23 +121,25 @@ function PendingBadge({ commands, size = 'sm', sx = {} }) {
       setCancelingIds({})
     }
   }
-
   const handleOpen = e => {
     e.stopPropagation()
     setIsOpen(true)
   }
-
   const handleClose = e => {
     if (e?.stopPropagation) {
       e.stopPropagation()
     }
     setIsOpen(false)
   }
-
   const isXs = size === 'xs'
-
   return (
-    <Box data-no-chore-nav='true' sx={{ mt: isXs ? 0 : 0.5, ...sx }}>
+    <Box
+      data-no-chore-nav='true'
+      sx={{
+        mt: isXs ? 0 : 0.5,
+        ...sx,
+      }}
+    >
       <IconButton
         variant='soft'
         color='warning'
@@ -134,21 +167,37 @@ function PendingBadge({ commands, size = 'sm', sx = {} }) {
           sx={{
             '& .MuiBadge-badge': { fontSize: 10, minWidth: 16, height: 16 },
           }}
-        > */}
-        <CloudSync sx={{ fontSize: isXs ? 14 : 16 }} />
+         > */}
+        <CloudSync
+          sx={{
+            fontSize: isXs ? 14 : 16,
+          }}
+        />
         {/* </Badge> */}
       </IconButton>
 
       <ResponsiveModal open={isOpen} onClose={handleClose} size='sm'>
         <Typography level='title-lg' mb={0.5}>
-          Pending actions
+          {translate('pendingActions')}
         </Typography>
-        <Typography level='body-sm' sx={{ color: 'text.tertiary', mb: 1.5 }}>
-          {commands.length} action{commands.length > 1 ? 's' : ''} waiting to be
-          synced.
+        <Typography
+          level='body-sm'
+          sx={{
+            color: 'text.tertiary',
+            mb: 1.5,
+          }}
+        >
+          {commands.length} {translate('action_34eb4c')}
+          {commands.length > 1 ? 's' : ''} {translate('waitingToBeSynced')}
         </Typography>
 
-        <List sx={{ '--List-gap': '8px', p: 0, mb: 1 }}>
+        <List
+          sx={{
+            '--List-gap': '8px',
+            p: 0,
+            mb: 1,
+          }}
+        >
           {commands.map(cmd => (
             <ListItem
               key={cmd.id}
@@ -162,11 +211,21 @@ function PendingBadge({ commands, size = 'sm', sx = {} }) {
               }}
             >
               <ListItemContent>
-                <Typography level='body-sm' sx={{ fontWeight: 600 }}>
+                <Typography
+                  level='body-sm'
+                  sx={{
+                    fontWeight: 600,
+                  }}
+                >
                   {formatCommandLabel(cmd.commandType)}
                 </Typography>
-                <Typography level='body-xs' sx={{ color: 'text.tertiary' }}>
-                  {new Date(cmd.createdAt).toLocaleString()}
+                <Typography
+                  level='body-xs'
+                  sx={{
+                    color: 'text.tertiary',
+                  }}
+                >
+                  {new Date(cmd.createdAt).toLocaleString(getLocale())}
                 </Typography>
               </ListItemContent>
 
@@ -177,17 +236,31 @@ function PendingBadge({ commands, size = 'sm', sx = {} }) {
                 onClick={e => handleUndo(e, cmd.id)}
                 disabled={Boolean(cancelingIds[cmd.id]) || isCancelingAll}
               >
-                <Close sx={{ fontSize: 14 }} />
+                <Close
+                  sx={{
+                    fontSize: 14,
+                  }}
+                />
               </IconButton>
             </ListItem>
           ))}
         </List>
 
-        <Divider sx={{ mb: 1 }} />
+        <Divider
+          sx={{
+            mb: 1,
+          }}
+        />
 
-        <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 1,
+            justifyContent: 'flex-end',
+          }}
+        >
           <Button variant='outlined' onClick={handleClose}>
-            Close
+            {translate('close')}
           </Button>
           <Button
             color='danger'
@@ -195,12 +268,11 @@ function PendingBadge({ commands, size = 'sm', sx = {} }) {
             loading={isCancelingAll}
             disabled={commands.length === 0}
           >
-            Cancel all
+            {translate('cancelAll')}
           </Button>
         </Box>
       </ResponsiveModal>
     </Box>
   )
 }
-
 export default PendingBadge

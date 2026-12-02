@@ -1,3 +1,10 @@
+import {
+  formatUnit,
+  formatWeekday,
+  formatMonth,
+  formatOccurrence,
+} from '../../i18n/formatters'
+import { translate } from '../../i18n/translate'
 const VALID_DAYS = {
   monday: 'Monday',
   mon: 'Monday',
@@ -14,7 +21,6 @@ const VALID_DAYS = {
   sunday: 'Sunday',
   sun: 'Sunday',
 }
-
 const VALID_MONTHS = {
   january: 'January',
   jan: 'January',
@@ -40,7 +46,6 @@ const VALID_MONTHS = {
   december: 'December',
   dec: 'December',
 }
-
 const ALL_MONTHS = Object.values(VALID_MONTHS).filter(
   (v, i, a) => a.indexOf(v) === i,
 )
@@ -58,7 +63,6 @@ const isValidWordBoundary = (text, matchIndex, matchLength) => {
     /[\p{L}\p{N}_]/u.test(charBefore) || /[\p{L}\p{N}_]/u.test(charAfter)
   )
 }
-
 export const parsePriority = inputSentence => {
   let sentence = inputSentence.toLowerCase()
   const priorityMap = {
@@ -67,7 +71,6 @@ export const parsePriority = inputSentence => {
     3: ['!p3', 'priority 3', 'low priority'],
     4: ['!p4', 'priority 4'],
   }
-
   for (const [priority, terms] of Object.entries(priorityMap)) {
     if (terms.some(term => sentence.includes(term))) {
       return {
@@ -82,7 +85,6 @@ export const parsePriority = inputSentence => {
             }
           })
           .filter(term => term.start !== -1),
-
         cleanedSentence: sentence.replace(
           new RegExp(`(${terms.join('|')})`, 'g'),
           '',
@@ -106,7 +108,6 @@ export const parseLabels = (inputSentence, userLabels) => {
   // Use [\p{L}\p{N}_]+ to support Unicode letters (including umlauts) and numbers
   const labelPattern = /#([\p{L}\p{N}_]+)/giu
   const matches = [...inputSentence.matchAll(labelPattern)]
-
   for (const match of matches) {
     const labelName = match[1]
     const fullMatch = match[0]
@@ -116,18 +117,17 @@ export const parseLabels = (inputSentence, userLabels) => {
     const existingLabel = userLabels.find(
       label => label.name.toLowerCase() === labelName.toLowerCase(),
     )
-
     if (existingLabel) {
       currentLabels.push(existingLabel)
     } else {
       // Create a new label object for new labels
       newLabels.push({
         name: labelName,
-        color: '#3b82f6', // Default blue color
+        color: '#3b82f6',
+        // Default blue color
         isNew: true,
       })
     }
-
     allHighlights.push({
       text: fullMatch,
       start: startIndex,
@@ -137,9 +137,7 @@ export const parseLabels = (inputSentence, userLabels) => {
     // Remove the label from the sentence
     sentence = sentence.replace(fullMatch.toLowerCase(), '')
   }
-
   const allLabels = [...currentLabels, ...newLabels]
-
   if (allLabels.length > 0) {
     return {
       result: allLabels,
@@ -151,14 +149,12 @@ export const parseLabels = (inputSentence, userLabels) => {
         .trim(),
     }
   }
-
   return {
     result: null,
     newLabels: [],
     cleanedSentence: inputSentence,
   }
 }
-
 export const parseRepeatV2 = inputSentence => {
   const sentence = inputSentence.toLowerCase()
   const lowerInputSentence = inputSentence.toLowerCase()
@@ -172,88 +168,85 @@ export const parseRepeatV2 = inputSentence => {
       time: new Date().toISOString(),
     },
   }
-
   const patterns = [
     {
       frequencyType: 'day_of_the_month:every',
       regex: /(\d+)(?:th|st|nd|rd)? of every month/i,
-      name: 'Every {day} of every month',
+      name: translate('everyDayOfEveryMonth'),
     },
     {
       frequencyType: 'days_of_the_week:nth_occurrence',
       regex:
         /(first|second|third|fourth|last|\d+(?:st|nd|rd|th)?) (monday|tuesday|wednesday|thursday|friday|saturday|sunday) of (?:the )?month/i,
-      name: '{occurrence} {day} of the month',
+      name: translate('occurrenceDayOfTheMonth'),
     },
     {
       frequencyType: 'days_of_the_week:nth_occurrence_multiple',
       regex:
         /((?:first|second|third|fourth|last|\d+(?:st|nd|rd|th)?)(?:,? (?:and |& )?))+\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s? of (?:the )?month/i,
-      name: '{occurrences} {day} of the month',
+      name: translate('occurrencesDayOfTheMonth'),
     },
     {
       frequencyType: 'daily',
       regex: /(every day|daily|everyday)/i,
-      name: 'Every day',
+      name: translate('everyDay'),
     },
     {
       frequencyType: 'daily:time',
       regex: /every (morning|noon|afternoon|evening|night)/i,
-      name: 'Every {time} daily',
+      name: translate('everyTimeDaily'),
     },
     {
       frequencyType: 'weekly',
       regex: /(every week|weekly)/i,
-      name: 'Every week',
+      name: translate('everyWeek'),
     },
     {
       frequencyType: 'monthly',
       regex: /(every month|monthly)/i,
-      name: 'Every month',
+      name: translate('everyMonth'),
     },
     {
       frequencyType: 'yearly',
       regex: /every year/i,
-      name: 'Every year',
+      name: translate('everyYear'),
     },
     {
       frequencyType: 'monthly',
       regex: /every (?:other )?month/i,
-      name: 'Bi Monthly',
+      name: translate('biMonthly'),
       value: 2,
     },
     {
       frequencyType: 'interval:2week',
       regex: /(bi-?weekly|every other week)/i,
       value: 2,
-      name: 'Bi Weekly',
+      name: translate('biWeekly'),
     },
     {
       frequencyType: 'interval',
       regex: /every (\d+) (days?|weeks?|months?|years?)/i,
-      name: 'Every {frequency} {unit}',
+      name: translate('everyFrequencyUnit'),
     },
     {
       frequencyType: 'interval:every_other',
       regex: /every other (days?|weeks?|months?|years?)/i,
-      name: 'Every other {unit}',
+      name: translate('everyOtherUnit'),
     },
     {
       frequencyType: 'days_of_the_week',
       regex: /every ([\w, ]+(?:day)?(?:, [\w, ]+(?:day)?)*)/i,
-      name: 'Every {days}',
+      name: translate('everyDays'),
     },
     {
       frequencyType: 'day_of_the_month',
       regex: /(\d+)(?:st|nd|rd|th)? of ([\w ]+(?:(?:,| and |\s)[\w ]+)*)/i,
-      name: 'Every {day} days of {months}',
+      name: translate('everyDayDaysOfMonths'),
     },
   ]
-
   for (const pattern of patterns) {
     const match = sentence.match(pattern.regex)
     if (!match) continue
-
     result.frequencyType = pattern.frequencyType
     const unitMap = {
       daily: 'days',
@@ -261,7 +254,6 @@ export const parseRepeatV2 = inputSentence => {
       monthly: 'months',
       yearly: 'years',
     }
-
     switch (pattern.frequencyType) {
       case 'daily':
       case 'weekly':
@@ -282,7 +274,6 @@ export const parseRepeatV2 = inputSentence => {
           ],
           cleanedSentence: inputSentence.replace(match[0], '').trim(),
         }
-
       case 'interval':
         result.frequency = parseInt(match[1], 10)
         result.frequencyMetadata.unit = match[2]
@@ -290,7 +281,13 @@ export const parseRepeatV2 = inputSentence => {
           result,
           name: pattern.name
             .replace('{frequency}', result.frequency)
-            .replace('{unit}', result.frequencyMetadata.unit),
+            .replace(
+              '{unit}',
+              formatUnit(
+                result.frequencyMetadata.unit,
+                Number(result.frequency),
+              ),
+            ),
           highlight: [
             {
               text: pattern.name,
@@ -300,7 +297,6 @@ export const parseRepeatV2 = inputSentence => {
           ],
           cleanedSentence: inputSentence.replace(match[0], '').trim(),
         }
-
       case 'days_of_the_week':
         result.frequencyMetadata.days = match[1]
           .toLowerCase()
@@ -324,12 +320,18 @@ export const parseRepeatV2 = inputSentence => {
           })
           .map(day => VALID_DAYS[day])
         if (!result.frequencyMetadata.days.length)
-          return { result: null, name: null, cleanedSentence: inputSentence }
+          return {
+            result: null,
+            name: null,
+            cleanedSentence: inputSentence,
+          }
         return {
           result,
           name: pattern.name.replace(
             '{days}',
-            result.frequencyMetadata.days.join(', '),
+            result.frequencyMetadata.days
+              .map(day => formatWeekday(day))
+              .join(', '),
           ),
           highlight: [
             {
@@ -340,7 +342,6 @@ export const parseRepeatV2 = inputSentence => {
           ],
           cleanedSentence: inputSentence.replace(match[0], '').trim(),
         }
-
       case 'day_of_the_month':
         result.frequency = parseInt(match[1], 10)
         result.frequencyMetadata.months = match[2]
@@ -367,7 +368,12 @@ export const parseRepeatV2 = inputSentence => {
           result,
           name: pattern.name
             .replace('{day}', result.frequency)
-            .replace('{months}', result.frequencyMetadata.months.join(', ')),
+            .replace(
+              '{months}',
+              result.frequencyMetadata.months
+                .map(month => formatMonth(month))
+                .join(', '),
+            ),
           highlight: [
             {
               text: pattern.name,
@@ -399,7 +405,10 @@ export const parseRepeatV2 = inputSentence => {
         result.frequencyType = 'daily'
         return {
           result,
-          name: pattern.name.replace('{time}', match[1]),
+          name: pattern.name.replace(
+            '{time}',
+            translate(`formatting.dayPeriods.${match[1]}`),
+          ),
           // replace every x with ''
           highlight: [
             {
@@ -410,7 +419,6 @@ export const parseRepeatV2 = inputSentence => {
           ],
           cleanedSentence: inputSentence.replace(match[0], '').trim(),
         }
-
       case 'day_of_the_month:every':
         const dayOfMonth = parseInt(match[1], 10)
         result.frequencyType = 'interval'
@@ -438,7 +446,6 @@ export const parseRepeatV2 = inputSentence => {
             0,
           )
         }
-
         return {
           result,
           name: pattern.name.replace('{day}', dayOfMonth),
@@ -458,7 +465,10 @@ export const parseRepeatV2 = inputSentence => {
         result.frequencyType = 'interval'
         return {
           result,
-          name: pattern.name.replace('{unit}', result.frequencyMetadata.unit),
+          name: pattern.name.replace(
+            '{unit}',
+            formatUnit(result.frequencyMetadata.unit, Number(result.frequency)),
+          ),
           highlight: [
             {
               text: pattern.name,
@@ -468,7 +478,6 @@ export const parseRepeatV2 = inputSentence => {
           ],
           cleanedSentence: inputSentence.replace(match[0], '').trim(),
         }
-
       case 'days_of_the_week:nth_occurrence':
         const occurrenceText = match[1].toLowerCase()
         const dayName = match[2].toLowerCase()
@@ -485,28 +494,31 @@ export const parseRepeatV2 = inputSentence => {
           '4th': 4,
           last: -1,
         }
-
         const occurrence =
           occurrenceMap[occurrenceText] ||
           parseInt(occurrenceText.replace(/\D/g, ''), 10)
-
         if (!VALID_DAYS[dayName]) {
-          return { result: null, name: null, cleanedSentence: inputSentence }
+          return {
+            result: null,
+            name: null,
+            cleanedSentence: inputSentence,
+          }
         }
-
         result.frequencyType = 'days_of_the_week'
         result.frequencyMetadata.days = [VALID_DAYS[dayName].toLowerCase()]
         result.frequencyMetadata.weekPattern = 'week_of_month'
         result.frequencyMetadata.occurrences = [occurrence]
-
         const startIndex = inputSentence
           .toLowerCase()
           .indexOf(match[0].toLowerCase())
         return {
           result,
           name: pattern.name
-            .replace('{occurrence}', match[1])
-            .replace('{day}', VALID_DAYS[dayName]),
+            .replace(
+              '{occurrence}',
+              formatOccurrence(occurrence, 'weekdayOccurrence'),
+            )
+            .replace('{day}', formatWeekday(VALID_DAYS[dayName])),
           highlight: [
             {
               text: inputSentence.substring(
@@ -519,13 +531,15 @@ export const parseRepeatV2 = inputSentence => {
           ],
           cleanedSentence: inputSentence.replace(match[0], '').trim(),
         }
-
       case 'days_of_the_week:nth_occurrence_multiple':
         const occurrencesText = match[1].toLowerCase()
         const dayName2 = match[2].toLowerCase()
-
         if (!VALID_DAYS[dayName2]) {
-          return { result: null, name: null, cleanedSentence: inputSentence }
+          return {
+            result: null,
+            name: null,
+            cleanedSentence: inputSentence,
+          }
         }
 
         // Parse multiple occurrences like "first, second and third"
@@ -552,20 +566,23 @@ export const parseRepeatV2 = inputSentence => {
             )
           })
           .filter(num => !isNaN(num))
-
         result.frequencyType = 'days_of_the_week'
         result.frequencyMetadata.days = [VALID_DAYS[dayName2].toLowerCase()]
         result.frequencyMetadata.weekPattern = 'week_of_month'
         result.frequencyMetadata.occurrences = occurrences
-
         const startIndex2 = inputSentence
           .toLowerCase()
           .indexOf(match[0].toLowerCase())
         return {
           result,
           name: pattern.name
-            .replace('{occurrences}', match[1])
-            .replace('{day}', VALID_DAYS[dayName2]),
+            .replace(
+              '{occurrences}',
+              occurrences
+                .map(value => formatOccurrence(value, 'weekdayOccurrence'))
+                .join(', '),
+            )
+            .replace('{day}', formatWeekday(VALID_DAYS[dayName2])),
           highlight: [
             {
               text: inputSentence.substring(
@@ -587,7 +604,6 @@ export const parseRepeatV2 = inputSentence => {
     cleanedSentence: inputSentence,
   }
 }
-
 export const parseAssignees = (inputSentence, users) => {
   const sentence = inputSentence.toLowerCase()
   const result = []
@@ -597,7 +613,6 @@ export const parseAssignees = (inputSentence, users) => {
   // Check for @Anyone first (special case)
   const anyoneRegex = /@anyone(?=\s|$)/i
   const anyoneMatch = inputSentence.match(anyoneRegex)
-
   if (anyoneMatch) {
     const index = inputSentence.search(anyoneRegex)
     highlight.push({
@@ -605,7 +620,10 @@ export const parseAssignees = (inputSentence, users) => {
       start: index,
       end: index + anyoneMatch[0].length,
     })
-    matchedTexts.push({ pattern: '@anyone', original: anyoneMatch[0] })
+    matchedTexts.push({
+      pattern: '@anyone',
+      original: anyoneMatch[0],
+    })
 
     // For @Anyone, return empty result (no specific assignees)
     let cleanedSentence = inputSentence
@@ -618,10 +636,11 @@ export const parseAssignees = (inputSentence, users) => {
         '',
       )
     }
-
     return {
-      result: [], // Empty assignees for @Anyone
-      isAnyone: true, // Flag to indicate @Anyone was used
+      result: [],
+      // Empty assignees for @Anyone
+      isAnyone: true,
+      // Flag to indicate @Anyone was used
       highlight,
       cleanedSentence: cleanedSentence.replace(/\s+/g, ' ').trim(),
     }
@@ -631,7 +650,6 @@ export const parseAssignees = (inputSentence, users) => {
   const sortedUsers = users.sort(
     (a, b) => (b.displayName?.length || 0) - (a.displayName?.length || 0),
   )
-
   for (const user of sortedUsers) {
     if (!user.displayName) continue
 
@@ -643,11 +661,9 @@ export const parseAssignees = (inputSentence, users) => {
       'i',
     )
     const exactMatch = inputSentence.match(exactMatchRegex)
-
     if (exactMatch && !result.some(r => r.userId === user.userId)) {
       result.push(user)
       const index = inputSentence.search(exactMatchRegex)
-
       highlight.push({
         text: exactMatch[0],
         start: index,
@@ -659,7 +675,6 @@ export const parseAssignees = (inputSentence, users) => {
       })
     }
   }
-
   if (result.length > 0) {
     let cleanedSentence = inputSentence
     // Remove all matched assignee patterns using the original matched text
@@ -672,7 +687,6 @@ export const parseAssignees = (inputSentence, users) => {
         '',
       )
     }
-
     return {
       result,
       isAnyone: false,
@@ -680,15 +694,16 @@ export const parseAssignees = (inputSentence, users) => {
       cleanedSentence: cleanedSentence.replace(/\s+/g, ' ').trim(),
     }
   }
-
-  return { result: null, isAnyone: false, cleanedSentence: inputSentence }
+  return {
+    result: null,
+    isAnyone: false,
+    cleanedSentence: inputSentence,
+  }
 }
-
 export const parsePoints = inputSentence => {
   let sentence = inputSentence.toLowerCase()
   const pointsPattern = /\*(\d+)\s*(?:points?)?/gi
   const match = sentence.match(pointsPattern)
-
   if (!match) {
     return {
       result: null,
@@ -703,7 +718,6 @@ export const parsePoints = inputSentence => {
   const startIndex = inputSentence
     .toLowerCase()
     .indexOf(pointsMatch.toLowerCase())
-
   return {
     result: pointsValue,
     highlight: [
@@ -722,13 +736,11 @@ export const parsePoints = inputSentence => {
       .trim(),
   }
 }
-
 export const parseDueDate = (inputSentence, chrono) => {
   // Parse the due date using chrono
   const parsedDueDate = chrono.parse(inputSentence, new Date(), {
     forwardDate: true,
   })
-
   if (!parsedDueDate.length) {
     return {
       result: null,
@@ -744,7 +756,6 @@ export const parseDueDate = (inputSentence, chrono) => {
       match.index !== -1 &&
       isValidWordBoundary(inputSentence, match.index, match.text.length),
   )
-
   if (!dueDateMatch) {
     return {
       result: null,
@@ -773,12 +784,10 @@ export const parseDueDate = (inputSentence, chrono) => {
 
   // Extract text before the due date to check for preceding words
   const textBeforeDueDate = inputSentence.substring(0, dueDateStartIndex).trim()
-
   for (const word of precedingWords) {
     // Check if the text before due date ends with this preceding word
     const wordPattern = new RegExp(`\\b${word}\\s*$`, 'i')
     const match = textBeforeDueDate.match(wordPattern)
-
     if (match) {
       // Found a preceding word, include it in the text to be removed
       const matchStart = textBeforeDueDate.length - match[0].length
@@ -808,7 +817,6 @@ export const parseDueDate = (inputSentence, chrono) => {
     resultDate = new Date(resultDate)
     resultDate.setHours(23, 59, 59, 0)
   }
-
   return {
     result: resultDate,
     highlight: [

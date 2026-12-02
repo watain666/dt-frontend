@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Type as ListType,
   SwipeableList,
@@ -40,8 +42,8 @@ import { getSafeBottomStyles } from '../../utils/SafeAreaUtils'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import CreateThingModal from '../Modals/Inputs/CreateThingModal'
 import EditThingStateModal from '../Modals/Inputs/EditThingState'
-
 const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
+  useTranslation('app')
   const getThingIcon = type => {
     if (type === 'text') {
       return <Flip />
@@ -57,17 +59,21 @@ const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
       return <ToggleOff />
     }
   }
-
   const getThingAvatar = () => {
     const typeConfig = {
-      text: { color: 'primary', icon: <Flip /> },
-      number: { color: 'success', icon: <PlusOne /> },
+      text: {
+        color: 'primary',
+        icon: <Flip />,
+      },
+      number: {
+        color: 'success',
+        icon: <PlusOne />,
+      },
       boolean: {
         color: thing.state === 'true' ? 'success' : 'neutral',
         icon: thing.state === 'true' ? <ToggleOn /> : <ToggleOff />,
       },
     }
-
     const config = typeConfig[thing?.type] || typeConfig.boolean
     return (
       <Avatar
@@ -77,14 +83,15 @@ const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
         sx={{
           width: 32,
           height: 32,
-          '& svg': { fontSize: '16px' },
+          '& svg': {
+            fontSize: '16px',
+          },
         }}
       >
         {config.icon}
       </Avatar>
     )
   }
-
   return (
     <Box
       sx={{
@@ -169,7 +176,13 @@ const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
         </Box>
 
         {/* Line 2: Type */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.5,
+          }}
+        >
           <Chip
             size='sm'
             variant='soft'
@@ -180,7 +193,7 @@ const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
               px: 0.75,
             }}
           >
-            {thing?.type}
+            {translate(`formatting.types.${thing?.type}`)}
           </Chip>
         </Box>
       </Box>
@@ -195,15 +208,19 @@ const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
               onToggleActions()
             }}
           >
-            <MoreVert sx={{ fontSize: 18 }} />
+            <MoreVert
+              sx={{
+                fontSize: 18,
+              }}
+            />
           </IconButton>
         )}
       </Box>
     </Box>
   )
 }
-
 const ThingsView = () => {
+  useTranslation('app')
   const navigate = useNavigate()
   const [things, setThings] = useState([])
   const [isShowCreateThingModal, setIsShowCreateThingModal] = useState(false)
@@ -212,7 +229,6 @@ const ThingsView = () => {
   const [confirmModelConfig, setConfirmModelConfig] = useState({})
   const [showMoreInfoId, setShowMoreInfoId] = useState(null)
   const { showError, showNotification } = useNotification()
-
   useEffect(() => {
     // fetch things
     GetThings().then(result => {
@@ -221,7 +237,6 @@ const ThingsView = () => {
       })
     })
   }, [])
-
   const handleSaveThing = thing => {
     let saveFunc = CreateThing
     if (thing?.id) {
@@ -244,21 +259,21 @@ const ThingsView = () => {
           }
           showNotification({
             type: 'success',
-            title: 'Saved',
-            message: 'Thing saved successfully',
+            title: translate('saved'),
+            message: translate('thingSavedSuccessfully'),
           })
         })
       })
       .catch(error => {
         if (error?.queued) {
           showError({
-            title: 'Unable to save thing',
-            message: 'You are offline and the request has been queued',
+            title: translate('unableToSaveThing'),
+            message: translate('youAreOfflineAndTheRequestHasBeenQueued'),
           })
         } else {
           showError({
-            title: 'Unable to save thing',
-            message: 'An error occurred while saving the thing',
+            title: translate('unableToSaveThing'),
+            message: translate('anErrorOccurredWhileSavingTheThing'),
           })
         }
       })
@@ -270,10 +285,10 @@ const ThingsView = () => {
   const handleDeleteClick = thing => {
     setConfirmModelConfig({
       isOpen: true,
-      title: 'Delete Things',
-      confirmText: 'Delete',
-      cancelText: 'Cancel',
-      message: 'Are you sure you want to delete this Thing?',
+      title: translate('deleteThings'),
+      confirmText: translate('delete'),
+      cancelText: translate('cancel'),
+      message: translate('areYouSureYouWantToDeleteThisThing'),
       onClose: isConfirmed => {
         if (isConfirmed === true) {
           DeleteThing(thing.id)
@@ -287,8 +302,8 @@ const ThingsView = () => {
                 setThings(currentThings)
               } else if (response.status === 405) {
                 showError({
-                  title: 'Unable to Delete Thing',
-                  message: 'Unable to delete thing with associated tasks',
+                  title: translate('unableToDeleteThing'),
+                  message: translate('unableToDeleteThingWithAssociatedTasks'),
                 })
               }
               // if method not allwo show snackbar:
@@ -296,13 +311,13 @@ const ThingsView = () => {
             .catch(error => {
               if (error?.queued) {
                 showError({
-                  title: 'Unable to delete thing',
-                  message: 'You are offline and the request has been queued',
+                  title: translate('unableToDeleteThing_fdaa00'),
+                  message: translate('youAreOfflineAndTheRequestHasBeenQueued'),
                 })
               } else {
                 showError({
-                  title: 'Unable to delete thing',
-                  message: 'An error occurred while deleting the thing',
+                  title: translate('unableToDeleteThing_fdaa00'),
+                  message: translate('anErrorOccurredWhileDeletingTheThing'),
                 })
               }
             })
@@ -311,9 +326,10 @@ const ThingsView = () => {
       },
     })
   }
-
   const handleStateChangeRequest = thing => {
-    const updatedThing = { ...thing }
+    const updatedThing = {
+      ...thing,
+    }
     if (updatedThing?.type === 'number') {
       updatedThing.state = Number(updatedThing.state) + 1
     } else if (updatedThing?.type === 'boolean') {
@@ -323,7 +339,6 @@ const ThingsView = () => {
         updatedThing.state = 'true'
       }
     }
-
     UpdateThingState(updatedThing)
       .then(result => {
         result.json().then(data => {
@@ -335,26 +350,25 @@ const ThingsView = () => {
           setThings(currentThings)
           showNotification({
             type: 'success',
-            title: 'Updated',
-            message: 'Thing state updated successfully',
+            title: translate('updated'),
+            message: translate('thingStateUpdatedSuccessfully'),
           })
         })
       })
       .catch(error => {
         if (error?.queued) {
           showError({
-            title: 'Unable to update thing state',
-            message: 'You are offline and the request has been queued',
+            title: translate('unableToUpdateThingState'),
+            message: translate('youAreOfflineAndTheRequestHasBeenQueued'),
           })
         } else {
           showError({
-            title: 'Unable to update thing state',
-            message: 'An error occurred while updating the thing state',
+            title: translate('unableToUpdateThingState'),
+            message: translate('anErrorOccurredWhileUpdatingTheThingState'),
           })
         }
       })
   }
-
   const handleSetThingState = thing => {
     UpdateThingState(thing)
       .then(result => {
@@ -367,35 +381,56 @@ const ThingsView = () => {
           setThings(currentThings)
           showNotification({
             type: 'success',
-            title: 'Updated',
-            message: 'Thing state updated successfully',
+            title: translate('updated'),
+            message: translate('thingStateUpdatedSuccessfully'),
           })
         })
       })
       .catch(error => {
         showError({
-          title: 'Unable to update thing state',
-          message: 'An error occurred while updating the thing state',
+          title: translate('unableToUpdateThingState'),
+          message: translate('anErrorOccurredWhileUpdatingTheThingState'),
         })
       })
   }
-
   return (
-    <Container maxWidth='md' sx={{ px: 0 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, p: 2 }}>
+    <Container
+      maxWidth='md'
+      sx={{
+        px: 0,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          mb: 2,
+          p: 2,
+        }}
+      >
         {/* <EmojiEvents sx={{ fontSize: '2rem', color: '#FFD700' }} /> */}
-        <Stack sx={{ flex: 1 }}>
+        <Stack
+          sx={{
+            flex: 1,
+          }}
+        >
           <Typography
             level='h3'
-            sx={{ fontWeight: 'lg', color: 'text.primary' }}
+            sx={{
+              fontWeight: 'lg',
+              color: 'text.primary',
+            }}
           >
-            Things
+            {translate('things')}
           </Typography>
-          <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-            Things are custom fields that can be attached to tasks to capture
-            additional information. They can be of type text, number, or
-            boolean. You can associate things with tasks and have the task due
-            once condition is met
+          <Typography
+            level='body-sm'
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
+            {translate('thingsAreCustomFieldsThatCanBeAttachedTo')}
           </Typography>
         </Stack>
       </Box>
@@ -421,7 +456,7 @@ const ThingsView = () => {
               }}
             />
             <Typography level='title-md' gutterBottom>
-              No things has been created/found
+              {translate('noThingsHasBeenCreatedFound')}
             </Typography>
           </Box>
         )}
@@ -462,16 +497,39 @@ const ThingsView = () => {
                         }}
                       >
                         {thing?.type === 'text' ? (
-                          <Flip sx={{ fontSize: 20 }} />
+                          <Flip
+                            sx={{
+                              fontSize: 20,
+                            }}
+                          />
                         ) : thing?.type === 'number' ? (
-                          <PlusOne sx={{ fontSize: 20 }} />
+                          <PlusOne
+                            sx={{
+                              fontSize: 20,
+                            }}
+                          />
                         ) : thing.state === 'true' ? (
-                          <ToggleOn sx={{ fontSize: 20 }} />
+                          <ToggleOn
+                            sx={{
+                              fontSize: 20,
+                            }}
+                          />
                         ) : (
-                          <ToggleOff sx={{ fontSize: 20 }} />
+                          <ToggleOff
+                            sx={{
+                              fontSize: 20,
+                            }}
+                          />
                         )}
-                        <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                          {thing?.type === 'text' ? 'Edit' : 'Toggle'}
+                        <Typography
+                          level='body-xs'
+                          sx={{
+                            mt: 0.5,
+                          }}
+                        >
+                          {thing?.type === 'text'
+                            ? translate('edit')
+                            : translate('toggle')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -488,9 +546,18 @@ const ThingsView = () => {
                           height: '100%',
                         }}
                       >
-                        <Edit sx={{ fontSize: 20 }} />
-                        <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                          Edit
+                        <Edit
+                          sx={{
+                            fontSize: 20,
+                          }}
+                        />
+                        <Typography
+                          level='body-xs'
+                          sx={{
+                            mt: 0.5,
+                          }}
+                        >
+                          {translate('edit')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -507,9 +574,18 @@ const ThingsView = () => {
                           height: '100%',
                         }}
                       >
-                        <Delete sx={{ fontSize: 20 }} />
-                        <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                          Delete
+                        <Delete
+                          sx={{
+                            fontSize: 20,
+                          }}
+                        />
+                        <Typography
+                          level='body-xs'
+                          sx={{
+                            mt: 0.5,
+                          }}
+                        >
+                          {translate('delete')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -534,7 +610,10 @@ const ThingsView = () => {
       <Box
         // variant='outlined'
         sx={{
-          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
+          ...getSafeBottomStyles({
+            bottom: 0,
+            padding: 16,
+          }),
           left: 10,
           display: 'flex',
           justifyContent: 'flex-end',
@@ -585,5 +664,4 @@ const ThingsView = () => {
     </Container>
   )
 }
-
 export default ThingsView

@@ -1,15 +1,17 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../i18n/translate'
 import { CheckCircle, Error, Info, Undo, Warning } from '@mui/icons-material'
 import { Box, Button, Snackbar, Typography } from '@mui/joy'
 import React, { createContext, useContext, useState } from 'react'
-
 const NotificationContext = createContext()
-
 export const useNotification = () => useContext(NotificationContext)
 
 // For backward compatibility
 export const useError = () => {
   const { showError } = useNotification()
-  return { showError }
+  return {
+    showError,
+  }
 }
 
 // Notification types configuration with default titles
@@ -19,48 +21,59 @@ const NOTIFICATION_TYPES = {
     icon: <Error color='danger' />,
     autoHideDuration: 6000,
     showDismissButton: true,
-    defaultTitle: 'Error',
+    get defaultTitle() {
+      return translate('error_7f2f6a')
+    },
   },
   success: {
     color: 'success',
     icon: <CheckCircle color='success' />,
     autoHideDuration: 5000,
     showDismissButton: false,
-    defaultTitle: 'Success',
+    get defaultTitle() {
+      return translate('success')
+    },
   },
   undo: {
     color: 'success',
     icon: <Undo color='success' />,
     autoHideDuration: null,
     showDismissButton: false,
-    defaultTitle: 'Undone Successfully',
+    get defaultTitle() {
+      return translate('undoneSuccessfully')
+    },
   },
   warning: {
     color: 'warning',
     icon: <Warning color='warning' />,
     autoHideDuration: 4000,
     showDismissButton: false,
-    defaultTitle: 'Warning',
+    get defaultTitle() {
+      return translate('warning_e9c455')
+    },
   },
   info: {
     color: 'primary',
     icon: <Info color='primary' />,
     autoHideDuration: 4000,
     showDismissButton: false,
-    defaultTitle: 'Information',
+    get defaultTitle() {
+      return translate('information')
+    },
   },
   custom: {
     color: 'neutral',
     icon: null,
     autoHideDuration: null,
     showDismissButton: false,
-    defaultTitle: 'Notification',
+    get defaultTitle() {
+      return translate('notification')
+    },
   },
 }
-
 export const NotificationProvider = ({ children }) => {
+  useTranslation('app')
   const [notifications, setNotifications] = useState([])
-
   const addNotification = notification => {
     const id = Date.now() + Math.random()
     const newNotification = {
@@ -68,7 +81,6 @@ export const NotificationProvider = ({ children }) => {
       ...notification,
       timestamp: Date.now(),
     }
-
     setNotifications(prev => [...prev, newNotification])
 
     // Auto-remove notification if it has a duration
@@ -79,14 +91,11 @@ export const NotificationProvider = ({ children }) => {
         removeNotification(id)
       }, config.autoHideDuration)
     }
-
     return id
   }
-
   const removeNotification = id => {
     setNotifications(prev => prev.filter(n => n.id !== id))
   }
-
   const clearAllNotifications = () => {
     setNotifications([])
   }
@@ -99,7 +108,6 @@ export const NotificationProvider = ({ children }) => {
         message: input,
       }
     }
-
     if (typeof input === 'object' && input !== null) {
       // If it's already a properly structured notification
       if (input.title || input.message) {
@@ -117,10 +125,9 @@ export const NotificationProvider = ({ children }) => {
         ...input,
       }
     }
-
     return {
       type,
-      message: input?.toString() || 'Unknown notification',
+      message: input?.toString() || translate('unknownNotification'),
     }
   }
 
@@ -130,7 +137,6 @@ export const NotificationProvider = ({ children }) => {
     if (typeof notification === 'string') {
       return addNotification(normalizeNotification(notification, 'info'))
     }
-
     return addNotification(
       normalizeNotification(notification, notification.type || 'info'),
     )
@@ -140,23 +146,18 @@ export const NotificationProvider = ({ children }) => {
   const showError = error => {
     return addNotification(normalizeNotification(error, 'error'))
   }
-
   const showUndo = message => {
     return addNotification(normalizeNotification(message, 'undo'))
   }
-
   const showSuccess = message => {
     return addNotification(normalizeNotification(message, 'success'))
   }
-
   const showWarning = message => {
     return addNotification(normalizeNotification(message, 'warning'))
   }
-
   const showInfo = message => {
     return addNotification(normalizeNotification(message, 'info'))
   }
-
   const renderNotification = notification => {
     const config =
       NOTIFICATION_TYPES[notification.type] || NOTIFICATION_TYPES.info
@@ -191,7 +192,6 @@ export const NotificationProvider = ({ children }) => {
     // Determine title and message
     const title = notification.title || config.defaultTitle
     const message = notification.message
-
     return (
       <Snackbar
         key={notification.id}
@@ -209,7 +209,7 @@ export const NotificationProvider = ({ children }) => {
                 removeNotification(notification.id)
               }}
             >
-              Undo
+              {translate('undo')}
             </Button>
           ) : config.showDismissButton ? (
             <Button
@@ -217,7 +217,7 @@ export const NotificationProvider = ({ children }) => {
               color={config.color}
               onClick={() => removeNotification(notification.id)}
             >
-              Dismiss
+              {translate('dismiss')}
             </Button>
           ) : null
         }
@@ -241,13 +241,12 @@ export const NotificationProvider = ({ children }) => {
           </Box>
         ) : (
           <Typography color={config.color} level='body-md'>
-            {message || title || 'Notification'}
+            {message || title || translate('notification')}
           </Typography>
         )}
       </Snackbar>
     )
   }
-
   return (
     <NotificationContext.Provider
       value={{

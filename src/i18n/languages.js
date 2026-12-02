@@ -1,4 +1,5 @@
 export const AVAILABLE_LANGUAGES = [
+  { code: 'ar', name: 'Arabic', nativeName: 'العربية' },
   { code: 'de', name: 'German', nativeName: 'Deutsch' },
   { code: 'en', name: 'English', nativeName: 'English' },
   { code: 'es', name: 'Spanish', nativeName: 'Español' },
@@ -6,6 +7,7 @@ export const AVAILABLE_LANGUAGES = [
   { code: 'nl', name: 'Dutch', nativeName: 'Nederlands' },
   { code: 'ja', name: 'Japanese', nativeName: '日本語' },
   { code: 'pt', name: 'Portuguese (Brazil)', nativeName: 'Português (Brasil)' },
+  { code: 'zh-CN', name: 'Simplified Chinese', nativeName: '简体中文' },
   {
     code: 'zh-TW',
     name: 'Traditional Chinese (Taiwan)',
@@ -13,12 +15,9 @@ export const AVAILABLE_LANGUAGES = [
   },
 ]
 
-// Keep existing resource languages available, including those not in the menu.
-export const SUPPORTED_LANGUAGES = [
-  ...AVAILABLE_LANGUAGES.map(language => language.code),
-  'ar',
-  'zh-CN',
-]
+export const SUPPORTED_LANGUAGES = AVAILABLE_LANGUAGES.map(
+  language => language.code,
+)
 
 export const normalizeLanguage = language => {
   if (typeof language !== 'string') return 'en'

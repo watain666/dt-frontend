@@ -1,39 +1,162 @@
+import { translate } from '../i18n/translate'
 const LABEL_COLORS = [
-  { name: 'Default', value: '#FFFFFF' },
-  { name: 'Salmon', value: '#ff7961' },
-  { name: 'Teal', value: '#26a69a' },
-  { name: 'Sky Blue', value: '#80d8ff' },
-  { name: 'Grape', value: '#7e57c2' },
-  { name: 'Sunshine', value: '#ffee58' },
-  { name: 'Coral', value: '#ff7043' },
-  { name: 'Lavender', value: '#ce93d8' },
-  { name: 'Rose', value: '#f48fb1' },
-  { name: 'Charcoal', value: '#616161' },
-  { name: 'Sienna', value: '#8d6e63' },
-  { name: 'Mint', value: '#a7ffeb' },
-  { name: 'Amber', value: '#ffc107' },
-  { name: 'Cobalt', value: '#3f51b5' },
-  { name: 'Emerald', value: '#4caf50' },
-  { name: 'Peach', value: '#ffab91' },
-  { name: 'Ocean', value: '#0288d1' },
-  { name: 'Mustard', value: '#ffca28' },
-  { name: 'Ruby', value: '#d32f2f' },
-  { name: 'Periwinkle', value: '#b39ddb' },
-  { name: 'Turquoise', value: '#00bcd4' },
-  { name: 'Lime', value: '#cddc39' },
-  { name: 'Blush', value: '#f8bbd0' },
-  { name: 'Ash', value: '#90a4ae' },
-  { name: 'Sand', value: '#d7ccc8' },
+  {
+    get name() {
+      return translate('default')
+    },
+    value: '#FFFFFF',
+  },
+  {
+    get name() {
+      return translate('salmon')
+    },
+    value: '#ff7961',
+  },
+  {
+    get name() {
+      return translate('teal')
+    },
+    value: '#26a69a',
+  },
+  {
+    get name() {
+      return translate('skyBlue')
+    },
+    value: '#80d8ff',
+  },
+  {
+    get name() {
+      return translate('grape')
+    },
+    value: '#7e57c2',
+  },
+  {
+    get name() {
+      return translate('sunshine')
+    },
+    value: '#ffee58',
+  },
+  {
+    get name() {
+      return translate('coral')
+    },
+    value: '#ff7043',
+  },
+  {
+    get name() {
+      return translate('lavender')
+    },
+    value: '#ce93d8',
+  },
+  {
+    get name() {
+      return translate('rose')
+    },
+    value: '#f48fb1',
+  },
+  {
+    get name() {
+      return translate('charcoal')
+    },
+    value: '#616161',
+  },
+  {
+    get name() {
+      return translate('sienna')
+    },
+    value: '#8d6e63',
+  },
+  {
+    get name() {
+      return translate('mint')
+    },
+    value: '#a7ffeb',
+  },
+  {
+    get name() {
+      return translate('amber')
+    },
+    value: '#ffc107',
+  },
+  {
+    get name() {
+      return translate('cobalt')
+    },
+    value: '#3f51b5',
+  },
+  {
+    get name() {
+      return translate('emerald')
+    },
+    value: '#4caf50',
+  },
+  {
+    get name() {
+      return translate('peach')
+    },
+    value: '#ffab91',
+  },
+  {
+    get name() {
+      return translate('ocean')
+    },
+    value: '#0288d1',
+  },
+  {
+    get name() {
+      return translate('mustard')
+    },
+    value: '#ffca28',
+  },
+  {
+    get name() {
+      return translate('ruby')
+    },
+    value: '#d32f2f',
+  },
+  {
+    get name() {
+      return translate('periwinkle')
+    },
+    value: '#b39ddb',
+  },
+  {
+    get name() {
+      return translate('turquoise')
+    },
+    value: '#00bcd4',
+  },
+  {
+    get name() {
+      return translate('lime')
+    },
+    value: '#cddc39',
+  },
+  {
+    get name() {
+      return translate('blush')
+    },
+    value: '#f8bbd0',
+  },
+  {
+    get name() {
+      return translate('ash')
+    },
+    value: '#90a4ae',
+  },
+  {
+    get name() {
+      return translate('sand')
+    },
+    value: '#d7ccc8',
+  },
 ]
-
 export const FILTER_COLORS = [
   ...LABEL_COLORS.filter(color => color.name !== 'Default'),
 ]
-
 export const PROJECT_COLORS = [
   ...LABEL_COLORS.filter(color => color.name !== 'Default'),
 ]
-
 export const COLORS = {
   salmon: '#ff7961',
   teal: '#26a69a',
@@ -66,7 +189,6 @@ export const NOTIFICATION_TYPE = {
   DUE_DATE: '#f6ad55',
   POSTDUE: '#F03A47',
 }
-
 export const TASK_COLOR = {
   COMPLETED: '#4ec1a2',
   LATE: '#f6ad55',
@@ -78,7 +200,6 @@ export const TASK_COLOR = {
   OVERDUE: '#F03A47',
   SCHEDULED: '#10B982',
   PENDING_REVIEW: '#8B6CE1',
-
   // For the calendar
   TODAY: '#ffc107',
   TOMORROW: '#4ec1a2',
@@ -86,17 +207,14 @@ export const TASK_COLOR = {
   LATER_THIS_MONTH: '#b39ddb',
   FUTURE: '#d7ccc8',
   ANYTIME: '#90a4ae',
-
   // Legacy colors for backward compatibility
   IN_A_WEEK: '#4ec1a2',
   THIS_MONTH: '#00bcd4',
   LATER: '#d7ccc8',
-
   // FOR ASSIGNEE:
   ASSIGNED_TO_ME: '#4ec1a2',
   ASSIGNED_TO_OTHER: '#b39ddb',
   UNASSIGNED: '#ffc107',
-
   // FOR PRIORITY:
   // PRIORITY_1: '#F03A47',
   // PRIORITY_2: '#ffc107',
@@ -116,7 +234,6 @@ export const TASK_COLOR = {
   NO_PRIORITY: '#90a4ae80',
 }
 export default LABEL_COLORS
-
 export const getTextColorFromBackgroundColor = bgColor => {
   if (!bgColor) return ''
   const hex = bgColor.replace('#', '')
@@ -125,7 +242,6 @@ export const getTextColorFromBackgroundColor = bgColor => {
   const b = parseInt(hex.substring(4, 6), 16)
   return r * 0.299 + g * 0.587 + b * 0.114 > 186 ? '#000000' : '#ffffff'
 }
-
 export const getPriorityColor = priority => {
   switch (priority) {
     case 1:

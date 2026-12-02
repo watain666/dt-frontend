@@ -1,6 +1,6 @@
+import { localizeDatePattern } from '../i18n/formatters'
 import moment from 'moment'
 import { TASK_COLOR } from './Colors.jsx'
-
 const priorityOrder = [1, 2, 3, 4, 0]
 // ChoreGrouperOptions enum:
 export const GROUPING_OPTIONS = Object.freeze({
@@ -9,7 +9,6 @@ export const GROUPING_OPTIONS = Object.freeze({
   PRIORITY: 'priority',
   LABELS: 'labels',
 })
-
 export const ChoreHistoryStatus = Object.freeze({
   STARTED: 0,
   COMPLETED: 1,
@@ -25,18 +24,14 @@ export const ChoreStatus = Object.freeze({
   PAUSED: 2,
   PENDING_APPROVAL: 3,
 })
-
 const getDateGroupKey = dueDate =>
   moment(dueDate).startOf('day').format('YYYY-MM-DD')
-
 const getDateGroupName = dateKey =>
-  moment(dateKey, 'YYYY-MM-DD').format('dddd, MMM D')
-
+  moment(dateKey, 'YYYY-MM-DD').format(localizeDatePattern('dddd, MMM D'))
 const getDateGroupColor = dateKey => {
   const today = moment().startOf('day')
   const tomorrow = moment().add(1, 'day').startOf('day')
   const groupDate = moment(dateKey, 'YYYY-MM-DD')
-
   if (groupDate.isBefore(today)) {
     return TASK_COLOR.OVERDUE
   }
@@ -54,24 +49,20 @@ const getDateGroupColor = dateKey => {
   }
   return TASK_COLOR.FUTURE
 }
-
 const buildActualDateGroups = chores => {
   const groupedByDate = {}
   const anytime = []
-
   chores.forEach(chore => {
     if (!chore.nextDueDate) {
       anytime.push(chore)
       return
     }
-
     const dateKey = getDateGroupKey(chore.nextDueDate)
     if (!groupedByDate[dateKey]) {
       groupedByDate[dateKey] = []
     }
     groupedByDate[dateKey].push(chore)
   })
-
   const dateGroups = Object.keys(groupedByDate)
     .sort(
       (a, b) =>
@@ -82,10 +73,11 @@ const buildActualDateGroups = chores => {
       content: groupedByDate[dateKey],
       color: getDateGroupColor(dateKey),
     }))
-
-  return { dateGroups, anytime }
+  return {
+    dateGroups,
+    anytime,
+  }
 }
-
 export const ChoresGrouper = (groupBy, chores, filter) => {
   if (filter) {
     chores = chores.filter(chore => filter(chore))
@@ -209,7 +201,6 @@ export const ChoresGrouper = (groupBy, chores, filter) => {
       }
       break
     }
-
     case 'due_date': {
       var { dateGroups: dueDateGroups, anytime: dueAnytime } =
         buildActualDateGroups(chores)
@@ -318,7 +309,6 @@ export const ChoreSorter = (a, b) => {
   if (!a.nextDueDate && !b.nextDueDate) return 0
   if (!a.nextDueDate) return 1
   if (!b.nextDueDate) return -1
-
   return new Date(a.nextDueDate) - new Date(b.nextDueDate)
 }
 export const notInCompletionWindow = chore => {

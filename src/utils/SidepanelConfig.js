@@ -1,58 +1,82 @@
+import { translate } from '../i18n/translate'
 export const DEFAULT_SIDEPANEL_CONFIG = [
   {
-    id: 'welcome', // legacy name, now represents User Switcher
-    name: 'User Switcher',
-    description: 'Allows admins/managers to view tasks as different users',
+    id: 'welcome',
+    // legacy name, now represents User Switcher
+    get name() {
+      return translate('userSwitcher')
+    },
+    get description() {
+      return translate('allowsAdminsManagersToViewTasksAsDifferentUsers')
+    },
     iconName: 'SupervisorAccount',
     enabled: true,
     order: 0,
   },
   {
     id: 'smartInsights',
-    name: 'Smart Insights',
-    description: 'Quick actions based on your tasks',
+    get name() {
+      return translate('smartInsights')
+    },
+    get description() {
+      return translate('quickActionsBasedOnYourTasks')
+    },
     iconName: 'TrendingUp',
     enabled: false,
     order: 1,
   },
   {
     id: 'assignees',
-    name: 'Tasks by Assignee',
-    description: 'Groups tasks by who they are assigned to',
+    get name() {
+      return translate('tasksByAssignee')
+    },
+    get description() {
+      return translate('groupsTasksByWhoTheyAreAssignedTo')
+    },
     iconName: 'Person',
     enabled: true,
     order: 2,
   },
   {
     id: 'calendar',
-    name: 'Calendar View',
-    description: 'Shows tasks in a calendar format',
+    get name() {
+      return translate('calendarView')
+    },
+    get description() {
+      return translate('showsTasksInACalendarFormat')
+    },
     iconName: 'CalendarMonth',
     enabled: true,
     order: 3,
   },
   {
     id: 'activities',
-    name: 'Recent Activities',
-    description: 'Shows recent task completions and activities',
+    get name() {
+      return translate('recentActivities')
+    },
+    get description() {
+      return translate('showsRecentTaskCompletionsAndActivities')
+    },
     iconName: 'History',
     enabled: true,
     order: 4,
   },
   {
     id: 'weeklyGoals',
-    name: 'Weekly Goals',
-    description: 'Shows weekly progress and family completion stats',
+    get name() {
+      return translate('weeklyGoals')
+    },
+    get description() {
+      return translate('showsWeeklyProgressAndFamilyCompletionStats')
+    },
     iconName: 'EmojiEvents',
     enabled: true,
     order: 5,
   },
 ]
-
 export const getSidepanelConfig = () => {
   const saved = localStorage.getItem('sidepanelConfig')
   let savedConfig = []
-
   if (saved) {
     try {
       savedConfig = JSON.parse(saved)
@@ -74,15 +98,12 @@ export const getSidepanelConfig = () => {
     savedItem =>
       !DEFAULT_SIDEPANEL_CONFIG.find(item => item.id === savedItem.id),
   )
-
   return [...mergedConfig, ...newSavedItems]
 }
-
 export const saveSidepanelConfig = config => {
   localStorage.setItem('sidepanelConfig', JSON.stringify(config))
   window.dispatchEvent(new Event('sidepanelConfigChanged'))
 }
-
 export const resetSidepanelConfig = () => {
   saveSidepanelConfig(DEFAULT_SIDEPANEL_CONFIG)
   return DEFAULT_SIDEPANEL_CONFIG

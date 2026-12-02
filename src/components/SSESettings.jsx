@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../i18n/translate'
 import { Sync, SyncDisabled } from '@mui/icons-material'
 import {
   Box,
@@ -13,8 +15,8 @@ import { useSSEContext } from '../hooks/useSSEContext'
 import { useUserProfile } from '../queries/UserQueries'
 import { isPlusAccount } from '../utils/Helpers'
 import SSEConnectionStatus from './SSEConnectionStatus'
-
 const SSESettings = () => {
+  useTranslation('app')
   const { data: userProfile } = useUserProfile()
   const {
     isConnected,
@@ -24,7 +26,6 @@ const SSESettings = () => {
     toggleSSEEnabled,
     isSSEEnabled,
   } = useSSEContext()
-
   const handleToggle = () => {
     console.log('=== TOGGLE CLICKED ===')
     if (!isPlusAccount(userProfile)) {
@@ -40,50 +41,67 @@ const SSESettings = () => {
     })
     toggleSSEEnabled(!currentlyEnabled)
   }
-
   const getStatusDescription = () => {
     if (!isPlusAccount(userProfile)) {
-      return 'Real-time updates (SSE) are not available in the Basic plan. Upgrade to Plus to receive instant notifications when chores are updated.'
+      return translate('realTimeUpdatesSSEAreNotAvailableInThe')
     }
-
     if (!isSSEEnabled()) {
-      return 'Real-time updates (SSE) are disabled. Enable to see live changes when you or other circle members complete, skip, or modify chores.'
+      return translate('realTimeUpdatesSSEAreDisabledEnableToSee')
     }
-
     if (isConnected) {
-      return "Real-time updates (SSE) are working. You'll see live changes when you or other circle members complete, skip, or modify chores."
+      return translate('realTimeUpdatesSSEAreWorkingYouLlSee')
     }
-
     if (isConnecting) {
-      return 'Connecting to real-time updates (SSE)...'
+      return translate('connectingToRealTimeUpdatesSSE')
     }
-
     if (error) {
-      return `Real-time updates (SSE) are enabled but not working: ${error}`
+      return translate('realTimeUpdatesSSEAreEnabledButNotWorking', {
+        value1: error,
+      })
     }
-
-    return 'Real-time updates (SSE) are enabled but not currently connected.'
+    return translate('realTimeUpdatesSSEAreEnabledButNotCurrently')
   }
-
   return (
-    <Card sx={{ mt: 2, p: 3 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+    <Card
+      sx={{
+        mt: 2,
+        p: 3,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          mb: 2,
+        }}
+      >
         {isSSEEnabled() && isPlusAccount(userProfile) ? (
           <Sync color={isConnected ? 'success' : 'disabled'} />
         ) : (
           <SyncDisabled color='disabled' />
         )}
-        <Box sx={{ flex: 1 }}>
+        <Box
+          sx={{
+            flex: 1,
+          }}
+        >
           <Typography level='title-md'>
-            Real-time Updates (SSE)
+            {translate('realTimeUpdatesSSE')}
             {!isPlusAccount(userProfile) && (
-              <Chip variant='soft' color='warning' sx={{ ml: 1 }}>
-                Plus Feature
+              <Chip
+                variant='soft'
+                color='warning'
+                sx={{
+                  ml: 1,
+                }}
+              >
+                {translate('plusFeature')}
               </Chip>
             )}
           </Typography>
           <Typography level='body-sm' color='neutral'>
-            Get instant notifications via Server-Sent Events
+            {translate('getInstantNotificationsViaServerSentEvents')}
           </Typography>
         </Box>
         {isSSEEnabled() && isPlusAccount(userProfile) && (
@@ -91,10 +109,23 @@ const SSESettings = () => {
         )}
       </Box>
 
-      <FormControl orientation='horizontal' sx={{ mb: 2 }}>
-        <Box sx={{ flex: 1 }}>
-          <FormLabel>Enable Real-time Updates (SSE)</FormLabel>
-          <FormHelperText sx={{ mt: 0 }}>
+      <FormControl
+        orientation='horizontal'
+        sx={{
+          mb: 2,
+        }}
+      >
+        <Box
+          sx={{
+            flex: 1,
+          }}
+        >
+          <FormLabel>{translate('enableRealTimeUpdatesSSE')}</FormLabel>
+          <FormHelperText
+            sx={{
+              mt: 0,
+            }}
+          >
             {getStatusDescription()}
           </FormHelperText>
         </Box>
@@ -107,16 +138,31 @@ const SSESettings = () => {
           }
           variant='solid'
           endDecorator={
-            isSSEEnabled() && isPlusAccount(userProfile) ? 'On' : 'Off'
+            isSSEEnabled() && isPlusAccount(userProfile)
+              ? translate('on')
+              : translate('off')
           }
-          slotProps={{ endDecorator: { sx: { minWidth: 24 } } }}
+          slotProps={{
+            endDecorator: {
+              sx: {
+                minWidth: 24,
+              },
+            },
+          }}
         />
       </FormControl>
 
       {isSSEEnabled() && isPlusAccount(userProfile) && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            mt: 1,
+          }}
+        >
           <Typography level='body-xs' color='neutral'>
-            Status:
+            {translate('status')}
           </Typography>
           <Chip
             size='sm'
@@ -136,14 +182,17 @@ const SSESettings = () => {
       )}
 
       {!isPlusAccount(userProfile) && (
-        <Typography level='body-sm' color='warning' sx={{ mt: 1 }}>
-          Real-time updates (SSE) are not available in the Basic plan. Upgrade
-          to Plus to receive instant notifications when you or other circle
-          members complete, skip, or modify chores.
+        <Typography
+          level='body-sm'
+          color='warning'
+          sx={{
+            mt: 1,
+          }}
+        >
+          {translate('realTimeUpdatesSSEAreNotAvailableInThe_2c1a93')}
         </Typography>
       )}
     </Card>
   )
 }
-
 export default SSESettings

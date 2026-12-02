@@ -1,3 +1,6 @@
+import { useLocale } from '../../i18n/useLocale'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   Type as ListType,
   SwipeableList,
@@ -51,8 +54,9 @@ import HistoryDetailModal from '../Modals/HistoryDetailModal'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import HistoryCard from './HistoryCard'
-
 const ChoreHistory = () => {
+  const locale = useLocale()
+  useTranslation('app')
   const [userHistory, setUserHistory] = useState([])
   const [historyInfo, setHistoryInfo] = useState([])
   const { choreId } = useParams()
@@ -61,8 +65,12 @@ const ChoreHistory = () => {
   const { confirmModalConfig, showConfirmation } = useConfirmationModal()
   const { fmt } = useLocalization()
   const [showMoreInfoId, setShowMoreInfoId] = useState(null)
-  const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
-  const [detailModalConfig, setDetailModalConfig] = useState({ isOpen: false })
+  const [noteViewerConfig, setNoteViewerConfig] = useState({
+    isOpen: false,
+  })
+  const [detailModalConfig, setDetailModalConfig] = useState({
+    isOpen: false,
+  })
   const { showSuccess, showError } = useNotification()
   // React Query hooks
   const { data: choreHistoryData, isLoading } = useChoreHistory(choreId)
@@ -70,7 +78,6 @@ const ChoreHistory = () => {
   const updateChoreHistory = useUpdateChoreHistory()
   const deleteChoreHistory = useDeleteChoreHistory()
   const { data: pendingCmds } = usePendingCommands(choreId)
-
   const choreHistory = choreHistoryData?.res || []
   const performers = circleMembersData?.res || []
   const pendingByHistoryId = useMemo(() => {
@@ -90,64 +97,99 @@ const ChoreHistory = () => {
       return acc
     }, {})
   }, [pendingCmds])
-
   const filterDefs = useMemo(
     () => [
       {
         id: 'status',
-        label: 'Status',
+        label: translate('status_bae7d5'),
         type: 'multi-select',
         icon: <FilterList />,
         options: [
           {
             value: ChoreHistoryStatus.COMPLETED,
-            label: 'Completed',
+            label: translate('completed'),
             color: 'success',
-            icon: <Check sx={{ fontSize: 14 }} />,
+            icon: (
+              <Check
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
           },
           {
             value: ChoreHistoryStatus.SKIPPED,
-            label: 'Skipped',
+            label: translate('skipped'),
             color: 'warning',
-            icon: <Redo sx={{ fontSize: 14 }} />,
+            icon: (
+              <Redo
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
           },
           {
             value: ChoreHistoryStatus.PENDING_APPROVAL,
-            label: 'Pending',
+            label: translate('pending'),
             color: 'neutral',
-            icon: <HourglassEmpty sx={{ fontSize: 14 }} />,
+            icon: (
+              <HourglassEmpty
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
           },
           {
             value: ChoreHistoryStatus.REJECTED,
-            label: 'Rejected',
+            label: translate('rejected'),
             color: 'danger',
-            icon: <ThumbDown sx={{ fontSize: 14 }} />,
+            icon: (
+              <ThumbDown
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
           },
           {
             value: 5,
-            label: 'Missed',
+            label: translate('missed'),
             color: 'danger',
-            icon: <RunningWithErrors sx={{ fontSize: 14 }} />,
+            icon: (
+              <RunningWithErrors
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
           },
           {
             value: 6,
-            label: 'Rescheduled',
+            label: translate('rescheduled'),
             color: 'warning',
-            icon: <Schedule sx={{ fontSize: 14 }} />,
+            icon: (
+              <Schedule
+                sx={{
+                  fontSize: 14,
+                }}
+              />
+            ),
           },
         ],
         filterFn: (item, values) => values.includes(item.status),
       },
       {
         id: 'hasNotes',
-        label: 'Has Notes',
+        label: translate('hasNotes'),
         type: 'boolean',
         icon: <EventNote />,
         filterFn: item => !!item.notes,
       },
       {
         id: 'completedBy',
-        label: 'Completed By',
+        label: translate('completedBy'),
         type: 'multi-select',
         icon: <Person />,
         options: performers.map(p => ({
@@ -159,7 +201,7 @@ const ChoreHistory = () => {
       },
       {
         id: 'dateRange',
-        label: 'Completed At',
+        label: translate('completedAt'),
         type: 'date-range',
         icon: <CalendarMonth />,
         filterFn: (item, value) => {
@@ -170,9 +212,8 @@ const ChoreHistory = () => {
         },
       },
     ],
-    [performers],
+    [performers, locale],
   )
-
   const {
     filteredData: filteredHistory,
     activeFilters,
@@ -180,7 +221,6 @@ const ChoreHistory = () => {
     clearAll,
     activeFilterCount,
   } = useFilter(choreHistory, filterDefs)
-
   const sortedHistory = useMemo(
     () =>
       [...filteredHistory].sort(
@@ -190,28 +230,25 @@ const ChoreHistory = () => {
       ),
     [filteredHistory],
   )
-
   const handleDelete = historyEntry => {
     showConfirmation(
-      `Are you sure you want to delete this history record?`,
-      'Delete History Record',
+      translate('areYouSureYouWantToDeleteThisHistory_2238bd'),
+      translate('deleteHistoryRecord'),
       () => {
         deleteChoreHistory.mutate({
           choreId,
           historyId: historyEntry.id,
         })
       },
-      'Delete',
-      'Cancel',
+      translate('delete'),
+      translate('cancel'),
       'danger',
     )
   }
-
   const handleEdit = historyEntry => {
     setIsEditModalOpen(true)
     setEditHistory(historyEntry)
   }
-
   useEffect(() => {
     if (choreHistory.length > 0 && performers.length > 0) {
       const newUserChoreHistory = {}
@@ -223,7 +260,6 @@ const ChoreHistory = () => {
       updateHistoryInfo(choreHistory, newUserChoreHistory, performers)
     }
   }, [choreHistory, performers])
-
   const updateHistoryInfo = (histories, userHistories, performers) => {
     // average delay for task completaion from due date:
 
@@ -244,60 +280,50 @@ const ChoreHistory = () => {
       }
       return acc
     }, 0)
-
     const maxDelayMoment = moment.duration(maximumDelay, 'hours')
 
     // find max value in userHistories:
     const userCompletedByMost = Object.keys(userHistories).reduce((a, b) =>
       userHistories[a] > userHistories[b] ? a : b,
     )
-
     const historyInfo = [
       {
         icon: <Checklist />,
-        text: 'All Completed',
+        text: translate('allCompleted'),
         subtext: `${histories.filter(h => h.status === ChoreHistoryStatus.COMPLETED || h.status === ChoreHistoryStatus.SKIPPED).length} times`,
       },
       {
         icon: <TrendingUp />,
-        text: 'Average Timing',
+        text: translate('averageTiming'),
         subtext: moment.duration(averageDelayMoment).isValid()
           ? moment.duration(averageDelayMoment).humanize()
-          : 'On time',
+          : translate('onTime_fb58f3'),
       },
       {
         icon: <Timelapse />,
-        text: 'Longest Delay',
+        text: translate('longestDelay'),
         subtext: moment.duration(maxDelayMoment).isValid()
           ? moment.duration(maxDelayMoment).humanize()
-          : 'Never late',
+          : translate('neverLate'),
       },
       {
         icon: <Star />,
-        text: 'Completed Most',
-        subtext: `${
-          performers.find(p => p.userId === Number(userCompletedByMost))
-            ?.displayName || 'Unknown'
-        }`,
+        text: translate('completedMost'),
+        subtext: `${performers.find(p => p.userId === Number(userCompletedByMost))?.displayName || translate('unknown')}`,
       },
       {
         icon: <Group />,
-        text: 'Members Involved',
+        text: translate('membersInvolved'),
         subtext: `${Object.keys(userHistories).length} members`,
       },
       {
         icon: <Analytics />,
-        text: 'Last Completed',
-        subtext: `${
-          performers.find(p => p.userId === Number(histories[0].completedBy))
-            ?.displayName || 'Unknown'
-        }`,
+        text: translate('lastCompleted'),
+        subtext: `${performers.find(p => p.userId === Number(histories[0].completedBy))?.displayName || translate('unknown')}`,
       },
     ]
-
     setHistoryInfo(historyInfo)
   }
-
   if (isLoading) {
     return <LoadingComponent />
   }
@@ -324,35 +350,68 @@ const ChoreHistory = () => {
         />
 
         <Typography level='h3' gutterBottom>
-          No History Yet
+          {translate('noHistoryYet')}
         </Typography>
         <Typography level='body1'>
-          You haven't completed any tasks. Once you start finishing tasks,
-          they'll show up here.
+          {translate('youHavenTCompletedAnyTasksOnceYouStart')}
         </Typography>
-        <Button variant='soft' sx={{ mt: 2 }}>
-          <Link to='/chores'>Go back to chores</Link>
+        <Button
+          variant='soft'
+          sx={{
+            mt: 2,
+          }}
+        >
+          <Link to='/chores'>{translate('goBackToChores')}</Link>
         </Button>
       </Container>
     )
   }
-
   return (
-    <Container maxWidth='md' sx={{ px: 0 }}>
+    <Container
+      maxWidth='md'
+      sx={{
+        px: 0,
+      }}
+    >
       {/* Enhanced Header Section */}
-      <Box sx={{ gap: 2, p: 2 }}>
+      <Box
+        sx={{
+          gap: 2,
+          p: 2,
+        }}
+      >
         {/* <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, p: 2 }}> */}
         {/* Statistics Cards Grid - Compact Design */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-          <History sx={{ fontSize: '1.5rem' }} />
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
+            mb: 3,
+          }}
+        >
+          <History
+            sx={{
+              fontSize: '1.5rem',
+            }}
+          />
           <Typography
             level='title-md'
-            sx={{ fontWeight: 'lg', color: 'text.primary' }}
+            sx={{
+              fontWeight: 'lg',
+              color: 'text.primary',
+            }}
           >
-            Task Summary
+            {translate('taskSummary')}
           </Typography>
         </Box>
-        <Grid container spacing={0.5} sx={{ mb: 2 }}>
+        <Grid
+          container
+          spacing={0.5}
+          sx={{
+            mb: 2,
+          }}
+        >
           {historyInfo.map((info, index) => (
             <Grid item xs={4} sm={2} key={index}>
               <Card
@@ -369,7 +428,14 @@ const ChoreHistory = () => {
                   overflow: 'hidden',
                 }}
               >
-                <Box sx={{ opacity: 0.8, flexShrink: 0 }}>{info.icon}</Box>
+                <Box
+                  sx={{
+                    opacity: 0.8,
+                    flexShrink: 0,
+                  }}
+                >
+                  {info.icon}
+                </Box>
                 <Box
                   sx={{
                     display: 'flex',
@@ -420,17 +486,35 @@ const ChoreHistory = () => {
 
       {/* History Section Header */}
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, p: 2 }}>
-        <Analytics sx={{ fontSize: '1.5rem' }} />
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          p: 2,
+        }}
+      >
+        <Analytics
+          sx={{
+            fontSize: '1.5rem',
+          }}
+        />
         <Typography
           level='title-md'
-          sx={{ fontWeight: 'lg', color: 'text.primary' }}
+          sx={{
+            fontWeight: 'lg',
+            color: 'text.primary',
+          }}
         >
-          Task Activity
+          {translate('taskActivity')}
         </Typography>
       </Box>
 
-      <Box sx={{ px: 2 }}>
+      <Box
+        sx={{
+          px: 2,
+        }}
+      >
         <FilterBar
           filterDefs={filterDefs}
           activeFilters={activeFilters}
@@ -451,21 +535,49 @@ const ChoreHistory = () => {
             gap: 1.5,
           }}
         >
-          <FilterList sx={{ fontSize: '3rem', color: 'text.tertiary' }} />
-          <Typography level='title-md' sx={{ color: 'text.secondary' }}>
-            No results match your filters
+          <FilterList
+            sx={{
+              fontSize: '3rem',
+              color: 'text.tertiary',
+            }}
+          />
+          <Typography
+            level='title-md'
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
+            {translate('noResultsMatchYourFilters')}
           </Typography>
-          <Typography level='body-sm' sx={{ color: 'text.tertiary' }}>
-            Try adjusting or clearing the active filters.
+          <Typography
+            level='body-sm'
+            sx={{
+              color: 'text.tertiary',
+            }}
+          >
+            {translate('tryAdjustingOrClearingTheActiveFilters')}
           </Typography>
-          <Button variant='soft' size='sm' onClick={clearAll} sx={{ mt: 0.5 }}>
-            Clear filters
+          <Button
+            variant='soft'
+            size='sm'
+            onClick={clearAll}
+            sx={{
+              mt: 0.5,
+            }}
+          >
+            {translate('clearFilters')}
           </Button>
         </Box>
       )}
 
       {sortedHistory.length > 0 && (
-        <Sheet variant='plain' sx={{ borderRadius: 'sm', overflow: 'hidden' }}>
+        <Sheet
+          variant='plain'
+          sx={{
+            borderRadius: 'sm',
+            overflow: 'hidden',
+          }}
+        >
           {/* Chore History List (Updated Style) */}
 
           <SwipeableList type={ListType.IOS} fullSwipe={false}>
@@ -500,9 +612,18 @@ const ChoreHistory = () => {
                             width: '100%',
                           }}
                         >
-                          <EditIcon sx={{ fontSize: 20 }} />
-                          <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                            Edit
+                          <EditIcon
+                            sx={{
+                              fontSize: 20,
+                            }}
+                          />
+                          <Typography
+                            level='body-xs'
+                            sx={{
+                              mt: 0.5,
+                            }}
+                          >
+                            {translate('edit')}
                           </Typography>
                         </Box>
                       </SwipeAction>
@@ -519,9 +640,18 @@ const ChoreHistory = () => {
                             height: '100%',
                           }}
                         >
-                          <DeleteIcon sx={{ fontSize: 20 }} />
-                          <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                            Delete
+                          <DeleteIcon
+                            sx={{
+                              fontSize: 20,
+                            }}
+                          />
+                          <Typography
+                            level='body-xs'
+                            sx={{
+                              mt: 0.5,
+                            }}
+                          >
+                            {translate('delete')}
                           </Typography>
                         </Box>
                       </SwipeAction>
@@ -539,9 +669,14 @@ const ChoreHistory = () => {
                       isOpen: true,
                       entry: historyEntry,
                       performers,
-                      onClose: () => setDetailModalConfig({ isOpen: false }),
+                      onClose: () =>
+                        setDetailModalConfig({
+                          isOpen: false,
+                        }),
                       onEdit: record => {
-                        setDetailModalConfig({ isOpen: false })
+                        setDetailModalConfig({
+                          isOpen: false,
+                        })
                         setEditHistory(record)
                         setIsEditModalOpen(true)
                       },
@@ -551,9 +686,14 @@ const ChoreHistory = () => {
                   onViewNote={notes => {
                     setNoteViewerConfig({
                       isOpen: true,
-                      title: `Updated at ${fmt.dateTime(historyEntry.updatedAt)}`,
+                      title: translate('updatedAt', {
+                        value1: fmt.dateTime(historyEntry.updatedAt),
+                      }),
                       content: notes,
-                      onClose: () => setNoteViewerConfig({ isOpen: false }),
+                      onClose: () =>
+                        setNoteViewerConfig({
+                          isOpen: false,
+                        }),
                     })
                   }}
                   onToggleActions={() => {
@@ -595,14 +735,17 @@ const ChoreHistory = () => {
                   setEditHistory(null)
                   if (data?.queued) {
                     showSuccess({
-                      title: 'History Update Queued',
-                      message:
-                        'You are offline. The history update will sync when connection is restored.',
+                      title: translate('historyUpdateQueued'),
+                      message: translate(
+                        'youAreOfflineTheHistoryUpdateWillSyncWhen',
+                      ),
                     })
                   } else {
                     showSuccess({
-                      title: 'History Updated',
-                      message: `The history record has been updated successfully.`,
+                      title: translate('historyUpdated'),
+                      message: translate(
+                        'theHistoryRecordHasBeenUpdatedSuccessfully',
+                      ),
                     })
                   }
                 },
@@ -625,14 +768,17 @@ const ChoreHistory = () => {
                   setEditHistory(null)
                   if (data?.queued) {
                     showSuccess({
-                      title: 'History Delete Queued',
-                      message:
-                        'You are offline. The history delete will sync when connection is restored.',
+                      title: translate('historyDeleteQueued'),
+                      message: translate(
+                        'youAreOfflineTheHistoryDeleteWillSyncWhen',
+                      ),
                     })
                   } else {
                     showSuccess({
-                      title: 'History Deleted',
-                      message: `The history record has been deleted successfully.`,
+                      title: translate('historyDeleted'),
+                      message: translate(
+                        'theHistoryRecordHasBeenDeletedSuccessfully',
+                      ),
                     })
                   }
                 },
@@ -648,5 +794,4 @@ const ChoreHistory = () => {
     </Container>
   )
 }
-
 export default ChoreHistory

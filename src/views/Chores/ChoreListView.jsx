@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/translate'
 import { useTranslation } from 'react-i18next'
 import {
   Type as ListType,
@@ -21,7 +22,6 @@ import { Box, Typography } from '@mui/joy'
 import { useNavigate } from 'react-router-dom'
 import ChoreCard from './ChoreCard'
 import CompactChoreCard from './CompactChoreCard'
-
 const ChoreListView = ({
   chores,
   viewMode,
@@ -59,13 +59,10 @@ const ChoreListView = ({
   const canApproveReject = chore => {
     return userProfile?.role === 1 || chore.createdBy === userProfile?.id
   }
-
   const getTrailingActions = chore => {
     if (isMultiSelectMode) return null
     if (!showActions) return null
-
     const isCompact = viewMode === 'compact'
-
     return (
       <TrailingActions>
         <Box
@@ -96,8 +93,17 @@ const ChoreListView = ({
                     height: '100%',
                   }}
                 >
-                  <ThumbDown sx={{ fontSize: 20 }} />
-                  <Typography level='body-xs' sx={{ mt: 0.5 }}>
+                  <ThumbDown
+                    sx={{
+                      fontSize: 20,
+                    }}
+                  />
+                  <Typography
+                    level='body-xs'
+                    sx={{
+                      mt: 0.5,
+                    }}
+                  >
                     {t('choreView.reject')}
                   </Typography>
                 </Box>
@@ -117,8 +123,17 @@ const ChoreListView = ({
                     opacity: 0.5,
                   }}
                 >
-                  <HourglassEmpty sx={{ fontSize: 20 }} />
-                  <Typography level='body-xs' sx={{ mt: 0.5 }}>
+                  <HourglassEmpty
+                    sx={{
+                      fontSize: 20,
+                    }}
+                  />
+                  <Typography
+                    level='body-xs'
+                    sx={{
+                      mt: 0.5,
+                    }}
+                  >
                     {t('list.pendingApproval')}
                   </Typography>
                 </Box>
@@ -147,12 +162,27 @@ const ChoreListView = ({
                 }}
               >
                 {chore.status !== 1 ? (
-                  <PlayArrow sx={{ fontSize: 20 }} />
+                  <PlayArrow
+                    sx={{
+                      fontSize: 20,
+                    }}
+                  />
                 ) : (
-                  <Check sx={{ fontSize: 20 }} />
+                  <Check
+                    sx={{
+                      fontSize: 20,
+                    }}
+                  />
                 )}
-                <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                  {chore.status !== 1 ? 'Start' : 'Complete'}
+                <Typography
+                  level='body-xs'
+                  sx={{
+                    mt: 0.5,
+                  }}
+                >
+                  {chore.status !== 1
+                    ? translate('start')
+                    : translate('complete')}
                 </Typography>
               </Box>
             </SwipeAction>
@@ -173,8 +203,17 @@ const ChoreListView = ({
                 height: '100%',
               }}
             >
-              <Schedule sx={{ fontSize: 20 }} />
-              <Typography level='body-xs' sx={{ mt: 0.5 }}>
+              <Schedule
+                sx={{
+                  fontSize: 20,
+                }}
+              />
+              <Typography
+                level='body-xs'
+                sx={{
+                  mt: 0.5,
+                }}
+              >
                 {t('choreView.schedule')}
               </Typography>
             </Box>
@@ -193,8 +232,17 @@ const ChoreListView = ({
                 height: '100%',
               }}
             >
-              <Edit sx={{ fontSize: 20 }} />
-              <Typography level='body-xs' sx={{ mt: 0.5 }}>
+              <Edit
+                sx={{
+                  fontSize: 20,
+                }}
+              />
+              <Typography
+                level='body-xs'
+                sx={{
+                  mt: 0.5,
+                }}
+              >
                 {t('choreView.edit')}
               </Typography>
             </Box>
@@ -214,8 +262,17 @@ const ChoreListView = ({
                   height: '100%',
                 }}
               >
-                <Notifications sx={{ fontSize: 20 }} />
-                <Typography level='body-xs' sx={{ mt: 0.5 }}>
+                <Notifications
+                  sx={{
+                    fontSize: 20,
+                  }}
+                />
+                <Typography
+                  level='body-xs'
+                  sx={{
+                    mt: 0.5,
+                  }}
+                >
                   {t('actions.nudge')}
                 </Typography>
               </Box>
@@ -235,8 +292,17 @@ const ChoreListView = ({
                 height: '100%',
               }}
             >
-              <Delete sx={{ fontSize: 20 }} />
-              <Typography level='body-xs' sx={{ mt: 0.5 }}>
+              <Delete
+                sx={{
+                  fontSize: 20,
+                }}
+              />
+              <Typography
+                level='body-xs'
+                sx={{
+                  mt: 0.5,
+                }}
+              >
                 {t('deleteChore')}
               </Typography>
             </Box>
@@ -245,7 +311,6 @@ const ChoreListView = ({
       </TrailingActions>
     )
   }
-
   const renderChores = chores => {
     return (
       <SwipeableList type={ListType.IOS} fullSwipe={false}>
@@ -267,8 +332,6 @@ const ChoreListView = ({
       </SwipeableList>
     )
   }
-
   return <>{renderChores(chores)}</>
 }
-
 export default ChoreListView

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd'
 import {
   CalendarMonth,
@@ -32,10 +34,9 @@ import {
   saveSidepanelConfig,
 } from '../../utils/SidepanelConfig'
 import SettingsLayout from './SettingsLayout'
-
 const SidepanelSettings = () => {
+  useTranslation('app')
   const [config, setConfig] = useState(getSidepanelConfig())
-
   const getIcon = iconName => {
     switch (iconName) {
       case 'SupervisorAccount':
@@ -56,52 +57,57 @@ const SidepanelSettings = () => {
         return <Person />
     }
   }
-
   useEffect(() => {
     setConfig(getSidepanelConfig())
   }, [])
-
   const saveConfig = newConfig => {
     setConfig(newConfig)
     saveSidepanelConfig(newConfig)
   }
-
   const handleToggleEnabled = (id, enabled) => {
     const newConfig = config.map(item =>
-      item.id === id ? { ...item, enabled } : item,
+      item.id === id
+        ? {
+            ...item,
+            enabled,
+          }
+        : item,
     )
     saveConfig(newConfig)
   }
-
   const handleDragEnd = result => {
     if (!result.destination) return
-
     const newConfig = Array.from(config)
     const [reorderedItem] = newConfig.splice(result.source.index, 1)
     newConfig.splice(result.destination.index, 0, reorderedItem)
-
     const updatedConfig = newConfig.map((item, index) => ({
       ...item,
       order: index,
     }))
-
     saveConfig(updatedConfig)
   }
-
   const resetToDefaults = () => {
     saveConfig(DEFAULT_SIDEPANEL_CONFIG)
   }
-
   return (
-    <SettingsLayout title='Sidepanel Customization'>
+    <SettingsLayout title={translate('sidepanelCustomization')}>
       <div className='grid gap-4'>
         <Box>
-          <Typography level='h4' sx={{ mb: 2 }}>
-            Sidepanel Settings
+          <Typography
+            level='h4'
+            sx={{
+              mb: 2,
+            }}
+          >
+            {translate('sidepanelSettings')}
           </Typography>
-          <Typography level='body-md' sx={{ mb: 3 }}>
-            Customize which cards appear in the sidepanel and their order. Drag
-            and drop to reorder, or toggle visibility for each card.
+          <Typography
+            level='body-md'
+            sx={{
+              mb: 3,
+            }}
+          >
+            {translate('customizeWhichCardsAppearInTheSidepanelAndTheir')}
           </Typography>
 
           <DragDropContext onDragEnd={handleDragEnd}>
@@ -110,7 +116,9 @@ const SidepanelSettings = () => {
                 <List
                   {...provided.droppableProps}
                   ref={provided.innerRef}
-                  sx={{ gap: 1 }}
+                  sx={{
+                    gap: 1,
+                  }}
                 >
                   {config.map((item, index) => (
                     <Draggable
@@ -151,7 +159,9 @@ const SidepanelSettings = () => {
                                 size='sm'
                                 sx={{
                                   cursor: 'grab',
-                                  '&:active': { cursor: 'grabbing' },
+                                  '&:active': {
+                                    cursor: 'grabbing',
+                                  },
                                 }}
                               >
                                 <DragIndicator />
@@ -159,12 +169,18 @@ const SidepanelSettings = () => {
                             </ListItemDecorator>
 
                             <IconButton
-                              sx={{ color: 'var(--joy-palette-primary-500)' }}
+                              sx={{
+                                color: 'var(--joy-palette-primary-500)',
+                              }}
                             >
                               {getIcon(item.iconName)}
                             </IconButton>
 
-                            <ListItemContent sx={{ flex: 1 }}>
+                            <ListItemContent
+                              sx={{
+                                flex: 1,
+                              }}
+                            >
                               <Box
                                 sx={{
                                   display: 'flex',
@@ -174,7 +190,9 @@ const SidepanelSettings = () => {
                               >
                                 <Typography
                                   level='title-sm'
-                                  sx={{ fontWeight: 600 }}
+                                  sx={{
+                                    fontWeight: 600,
+                                  }}
                                 >
                                   {item.name}
                                 </Typography>
@@ -226,10 +244,14 @@ const SidepanelSettings = () => {
               onClick={resetToDefaults}
               size='sm'
             >
-              Reset to Defaults
+              {translate('resetToDefaults')}
             </Button>
-            <FormHelperText sx={{ mt: 1 }}>
-              This will restore all cards to their default visibility and order.
+            <FormHelperText
+              sx={{
+                mt: 1,
+              }}
+            >
+              {translate('thisWillRestoreAllCardsToTheirDefaultVisibility')}
             </FormHelperText>
           </Box>
         </Box>
@@ -237,5 +259,4 @@ const SidepanelSettings = () => {
     </SettingsLayout>
   )
 }
-
 export default SidepanelSettings

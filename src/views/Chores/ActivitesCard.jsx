@@ -1,3 +1,6 @@
+import { localizeDatePattern } from '../../i18n/formatters'
+import { useTranslation } from 'react-i18next'
+import { translate } from '../../i18n/translate'
 import {
   CheckCircle,
   EventNote,
@@ -32,8 +35,8 @@ import { useChores, useChoresHistory } from '../../queries/ChoreQueries'
 import { useCircleMembers } from '../../queries/UserQueries'
 import { resolvePhotoURL } from '../../utils/Helpers'
 import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
-
 const ActivityItem = ({ activity, members, onViewNote }) => {
+  useTranslation('app')
   const Navigate = useNavigate()
   // Find the member who completed the activity
   const completedByMember = members?.find(
@@ -47,82 +50,81 @@ const ActivityItem = ({ activity, members, onViewNote }) => {
     div.innerHTML = html
     return div.textContent || div.innerText || ''
   }
-
   const plainTextNotes = activity.notes ? stripHtmlTags(activity.notes) : ''
 
   // Calculate if notes should be truncated (more than 2 lines in the UI, which is roughly 100 characters)
   const shouldTruncate = plainTextNotes && plainTextNotes.length > 80
-
   const getTimeDisplay = dateToDisplay => {
     const now = moment()
     const completed = moment(dateToDisplay)
     const diffInHours = now.diff(completed, 'hours')
     const diffInDays = now.diff(completed, 'days')
-
     if (diffInHours < 1) {
-      return 'Just now'
+      return translate('justNow')
     } else if (diffInHours < 24) {
-      return `${diffInHours}h ago`
+      return translate('hAgo', {
+        value1: diffInHours,
+      })
     } else if (diffInDays < 7) {
-      return `${diffInDays}d ago`
+      return translate('dAgo', {
+        value1: diffInDays,
+      })
     } else {
-      return completed.format('MMM DD')
+      return completed.format(localizeDatePattern('MMM DD'))
     }
   }
-
   const getStatusInfo = activity => {
     if (activity.status === 0) {
       return {
         color: 'primary',
-        text: 'Started',
+        text: translate('started'),
         icon: <Timelapse />,
       }
     } else if (activity.status === 1) {
       const wasOnTime =
         !activity.dueDate ||
         moment(activity.performedAt).isSameOrBefore(moment(activity.dueDate))
-
       if (wasOnTime) {
         return {
           color: 'success',
-          text: 'Done',
+          text: translate('done'),
           icon: <CheckCircle />,
         }
       } else {
         return {
           color: 'primary',
-          text: 'Late',
+          text: translate('late'),
           icon: <WatchLater />,
         }
       }
     } else if (activity.status === 2) {
       return {
         color: 'warning',
-        text: 'Skipped',
+        text: translate('skipped'),
         icon: <Redo />,
       }
     } else if (activity.status === 3) {
       return {
         color: 'neutral',
-        text: 'Pending Approval',
+        text: translate('pendingApproval'),
         icon: <HourglassEmpty />,
       }
     } else if (activity.status === 4) {
       return {
         color: 'danger',
-        text: 'Rejected',
+        text: translate('rejected'),
         icon: <ThumbDown />,
       }
     } else if (activity.status === 5) {
       return {
         color: 'danger',
-        text: 'Missed',
+        text: translate('missed'),
         icon: <EventNote />,
       }
     } else if (activity.status === 6) {
       return {
         color: 'neutral',
-        text: 'Rescheduled',
+        text: translate('rescheduled'),
         icon: <Refresh />,
       }
     }
@@ -130,34 +132,65 @@ const ActivityItem = ({ activity, members, onViewNote }) => {
     // Fallback for completed status
     return {
       color: 'success',
-      text: 'Completed',
+      text: translate('completed'),
       icon: <CheckCircle />,
     }
   }
-
   return (
     <ListItem
-      sx={{ alignItems: 'flex-start', cursor: 'pointer', py: 0.5 }}
+      sx={{
+        alignItems: 'flex-start',
+        cursor: 'pointer',
+        py: 0.5,
+      }}
       onClick={function () {
         Navigate('/chores/' + activity.choreId)
       }}
     >
-      <ListItemDecorator sx={{ mt: 0.5 }}>
+      <ListItemDecorator
+        sx={{
+          mt: 0.5,
+        }}
+      >
         <Avatar
           size='sm'
           src={resolvePhotoURL(completedByMember?.image)}
-          sx={{ width: 32, height: 32 }}
+          sx={{
+            width: 32,
+            height: 32,
+          }}
         >
           {completedByMember?.displayName?.charAt(0) ||
             completedByMember?.name?.charAt(0) || <Person />}
         </Avatar>
       </ListItemDecorator>
 
-      <ListItemContent sx={{ flex: 1 }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+      <ListItemContent
+        sx={{
+          flex: 1,
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 0.5,
+          }}
+        >
           {/* Activity header */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography level='title-sm' sx={{ flex: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+            }}
+          >
+            <Typography
+              level='title-sm'
+              sx={{
+                flex: 1,
+              }}
+            >
               {activity.choreName}
             </Typography>
             <Typography level='body-xs' color='text.secondary'>
@@ -170,7 +203,13 @@ const ActivityItem = ({ activity, members, onViewNote }) => {
           </Box>
 
           {/* Who completed it */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.5,
+            }}
+          >
             {/* Status chip */}
 
             <Chip
@@ -181,11 +220,19 @@ const ActivityItem = ({ activity, members, onViewNote }) => {
             >
               {getStatusInfo(activity).text}
             </Chip>
-            <Typography level='body-xs' color='text.secondary' sx={{ ml: 0 }}>
-              by{' '}
-              {completedByMember?.displayName ||
-                completedByMember?.name ||
-                'Unknown'}
+            <Typography
+              level='body-xs'
+              color='text.secondary'
+              sx={{
+                ml: 0,
+              }}
+            >
+              {translate('formatting.performedBy', {
+                name:
+                  completedByMember?.displayName ||
+                  completedByMember?.name ||
+                  translate('unknown'),
+              })}
             </Typography>
             {/* Points chip */}
             {activity.points && activity.points > 0 && (
@@ -195,7 +242,7 @@ const ActivityItem = ({ activity, members, onViewNote }) => {
                 color='success'
                 startDecorator={<Toll />}
               >
-                {activity.points} pts
+                {activity.points} {translate('pts')}
               </Chip>
             )}
           </Box>
@@ -213,7 +260,12 @@ const ActivityItem = ({ activity, members, onViewNote }) => {
 
           {/* Notes */}
           {plainTextNotes && (
-            <Box sx={{ mt: 0.5, ml: 2.5 }}>
+            <Box
+              sx={{
+                mt: 0.5,
+                ml: 2.5,
+              }}
+            >
               <Typography
                 level='body-xs'
                 sx={{
@@ -224,8 +276,18 @@ const ActivityItem = ({ activity, members, onViewNote }) => {
                   color: 'text.secondary',
                 }}
               >
-                <Notes sx={{ fontSize: 14, mt: 0.1, flexShrink: 0 }} />
-                <Box sx={{ flex: 1 }}>
+                <Notes
+                  sx={{
+                    fontSize: 14,
+                    mt: 0.1,
+                    flexShrink: 0,
+                  }}
+                />
+                <Box
+                  sx={{
+                    flex: 1,
+                  }}
+                >
                   <Typography
                     level='body-xs'
                     sx={{
@@ -250,7 +312,7 @@ const ActivityItem = ({ activity, members, onViewNote }) => {
                         display: 'inline-block',
                       }}
                     >
-                      Show more
+                      {translate('showMore')}
                     </Link>
                   )}
                 </Box>
@@ -262,10 +324,8 @@ const ActivityItem = ({ activity, members, onViewNote }) => {
     </ListItem>
   )
 }
-
 const groupActivitiesByDate = activities => {
   const groups = {}
-
   activities.forEach(activity => {
     const date = moment(
       activity.performedAt || activity.updatedAt || activity.createdAt,
@@ -275,12 +335,13 @@ const groupActivitiesByDate = activities => {
     }
     groups[date].push(activity)
   })
-
   return groups
 }
-
-const ActivitiesCard = ({ title = 'Recent Activities' }) => {
-  const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
+const ActivitiesCard = ({ title = translate('recentActivities') }) => {
+  useTranslation('app')
+  const [noteViewerConfig, setNoteViewerConfig] = useState({
+    isOpen: false,
+  })
 
   // Use hooks to fetch data
   const {
@@ -327,7 +388,14 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
           mb: 1,
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            mb: 2,
+          }}
+        >
           <Typography level='title-md'>{title}</Typography>
         </Box>
         <Box
@@ -339,7 +407,7 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
           }}
         >
           <Typography level='body-sm' color='neutral'>
-            Loading activities...
+            {translate('loadingActivities')}
           </Typography>
         </Box>
       </Sheet>
@@ -352,7 +420,7 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
       const chore = chores?.find(c => c.id === history.choreId)
       return {
         ...history,
-        choreName: chore?.name || 'Unknown Chore',
+        choreName: chore?.name || translate('unknownChore'),
       }
     }) || []
 
@@ -366,7 +434,6 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
     .slice(0, 10) // Show only latest 10 activities
 
   const groupedActivities = groupActivitiesByDate(sortedHistory)
-
   if (!sortedHistory.length) {
     return (
       <Sheet
@@ -383,7 +450,14 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
           mb: 1,
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            mb: 2,
+          }}
+        >
           <EventNote color='' />
           <Typography level='title-md'>{title}</Typography>
         </Box>
@@ -397,13 +471,20 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
             color: 'text.secondary',
           }}
         >
-          <EventNote sx={{ fontSize: 48, opacity: 0.3, mb: 1 }} />
-          <Typography level='body-sm'>No recent activities</Typography>
+          <EventNote
+            sx={{
+              fontSize: 48,
+              opacity: 0.3,
+              mb: 1,
+            }}
+          />
+          <Typography level='body-sm'>
+            {translate('noRecentActivities')}
+          </Typography>
         </Box>
       </Sheet>
     )
   }
-
   return (
     <Sheet
       variant='plain'
@@ -420,7 +501,11 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
       }}
     >
       {/* Header */}
-      <Box sx={{ mb: 2 }}>
+      <Box
+        sx={{
+          mb: 2,
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
@@ -428,11 +513,23 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
             justifyContent: 'space-between',
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+            }}
+          >
             <EventNote color='' />
             <Typography level='title-md'>{title}</Typography>
           </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+            }}
+          >
             <Chip size='sm' variant='soft' color='neutral'>
               {sortedHistory.length}
             </Chip>
@@ -441,37 +538,64 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
               variant='soft'
               color='neutral'
               onClick={handleRefresh}
-              sx={{ minHeight: 24, minWidth: 24 }}
+              sx={{
+                minHeight: 24,
+                minWidth: 24,
+              }}
             >
-              <Refresh sx={{ fontSize: 16 }} />
+              <Refresh
+                sx={{
+                  fontSize: 16,
+                }}
+              />
             </IconButton>
           </Box>
         </Box>
       </Box>
 
       {/* Scrollable activity list */}
-      <Box sx={{ maxHeight: 280, overflowY: 'auto', flex: 1 }}>
+      <Box
+        sx={{
+          maxHeight: 280,
+          overflowY: 'auto',
+          flex: 1,
+        }}
+      >
         {Object.entries(groupedActivities).map(([date, activities]) => {
           const isToday = moment(date).isSame(moment(), 'day')
           const isYesterday = moment(date).isSame(
             moment().subtract(1, 'day'),
             'day',
           )
-
           let dateLabel
           if (isToday) {
-            dateLabel = 'Today'
+            dateLabel = translate('today')
           } else if (isYesterday) {
-            dateLabel = 'Yesterday'
+            dateLabel = translate('yesterday')
           } else {
-            dateLabel = moment(date).format('MMM DD')
+            dateLabel = moment(date).format(localizeDatePattern('MMM DD'))
           }
-
           return (
-            <Box key={date} sx={{ mb: 1 }}>
+            <Box
+              key={date}
+              sx={{
+                mb: 1,
+              }}
+            >
               {/* Date separator */}
-              <Box sx={{ display: 'flex', alignItems: 'center', my: 1, px: 1 }}>
-                <Divider sx={{ flex: 1 }} />
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  my: 1,
+                  px: 1,
+                }}
+              >
+                <Divider
+                  sx={{
+                    flex: 1,
+                  }}
+                />
                 <Typography
                   level='body-xs'
                   sx={{
@@ -485,11 +609,19 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
                 >
                   {dateLabel}
                 </Typography>
-                <Divider sx={{ flex: 1 }} />
+                <Divider
+                  sx={{
+                    flex: 1,
+                  }}
+                />
               </Box>
 
               {/* Activities for this date */}
-              <List sx={{ py: 0 }}>
+              <List
+                sx={{
+                  py: 0,
+                }}
+              >
                 {activities.map(activity => (
                   <ActivityItem
                     key={activity.id}
@@ -498,9 +630,14 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
                     onViewNote={notes => {
                       setNoteViewerConfig({
                         isOpen: true,
-                        title: `Note - ${activity.choreName}`,
+                        title: translate('note', {
+                          value1: activity.choreName,
+                        }),
                         content: notes,
-                        onClose: () => setNoteViewerConfig({ isOpen: false }),
+                        onClose: () =>
+                          setNoteViewerConfig({
+                            isOpen: false,
+                          }),
                       })
                     }}
                   />
@@ -515,5 +652,4 @@ const ActivitiesCard = ({ title = 'Recent Activities' }) => {
     </Sheet>
   )
 }
-
 export default ActivitiesCard

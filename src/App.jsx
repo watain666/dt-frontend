@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { translate } from './i18n/translate'
 import NavBar from '@/views/components/NavBar'
 import { Button, Typography, useColorScheme } from '@mui/joy'
 import { useCallback, useEffect } from 'react'
@@ -7,21 +9,16 @@ import { registerCapacitorListeners } from './CapacitorListener'
 import PageTransition from './components/animations/PageTransition'
 import { ImpersonateUserProvider } from './contexts/ImpersonateUserContext'
 import { AuthProvider } from './hooks/useAuth.jsx'
-
 import useStatusBar from './hooks/useStatusBar'
 import { useResource } from './queries/ResourceQueries'
 import './styles/safe-area.css'
-
 import SSEProvider from './contexts/SSEContext'
 import { useNotification } from './service/NotificationProvider'
-
 import { useSyncOnReconnect } from './hooks/useSyncOnReconnect'
 import NetworkBanner from './views/components/NetworkBanner'
-
 const add = className => {
   document.getElementById('root').classList.add(className)
 }
-
 const remove = className => {
   document.getElementById('root').classList.remove(className)
 }
@@ -30,14 +27,15 @@ const remove = className => {
 const intervalMS = 5 * 60 * 1000 // 5 minutes
 
 const AppContent = () => {
+  useTranslation('app')
   const { showNotification } = useNotification()
   useSyncOnReconnect()
 
   // Initialize status bar with theme-aware configuration
   useStatusBar()
-
   const {
-    offlineReady: [offlineReady, setOfflineReady], // eslint-disable-line no-unused-vars
+    offlineReady: [offlineReady, setOfflineReady],
+    // eslint-disable-line no-unused-vars
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW({
@@ -52,7 +50,6 @@ const AppContent = () => {
       console.log('SW registration error', error)
     },
   })
-
   useEffect(() => {
     if (needRefresh) {
       showNotification({
@@ -60,7 +57,7 @@ const AppContent = () => {
         component: (
           <div>
             <Typography level='body-md'>
-              A new version is now available. Click on reload button to update.
+              {translate('aNewVersionIsNowAvailableClickOnReload')}
             </Typography>
             <Button
               color='secondary'
@@ -69,9 +66,11 @@ const AppContent = () => {
                 updateServiceWorker(true)
                 setNeedRefresh(false)
               }}
-              sx={{ ml: 2 }}
+              sx={{
+                ml: 2,
+              }}
             >
-              Refresh
+              {translate('refresh')}
             </Button>
           </div>
         ),
@@ -82,7 +81,6 @@ const AppContent = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [needRefresh])
-
   return (
     <div>
       <ImpersonateUserProvider>
@@ -94,8 +92,8 @@ const AppContent = () => {
     </div>
   )
 }
-
 function App() {
+  useTranslation('app')
   const resource = useResource() // eslint-disable-line no-unused-vars
   const { mode, systemMode } = useColorScheme()
   const navigate = useNavigate()
@@ -104,29 +102,23 @@ function App() {
 
   const setThemeClass = useCallback(() => {
     const value = JSON.parse(localStorage.getItem('themeMode')) || mode
-
     if (value === 'system') {
       if (systemMode === 'dark') {
         return add('dark')
       }
       return remove('dark')
     }
-
     if (value === 'dark') {
       return add('dark')
     }
-
     return remove('dark')
   }, [mode, systemMode])
-
   useEffect(() => {
     setThemeClass()
   }, [setThemeClass])
-
   useEffect(() => {
     registerCapacitorListeners(navigate)
   }, [navigate])
-
   return (
     <div>
       <NetworkBanner />
@@ -139,5 +131,4 @@ function App() {
     </div>
   )
 }
-
 export default App

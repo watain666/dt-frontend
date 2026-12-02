@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/translate'
 import { useTranslation } from 'react-i18next'
 import {
   Archive,
@@ -42,7 +43,6 @@ import LABEL_COLORS, {
 import { isOfficialDonetickInstanceSync } from '../../utils/FeatureToggle'
 import { getIconComponent } from '../../utils/ProjectIcons'
 import { useProjects } from '../Projects/ProjectQueries'
-
 const ChoreActionMenu = ({
   chore,
   onAction,
@@ -66,7 +66,6 @@ const ChoreActionMenu = ({
   const menuRef = React.useRef(null)
   const navigate = useNavigate()
   const { data: projects = [] } = useProjects()
-
   useEffect(() => {
     try {
       setIsOfficialInstance(isOfficialDonetickInstanceSync())
@@ -75,7 +74,6 @@ const ChoreActionMenu = ({
       setIsOfficialInstance(false)
     }
   }, [])
-
   useEffect(() => {
     const handleMenuOutsideClick = event => {
       if (
@@ -86,7 +84,6 @@ const ChoreActionMenu = ({
         handleMenuClose()
       }
     }
-
     document.addEventListener('mousedown', handleMenuOutsideClick)
     if (anchorEl && onOpen) {
       onOpen()
@@ -95,37 +92,32 @@ const ChoreActionMenu = ({
       document.removeEventListener('mousedown', handleMenuOutsideClick)
     }
   }, [anchorEl, onOpen])
-
   const handleMenuOpen = event => {
     event.stopPropagation()
     setAnchorEl(event.currentTarget)
   }
-
   const handleMenuClose = () => {
     setAnchorEl(null)
     setShowProjectPicker(false)
   }
-
   const handleMoveToProject = project => {
-    onAction?.('moveToProject', chore, { project })
+    onAction?.('moveToProject', chore, {
+      project,
+    })
     handleMenuClose()
   }
-
   const handleEdit = () => {
     navigate(`/chores/${chore.id}/edit`)
     handleMenuClose()
   }
-
   const handleClone = () => {
     navigate(`/chores/${chore.id}/edit?clone=true`)
     handleMenuClose()
   }
-
   const handleView = () => {
     navigate(`/chores/${chore.id}`)
     handleMenuClose()
   }
-
   const handleDelete = () => {
     if (onDelete) {
       onDelete()
@@ -134,7 +126,6 @@ const ChoreActionMenu = ({
     }
     handleMenuClose()
   }
-
   const handleArchive = () => {
     if (chore.isActive) {
       onAction?.('archive', chore)
@@ -143,21 +134,17 @@ const ChoreActionMenu = ({
     }
     handleMenuClose()
   }
-
   const handleSkip = () => {
     onAction?.('skip', chore)
     handleMenuClose()
   }
-
   const handleHistory = () => {
     navigate(`/chores/${chore.id}/history`)
     handleMenuClose()
   }
-
   const getQuickScheduleDate = option => {
     const now = new Date()
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-
     switch (option) {
       case 'today': {
         const nowHour = now.getHours()
@@ -212,25 +199,34 @@ const ChoreActionMenu = ({
         return today
     }
   }
-
   const handleQuickSchedule = option => {
     const date = option === 'remove' ? null : getQuickScheduleDate(option)
-    onAction?.('changeDueDate', chore, { date })
+    onAction?.('changeDueDate', chore, {
+      date,
+    })
     handleMenuClose()
   }
-
   const renderProjectAvatar = (color, icon) => {
     const bg = color || LABEL_COLORS[0].value
     const IconComponent = getIconComponent(icon || 'FolderOpen')
     return (
-      <Avatar size='sm' sx={{ width: 22, height: 22, backgroundColor: bg }}>
+      <Avatar
+        size='sm'
+        sx={{
+          width: 22,
+          height: 22,
+          backgroundColor: bg,
+        }}
+      >
         <IconComponent
-          sx={{ fontSize: 13, color: getTextColorFromBackgroundColor(bg) }}
+          sx={{
+            fontSize: 13,
+            color: getTextColorFromBackgroundColor(bg),
+          }}
         />
       </Avatar>
     )
   }
-
   return (
     <>
       <IconButton
@@ -270,7 +266,9 @@ const ChoreActionMenu = ({
                 e.stopPropagation()
                 setShowProjectPicker(false)
               }}
-              sx={{ gap: 1 }}
+              sx={{
+                gap: 1,
+              }}
             >
               <ArrowBack fontSize='small' />
               <Typography level='body-sm' fontWeight={600}>
@@ -281,14 +279,19 @@ const ChoreActionMenu = ({
             <MenuItem
               onClick={e => {
                 e.stopPropagation()
-                handleMoveToProject({ id: null, name: 'Default Project' })
+                handleMoveToProject({
+                  id: null,
+                  name: translate('defaultProject'),
+                })
               }}
             >
               <ListItemDecorator>
                 {renderProjectAvatar(LABEL_COLORS[0].value, 'FolderOpen')}
               </ListItemDecorator>
               <ListItemContent>
-                <Typography level='body-sm'>Default Project</Typography>
+                <Typography level='body-sm'>
+                  {translate('defaultProject')}
+                </Typography>
               </ListItemContent>
             </MenuItem>
             {projects.map(project => (
@@ -528,5 +531,4 @@ const ChoreActionMenu = ({
     </>
   )
 }
-
 export default ChoreActionMenu

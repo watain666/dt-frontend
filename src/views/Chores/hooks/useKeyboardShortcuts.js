@@ -1,5 +1,5 @@
+import { translate } from '../../../i18n/translate'
 import { useState, useEffect } from 'react'
-
 export const useKeyboardShortcuts = ({
   isMultiSelectMode,
   selectedChores,
@@ -12,25 +12,19 @@ export const useKeyboardShortcuts = ({
   handlers,
 }) => {
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false)
-
   useEffect(() => {
     const handleKeyDown = event => {
       if (addTaskModalOpen) return
-
       if (event.ctrlKey || event.metaKey) {
         setShowKeyboardShortcuts(true)
       }
-
       const isHoldingCmdOrCtrl = event.ctrlKey || event.metaKey
-
       if (isHoldingCmdOrCtrl && event.key === 'k') {
         event.preventDefault()
         handlers.onOpenTaskModal()
         return
       }
-
       if (addTaskModalOpen) return
-
       if (isHoldingCmdOrCtrl && event.key === 'j') {
         event.preventDefault()
         handlers.onNavigateToCreate()
@@ -59,71 +53,91 @@ export const useKeyboardShortcuts = ({
           handlers.onEnableMultiSelectAndSelectAll()
         } else {
           let visibleChores = []
-
           if (searchTerm?.length > 0 || searchFilter !== 'All') {
             visibleChores = filteredChores
             const allVisibleSelected =
               visibleChores.length > 0 &&
               visibleChores.every(chore => selectedChores.has(chore.id))
-
             if (allVisibleSelected) {
               handlers.onShowMessage({
-                title: '✅ All Tasks Selected',
-                message: `All ${visibleChores.length} filtered task${visibleChores.length !== 1 ? 's are' : ' is'} already selected.`,
+                title: translate('allTasksSelected'),
+                message: translate('allFilteredTaskAlreadySelected', {
+                  value1: visibleChores.length,
+                  value2:
+                    visibleChores.length !== 1
+                      ? translate('sAre')
+                      : translate('is'),
+                }),
               })
             } else {
               handlers.onSelectAll()
               handlers.onShowMessage({
-                title: '🎯 Tasks Selected',
-                message: `Selected ${visibleChores.length} filtered task${visibleChores.length !== 1 ? 's' : ''}.`,
+                title: translate('tasksSelected'),
+                message: translate('selectedFilteredTask', {
+                  value1: visibleChores.length,
+                  count: visibleChores.length,
+                }),
               })
             }
           } else {
             const expandedChores = choreSections
               .filter((_section, index) => openChoreSections[index])
               .flatMap(section => section.content || [])
-
             const allExpandedSelected =
               expandedChores.length > 0 &&
               expandedChores.every(chore => selectedChores.has(chore.id))
-
             const allChores = choreSections.flatMap(
               section => section.content || [],
             )
             const allChoresSelected =
               allChores.length > 0 &&
               allChores.every(chore => selectedChores.has(chore.id))
-
             if (allChoresSelected) {
               handlers.onShowMessage({
-                title: '✅ All Tasks Selected',
-                message: `All ${allChores.length} task${allChores.length !== 1 ? 's are' : ' is'} already selected (including collapsed sections).`,
+                title: translate('allTasksSelected'),
+                message: translate(
+                  'allTaskAlreadySelectedIncludingCollapsedSections',
+                  {
+                    value1: allChores.length,
+                    value2:
+                      allChores.length !== 1
+                        ? translate('sAre')
+                        : translate('is'),
+                  },
+                ),
               })
             } else if (allExpandedSelected) {
               handlers.onSelectAll()
               const collapsedCount = allChores.length - expandedChores.length
               handlers.onShowMessage({
-                title: '🎯 All Tasks Selected',
-                message: `Selected all ${allChores.length} tasks (including ${collapsedCount} from collapsed sections).`,
+                title: translate('allTasksSelected_a6af6a'),
+                message: translate(
+                  'selectedAllTasksIncludingFromCollapsedSections',
+                  {
+                    value1: allChores.length,
+                    value2: collapsedCount,
+                  },
+                ),
               })
             } else {
               handlers.onSelectAll()
               handlers.onShowMessage({
-                title: '🎯 Tasks Selected',
-                message: `Selected ${expandedChores.length} task${expandedChores.length !== 1 ? 's' : ''} from expanded sections.`,
+                title: translate('tasksSelected'),
+                message: translate('selectedTaskFromExpandedSections', {
+                  value1: expandedChores.length,
+                  count: expandedChores.length,
+                }),
               })
             }
           }
         }
       }
-
       if (isMultiSelectMode) {
         if (event.key === 'Escape') {
           event.preventDefault()
           handlers.onClearSelection()
           return
         }
-
         if (
           isHoldingCmdOrCtrl &&
           event.key === 'Enter' &&
@@ -133,7 +147,6 @@ export const useKeyboardShortcuts = ({
           handlers.onBulkComplete()
           return
         }
-
         if (
           isHoldingCmdOrCtrl &&
           event.key === '/' &&
@@ -143,7 +156,6 @@ export const useKeyboardShortcuts = ({
           handlers.onBulkSkip()
           return
         }
-
         if (
           isHoldingCmdOrCtrl &&
           (event.key === 'x' || event.key === 'X') &&
@@ -155,7 +167,6 @@ export const useKeyboardShortcuts = ({
           return
         }
       }
-
       if (
         isHoldingCmdOrCtrl &&
         (event.key === 'e' || event.key === 'E') &&
@@ -168,28 +179,25 @@ export const useKeyboardShortcuts = ({
         }
         return
       }
-
       if (isHoldingCmdOrCtrl && event.key === 'o') {
         event.preventDefault()
         handlers.onNavigateToArchived()
         return
       }
     }
-
     const handleKeyUp = event => {
       if (!event.ctrlKey && !event.metaKey) {
         setShowKeyboardShortcuts(false)
       }
     }
-
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('keyup', handleKeyUp)
-
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUp)
     }
   }, [isMultiSelectMode, selectedChores.size, addTaskModalOpen])
-
-  return { showKeyboardShortcuts }
+  return {
+    showKeyboardShortcuts,
+  }
 }
