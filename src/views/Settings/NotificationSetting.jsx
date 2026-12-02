@@ -683,9 +683,9 @@ const NotificationSetting = () => {
                       textDecoration: 'underline',
                       color: '#0891b2',
                     }}
-                    href='https://t.me/DonetickBot'
+                    href='https://t.me/DonetickTiauiBot'
                   >
-                    Click here
+                    @DonetickTiauiBot
                   </a>{' '}
                   to start a chat
                 </Typography>
