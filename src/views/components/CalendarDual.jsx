@@ -110,6 +110,7 @@ const CalendarDual = ({ chores, onDateChange }) => {
       )}
       <Calendar
         locale={language}
+        formatDay={(_, date) => String(date.getDate())}
         className={styles.reactCalendar}
         tileContent={tileContent}
         calendarType={calendarType}

@@ -59,6 +59,7 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
     <div className={styles.reactCalendar}>
       <Calendar
         locale={language}
+        formatDay={(_, date) => String(date.getDate())}
         tileContent={tileContent}
         calendarType={calendarType}
         onChange={d => {

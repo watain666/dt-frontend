@@ -551,6 +551,7 @@ const DueDatePickerField = ({
             }}
           >
             <Calendar
+              formatDay={(_, date) => String(date.getDate())}
               value={
                 localDueDateOnly
                   ? new Date(`${localDueDateOnly}T00:00:00`)
