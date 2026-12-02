@@ -1,0 +1,338 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { after, test } from 'node:test'
+import React, { useState } from 'react'
+import { act, create } from 'react-test-renderer'
+import ShallowRenderer from 'react-test-renderer/shallow.js'
+import { createServer } from 'vite'
+import react from '@vitejs/plugin-react-swc'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+const storage = new Map()
+globalThis.localStorage = {
+  getItem: key => storage.get(key) ?? null,
+  setItem: (key, value) => storage.set(key, String(value)),
+  removeItem: key => storage.delete(key),
+}
+globalThis.window = {
+  localStorage,
+  location: {
+    hostname: 'dt.tiaui.co',
+    href: 'https://dt.tiaui.co/login',
+    search: '',
+    hash: '',
+  },
+}
+globalThis.document = {
+  documentElement: { lang: '', dir: '', getAttribute: () => null },
+  cookie: '',
+}
+Object.defineProperty(globalThis, 'navigator', {
+  configurable: true,
+  value: {
+    languages: ['zh-Hant-TW', 'en-US'],
+    language: 'zh-Hant-TW',
+    userAgent: 'node',
+  },
+})
+const requests = []
+globalThis.fetch = async path => {
+  requests.push(path)
+  assert.match(path, /^\/locales\/[a-zA-Z-]+\/[a-z]+\.json$/)
+  try {
+    return new Response(await readFile(`${root}public${path}`), {
+      headers: { 'content-type': 'application/json' },
+    })
+  } catch {
+    return new Response('', { status: 404 })
+  }
+}
+const server = await createServer({
+  configFile: false,
+  root,
+  plugins: [react()],
+  logLevel: 'silent',
+  resolve: { alias: { '@': `${root}src` } },
+  define: { 'import.meta.env.DEV': false },
+  server: { middlewareMode: true, watch: null },
+})
+after(() => server.close())
+const load = path => server.ssrLoadModule(`/src/${path}`)
+const { default: i18n } = await load('i18n/config.js')
+if (!i18n.isInitialized)
+  await new Promise(resolve => i18n.on('initialized', resolve))
+const { translate } = await load('i18n/translate.js')
+const { TIME_UNITS } = await load('utils/DurationUtils.js')
+const formats = await load('i18n/formatters.js')
+const { normalizeLanguage, getSavedLanguage } = await load('i18n/languages.js')
+const { parseRepeatV2 } = await load('views/components/CustomParsers.js')
+const { useProjectFilter } = await load(
+  'views/Chores/hooks/useProjectFilter.js',
+)
+const { LocalizationProvider, useLocalization, DATE_FORMATS } = await load(
+  'contexts/LocalizationContext.jsx',
+)
+const { getRecurrentChipText } = await load('utils/ChoreCardHelpers.jsx')
+
+// These tests share the application's singleton i18next instance and run sequentially.
+test('Taiwan language aliases and saved preference take priority', () => {
+  for (const alias of ['zh-TW', 'zh_Hant_TW', 'zh-Hant', 'zh-Hant-TW'])
+    assert.equal(normalizeLanguage(alias), 'zh-TW')
+  assert.equal(normalizeLanguage('en-US'), 'en')
+  storage.set('language', JSON.stringify('en'))
+  storage.set('i18nextLng', 'zh-CN')
+  assert.equal(getSavedLanguage(), 'en')
+  storage.clear()
+  assert.equal(i18n.resolvedLanguage, 'zh-TW')
+})
+
+test('plural counts and localized date/unit/ordinal formatting', async () => {
+  await i18n.changeLanguage('en')
+  assert.equal(
+    translate('showResult', { value1: 1, count: 1 }),
+    'Show 1 result',
+  )
+  assert.equal(
+    translate('showResult', { value1: 2, count: 2 }),
+    'Show 2 results',
+  )
+  assert.equal(formats.formatOccurrence(1), '1st')
+  assert.equal(formats.formatOccurrence(2), '2nd')
+  assert.equal(formats.formatOccurrence(3), '3rd')
+  assert.equal(formats.formatOccurrence(11), '11th')
+  assert.equal(formats.formatUnit('days', 1), 'day')
+  await i18n.changeLanguage('zh-TW')
+  for (const count of [0, 1, 2])
+    assert.equal(
+      translate('showResult', { value1: count, count }),
+      `顯示 ${count} 筆結果`,
+    )
+  assert.equal(formats.formatOccurrence(2), '第2次')
+  assert.equal(formats.formatOccurrence(-1, 'weekdayOccurrence'), '最後一個')
+  assert.equal(formats.formatWeekday('monday'), '星期一')
+  assert.equal(formats.formatMonth('december'), '12月')
+  assert.equal(formats.formatDuration(3661), '1小時 1分 1秒')
+  assert.equal(
+    formats.formatDate('2026-12-02', 'MMMM D, YYYY'),
+    '2026年12月2日',
+  )
+  assert.equal(formats.formatDate('2026-12-02', 'YYYY-MM-DD'), '2026-12-02')
+  assert.equal(formats.formatRole('admin'), '管理員')
+  assert.equal(formats.formatConnectionState('connected'), '已連線')
+})
+
+test('shared option getters resolve their label in the current language', async () => {
+  await i18n.changeLanguage('en')
+  const values = TIME_UNITS.map(option => option.value)
+  const english = TIME_UNITS.map(option => option.label)
+  await i18n.changeLanguage('zh-TW')
+  assert.notDeepEqual(
+    TIME_UNITS.map(option => option.label),
+    english,
+  )
+  assert.deepEqual(
+    TIME_UNITS.map(option => option.value),
+    values,
+  )
+  assert.equal(
+    translate('couldNotBeSkipped', { count: 2 }),
+    '有 2 項任務無法略過。',
+  )
+  assert.equal(translate('formatting.strategy.least_completed'), '完成次數最少')
+})
+
+test('English fallback works for other locales without fetching nonexistent app catalogs', async () => {
+  await i18n.changeLanguage('de')
+  assert.equal(translate('controls.noOptions'), 'No options')
+  assert.ok(!requests.some(path => path === '/locales/de/app.json'))
+  await i18n.changeLanguage('zh-TW')
+  assert.equal(translate('controls.noOptions'), '沒有可選項目')
+})
+
+test('parser labels translate while scheduling codes and entered content stay unchanged', async () => {
+  for (const input of [
+    'Water plants every 2 weeks',
+    'Clean every Monday and Thursday',
+    'Check 1st of January and March',
+    'Pay first Monday of the month',
+    'Pay first and last Monday of the month',
+  ]) {
+    await i18n.changeLanguage('en')
+    const en = parseRepeatV2(input)
+    await i18n.changeLanguage('zh-TW')
+    const tw = parseRepeatV2(input)
+    assert.ok(en.result, input)
+    const data = value => ({
+      ...value.result,
+      frequencyMetadata: {
+        ...value.result.frequencyMetadata,
+        time: 'same-time',
+      },
+    })
+    assert.deepEqual(data(tw), data(en), input)
+    assert.equal(tw.cleanedSentence, en.cleanedSentence)
+    assert.notEqual(tw.name, en.name)
+    assert.doesNotMatch(
+      tw.name,
+      /Monday|Thursday|January|March|weeks|first|last/,
+    )
+  }
+  const chore = {
+    frequencyType: 'days_of_the_week',
+    frequencyMetadata: { days: ['monday', 'thursday'] },
+  }
+  assert.match(getRecurrentChipText(chore), /一.*四/)
+  assert.match(
+    getRecurrentChipText({
+      frequencyType: 'day_of_the_month',
+      frequency: 31,
+      frequencyMetadata: { months: ['january', 'march'] },
+    }),
+    /31/,
+  )
+})
+
+test('language changes update mounted memoized options without resetting entered text or selection', async () => {
+  await i18n.changeLanguage('en')
+  const projects = [{ id: 'p1', name: 'My garden' }]
+  let latest
+  function Probe() {
+    const project = useProjectFilter(projects)
+    const [draft, setDraft] = useState('使用者輸入的任務')
+    latest = { ...project, draft, setDraft }
+    return React.createElement(
+      'span',
+      null,
+      project.projectsWithDefault[0].name,
+    )
+  }
+  let view
+  await act(async () => {
+    view = create(React.createElement(Probe))
+  })
+  assert.equal(view.toJSON().children[0], 'Default Project')
+  await act(async () => latest.setDraft('台灣的自訂任務'))
+  await act(async () => i18n.changeLanguage('zh-TW'))
+  assert.equal(view.toJSON().children[0], '預設專案')
+  assert.equal(latest.draft, '台灣的自訂任務')
+  assert.equal(latest.projectsWithDefault[1].name, 'My garden')
+  assert.equal(latest.projectsWithDefault[0].id, 'default')
+  await act(async () => view.unmount())
+})
+
+test('boolean thing controls keep API values while rendering translated labels', async () => {
+  await i18n.changeLanguage('zh-TW')
+  const { default: CreateThingModal } = await load(
+    'views/Modals/Inputs/CreateThingModal.jsx',
+  )
+  const renderer = new ShallowRenderer()
+  let saved
+  renderer.render(
+    React.createElement(CreateThingModal, {
+      isOpen: true,
+      onClose: () => {},
+      onSave: value => {
+        saved = value
+      },
+      currentThing: {
+        id: 7,
+        name: 'Test switch',
+        type: 'boolean',
+        state: 'false',
+      },
+    }),
+  )
+  const elements = output => {
+    if (!React.isValidElement(output)) return []
+    return [
+      output,
+      ...React.Children.toArray(output.props.children).flatMap(elements),
+    ]
+  }
+  const types = elements(renderer.getRenderOutput()).filter(
+    node =>
+      ['text', 'number', 'boolean'].includes(node.props.value) &&
+      node.props.onClick,
+  )
+  assert.deepEqual(
+    types.map(node => [node.props.value, node.props.children]),
+    [
+      ['text', '文字'],
+      ['number', '數字'],
+      ['boolean', '布林值'],
+    ],
+  )
+  const options = elements(renderer.getRenderOutput()).filter(
+    node => node.props.value === 'true' || node.props.value === 'false',
+  )
+  assert.ok(
+    options.some(
+      node => node.props.value === 'true' && node.props.children === '是',
+    ),
+  )
+  const yes = options.find(node => node.props.value === 'true')
+  yes.props.onClick()
+  const save = elements(renderer.getRenderOutput()).find(
+    node => node.props.children === translate('update'),
+  )
+  save.props.onClick()
+  assert.deepEqual(saved, {
+    id: 7,
+    name: 'Test switch',
+    type: 'boolean',
+    state: 'true',
+  })
+  renderer.unmount()
+})
+
+test('regional preferences persist and the rendered calendar keeps numeric day labels', async () => {
+  storage.clear()
+  await i18n.changeLanguage('zh-TW')
+  const { default: CalendarMonthly } = await load(
+    'views/components/CalendarMonthly.jsx',
+  )
+  let settings
+  function Probe() {
+    settings = useLocalization()
+    return null
+  }
+  let view
+  await act(async () => {
+    view = create(
+      React.createElement(
+        LocalizationProvider,
+        null,
+        React.createElement(Probe),
+      ),
+    )
+  })
+  assert.equal(settings.dateFormat, DATE_FORMATS.YMD)
+  assert.equal(
+    settings.fmt.date('2026-12-02', DATE_FORMATS.LONG),
+    '2026年12月2日',
+  )
+  await act(async () => settings.setLanguage('en'))
+  assert.equal(settings.dateFormat, DATE_FORMATS.YMD)
+  assert.equal(document.documentElement.lang, 'en')
+  await act(async () => settings.setLanguage('zh-TW'))
+  await act(async () =>
+    view.update(
+      React.createElement(
+        LocalizationProvider,
+        null,
+        React.createElement(Probe),
+        React.createElement(CalendarMonthly, {
+          chores: [],
+          onDateChange: () => {},
+        }),
+      ),
+    ),
+  )
+  const tiles = view.root.findAll(
+    node => node.type === 'abbr' && node.parent?.type === 'button',
+  )
+  assert.ok(tiles.some(node => node.children[0] === '2'))
+  assert.ok(tiles.every(node => /^\d+$/.test(node.children[0])))
+  await act(async () => view.unmount())
+})

@@ -1,96 +1,78 @@
-# Internationalization (i18n) Setup
+# Internationalization
 
-This directory contains the internationalization configuration for Donetick.
+The frontend's shared text, screens, dialogs, validation, local notifications,
+charts, and editor controls use i18next. English and Taiwan Traditional Chinese
+have matching catalogs. Other existing locales retain their original translations
+and use English for the new `app` namespace.
 
-## Structure
+## Resources and helpers
 
-```
-src/i18n/
-├── config.js           # i18next configuration
-└── README.md          # This file
+- `public/locales/{en,zh-TW}/{common,settings,chores,app}.json`: source catalogs.
+  `common`, `settings`, and `chores` retain their existing keys; `app` contains
+  the remaining global UI messages and shared formatting/control labels.
+- `config.js`: resource loading, English fallback, language detection.
+- `languages.js`: supported language choices and normalization. `zh-Hant` and
+  `zh-Hant-TW` map to `zh-TW`; the saved language overrides the browser preference.
+- `translate.js`: current-language messages for shared helpers and async handlers.
+- `useLocale.js`: subscribe React components and memoized display data to changes.
+- `formatters.js`: display-only weekdays, months, units, durations, ordinals,
+  roles, connection states, and Taiwan date patterns.
+- `editor.js`: translate generated Quill controls without replacing editor content.
+- `LocalizationContext`: language, date/time format and first-weekday preferences.
+  New Taiwan users default to YYYY-MM-DD; existing preferences are preserved.
 
-public/locales/
-├── en/                # English (default)
-│   ├── common.json
-│   ├── settings.json
-│   └── chores.json
-├── es/                # Spanish
-├── ar/                # Arabic (RTL)
-├── zh-TW/             # Traditional Chinese (Taiwan)
-└── ...
-```
+English and Taiwan catalogs are precached by the PWA for offline use.
 
-## Usage in Components
+## Adding UI text
 
-### Using translations
+Add a meaningful key to both English and Taiwan catalogs. Prefer complete
+sentences with named interpolation parameters over concatenating translated
+fragments. Use `_one` / `_other` and a numeric `count` for plural messages;
+ordinal messages use `_ordinal_one`, `_ordinal_two`, `_ordinal_few`, and
+`_ordinal_other`. Taiwan plural variants normally contain the same wording.
 
 ```jsx
 import { useTranslation } from 'react-i18next'
+import { translate } from '@/i18n/translate'
 
 function MyComponent() {
-  const { t } = useTranslation('settings') // or 'common', 'chores'
-
-  return <h1>{t('title')}</h1>
+  useTranslation('app') // subscribe and wait for resources
+  return <h1>{translate('controls.loading')}</h1>
 }
 ```
 
-### Using date formatting
+Existing namespaced components can continue to use
+`const { t } = useTranslation('settings')`. Shared modules and event handlers use
+`translate()` at access time. Module-level option labels use getters, so they
+follow the active language. Never evaluate a translation once at module import.
+Include `useLocale()` in memo/effect dependencies when caching localized labels.
 
 ```jsx
-import { useLocalization } from '@/contexts/LocalizationContext'
+const locale = useLocale()
+const options = useMemo(() => buildLocalizedOptions(), [data, locale])
 
-function MyComponent() {
-  const { formatDate, formatDateTime, formatRelative } = useLocalization()
-
-  const date = new Date()
-
-  return (
-    <div>
-      <p>Date: {formatDate(date)}</p>
-      <p>DateTime: {formatDateTime(date)}</p>
-      <p>Relative: {formatRelative(date)}</p>
-    </div>
-  )
-}
+const { fmt } = useLocalization()
+fmt.date(date)
+fmt.dateTime(date)
+fmt.time(date)
+fmt.relative(date)
+fmt.calendar(date)
 ```
 
-### Using language/format settings
+Translate labels only. Keep route paths, API values, storage keys, filter IDs,
+user-entered content, and scheduling metadata stable. English weekday/month
+codes remain in the data; the UI formats them for display. Calendar day tiles
+must keep numeric labels (`formatDay={(_, date) => String(date.getDate())}`).
 
-```jsx
-import { useLocalization } from '@/contexts/LocalizationContext'
+The quick-entry parser still accepts its original English syntax. Its help and
+result labels are localized, while examples such as `every Tuesday`, `tomorrow`,
+and `!p1` remain literal parser input. Server-supplied messages and OS-managed
+prompts follow the backend/operating system's language.
 
-function MyComponent() {
-  const { language, setLanguage, dateFormat, setDateFormat, isRTL } =
-    useLocalization()
+## Taiwan wording
 
-  return <div dir={isRTL ? 'rtl' : 'ltr'}>Current language: {language}</div>
-}
-```
-
-## Available Namespaces
-
-- **common**: General UI elements (buttons, messages, etc.)
-- **settings**: Settings page translations
-- **chores**: Chores-related translations
-
-## Adding New Translations
-
-1. Add the text to the appropriate JSON file in `public/locales/en/`
-2. Use the translation in your component with `t('key')`
-3. Upload to translation platform for community translation
-
-## Traditional Chinese (Taiwan)
-
-Use `zh-TW` for Taiwan Traditional Chinese. Browser language tags such as
-`zh-Hant` and `zh-Hant-TW` resolve to `zh-TW`. Existing language choices are
-preserved; new visitors use their browser language. Users can choose a language
-on the sign-in page or in Settings → Language and region.
-
-The `common`, `settings`, and `chores` files must contain the same keys and
-interpolation placeholders as English. Missing translations fall back to English.
-Do not use Simplified Chinese as a fallback or generate this translation by
-converting Simplified Chinese characters. Write natural Taiwan wording from the
-English source and the UI context. Keep user-entered names and task content intact.
+Write natural Taiwan wording from the English source and UI context. Do not
+convert the Simplified Chinese catalog or use it as a Taiwan fallback.
 
 | English                          | Taiwan wording         |
 | -------------------------------- | ---------------------- |
@@ -99,41 +81,15 @@ English source and the UI context. Keep user-entered names and task content inta
 | Data / Information / Network     | 資料／資訊／網路       |
 | Circle / Points / Archive        | 群組／點數／封存       |
 | Token / Default / Customize      | 權杖／預設／自訂       |
+| Queue / Key / Subaccount         | 佇列／金鑰／子帳號     |
 
-This first pass covers existing translation namespaces, sign-in and MFA,
-navigation and account menus, settings overview and regional settings, task
-details and actions, task list filters and grouping, due dates and recurrence
-summaries, and calendar labels. Other screens still contain hardcoded English;
-move those strings into the appropriate namespace as they are localized.
+## Verification
 
-## RTL Support
+Run `npm run test:i18n` and `npm run build -- --mode selfhosted`.
+The checks cover catalog/placeholder parity, Taiwan terminology, untranslated
+JSX text/attributes, missing literal message keys, language aliases/fallback,
+plural/ordinal formatting, parser data invariance, live memoized labels,
+preserved form input/preferences, and numeric calendar day tiles.
 
-Languages in the `RTL_LANGUAGES` array automatically get:
-
-- `dir="rtl"` on the document
-- RTL-specific CSS styles
-- Proper text alignment
-
-Currently supported RTL languages: Arabic (ar), Hebrew (he), Persian (fa), Urdu (ur)
-
-## Date Format Preferences
-
-Users can choose from:
-
-- MM/DD/YYYY (US)
-- DD/MM/YYYY (Europe)
-- YYYY-MM-DD (ISO)
-- Long format (January 1, 2024)
-- Short format (Jan 1, 2024)
-
-## Time Format Preferences
-
-- 12-hour (with AM/PM)
-- 24-hour
-
-## First Day of Week
-
-Users can choose:
-
-- Sunday
-- Monday
+The source check permits brand names, priority/version codes, and documented
+English parser examples. Add exceptions narrowly; avoid excluding entire files.
