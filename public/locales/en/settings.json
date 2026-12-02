@@ -64,7 +64,8 @@
       "ymd": "YYYY-MM-DD (ISO)",
       "long": "Long format (e.g., January 1, 2024)",
       "short": "Short format (e.g., Jan 1, 2024)"
-    }
+    },
+    "rtlNotice": "This language uses right-to-left (RTL) text direction"
   },
   "sidepanel": {
     "title": "Sidepanel Customization",

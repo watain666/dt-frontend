@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 /**
  * PROTOTYPE – Unified Chore Toolbar
  *
@@ -52,8 +53,6 @@ import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHin
 import { FILTER_COLORS } from '../../../utils/Colors'
 import Priorities from '../../../utils/Priorities'
 import FilterBuilderContent, {
-  CHORE_STATUSES,
-  DUE_DATE_OPTIONS,
   POINTS_OPERATORS,
   conditionsToSelections,
   defaultSelections,
@@ -104,13 +103,15 @@ const OptionChips = ({ options, selected, multi, onToggle }) => (
         <Chip
           key={opt.value}
           variant={isSelected ? 'solid' : 'soft'}
-          color={isSelected ? opt.color ?? 'primary' : 'neutral'}
+          color={isSelected ? (opt.color ?? 'primary') : 'neutral'}
           startDecorator={
-            opt.icon != null
-              ? isSelected
-                ? <Check sx={{ fontSize: 14 }} />
-                : opt.icon
-              : undefined
+            opt.icon != null ? (
+              isSelected ? (
+                <Check sx={{ fontSize: 14 }} />
+              ) : (
+                opt.icon
+              )
+            ) : undefined
           }
           onClick={() => onToggle(opt.value)}
           sx={{
@@ -222,6 +223,7 @@ const ChoreToolbar = ({
   showKeyboardShortcuts,
 }) => {
   const [filterSheetOpen, setFilterSheetOpen] = useState(false)
+  const { t } = useTranslation('chores')
   const [displaySheetOpen, setDisplaySheetOpen] = useState(false)
   const [localSelections, setLocalSelections] = useState(defaultSelections())
   const [savingFilter, setSavingFilter] = useState(false)
@@ -243,26 +245,26 @@ const ChoreToolbar = ({
   const inlineChips = []
 
   const getConditionChipLabel = condition => {
-    if (!condition?.type) return 'Filter'
+    if (!condition?.type) return t('toolbar.filters')
 
     const typeLabels = {
-      assignee: 'Assignee',
-      createdBy: 'Created By',
-      status: 'Status',
-      priority: 'Priority',
-      label: 'Labels',
-      project: 'Project',
-      dueDate: 'Due Date',
-      points: 'Points',
+      assignee: t('filter.assignee'),
+      createdBy: t('filter.createdBy'),
+      status: t('filter.status'),
+      priority: t('filter.priority'),
+      label: t('toolbar.labels'),
+      project: t('filter.project'),
+      dueDate: t('filter.dueDate'),
+      points: t('filter.points'),
     }
 
-    const typeLabel = typeLabels[condition.type] || 'Filter'
-    const prefix = condition.operator === 'isNot' ? 'Not ' : ''
+    const typeLabel = typeLabels[condition.type] || t('toolbar.filters')
+    const prefix = condition.operator === 'isNot' ? t('filter.not') : ''
 
     if (condition.type === 'dueDate') {
-      const dueDateLabel =
-        DUE_DATE_OPTIONS.find(o => o.value === condition.operator)?.label ||
-        'Custom'
+      const dueDateLabel = t(`filter.due.${condition.operator}`, {
+        defaultValue: t('filter.custom'),
+      })
       return `${typeLabel}: ${dueDateLabel}`
     }
 
@@ -286,7 +288,7 @@ const ChoreToolbar = ({
         return member?.displayName || member?.username || String(value)
       }
       if (condition.type === 'status') {
-        return CHORE_STATUSES.find(s => s.value === value)?.label || String(value)
+        return t(`filter.statuses.${value}`, { defaultValue: String(value) })
       }
       if (condition.type === 'priority') {
         return Priorities.find(p => p.value === value)?.name || String(value)
@@ -295,7 +297,7 @@ const ChoreToolbar = ({
         return labels.find(l => l.id === value)?.name || String(value)
       }
       if (condition.type === 'project') {
-        if (value === 'default') return 'Default Project'
+        if (value === 'default') return t('toolbar.defaultProject')
         return projects.find(p => p.id === value)?.name || String(value)
       }
       return String(value)
@@ -362,8 +364,7 @@ const ChoreToolbar = ({
       setLocalSelections(conditionsToSelections(tempFilter.conditions))
       if (tempFilterMeta?.sourceFilterId) {
         const sourceFilter =
-          savedFilters.find(f => f.id === tempFilterMeta.sourceFilterId) ||
-          null
+          savedFilters.find(f => f.id === tempFilterMeta.sourceFilterId) || null
         setEditingSavedFilter(
           sourceFilter ||
             (tempFilterMeta.sourceFilterId
@@ -443,7 +444,13 @@ const ChoreToolbar = ({
       FILTER_COLORS.find(c => !usedColors.includes(c.value))?.value ??
       FILTER_COLORS[0].value
 
-    saveFilter?.({ name, description: '', color, conditions, operator: 'AND' })?.then?.(() => {
+    saveFilter?.({
+      name,
+      description: '',
+      color,
+      conditions,
+      operator: 'AND',
+    })?.then?.(() => {
       applyTempFilter?.({ conditions, operator: 'AND' }, { name })
       onFilterSaved?.(name)
     })
@@ -459,16 +466,13 @@ const ChoreToolbar = ({
     const conditions = selectionsToConditions(localSelections)
     if (conditions.length === 0) return
 
-    updateFilter(
-      editingSavedFilter.id,
-      {
-        name: editingSavedFilter.name,
-        description: editingSavedFilter.description || '',
-        color: editingSavedFilter.color,
-        conditions,
-        operator: 'AND',
-      },
-    )?.then?.(() => {
+    updateFilter(editingSavedFilter.id, {
+      name: editingSavedFilter.name,
+      description: editingSavedFilter.description || '',
+      color: editingSavedFilter.color,
+      conditions,
+      operator: 'AND',
+    })?.then?.(() => {
       clearTempFilter?.()
       onSavedFilterClick?.(editingSavedFilter.id)
       onFilterSaved?.(editingSavedFilter.name)
@@ -481,7 +485,8 @@ const ChoreToolbar = ({
   // ── display sheet helpers ────────────────────────────────────────────────────
 
   const filterActive = activeFilterId != null || tempConditionCount > 0
-  const projectActive = selectedProject && selectedProject.id !== 'default' ? 1 : 0
+  const projectActive =
+    selectedProject && selectedProject.id !== 'default' ? 1 : 0
   const assigneeActive = selectedAssigneeFilter !== 'anyone' ? 1 : 0
   const displayActive =
     selectedGroupBy !== 'default' ||
@@ -490,23 +495,35 @@ const ChoreToolbar = ({
     assigneeActive > 0
 
   const groupByOptions = [
-    { value: 'default', label: 'Smart' },
-    { value: 'due_date', label: 'Due Date' },
-    { value: 'priority', label: 'Priority' },
-    { value: 'labels', label: 'Labels' },
+    { value: 'default', label: t('toolbar.smart') },
+    { value: 'due_date', label: t('toolbar.dueDate') },
+    { value: 'priority', label: t('toolbar.priority') },
+    { value: 'labels', label: t('toolbar.labels') },
   ]
 
   const assigneeOptions = [
-    { value: 'anyone', label: 'Everyone' },
-    { value: 'assigned_to_me', label: 'Mine' },
-    { value: 'available_for_me', label: 'Available to me' },
-    { value: 'assigned_to_others', label: 'Others' },
+    { value: 'anyone', label: t('toolbar.everyone') },
+    { value: 'assigned_to_me', label: t('toolbar.mine') },
+    { value: 'available_for_me', label: t('toolbar.availableToMe') },
+    { value: 'assigned_to_others', label: t('toolbar.others') },
   ]
 
   const viewOptions = [
-    { value: 'default', label: 'Cards', icon: <ViewAgenda sx={{ fontSize: 16 }} /> },
-    { value: 'compact', label: 'Compact', icon: <ViewComfy sx={{ fontSize: 16 }} /> },
-    { value: 'calendar', label: 'Calendar', icon: <CalendarMonth sx={{ fontSize: 16 }} /> },
+    {
+      value: 'default',
+      label: t('toolbar.cards'),
+      icon: <ViewAgenda sx={{ fontSize: 16 }} />,
+    },
+    {
+      value: 'compact',
+      label: t('toolbar.compact'),
+      icon: <ViewComfy sx={{ fontSize: 16 }} />,
+    },
+    {
+      value: 'calendar',
+      label: t('toolbar.calendar'),
+      icon: <CalendarMonth sx={{ fontSize: 16 }} />,
+    },
   ]
 
   return (
@@ -542,20 +559,23 @@ const ChoreToolbar = ({
             size='sm'
             sx={{ height: 32, width: 32, borderRadius: '50%' }}
             onClick={openFilterSheet}
-            title='Filters'
+            title={t('toolbar.filters')}
           >
             <FilterList />
           </IconButton>
         </Badge>
 
         {/* Project selector */}
-        {!filterActive && projects.filter(p => p.id !== 'default').length > 0 && (
-          <ProjectSelector
-            selectedProject={selectedProject?.name || 'Default Project'}
-            onProjectSelect={onProjectSelect}
-            showKeyboardShortcuts={showKeyboardShortcuts}
-          />
-        )}
+        {!filterActive &&
+          projects.filter(p => p.id !== 'default').length > 0 && (
+            <ProjectSelector
+              selectedProject={
+                selectedProject?.name || t('toolbar.defaultProject')
+              }
+              onProjectSelect={onProjectSelect}
+              showKeyboardShortcuts={showKeyboardShortcuts}
+            />
+          )}
 
         {/* Display button — View + Group combined */}
         <IconButton
@@ -564,7 +584,7 @@ const ChoreToolbar = ({
           size='sm'
           sx={{ height: 32, width: 32, borderRadius: '50%' }}
           onClick={() => setDisplaySheetOpen(true)}
-          title='View & Group'
+          title={t('toolbar.viewAndGroup')}
         >
           {viewMode === 'calendar' ? (
             <CalendarMonth />
@@ -585,8 +605,8 @@ const ChoreToolbar = ({
             onClick={onToggleMultiSelect}
             title={
               isMultiSelectMode
-                ? 'Exit multi-select (Ctrl+S)'
-                : 'Multi-select (Ctrl+S)'
+                ? t('toolbar.exitMultiSelect')
+                : t('toolbar.multiSelect')
             }
           >
             {isMultiSelectMode ? <CheckBox /> : <CheckBoxOutlineBlank />}
@@ -628,7 +648,8 @@ const ChoreToolbar = ({
         title={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Tune sx={{ fontSize: 20 }} />
-            Filters
+            {t('toolbar.filters')}
+
             {hasAnyActive && (
               <Chip size='sm' variant='solid' color='primary' sx={{ ml: 0.5 }}>
                 {totalActiveCount}
@@ -639,11 +660,16 @@ const ChoreToolbar = ({
         footer={
           savingFilter ? (
             <Box
-              sx={{ display: 'flex', gap: 1, width: '100%', alignItems: 'center' }}
+              sx={{
+                display: 'flex',
+                gap: 1,
+                width: '100%',
+                alignItems: 'center',
+              }}
             >
               <Input
                 size='sm'
-                placeholder='Filter name…'
+                placeholder={t('toolbar.filterName')}
                 value={saveFilterName}
                 onChange={e => setSaveFilterName(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSaveFilter()}
@@ -655,7 +681,7 @@ const ChoreToolbar = ({
                 onClick={handleSaveFilter}
                 disabled={!saveFilterName.trim()}
               >
-                Save
+                {t('toolbar.save')}
               </Button>
               <Button
                 size='sm'
@@ -663,7 +689,7 @@ const ChoreToolbar = ({
                 color='neutral'
                 onClick={() => setSavingFilter(false)}
               >
-                Cancel
+                {t('toolbar.cancel')}
               </Button>
             </Box>
           ) : (
@@ -687,7 +713,7 @@ const ChoreToolbar = ({
                   setFilterSheetOpen(false)
                 }}
               >
-                Clear all
+                {t('toolbar.clearAll')}
               </Button>
 
               {activeConditions.length > 0 ? (
@@ -701,8 +727,8 @@ const ChoreToolbar = ({
                       sx={{ minWidth: 140 }}
                     >
                       {resultCount != null
-                        ? `Show ${resultCount}`
-                        : 'Done'}
+                        ? t('toolbar.showCount', { count: resultCount })
+                        : t('toolbar.done')}
                     </Button>
                     <IconButton
                       ref={saveMenuRef}
@@ -724,21 +750,23 @@ const ChoreToolbar = ({
                       disabled={!editingSavedFilter}
                     >
                       <Save sx={{ fontSize: 16, mr: 1 }} />
-                      Save Filter
+                      {t('toolbar.saveFilter')}
                     </MenuItem>
                     <MenuItem
                       onClick={() => {
                         setSaveMenuAnchorEl(null)
                         setSaveFilterName(
                           editingSavedFilter
-                            ? `${editingSavedFilter.name} Copy`
+                            ? t('toolbar.copyName', {
+                                name: editingSavedFilter.name,
+                              })
                             : '',
                         )
                         setSavingFilter(true)
                       }}
                     >
                       <Save sx={{ fontSize: 16, mr: 1 }} />
-                      Save as New Filter
+                      {t('toolbar.saveNewFilter')}
                     </MenuItem>
                   </Menu>
                 </>
@@ -752,7 +780,7 @@ const ChoreToolbar = ({
                   }}
                   sx={{ minWidth: 140 }}
                 >
-                  Done
+                  {t('toolbar.done')}
                 </Button>
               )}
             </Box>
@@ -774,7 +802,7 @@ const ChoreToolbar = ({
             <>
               <Divider sx={{ my: 2.5 }} />
               <Typography level='title-sm' fontWeight={600} sx={{ mb: 1.5 }}>
-                Saved Filters
+                {t('toolbar.savedFilters')}
               </Typography>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                 {savedFilters.map(filter => {
@@ -824,18 +852,21 @@ const ChoreToolbar = ({
         title={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <ViewAgenda sx={{ fontSize: 20 }} />
-            Display
+            {t('toolbar.display')}
           </Box>
         }
         footer={
-          <Button onClick={() => setDisplaySheetOpen(false)} sx={{ minWidth: 140 }}>
-            Done
+          <Button
+            onClick={() => setDisplaySheetOpen(false)}
+            sx={{ minWidth: 140 }}
+          >
+            {t('toolbar.done')}
           </Button>
         }
       >
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           {/* View section */}
-          <SectionHeader label='View' />
+          <SectionHeader label={t('toolbar.view')} />
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {viewOptions.map(opt => (
               <Chip
@@ -843,9 +874,11 @@ const ChoreToolbar = ({
                 variant={viewMode === opt.value ? 'solid' : 'soft'}
                 color={viewMode === opt.value ? 'primary' : 'neutral'}
                 startDecorator={
-                  viewMode === opt.value
-                    ? <Check sx={{ fontSize: 14 }} />
-                    : opt.icon
+                  viewMode === opt.value ? (
+                    <Check sx={{ fontSize: 14 }} />
+                  ) : (
+                    opt.icon
+                  )
                 }
                 onClick={() => onToggleViewMode?.(opt.value)}
                 sx={{
@@ -866,7 +899,7 @@ const ChoreToolbar = ({
           {/* Group by section */}
           <SectionHeader
             icon={<Sort />}
-            label='Group by'
+            label={t('toolbar.groupBy')}
             badge={
               selectedGroupBy !== 'default'
                 ? groupByOptions.find(o => o.value === selectedGroupBy)?.label
@@ -897,10 +930,11 @@ const ChoreToolbar = ({
           <Divider sx={{ my: 2.5 }} />
           <SectionHeader
             icon={<FilterList />}
-            label='Show tasks for'
+            label={t('toolbar.showTasksFor')}
             badge={
               selectedAssigneeFilter !== 'anyone'
-                ? assigneeOptions.find(o => o.value === selectedAssigneeFilter)?.label
+                ? assigneeOptions.find(o => o.value === selectedAssigneeFilter)
+                    ?.label
                 : null
             }
           />
@@ -910,7 +944,6 @@ const ChoreToolbar = ({
             multi={false}
             onToggle={v => onAssigneeFilterChange?.(v)}
           />
-
         </Box>
       </BottomSheetModal>
     </>

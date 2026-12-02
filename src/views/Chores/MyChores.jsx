@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Add,
   Bolt,
@@ -70,6 +71,7 @@ import Sidepanel from './Sidepanel'
 import { INSIGHT_FILTER_DEFS } from './SmartInsightsCard'
 
 const MyChores = () => {
+  const { t } = useTranslation('chores')
   const { data: userProfile, isLoading: isUserProfileLoading } =
     useUserProfile()
   const isLargeScreen = useMediaQuery(theme => theme.breakpoints.up('md'))
@@ -209,8 +211,7 @@ const MyChores = () => {
               )
             case 'Due Later':
               return (
-                d !== null &&
-                d > new Date(now.getTime() + 24 * 60 * 60 * 1000)
+                d !== null && d > new Date(now.getTime() + 24 * 60 * 60 * 1000)
               )
             case 'No Due Date':
               return item.nextDueDate === null
@@ -623,7 +624,8 @@ const MyChores = () => {
     selectedChores,
     addTaskModalOpen,
     searchTerm,
-    searchFilter: hasQuickFilters || searchTerm?.length > 0 ? 'filtered' : 'All',
+    searchFilter:
+      hasQuickFilters || searchTerm?.length > 0 ? 'filtered' : 'All',
     filteredChores: getFilteredChores,
     choreSections,
     openChoreSections,
@@ -780,10 +782,12 @@ const MyChores = () => {
   }
 
   const toggleViewMode = value => {
-    const newMode = value ?? (() => {
-      const modes = ['default', 'compact', 'calendar']
-      return modes[(modes.indexOf(viewMode) + 1) % modes.length]
-    })()
+    const newMode =
+      value ??
+      (() => {
+        const modes = ['default', 'compact', 'calendar']
+        return modes[(modes.indexOf(viewMode) + 1) % modes.length]
+      })()
     setViewMode(newMode)
     localStorage.setItem('choreCardViewMode', newMode)
     if (newMode !== 'calendar') {
@@ -891,14 +895,13 @@ const MyChores = () => {
             <Logo />
           </Box>
           <Typography level='h4' color='danger'>
-            Unable to communicate with server
+            {t('list.serverUnavailable')}
           </Typography>
           <Typography
             level='body-md'
             sx={{ textAlign: 'center', maxWidth: 400 }}
           >
-            {choresErrorDetails?.message ||
-              'The server is currently unavailable. Please check your connection and try again.'}
+            {choresErrorDetails?.message || t('list.serverUnavailableMessage')}
           </Typography>
           <Button
             variant='solid'
@@ -908,7 +911,7 @@ const MyChores = () => {
               queryClient.invalidateQueries(['circleMembers'])
             }}
           >
-            Retry Connection
+            {t('list.retry')}
           </Button>
         </Box>
       </Container>
@@ -957,8 +960,8 @@ const MyChores = () => {
           updateFilter={updateFilter}
           onFilterSaved={name =>
             showSuccess({
-              title: 'Filter Saved',
-              message: `"${name}" has been saved`,
+              title: t('list.filterSaved'),
+              message: t('list.filterSavedMessage', { name }),
             })
           }
           onClearAllFilters={() => {
@@ -1078,7 +1081,7 @@ const MyChores = () => {
                 }}
               />
               <Typography level='title-md' gutterBottom>
-                Nothing scheduled
+                {t('list.empty')}
               </Typography>
               {chores.length > 0 && (
                 <>
@@ -1093,7 +1096,7 @@ const MyChores = () => {
                     variant='outlined'
                     color='neutral'
                   >
-                    Reset filters
+                    {t('list.resetFilters')}
                   </Button>
                 </>
               )}
@@ -1153,7 +1156,8 @@ const MyChores = () => {
                     </Chip>
                   }
                 >
-                  Overdue
+                  {t('list.overdue')}
+
                 </Chip>
               )}
 
@@ -1186,7 +1190,8 @@ const MyChores = () => {
                     </Chip>
                   }
                 >
-                  Unplanned
+                  {t('list.noDueDate')}
+
                 </Chip>
               )}
 
@@ -1225,7 +1230,8 @@ const MyChores = () => {
                     </Chip>
                   }
                 >
-                  Pending Approval
+                  {t('list.pendingApproval')}
+
                 </Chip>
               )}
             </Box> */}
@@ -1274,7 +1280,7 @@ const MyChores = () => {
                         color: 'text.tertiary',
                       }}
                     >
-                      No tasks scheduled for this date
+                      {t('list.emptyDate')}
                     </Typography>
                   ) : (
                     <ChoreListView
@@ -1344,7 +1350,11 @@ const MyChores = () => {
                         </>
                       }
                     >
-                      {section.name}
+                      {selectedChoreSection === 'labels'
+                        ? section.name
+                        : t(`groups.${section.name}`, {
+                            defaultValue: section.name,
+                          })}
                     </Chip>
                   </Divider>
                   <AccordionDetails
@@ -1406,7 +1416,7 @@ const MyChores = () => {
             onClick={() => {
               Navigate(`/chores/create`)
             }}
-            title='Create new chore (Cmd+C)'
+            title={t('list.createShortcut')}
           >
             <Add />
             <KeyboardShortcutHint

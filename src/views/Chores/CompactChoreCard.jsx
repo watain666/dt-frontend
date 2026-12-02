@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Check,
   HourglassEmpty,
@@ -41,6 +42,7 @@ const CompactChoreCard = ({
   onSelectionToggle,
   onlyClickable = false,
 }) => {
+  const { t } = useTranslation('chores')
   const navigate = useNavigate()
 
   const { data: userProfile } = useUserProfile()
@@ -94,12 +96,12 @@ const CompactChoreCard = ({
       if (assignee) parts.push(assignee)
     }
     if (chore.assignedTo === null) {
-      parts.push('Anyone')
+      parts.push(t('list.anyone'))
     }
 
     // Points
     if (chore.points > 0) {
-      parts.push(`${chore.points}pts`)
+      parts.push(t('list.points', { count: chore.points }))
     }
 
     return parts.join(' • ')

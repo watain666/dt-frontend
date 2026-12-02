@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Close, Repeat } from '@mui/icons-material'
 import {
   Box,
@@ -392,7 +393,10 @@ const RepeatPickerField = ({
 
   const hasRepeat = Boolean(value)
   const shouldShowLabel = hasRepeat || emptyDisplay === 'icon-text'
-  const displayLabel = hasRepeat ? getRecurrentChipText(value) : 'Repeat'
+  const { t } = useTranslation('chores')
+  const displayLabel = hasRepeat
+    ? getRecurrentChipText(value)
+    : t('repeat')
   const displayType = getDisplayType(localFrequencyType)
 
   const handleTypeSelect = type => {

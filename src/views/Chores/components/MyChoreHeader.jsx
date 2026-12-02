@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { FilterAlt } from '@mui/icons-material'
 import { Box, Stack, Typography } from '@mui/joy'
 import { getIconComponent } from '../../../utils/ProjectIcons.jsx'
@@ -9,6 +10,7 @@ const MyChoreHeader = ({
   tempFilter,
   tempFilterMeta,
 }) => {
+  const { t } = useTranslation('chores')
   const isVisible =
     !!activeFilterId ||
     !!tempFilter ||
@@ -43,7 +45,7 @@ const MyChoreHeader = ({
   }
 
   const name = tempFilter
-    ? tempFilterMeta?.name || 'Smart Filter'
+    ? tempFilterMeta?.name || t('list.smartFilter')
     : activeFilter?.name || selectedProject?.name
 
   const description = tempFilter

@@ -46,7 +46,7 @@ const NavBar = () => {
 
   const navigate = useNavigate()
   const [drawerOpen, setDrawerOpen] = useState(false)
-  
+
   const links = [
     {
       to: '/chores',
@@ -115,7 +115,12 @@ const NavBar = () => {
 
   const getMenuIcon = () => {
     const menuRounded = (
-      <IconButton size='md' variant='plain' onClick={() => setDrawerOpen(true)}>
+      <IconButton
+        aria-label={t('openMenu')}
+        size='md'
+        variant='plain'
+        onClick={() => setDrawerOpen(true)}
+      >
         <MenuRounded />
       </IconButton>
     )
@@ -142,7 +147,9 @@ const NavBar = () => {
           }
         }}
         title={
-          searchParams.get('from') === 'calendar' ? t('backToCalendar') : t('back')
+          searchParams.get('from') === 'calendar'
+            ? t('backToCalendar')
+            : t('back')
         }
       >
         <ArrowBack />
@@ -301,7 +308,7 @@ const NavBar = () => {
                 // mb: -2,
               }}
             >
-              V{version} (API: {resource?.api_version || 'unavailable'})
+              V{version} (API: {resource?.api_version || t('unavailable')})
             </Typography>
           </List>
         </div>

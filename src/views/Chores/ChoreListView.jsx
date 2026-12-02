@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Type as ListType,
   SwipeableList,
@@ -36,6 +37,7 @@ const ChoreListView = ({
   toggleMultiSelectMode,
   showActions = true,
 }) => {
+  const { t } = useTranslation('chores')
   const navigate = useNavigate()
   const renderChoreCard = (chore, key) => {
     const CardComponent = viewMode === 'compact' ? CompactChoreCard : ChoreCard
@@ -96,7 +98,7 @@ const ChoreListView = ({
                 >
                   <ThumbDown sx={{ fontSize: 20 }} />
                   <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                    Reject
+                    {t('choreView.reject')}
                   </Typography>
                 </Box>
               </SwipeAction>
@@ -117,7 +119,7 @@ const ChoreListView = ({
                 >
                   <HourglassEmpty sx={{ fontSize: 20 }} />
                   <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                    Pending
+                    {t('list.pendingApproval')}
                   </Typography>
                 </Box>
               </SwipeAction>
@@ -173,7 +175,7 @@ const ChoreListView = ({
             >
               <Schedule sx={{ fontSize: 20 }} />
               <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                Schedule
+                {t('choreView.schedule')}
               </Typography>
             </Box>
           </SwipeAction>
@@ -193,7 +195,7 @@ const ChoreListView = ({
             >
               <Edit sx={{ fontSize: 20 }} />
               <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                Edit
+                {t('choreView.edit')}
               </Typography>
             </Box>
           </SwipeAction>
@@ -214,7 +216,7 @@ const ChoreListView = ({
               >
                 <Notifications sx={{ fontSize: 20 }} />
                 <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                  Nudge
+                  {t('actions.nudge')}
                 </Typography>
               </Box>
             </SwipeAction>
@@ -235,7 +237,7 @@ const ChoreListView = ({
             >
               <Delete sx={{ fontSize: 20 }} />
               <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                Delete
+                {t('deleteChore')}
               </Typography>
             </Box>
           </SwipeAction>

@@ -10,6 +10,7 @@ import {
   Typography,
 } from '@mui/joy'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
 import { VerifyMFA } from '../../utils/Fetcher'
@@ -21,6 +22,7 @@ const MFAVerificationModal = ({
   onSuccess,
   onError,
 }) => {
+  const { t } = useTranslation('common')
   const [verificationCode, setVerificationCode] = useState('')
   const [isBackupCode, setIsBackupCode] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -28,7 +30,7 @@ const MFAVerificationModal = ({
   const { ResponsiveModal } = useResponsiveModal()
   const handleVerify = async () => {
     if (!verificationCode.trim()) {
-      setError('Please enter a verification code')
+      setError(t('mfa.codeRequired'))
       return
     }
 
@@ -43,12 +45,10 @@ const MFAVerificationModal = ({
         onSuccess(data)
       } else {
         const errorData = await response.json()
-        setError(
-          errorData.message || 'Invalid verification code. Please try again.',
-        )
+        setError(errorData.message || t('mfa.invalidCode'))
       }
     } catch (error) {
-      setError('Failed to verify code. Please try again.')
+      setError(t('mfa.verificationFailed'))
       console.error('MFA verification error:', error)
     } finally {
       setLoading(false)
@@ -75,25 +75,27 @@ const MFAVerificationModal = ({
       onClose={handleClose}
       size='lg'
       fullWidth={true}
-      title='Two-Factor Authentication'
+      title={t('mfa.title')}
     >
       <ModalClose />
 
       <Box className='mb-4 text-center'>
         <Security sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
         <Typography level='body-md' sx={{ color: 'text.secondary' }}>
-          Enter the verification code from your authenticator app
+          {t('mfa.description')}
         </Typography>
       </Box>
 
       <Stack spacing={3}>
         <Box>
           <Typography level='body-sm' sx={{ mb: 1 }}>
-            {isBackupCode ? 'Backup Code' : 'Verification Code'}
+            {isBackupCode ? t('mfa.backupCode') : t('mfa.verificationCode')}
           </Typography>
           <Input
             placeholder={
-              isBackupCode ? 'Enter backup code' : 'Enter 6-digit code'
+              isBackupCode
+                ? t('mfa.backupCodePlaceholder')
+                : t('mfa.codePlaceholder')
             }
             value={verificationCode}
             onChange={e => setVerificationCode(e.target.value)}
@@ -127,7 +129,7 @@ const MFAVerificationModal = ({
           disabled={!verificationCode.trim()}
           size='lg'
         >
-          Verify & Sign In
+          {t('mfa.verifyAndSignIn')}
         </Button>
 
         <Box className='text-center'>
@@ -141,17 +143,12 @@ const MFAVerificationModal = ({
             }}
             sx={{ fontSize: 'sm' }}
           >
-            {isBackupCode
-              ? 'Use authenticator app instead'
-              : "Can't access your authenticator? Use a backup code"}
+            {isBackupCode ? t('mfa.useAuthenticator') : t('mfa.useBackupCode')}
           </Link>
         </Box>
 
         <Alert color='neutral' size='sm'>
-          <Typography level='body-xs'>
-            Having trouble? Make sure your authenticator app is synced and try
-            again. Each backup code can only be used once.
-          </Typography>
+          <Typography level='body-xs'>{t('mfa.help')}</Typography>
         </Alert>
       </Stack>
     </ResponsiveModal>

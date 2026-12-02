@@ -1,0 +1,175 @@
+{
+  "title": "設定",
+  "circleSettings": {
+    "title": "群組設定",
+    "description": "建立或加入群組後，你的帳號就會與群組連結。分享下方的專屬邀請碼或連結，即可邀請親友加入。有人申請加入時，申請會顯示在下方。若要離開群組，請點選「離開群組」。",
+    "circleCode": "群組邀請碼",
+    "copyCode": "複製邀請碼",
+    "copyLink": "複製連結",
+    "codeCopied": "已複製群組邀請碼！",
+    "linkCopied": "已複製群組邀請連結！",
+    "joinCircle": "加入群組",
+    "joinCirclePlaceholder": "輸入群組邀請碼",
+    "join": "加入",
+    "leave": "離開群組",
+    "leaveConfirmTitle": "離開群組",
+    "leaveConfirmMessage": "確定要離開這個群組嗎？",
+    "circleMembers": "群組成員",
+    "circleMemberRequests": "加入群組的申請",
+    "admin": "管理員",
+    "member": "成員",
+    "pending": "待處理",
+    "accept": "接受",
+    "reject": "拒絕",
+    "makeAdmin": "設為管理員",
+    "makeMember": "設為一般成員",
+    "remove": "移除",
+    "webhookURL": "Webhook 網址",
+    "webhookDescription": "輸入 Webhook 網址，即可接收群組活動通知。",
+    "webhookPlaceholder": "https://your-webhook-url.com"
+  },
+  "accountSettings": {
+    "title": "帳號設定",
+    "subscription": "訂閱方案",
+    "subscriptionStatus": "目前方案",
+    "free": "免費方案",
+    "plus": "Plus",
+    "upgrade": "升級",
+    "cancel": "取消",
+    "changePassword": "變更密碼",
+    "password": "密碼",
+    "dangerZone": "重要操作",
+    "dangerZoneDescription": "刪除帳號後將無法復原，請確認後再繼續。",
+    "deleteAccount": "刪除帳號"
+  },
+  "localization": {
+    "title": "語言與地區",
+    "description": "設定你的語言、日期格式及地區偏好。",
+    "language": "語言",
+    "languageDescription": "選擇你偏好的語言",
+    "dateFormat": "日期格式",
+    "dateFormatDescription": "選擇應用程式中的日期顯示方式",
+    "timeFormat": "時間格式",
+    "timeFormatDescription": "選擇 12 小時制或 24 小時制",
+    "12hour": "12 小時制（上午／下午）",
+    "24hour": "24 小時制",
+    "firstDayOfWeek": "每週起始日",
+    "firstDayOfWeekDescription": "選擇每週從哪一天開始",
+    "sunday": "星期日",
+    "monday": "星期一",
+    "saturday": "星期六",
+    "formats": {
+      "mdy": "月／日／年（美式）",
+      "dmy": "日／月／年（歐式）",
+      "ymd": "年－月－日（ISO）",
+      "long": "完整日期（例如：2024年1月15日）",
+      "short": "簡短日期（例如：2024/1/15）"
+    },
+    "rtlNotice": "這個語言的文字由右至左顯示"
+  },
+  "sidepanel": {
+    "title": "側邊欄設定",
+    "description": "調整側邊欄卡片的排列與顯示項目。這項功能適用於平板、電腦等較大的螢幕。"
+  },
+  "theme": {
+    "title": "外觀主題",
+    "description": "選擇網站的外觀。你可以固定使用一種主題，或跟隨系統自動切換淺色與深色模式。",
+    "themeMode": "顯示模式",
+    "light": "淺色",
+    "dark": "深色",
+    "system": "跟隨系統"
+  },
+  "notifications": {
+    "settingsSaved": "設定已儲存",
+    "settingsSaveFailed": "無法儲存設定",
+    "invalidWebhook": "Webhook 網址格式不正確"
+  },
+  "profile": {
+    "title": "個人資料",
+    "description": "更新你的顯示名稱和個人照片。",
+    "photoUpdated": "照片已更新",
+    "photoUpdatedMessage": "你的個人照片已更新！",
+    "uploadFailed": "上傳失敗",
+    "uploadFailedMessage": "無法上傳照片，請再試一次。",
+    "profileUpdated": "個人資料已更新",
+    "profileUpdatedMessage": "你的個人資料已儲存！",
+    "updateFailed": "更新失敗",
+    "updateFailedMessage": "無法更新個人資料，請確認網路連線後再試一次。",
+    "changePhoto": "變更照片",
+    "displayName": "顯示名稱",
+    "displayNamePlaceholder": "輸入你的顯示名稱",
+    "timezone": "時區",
+    "timezonePlaceholder": "選擇你的時區",
+    "save": "儲存",
+    "cancel": "取消"
+  },
+  "overview": {
+    "title": "設定",
+    "subtitle": "調整使用偏好，管理你的帳號",
+    "upgrade": {
+      "title": "升級為 Plus",
+      "description": "解鎖更多功能，讓任務管理更有效率",
+      "button": "立即升級",
+      "features": {
+        "richText": "豐富文字格式的任務說明",
+        "notifications": "任務通知",
+        "apiIntegrations": "API 整合",
+        "advancedAutomation": "進階自動化"
+      }
+    },
+    "sections": {
+      "profile": {
+        "title": "個人資料",
+        "description": "更新個人資料、照片、顯示名稱與時區。"
+      },
+      "circle": {
+        "title": "群組設定",
+        "description": "管理群組、邀請成員，並處理加入申請。"
+      },
+      "account": {
+        "title": "帳號設定",
+        "description": "管理訂閱方案、變更密碼或刪除帳號。"
+      },
+      "subaccounts": {
+        "title": "子帳號管理",
+        "description": "建立及管理子帳號，讓成員登入並完成指派的任務。"
+      },
+      "notifications": {
+        "title": "通知設定",
+        "description": "設定任務的推播通知、電子郵件通知與通知對象。"
+      },
+      "mfa": {
+        "title": "多因素驗證",
+        "description": "使用驗證器應用程式，為帳號增加一層保護。"
+      },
+      "apitokens": {
+        "title": "API 權杖",
+        "description": "建立及管理存取權杖，供第三方服務整合與 API 存取使用。"
+      },
+      "storage": {
+        "title": "儲存空間",
+        "description": "備份及還原資料，管理本機儲存空間與同步偏好。"
+      },
+      "sidepanel": {
+        "title": "側邊欄設定",
+        "description": "調整側邊欄卡片的排列與顯示項目。"
+      },
+      "theme": {
+        "title": "外觀主題",
+        "description": "選擇偏好的外觀主題，設定深色或淺色模式。"
+      },
+      "localization": {
+        "title": "語言與地區",
+        "description": "設定語言、日期格式、時間格式與地區偏好。"
+      },
+      "advanced": {
+        "title": "進階設定",
+        "description": "設定 Webhook、即時更新與其他進階功能。"
+      },
+      "developer": {
+        "title": "開發人員設定",
+        "description": "查看驗證權杖、SSE 連線與除錯資料等技術資訊。"
+      }
+    }
+  }
+}

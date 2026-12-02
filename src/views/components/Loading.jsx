@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Box, Button, CircularProgress, Container } from '@mui/joy'
 import { Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
@@ -5,16 +6,15 @@ import Logo from '../../Logo'
 import { networkManager } from '../../hooks/NetworkManager'
 
 const LoadingComponent = () => {
-  const [message, setMessage] = useState('Loading...')
+  const { t } = useTranslation('common')
+  const [message, setMessage] = useState('loading')
   const [subMessage, setSubMessage] = useState('')
   const [isOnline, setIsOnline] = useState(networkManager.isOnline)
 
   useEffect(() => {
     if (!isOnline) {
-      setMessage('You are offline')
-      setSubMessage(
-        'This not available while offline. Please check your internet connection and try again.',
-      )
+      setMessage('network.offline')
+      setSubMessage('network.offlineMessage')
     }
   }, [isOnline])
   useEffect(() => {
@@ -23,9 +23,7 @@ const LoadingComponent = () => {
     // if loading took more than 5 seconds update submessage to mention there might be an error:
     const timeout = setTimeout(() => {
       if (networkManager.isOnline) {
-        setSubMessage(
-          'This is taking longer than usual. There might be an issue.',
-        )
+        setSubMessage('network.slow')
       }
     }, 5000)
     return () => clearTimeout(timeout)
@@ -54,10 +52,10 @@ const LoadingComponent = () => {
             mt: 2,
           }}
         >
-          {message}
+          {t(message)}
         </Box>
         <Typography level='h2' fontWeight={500} textAlign={'center'}>
-          {subMessage}
+          {subMessage && t(subMessage)}
         </Typography>
         <Button
           variant='outlined'
@@ -67,7 +65,7 @@ const LoadingComponent = () => {
             window.location.href = '/' // navigate back to the home page
           }}
         >
-          Navigate Back
+          {t('back')}
         </Button>
       </Box>
     </Container>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Check,
   Group,
@@ -48,6 +49,7 @@ const ChoreCard = ({
   isSelected = false,
   onSelectionToggle,
 }) => {
+  const { t } = useTranslation('chores')
   const { data: userProfile } = useUserProfile()
   const { timeFormat } = useLocalization()
   const { data: pendingCmds } = usePendingCommands(chore.id)
@@ -375,7 +377,9 @@ const ChoreCard = ({
                   }}
                 >
                   <Schedule sx={{ fontSize: 16 }} />
-                  <Typography level='body-xs'>Pending</Typography>
+                  <Typography level='body-xs'>
+                    {t('list.pendingSync')}
+                  </Typography>
                 </Chip>
               )}
               {showActions && (

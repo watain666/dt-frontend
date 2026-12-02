@@ -3,9 +3,13 @@ import { useLocalization } from '../../contexts/LocalizationContext'
 import { getPriorityColor } from '../../utils/Colors'
 import styles from './Calendar.module.css'
 const CalendarMonthly = ({ chores, onDateChange }) => {
-  const { firstDayOfWeek } = useLocalization()
+  const { firstDayOfWeek, language } = useLocalization()
   const calendarType =
-    firstDayOfWeek === 1 ? 'iso8601' : firstDayOfWeek === 6 ? 'islamic' : 'gregory'
+    firstDayOfWeek === 1
+      ? 'iso8601'
+      : firstDayOfWeek === 6
+        ? 'islamic'
+        : 'gregory'
   const tileContent = ({ date, view }) => {
     if (view === 'month') {
       const dayChores = chores.filter(chore => {
@@ -54,6 +58,7 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
   return (
     <div className={styles.reactCalendar}>
       <Calendar
+        locale={language}
         tileContent={tileContent}
         calendarType={calendarType}
         onChange={d => {
@@ -61,26 +66,11 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
         }}
         // format the days from MON, TUE, WED, THU, FRI, SAT, SUN to first three letters:
         formatShortWeekday={(locale, date) =>
-          ['S', 'M', 'T', 'W', 'T', 'F', 'S'][date.getDay()]
+          new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(date)
         }
-        // format month names to show only first 3 characters
-        formatMonth={(locale, date) => {
-          const monthNames = [
-            'Jan',
-            'Feb',
-            'Mar',
-            'Apr',
-            'May',
-            'Jun',
-            'Jul',
-            'Aug',
-            'Sep',
-            'Oct',
-            'Nov',
-            'Dec',
-          ]
-          return monthNames[date.getMonth()]
-        }}
+        formatMonth={(locale, date) =>
+          new Intl.DateTimeFormat(locale, { month: 'short' }).format(date)
+        }
       />
     </div>
   )

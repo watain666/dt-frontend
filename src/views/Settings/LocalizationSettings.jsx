@@ -31,9 +31,10 @@ const LocalizationSettings = () => {
     setFirstDayOfWeek,
     availableLanguages,
     isRTL,
+    fmt,
   } = useLocalization()
 
-  const sampleDate = moment('2024-01-15 14:30:00')
+  const sampleDate = moment('2024-01-15 14:30:00').locale(language)
 
   const dateFormatOptions = [
     { value: DATE_FORMATS.MDY, label: t('localization.formats.mdy') },
@@ -44,7 +45,7 @@ const LocalizationSettings = () => {
   ]
 
   return (
-    <SettingsLayout title='Localization'>
+    <SettingsLayout title={t('localization.title')}>
       <div className='grid gap-4 py-4'>
         <Typography level='body-md'>{t('localization.description')}</Typography>
 
@@ -63,9 +64,14 @@ const LocalizationSettings = () => {
               <Option key={lang.code} value={lang.code}>
                 <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                   <Typography>{lang.nativeName}</Typography>
-                  <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-                    ({lang.name})
-                  </Typography>
+                  {lang.code !== 'zh-TW' && (
+                    <Typography
+                      level='body-sm'
+                      sx={{ color: 'text.secondary' }}
+                    >
+                      ({lang.name})
+                    </Typography>
+                  )}
                 </Box>
               </Option>
             ))}
@@ -103,14 +109,14 @@ const LocalizationSettings = () => {
                 >
                   <Typography>{option.label}</Typography>
                   <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-                    {sampleDate.format(option.value)}
+                    {fmt.date(sampleDate, option.value)}
                   </Typography>
                 </Box>
               </Option>
             ))}
           </Select>
           <FormHelperText>
-            Preview: {sampleDate.format(dateFormat)}
+            {t('common:preview', { value: fmt.date(sampleDate) })}
           </FormHelperText>
         </FormControl>
 
@@ -157,7 +163,7 @@ const LocalizationSettings = () => {
             </Option>
           </Select>
           <FormHelperText>
-            Preview: {sampleDate.format(timeFormat)}
+            {t('common:preview', { value: fmt.time(sampleDate) })}
           </FormHelperText>
         </FormControl>
 

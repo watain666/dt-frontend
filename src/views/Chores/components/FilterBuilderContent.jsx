@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   CalendarMonth,
   Check,
@@ -12,13 +13,48 @@ import { Avatar, Box, Chip, Divider, Input, Typography } from '@mui/joy'
 import Priorities from '../../../utils/Priorities'
 
 export const DUE_DATE_OPTIONS = [
-  { value: 'isOverdue', label: 'Overdue', color: 'danger' },
-  { value: 'isDueToday', label: 'Today', color: 'warning' },
-  { value: 'isDueTomorrow', label: 'Tomorrow', color: 'primary' },
-  { value: 'isDueThisWeek', label: 'This Week', color: 'primary' },
-  { value: 'isDueThisMonth', label: 'This Month', color: 'neutral' },
-  { value: 'hasNoDueDate', label: 'No Due Date', color: 'neutral' },
-  { value: 'hasDueDate', label: 'Has Due Date', color: 'neutral' },
+  {
+    value: 'isOverdue',
+    labelKey: 'filter.due.isOverdue',
+    label: 'Overdue',
+    color: 'danger',
+  },
+  {
+    value: 'isDueToday',
+    labelKey: 'filter.due.isDueToday',
+    label: 'Today',
+    color: 'warning',
+  },
+  {
+    value: 'isDueTomorrow',
+    labelKey: 'filter.due.isDueTomorrow',
+    label: 'Tomorrow',
+    color: 'primary',
+  },
+  {
+    value: 'isDueThisWeek',
+    labelKey: 'filter.due.isDueThisWeek',
+    label: 'This Week',
+    color: 'primary',
+  },
+  {
+    value: 'isDueThisMonth',
+    labelKey: 'filter.due.isDueThisMonth',
+    label: 'This Month',
+    color: 'neutral',
+  },
+  {
+    value: 'hasNoDueDate',
+    labelKey: 'filter.due.hasNoDueDate',
+    label: 'No Due Date',
+    color: 'neutral',
+  },
+  {
+    value: 'hasDueDate',
+    labelKey: 'filter.due.hasDueDate',
+    label: 'Has Due Date',
+    color: 'neutral',
+  },
 ]
 
 export const POINTS_OPERATORS = [
@@ -30,10 +66,10 @@ export const POINTS_OPERATORS = [
 ]
 
 export const CHORE_STATUSES = [
-  { value: 0, label: 'Active' },
-  { value: 1, label: 'Started' },
-  { value: 2, label: 'In Progress' },
-  { value: 3, label: 'Pending Approval' },
+  { value: 0, labelKey: 'filter.statuses.0', label: 'Active' },
+  { value: 1, labelKey: 'filter.statuses.1', label: 'Started' },
+  { value: 2, labelKey: 'filter.statuses.2', label: 'In Progress' },
+  { value: 3, labelKey: 'filter.statuses.3', label: 'Pending Approval' },
 ]
 
 export const defaultSelections = () => ({
@@ -118,31 +154,39 @@ const SectionHeader = ({ icon, label, children }) => (
   </Box>
 )
 
-const IncludeExcludeToggle = ({
-  value,
-  onChange,
-  labels = ['Include', 'Exclude'],
-}) => (
-  <Box sx={{ display: 'flex', gap: 0.5, ml: 'auto' }}>
-    {[
-      { op: 'is', label: labels[0] },
-      { op: 'isNot', label: labels[1] },
-    ].map(o => (
-      <Chip
-        key={o.op}
-        size='sm'
-        variant={value === o.op ? 'solid' : 'soft'}
-        color={
-          value === o.op ? (o.op === 'isNot' ? 'danger' : 'primary') : 'neutral'
-        }
-        onClick={() => onChange(o.op)}
-        sx={{ cursor: 'pointer', userSelect: 'none', transition: 'all 0.15s ease' }}
-      >
-        {o.label}
-      </Chip>
-    ))}
-  </Box>
-)
+const IncludeExcludeToggle = ({ value, onChange, labels }) => {
+  const { t } = useTranslation('chores')
+  const options = labels || [t('filter.include'), t('filter.exclude')]
+  return (
+    <Box sx={{ display: 'flex', gap: 0.5, ml: 'auto' }}>
+      {[
+        { op: 'is', label: options[0] },
+        { op: 'isNot', label: options[1] },
+      ].map(o => (
+        <Chip
+          key={o.op}
+          size='sm'
+          variant={value === o.op ? 'solid' : 'soft'}
+          color={
+            value === o.op
+              ? o.op === 'isNot'
+                ? 'danger'
+                : 'primary'
+              : 'neutral'
+          }
+          onClick={() => onChange(o.op)}
+          sx={{
+            cursor: 'pointer',
+            userSelect: 'none',
+            transition: 'all 0.15s ease',
+          }}
+        >
+          {o.label}
+        </Chip>
+      ))}
+    </Box>
+  )
+}
 
 /**
  * Reusable filter conditions UI used by both the filter sheet in ChoreToolbar
@@ -158,6 +202,7 @@ const FilterBuilderContent = ({
   labels = [],
   projects = [],
 }) => {
+  const { t } = useTranslation('chores')
   const toggleValue = (type, value) =>
     onSelectionsChange(prev => {
       const cur = prev[type].values || []
@@ -204,9 +249,11 @@ const FilterBuilderContent = ({
               variant={isSelected ? 'solid' : 'soft'}
               color={isSelected ? (extra.color ?? 'primary') : 'neutral'}
               startDecorator={
-                isSelected
-                  ? <Check sx={{ fontSize: 14 }} />
-                  : (extra.startDecorator ?? null)
+                isSelected ? (
+                  <Check sx={{ fontSize: 14 }} />
+                ) : (
+                  (extra.startDecorator ?? null)
+                )
               }
               onClick={() => toggleValue(type, opt.value)}
               sx={{
@@ -215,7 +262,7 @@ const FilterBuilderContent = ({
                 transition: 'all 0.15s ease',
               }}
             >
-              {opt.label}
+              {opt.labelKey ? t(opt.labelKey) : opt.label}
             </Chip>
           )
         })}
@@ -265,7 +312,7 @@ const FilterBuilderContent = ({
       {/* Assignee */}
       {members.length > 0 && (
         <>
-          <SectionHeader icon={<Person />} label='Assignee'>
+          <SectionHeader icon={<Person />} label={t('filter.assignee')}>
             <IncludeExcludeToggle
               value={selections.assignee.operator}
               onChange={op => setOperator('assignee', op)}
@@ -279,7 +326,7 @@ const FilterBuilderContent = ({
       {/* Created By */}
       {members.length > 0 && (
         <>
-          <SectionHeader icon={<Person />} label='Created By'>
+          <SectionHeader icon={<Person />} label={t('filter.createdBy')}>
             <IncludeExcludeToggle
               value={selections.createdBy.operator}
               onChange={op => setOperator('createdBy', op)}
@@ -291,7 +338,7 @@ const FilterBuilderContent = ({
       )}
 
       {/* Status */}
-      <SectionHeader icon={<TaskAlt />} label='Status'>
+      <SectionHeader icon={<TaskAlt />} label={t('filter.status')}>
         <IncludeExcludeToggle
           value={selections.status.operator}
           onChange={op => setOperator('status', op)}
@@ -301,7 +348,7 @@ const FilterBuilderContent = ({
       <Divider sx={{ my: 2.5 }} />
 
       {/* Priority */}
-      <SectionHeader icon={<PriorityHigh />} label='Priority'>
+      <SectionHeader icon={<PriorityHigh />} label={t('filter.priority')}>
         <IncludeExcludeToggle
           value={selections.priority.operator}
           onChange={op => setOperator('priority', op)}
@@ -312,7 +359,7 @@ const FilterBuilderContent = ({
         Priorities.map(p => ({ value: p.value, label: p.name })),
         (opt, isSelected) => ({
           color: isSelected
-            ? (Priorities.find(p => p.value === opt.value)?.color || 'primary')
+            ? Priorities.find(p => p.value === opt.value)?.color || 'primary'
             : 'neutral',
           startDecorator: !isSelected
             ? Priorities.find(p => p.value === opt.value)?.icon
@@ -322,7 +369,7 @@ const FilterBuilderContent = ({
       <Divider sx={{ my: 2.5 }} />
 
       {/* Due Date */}
-      <SectionHeader icon={<CalendarMonth />} label='Due Date' />
+      <SectionHeader icon={<CalendarMonth />} label={t('filter.dueDate')} />
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
         {DUE_DATE_OPTIONS.map(opt => {
           const isSelected = selections.dueDate.operator === opt.value
@@ -331,7 +378,9 @@ const FilterBuilderContent = ({
               key={opt.value}
               variant={isSelected ? 'solid' : 'soft'}
               color={isSelected ? (opt.color ?? 'primary') : 'neutral'}
-              startDecorator={isSelected ? <Check sx={{ fontSize: 14 }} /> : null}
+              startDecorator={
+                isSelected ? <Check sx={{ fontSize: 14 }} /> : null
+              }
               onClick={() => toggleDueDate(opt.value)}
               sx={{
                 cursor: 'pointer',
@@ -339,7 +388,7 @@ const FilterBuilderContent = ({
                 transition: 'all 0.15s ease',
               }}
             >
-              {opt.label}
+              {opt.labelKey ? t(opt.labelKey) : opt.label}
             </Chip>
           )
         })}
@@ -349,11 +398,11 @@ const FilterBuilderContent = ({
       {/* Labels */}
       {labels.length > 0 && (
         <>
-          <SectionHeader icon={<Label />} label='Labels'>
+          <SectionHeader icon={<Label />} label={t('filter.labels')}>
             <IncludeExcludeToggle
               value={selections.label.operator}
               onChange={op => setOperator('label', op)}
-              labels={['Has', "Doesn't Have"]}
+              labels={[t('filter.has'), t('filter.doesNotHave')]}
             />
           </SectionHeader>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -375,7 +424,9 @@ const FilterBuilderContent = ({
                       }}
                     />
                   }
-                  endDecorator={isSelected ? <Check sx={{ fontSize: 12 }} /> : null}
+                  endDecorator={
+                    isSelected ? <Check sx={{ fontSize: 12 }} /> : null
+                  }
                   onClick={() => toggleValue('label', lbl.id)}
                   sx={{
                     cursor: 'pointer',
@@ -399,14 +450,14 @@ const FilterBuilderContent = ({
       {/* Projects */}
       {projects.length > 0 && (
         <>
-          <SectionHeader icon={<FolderOpen />} label='Projects'>
+          <SectionHeader icon={<FolderOpen />} label={t('filter.projects')}>
             <IncludeExcludeToggle
               value={selections.project.operator}
               onChange={op => setOperator('project', op)}
             />
           </SectionHeader>
           {chipRow('project', [
-            { value: 'default', label: 'Default Project' },
+            { value: 'default', label: t('toolbar.defaultProject') },
             ...projects
               .filter(p => p.id !== 'default')
               .map(p => ({ value: p.id, label: p.name })),
@@ -416,7 +467,7 @@ const FilterBuilderContent = ({
       )}
 
       {/* Points */}
-      <SectionHeader icon={<Stars />} label='Points' />
+      <SectionHeader icon={<Stars />} label={t('filter.points')} />
       <Box
         sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}
       >
@@ -425,12 +476,14 @@ const FilterBuilderContent = ({
             key={op.value}
             size='sm'
             variant={
-              selections.points.operator === op.value && selections.points.active
+              selections.points.operator === op.value &&
+              selections.points.active
                 ? 'solid'
                 : 'soft'
             }
             color={
-              selections.points.operator === op.value && selections.points.active
+              selections.points.operator === op.value &&
+              selections.points.active
                 ? 'primary'
                 : 'neutral'
             }
@@ -466,7 +519,7 @@ const FilterBuilderContent = ({
             }
             sx={{ cursor: 'pointer' }}
           >
-            Clear
+            {t('filter.clear')}
           </Chip>
         )}
       </Box>

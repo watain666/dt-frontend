@@ -1,17 +1,38 @@
 import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import HttpBackend from 'i18next-http-backend'
+import 'moment/locale/ar'
+import 'moment/locale/de'
+import 'moment/locale/es'
+import 'moment/locale/fr'
 import 'moment/locale/ja'
+import 'moment/locale/nl'
+import 'moment/locale/pt'
+import 'moment/locale/zh-cn'
+import 'moment/locale/zh-tw'
 import { initReactI18next } from 'react-i18next'
+import {
+  getSavedLanguage,
+  normalizeLanguage,
+  SUPPORTED_LANGUAGES,
+} from './languages'
+
+const languageDetector = new LanguageDetector()
+languageDetector.addDetector({
+  name: 'savedLanguage',
+  lookup: getSavedLanguage,
+})
 
 i18n
   .use(HttpBackend)
-  .use(LanguageDetector)
+  .use(languageDetector)
   .use(initReactI18next)
   .init({
     fallbackLng: 'en',
+    supportedLngs: SUPPORTED_LANGUAGES,
+    load: 'currentOnly',
     debug: import.meta.env.DEV,
-    
+
     interpolation: {
       escapeValue: false,
     },
@@ -24,7 +45,8 @@ i18n
     defaultNS: 'common',
 
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['savedLanguage', 'localStorage', 'navigator'],
+      convertDetectedLanguage: normalizeLanguage,
       caches: ['localStorage'],
       lookupLocalStorage: 'i18nextLng',
     },
