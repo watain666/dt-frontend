@@ -3,7 +3,7 @@
 本檔案依 Git 歷史整理，使用發行 commit 作為每一段的邊界，最新版本列在最上方。
 自訂版使用獨立的 Semantic Versioning，`+upstream.X.Y.Z` 保留官方基底版本，完整規則見 [VERSIONING.md](VERSIONING.md)。
 
-## **v1.0.0+upstream.1.2.28** — 2026-12-04
+## [**v1.0.0+upstream.1.2.28**](https://github.com/watain666/dt-frontend/commit/80e443fe26df352b9b558e107f94ca14aefeaa94) — 2026-12-04
 
 這是此 fork 的第一個自訂正式版本，彙整自官方基底以來的調整；先前畫面上的 `1.2.28` 是官方版號，不代表這些調整沒有發生。
 
@@ -24,8 +24,8 @@
 
 ### 發行與驗證
 
-- 建立自訂 SemVer 與官方基底雙版號，側邊選單分別顯示「自訂版 v1.0.0」與「官方基底 v1.2.28」，另保留後端 API 版本資訊。
-- 新增版號檢查與遞增工具，同步更新 `package.json`、`package-lock.json` 的兩個根版號，依變更範圍選擇主版號、次版號或修訂號。
+- [commit 80e443f](https://github.com/watain666/dt-frontend/commit/80e443fe26df352b9b558e107f94ca14aefeaa94)：建立自訂 SemVer 與官方基底雙版號，側邊選單分別顯示「自訂版 v1.0.0」與「官方基底 v1.2.28」，另保留後端 API 版本資訊。
+- [commit 80e443f](https://github.com/watain666/dt-frontend/commit/80e443fe26df352b9b558e107f94ca14aefeaa94)：新增版號檢查與遞增工具，同步更新 `package.json`、`package-lock.json` 的兩個根版號，依變更範圍選擇主版號、次版號或修訂號。
 - [commit b0d976f](https://github.com/watain666/dt-frontend/commit/b0d976fd06cfc25be1c0bb51089b2e816e18132e)、[commit 3889e7d](https://github.com/watain666/dt-frontend/commit/3889e7d8398b7870b6f92ca77422adeb9190c95a)：加入翻譯鍵與插值檢查、語言切換測試、數字日期格測試，以及正式打包後的星期與相對時間回歸測試。
 
 快速輸入的自然語言解析仍沿用英文語法；說明及解析結果會依介面語言顯示。
