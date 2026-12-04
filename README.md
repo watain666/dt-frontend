@@ -1,4 +1,4 @@
-![Logo](assets/image.png)
+<img src="assets/image.png" alt="Donetick" width="128" />
 
 ## Donetick Frontend
 
