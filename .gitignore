@@ -49,4 +49,5 @@ vendor/bundle
 .agents/*
 !.agents/deployment.md
 !.agents/changelog.md
+!.agents/git-workflow.md
 skills-lock.json
