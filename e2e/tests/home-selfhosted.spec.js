@@ -174,3 +174,79 @@ test('task notification editor preserves the configured Telegram group', async (
   await expect(page.locator('input[value="-5515932864"]')).toBeVisible()
   await expect(page.getByText('Donetick 家庭代辦')).toBeVisible()
 })
+
+for (const viewport of [
+  { name: 'desktop', width: 1280, height: 900, colorScheme: 'light' },
+  { name: 'mobile', width: 390, height: 844, colorScheme: 'dark' },
+  { name: 'narrow mobile', width: 320, height: 740, colorScheme: 'light' },
+]) {
+  test(`reminder presets keep spacing and control styling on ${viewport.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    })
+    await page.emulateMedia({
+      colorScheme: viewport.colorScheme,
+      reducedMotion: 'reduce',
+    })
+    await page.addInitScript(scheme => {
+      localStorage.setItem('joy-mode', scheme)
+      localStorage.setItem('themeMode', JSON.stringify(scheme))
+    }, viewport.colorScheme)
+    await page.goto('/home')
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-joy-color-scheme',
+      viewport.colorScheme,
+    )
+    await expect(page.getByText('總覽測試任務').first()).toBeVisible()
+    await page
+      .getByRole('button', { name: '新增任務', exact: true })
+      .last()
+      .click()
+    const dialog = page.getByRole('dialog')
+    const preset = dialog.getByRole('button', { name: '5 分鐘後', exact: true })
+    await expect(preset).toBeVisible()
+    const inputBox = await dialog.locator('.task-input').boundingBox()
+    const presetBox = await preset.boundingBox()
+    expect(presetBox.y - inputBox.y - inputBox.height).toBeGreaterThanOrEqual(8)
+    const control = dialog.getByRole('button', {
+      name: '截止時間',
+      exact: true,
+    })
+    const readStyle = element => {
+      const style = getComputedStyle(element)
+      const labelStyle = getComputedStyle(
+        element.querySelector('.MuiTypography-root') || element,
+      )
+      return {
+        labelColor: labelStyle.color,
+        fontSize: labelStyle.fontSize,
+        fontWeight: labelStyle.fontWeight,
+        radius: style.borderRadius,
+        border: style.borderTopStyle,
+        borderWidth: style.borderTopWidth,
+        borderColor: style.borderTopColor,
+        background: style.backgroundColor,
+        height: element.getBoundingClientRect().height,
+      }
+    }
+    const presetStyle = await preset.evaluate(readStyle)
+    const controlStyle = await control.evaluate(readStyle)
+    expect(presetStyle).toEqual(controlStyle)
+    const buttons = await dialog
+      .getByRole('button', { name: /^(5 分鐘後|30 分鐘後|今晚|明早|明晚)$/ })
+      .all()
+    for (const button of buttons) {
+      const box = await button.boundingBox()
+      const bounds = await dialog.boundingBox()
+      expect(box.x).toBeGreaterThanOrEqual(bounds.x)
+      expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width)
+    }
+    await page.screenshot({
+      path: `/tmp/donetick-reminder-${viewport.name.replaceAll(' ', '-')}.png`,
+      fullPage: true,
+    })
+  })
+}
