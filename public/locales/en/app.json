@@ -2295,5 +2295,21 @@
     "pickTime": "Pick a time to turn on a reminder.",
     "moreOptions": "More options",
     "fewerOptions": "Fewer options"
+  },
+  "nudgeErrors": {
+    "self": "This action reminds other assignees; you cannot nudge yourself.",
+    "noAssignees": "Add an assignee before sending a nudge.",
+    "noCurrentAssignee": "Choose a current assignee before sending a nudge.",
+    "notFound": "This task is unavailable or you do not have access to it.",
+    "deliveryFailed": "Some reminders could not be delivered. Check the recipients’ notification settings."
+  },
+  "telegramNudge": {
+    "description": "Send a one-off reminder to the assignee’s configured Telegram chat and this task’s specified group. The due date and scheduled reminders stay as they are.",
+    "allAssigneesHelp": "Notify all eligible task assignees, including yourself. Otherwise, notify only the current assignee.",
+    "unavailable": "Telegram delivery is not enabled on this server. Configure the Telegram bot before sending reminders.",
+    "noTargets": "No Telegram recipients are configured for this task. Set a personal Telegram Chat ID or a task group.",
+    "deliveryFailed": "Telegram could not deliver the reminder. Check that the bot has joined the group or that the recipient has started the bot.",
+    "sent_one": "Sent {{count}} Telegram reminder.",
+    "sent_other": "Sent {{count}} Telegram reminders."
   }
 }

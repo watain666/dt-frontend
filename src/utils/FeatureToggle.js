@@ -1,3 +1,5 @@
+import { apiClient } from './ApiClient'
+
 /**
  * Check if the current instance is the official donetick.com service
  * @returns {Promise<boolean>} - Whether this is the official donetick.com instance
@@ -32,28 +34,9 @@ export const isOfficialDonetickInstance = async () => {
  */
 export const isOfficialDonetickInstanceSync = () => {
   try {
-    // Dynamic import to avoid circular dependencies
-    return import('./ApiClient')
-      .then(({ apiClient }) => {
-        const currentApiUrl =
-          apiClient.baseURL || apiClient.customServerURL || ''
-        if (!currentApiUrl || typeof currentApiUrl !== 'string') {
-          return false
-        }
-        // Check if the API URL contains donetick.com
-        return currentApiUrl.toLowerCase().includes('donetick.com')
-      })
-      .catch(error => {
-        console.warn(
-          'FeatureToggle: Error checking server instance (sync):',
-          error,
-        )
-        // Default to false for safety (self-hosted assumption)
-        return false
-      })
-  } catch (error) {
-    console.warn('FeatureToggle: Error checking server instance (sync):', error)
-    // Default to false for safety (self-hosted assumption)
+    const hostname = new URL(apiClient.getApiURL()).hostname.toLowerCase()
+    return hostname === 'donetick.com' || hostname.endsWith('.donetick.com')
+  } catch {
     return false
   }
 }

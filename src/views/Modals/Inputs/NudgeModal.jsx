@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from 'react'
 import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHint'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
 import { isOfficialDonetickInstanceSync } from '../../../utils/FeatureToggle'
+import { useResource } from '../../../queries/ResourceQueries'
 function NudgeModal({ config }) {
   useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
@@ -21,19 +22,34 @@ function NudgeModal({ config }) {
   const [message, setMessage] = useState('')
   const [notifyAllAssignees, setNotifyAllAssignees] = useState(false)
   const [isOfficialInstance, setIsOfficialInstance] = useState(false)
+  const [isSending, setIsSending] = useState(false)
+  const { data: resource } = useResource()
+  const canNudge =
+    isOfficialInstance || Boolean(resource?.telegram_nudge_enabled)
+  const delivery =
+    !isOfficialInstance && resource?.telegram_nudge_enabled
+      ? 'telegram'
+      : 'push'
   const handleAction = useCallback(
-    isConfirmed => {
-      if (isConfirmed) {
-        config.onConfirm({
+    async isConfirmed => {
+      if (!isConfirmed) {
+        config.onClose()
+        return
+      }
+      if (!canNudge || isSending) return
+      setIsSending(true)
+      try {
+        await config.onConfirm({
           choreId: config.choreId,
           message,
           notifyAllAssignees,
+          delivery,
         })
-      } else {
-        config.onClose()
+      } finally {
+        setIsSending(false)
       }
     },
-    [config, message, notifyAllAssignees],
+    [config, message, notifyAllAssignees, canNudge, isSending, delivery],
   )
 
   // Reset form when modal opens
@@ -107,10 +123,14 @@ function NudgeModal({ config }) {
       title={translate('sendNudge')}
     >
       <Typography level='body-md' mb={2}>
-        {translate('sendAGentleReminderToTheAssigneeAboutThis')}
+        {translate(
+          delivery === 'telegram'
+            ? 'telegramNudge.description'
+            : 'sendAGentleReminderToTheAssigneeAboutThis',
+        )}
       </Typography>
 
-      {!isOfficialInstance && (
+      {!canNudge && (
         <Alert
           color='warning'
           sx={{
@@ -119,9 +139,7 @@ function NudgeModal({ config }) {
         >
           <Typography level='body-sm'>
             <strong>{translate('headsUp')}</strong>
-            {translate('thisFeatureAvaiableOnDonetickCloudSinceYouRe')}
-            <br />
-            {translate('willUpdateIfWeComeUpWithASolution')}
+            {translate('telegramNudge.unavailable')}
           </Typography>
         </Alert>
       )}
@@ -150,7 +168,11 @@ function NudgeModal({ config }) {
         >
           <FormLabel>{translate('notifyAllAssignees_840540')}</FormLabel>
           <Typography level='body-sm' color='text.secondary'>
-            {translate('ifEnabledAllMembersWhoCanSeeThisTask')}
+            {translate(
+              delivery === 'telegram'
+                ? 'telegramNudge.allAssigneesHelp'
+                : 'ifEnabledAllMembersWhoCanSeeThisTask',
+            )}
           </Typography>
         </Box>
         <Switch
@@ -163,7 +185,8 @@ function NudgeModal({ config }) {
         <Button
           size='lg'
           onClick={() => handleAction(true)}
-          disabled={!isOfficialInstance}
+          loading={isSending}
+          disabled={!canNudge || isSending}
           fullWidth
           color='primary'
           endDecorator={

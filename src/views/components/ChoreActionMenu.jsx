@@ -41,6 +41,7 @@ import LABEL_COLORS, {
   getTextColorFromBackgroundColor,
 } from '../../utils/Colors'
 import { isOfficialDonetickInstanceSync } from '../../utils/FeatureToggle'
+import { useResource } from '../../queries/ResourceQueries'
 import { getIconComponent } from '../../utils/ProjectIcons'
 import { useProjects } from '../Projects/ProjectQueries'
 const ChoreActionMenu = ({
@@ -60,6 +61,7 @@ const ChoreActionMenu = ({
   variant = 'soft',
 }) => {
   const { t } = useTranslation('chores')
+  const { data: resource } = useResource()
   const [anchorEl, setAnchorEl] = React.useState(null)
   const [isOfficialInstance, setIsOfficialInstance] = useState(false)
   const [showProjectPicker, setShowProjectPicker] = useState(false)
@@ -352,7 +354,7 @@ const ChoreActionMenu = ({
               <RecordVoiceOver />
               {t('actions.delegate')}
             </MenuItem>
-            {isOfficialInstance && (
+            {(isOfficialInstance || resource?.telegram_nudge_enabled) && (
               <MenuItem
                 onClick={e => {
                   e.stopPropagation()

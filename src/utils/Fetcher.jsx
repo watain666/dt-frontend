@@ -226,11 +226,12 @@ const UndoChoreAction = id => {
   })
 }
 
-const NudgeChore = (id, { message, notifyAllAssignees }) => {
+const NudgeChore = (id, { message, notifyAllAssignees, delivery = 'push' }) => {
   return Fetch(`/chores/${id}/nudge`, {
     method: 'POST',
     headers: HEADERS(),
     body: JSON.stringify({
+      delivery,
       all_assignees: notifyAllAssignees,
       message: message || '',
     }),

@@ -20,6 +20,7 @@ import {
   UpdateDueDate,
 } from '../../../utils/Fetcher'
 import { offlineDB } from '../../../utils/OfflineDB'
+import { getNudgeErrorKey } from '../../../utils/NudgeErrors'
 import { isOfflineFeatureEnabled } from '../../../utils/OfflineFeatureToggle'
 
 // Effectively "can this action be queued offline?" — requires the offline
@@ -561,7 +562,9 @@ export const useChoreActions = ({
                 },
               })
             })
-          } catch (error) {}
+          } catch (error) {
+            // The mutation callback above already reports or queues this failure.
+          }
           break
         case 'unarchive':
           try {
@@ -625,7 +628,9 @@ export const useChoreActions = ({
                 },
               })
             })
-          } catch (error) {}
+          } catch (error) {
+            // The mutation callback above already reports or queues this failure.
+          }
           break
         case 'skip':
           try {
@@ -924,31 +929,37 @@ export const useChoreActions = ({
     [modalChore, impersonatedUser, updateChoreInState, closeModal],
   )
   const handleNudge = useCallback(
-    async ({ choreId, message, notifyAllAssignees }) => {
+    async ({ choreId, message, notifyAllAssignees, delivery }) => {
       try {
         const response = await NudgeChore(choreId, {
           message,
           notifyAllAssignees,
+          delivery,
         })
-        if (response.ok) {
-          const data = await response.json()
+        const data = await response.json().catch(() => ({}))
+        if (!response.ok) {
+          throw new Error(translate(getNudgeErrorKey(data.error)))
+        }
+        if (data.warnings?.length) {
+          showWarning({ message: translate('nudgeErrors.deliveryFailed') })
+        } else {
           showSuccess({
             title: translate('nudgeSent'),
-            message: data.message || translate('nudgeSentSuccessfully'),
+            message:
+              data.channel === 'telegram'
+                ? translate('telegramNudge.sent', { count: data.sent })
+                : data.message || translate('nudgeSentSuccessfully'),
           })
-        } else {
-          throw new Error(translate('failedToSendNudge'))
         }
+        closeModal()
       } catch (error) {
         showError({
           title: translate('failedToSendNudge_556e27'),
           message: error.message || translate('unableToSendNudgeAtThisTime'),
         })
-      } finally {
-        closeModal()
       }
     },
-    [showSuccess, showError, closeModal],
+    [showSuccess, showWarning, showError, closeModal],
   )
   const handleBulkComplete = useCallback(async () => {
     const selectedData = getSelectedChoresData(chores)
@@ -1058,7 +1069,9 @@ export const useChoreActions = ({
                     },
                   })
                 })
-              } catch (error) {}
+              } catch (error) {
+                // Continue the batch; onError has already recorded this task.
+              }
             }
             if (archivedTasks.length > 0) {
               showSuccess({

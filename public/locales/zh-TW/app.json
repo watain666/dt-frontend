@@ -2295,5 +2295,21 @@
     "pickTime": "選個時間，就會自動開啟提醒。",
     "moreOptions": "更多選項",
     "fewerOptions": "收起選項"
+  },
+  "nudgeErrors": {
+    "self": "這個功能用來催促其他負責人，不能傳給自己。",
+    "noAssignees": "請先為任務加入可執行成員，再傳送提醒。",
+    "noCurrentAssignee": "請先指定目前負責人，再傳送提醒。",
+    "notFound": "找不到這項任務，或你沒有存取權限。",
+    "deliveryFailed": "有提醒未能送達，請確認收件人的通知設定。"
+  },
+  "telegramNudge": {
+    "description": "立即傳送至負責人已設定的 Telegram 私訊，以及這項任務指定的群組。到期時間與原本的排程提醒不會變更。",
+    "allAssigneesHelp": "啟用後通知所有符合條件的可執行成員，包含自己；否則只通知目前負責人。",
+    "unavailable": "此伺服器尚未啟用 Telegram 傳送功能，請先設定 Telegram 機器人。",
+    "noTargets": "這項任務沒有可用的 Telegram 收件位置，請設定個人 Chat ID 或任務群組。",
+    "deliveryFailed": "Telegram 無法送達，請確認機器人已加入群組，或收件人已對機器人按下 Start。",
+    "sent_one": "已傳送 {{count}} 則 Telegram 提醒。",
+    "sent_other": "已傳送 {{count}} 則 Telegram 提醒。"
   }
 }
