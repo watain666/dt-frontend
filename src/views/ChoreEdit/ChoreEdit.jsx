@@ -77,6 +77,10 @@ import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import LabelModal from '../Modals/Inputs/LabelModal'
 import { useProjects } from '../Projects/ProjectQueries'
 import RepeatSection from './RepeatSection'
+const DEFAULT_TELEGRAM_GROUP = {
+  id: -5515932864,
+  name: 'Donetick 家庭代辦',
+}
 const ASSIGN_STRATEGIES = [
   'random',
   'least_assigned',
@@ -1684,8 +1688,13 @@ const ChoreEdit = () => {
             <Checkbox
               onChange={e => {
                 setIsNotificable(e.target.checked)
-                if (!e.target.checked) {
-                  setNotificationMetadata({})
+                if (e.target.checked) {
+                  setNotificationMetadata(previous => ({
+                    ...previous,
+                    circleGroup: true,
+                    circleGroupID:
+                      previous?.circleGroupID || DEFAULT_TELEGRAM_GROUP.id,
+                  }))
                 }
               }}
               defaultChecked={isNotificable}
@@ -1760,15 +1769,14 @@ const ChoreEdit = () => {
               <FormControl>
                 <Checkbox
                   overlay
-                  onClick={() => {
-                    if (notificationMetadata?.circleGroup) {
-                      delete notificationMetadata.circleGroupID
-                    }
-                    setNotificationMetadata({
-                      ...notificationMetadata,
-                      circleGroup: !notificationMetadata?.circleGroup,
-                    })
-                  }}
+                  onChange={e =>
+                    setNotificationMetadata(previous => ({
+                      ...previous,
+                      circleGroup: e.target.checked,
+                      circleGroupID:
+                        previous?.circleGroupID || DEFAULT_TELEGRAM_GROUP.id,
+                    }))
+                  }
                   checked={
                     notificationMetadata
                       ? notificationMetadata?.circleGroup
@@ -1793,7 +1801,7 @@ const ChoreEdit = () => {
                   </Typography>
                   <Input
                     type='number'
-                    value={notificationMetadata?.circleGroupID}
+                    value={notificationMetadata?.circleGroupID ?? ''}
                     placeholder={translate('telegramGroupID_9a1fce')}
                     onChange={e => {
                       setNotificationMetadata({
@@ -1802,6 +1810,12 @@ const ChoreEdit = () => {
                       })
                     }}
                   />
+                  {notificationMetadata?.circleGroupID ===
+                    DEFAULT_TELEGRAM_GROUP.id && (
+                    <FormHelperText>
+                      {DEFAULT_TELEGRAM_GROUP.name}
+                    </FormHelperText>
+                  )}
                 </Box>
               )}
             </Card>

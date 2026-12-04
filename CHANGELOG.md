@@ -3,6 +3,13 @@
 本檔案依 Git 歷史整理，使用發行 commit 作為每一段的邊界，最新版本列在最上方。
 自訂版使用獨立的 Semantic Versioning，`+upstream.X.Y.Z` 保留官方基底版本，完整規則見 [VERSIONING.md](VERSIONING.md)。
 
+## **v1.3.0+upstream.1.2.28** — 2026-12-04
+
+### 新增
+
+- 開啟任務通知時，自動勾選「指定群組」並帶入 `Donetick 家庭代辦`（`-5515932864`），不用再選群組或輸入 ID。
+- 切換通知或指定群組時保留已輸入的其他群組 ID，仍可手動取消群組通知。
+
 ## [**v1.2.1+upstream.1.2.28**](https://github.com/watain666/dt-frontend/commit/448104949f6d5ee253247535fc2c39f87a01b533) — 2026-12-04
 
 ### 修正
