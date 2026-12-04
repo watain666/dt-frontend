@@ -22,6 +22,8 @@ and use English for the new `app` namespace.
   New Taiwan users default to YYYY-MM-DD; existing preferences are preserved.
 
 English and Taiwan catalogs are precached by the PWA for offline use.
+Vite resolves bare `moment` imports to `moment/moment.js` so the application
+and locale modules share a single registry. Keep this alias when changing builds.
 
 ## Adding UI text
 
@@ -89,7 +91,9 @@ Run `npm run test:i18n` and `npm run build -- --mode selfhosted`.
 The checks cover catalog/placeholder parity, Taiwan terminology, untranslated
 JSX text/attributes, missing literal message keys, language aliases/fallback,
 plural/ordinal formatting, parser data invariance, live memoized labels,
-preserved form input/preferences, and numeric calendar day tiles.
+preserved form input/preferences, and numeric calendar day tiles. A production
+bundle test also checks task group weekdays and relative due times; source-only
+tests cannot detect duplicate Moment instances introduced by bundler resolution.
 
 The source check permits brand names, priority/version codes, and documented
 English parser examples. Add exceptions narrowly; avoid excluding entire files.

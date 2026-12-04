@@ -80,6 +80,12 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        // Locale modules require moment.js; use that same instance in the app.
+        // Otherwise Vite selects dist/moment.js and its locale registry stays empty.
+        find: /^moment$/,
+        replacement: 'moment/moment.js',
+      },
+      {
         find: '@',
         replacement: '/src',
       },

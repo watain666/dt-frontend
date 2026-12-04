@@ -5,7 +5,8 @@ import { after, test } from 'node:test'
 import React, { useState } from 'react'
 import { act, create } from 'react-test-renderer'
 import ShallowRenderer from 'react-test-renderer/shallow.js'
-import { createServer } from 'vite'
+import { build, createServer } from 'vite'
+import productionConfig from '../vite.config.js'
 import react from '@vitejs/plugin-react-swc'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -120,6 +121,83 @@ test('plural counts and localized date/unit/ordinal formatting', async () => {
   assert.equal(formats.formatDate('2026-12-02', 'YYYY-MM-DD'), '2026-12-02')
   assert.equal(formats.formatRole('admin'), '管理員')
   assert.equal(formats.formatConnectionState('connected'), '已連線')
+})
+
+test('production bundle localizes task group weekdays and relative due times', async t => {
+  const result = await build({
+    configFile: false,
+    root,
+    logLevel: 'silent',
+    resolve: productionConfig.resolve,
+    define: { 'import.meta.env.DEV': false },
+    build: {
+      write: false,
+      minify: false,
+      lib: {
+        entry: `${root}tests/fixtures/date-localization.js`,
+        formats: ['es'],
+      },
+      rollupOptions: { output: { inlineDynamicImports: true } },
+    },
+  })
+  const output = (Array.isArray(result) ? result[0] : result).output
+  const chunk = output.find(file => file.type === 'chunk' && file.isEntry)
+  const bundled = await import(
+    `data:text/javascript;base64,${Buffer.from(chunk.code).toString('base64')}`
+  )
+  const bundledI18n = bundled.i18n
+  if (!bundledI18n.isInitialized)
+    await new Promise(resolve => bundledI18n.on('initialized', resolve))
+  const originalNow = bundled.moment.now
+  bundled.moment.now = () => Date.parse('2026-12-04T12:00:00')
+  const chore = {
+    id: 1,
+    nextDueDate: '2026-12-02T12:00:00',
+    priority: 1,
+    status: 0,
+  }
+  try {
+    await bundledI18n.changeLanguage('zh-TW')
+    bundled.moment.locale('zh-TW')
+    const group = bundled.ChoresGrouper('due_date', [chore])[0].name
+    const due = bundled.getDueDateChipText(chore.nextDueDate, chore)
+    t.diagnostic(
+      JSON.stringify({ language: bundledI18n.resolvedLanguage, group, due }),
+    )
+    assert.equal(group, '12/2（星期三）')
+    const tomorrow = { ...chore, id: 2, nextDueDate: '2026-12-03T12:00:00' }
+    assert.deepEqual(
+      bundled
+        .ChoresGrouper('due_date', [chore, tomorrow])
+        .map(group => group.name),
+      ['12/2（星期三）', '12/3（星期四）'],
+    )
+    assert.equal(due, '截止時間：2 天前')
+    assert.ok(bundled.moment.locales().includes('zh-tw'))
+
+    // Cached global Moment settings must not override the selected UI language.
+    bundled.moment.locale('en')
+    assert.equal(
+      bundled.ChoresGrouper('due_date', [chore])[0].name,
+      '12/2（星期三）',
+    )
+    assert.equal(
+      bundled.getDueDateChipText(chore.nextDueDate, chore),
+      '截止時間：2 天前',
+    )
+
+    await bundledI18n.changeLanguage('en')
+    assert.equal(
+      bundled.ChoresGrouper('due_date', [chore])[0].name,
+      'Wednesday, Dec 2',
+    )
+    assert.match(
+      bundled.getDueDateChipText(chore.nextDueDate, chore),
+      /2 days ago/,
+    )
+  } finally {
+    bundled.moment.now = originalNow
+  }
 })
 
 test('shared option getters resolve their label in the current language', async () => {

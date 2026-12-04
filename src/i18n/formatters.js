@@ -124,6 +124,7 @@ export const localizeDatePattern = pattern => {
   return pattern
     .replace('dddd, MMMM Do, YYYY', 'YYYY年M月D日 dddd')
     .replace('dddd, MMMM D, YYYY', 'YYYY年M月D日 dddd')
+    .replace('dddd, MMM D', 'M/D（dddd）')
     .replace('MMMM Do, YYYY', 'YYYY年M月D日')
     .replace('MMMM D, YYYY', 'YYYY年M月D日')
     .replace('MMM DD, YYYY', 'YYYY/M/D')

@@ -1,0 +1,5 @@
+// Bundle the same imports as the app to exercise Vite's production resolution.
+export { default as i18n } from '../../src/i18n/config.js'
+export { default as moment } from 'moment'
+export { ChoresGrouper } from '../../src/utils/Chores.jsx'
+export { getDueDateChipText } from '../../src/utils/ChoreCardHelpers.jsx'

@@ -1,4 +1,4 @@
-import { localizeDatePattern } from '../i18n/formatters'
+import { formatDate } from '../i18n/formatters'
 import moment from 'moment'
 import { TASK_COLOR } from './Colors.jsx'
 const priorityOrder = [1, 2, 3, 4, 0]
@@ -26,8 +26,7 @@ export const ChoreStatus = Object.freeze({
 })
 const getDateGroupKey = dueDate =>
   moment(dueDate).startOf('day').format('YYYY-MM-DD')
-const getDateGroupName = dateKey =>
-  moment(dateKey, 'YYYY-MM-DD').format(localizeDatePattern('dddd, MMM D'))
+const getDateGroupName = dateKey => formatDate(dateKey, 'dddd, MMM D')
 const getDateGroupColor = dateKey => {
   const today = moment().startOf('day')
   const tomorrow = moment().add(1, 'day').startOf('day')
