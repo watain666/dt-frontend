@@ -348,7 +348,7 @@
   "allAssignees": "所有可執行成員",
   "notifyAllAssignees": "通知所有可執行成員",
   "specificGroup": "指定群組",
-  "notifyASpecificGroup": "通知指定群組",
+  "notifyASpecificGroup": "共用任務只通知指定群組，不另傳個人提醒；私人任務仍只通知個人。",
   "telegramGroupID": "Telegram 群組 ID：",
   "telegramGroupID_9a1fce": "Telegram 群組 ID",
   "taskSettings": "任務設定：",
@@ -2304,8 +2304,8 @@
     "deliveryFailed": "有提醒未能送達，請確認收件人的通知設定。"
   },
   "telegramNudge": {
-    "description": "立即傳送至負責人已設定的 Telegram 私訊，以及這項任務指定的群組。到期時間與原本的排程提醒不會變更。",
-    "allAssigneesHelp": "啟用後通知所有符合條件的可執行成員，包含自己；否則只通知目前負責人。",
+    "description": "有指定 Telegram 群組的共用任務只通知群組；其他任務通知負責人的個人收件位置。到期時間與原本的排程提醒不會變更。",
+    "allAssigneesHelp": "未使用群組通知時，啟用可通知所有符合條件的可執行成員，包含自己；否則只通知目前負責人。",
     "unavailable": "此伺服器尚未啟用 Telegram 傳送功能，請先設定 Telegram 機器人。",
     "noTargets": "這項任務沒有可用的 Telegram 收件位置，請設定個人 Chat ID 或任務群組。",
     "deliveryFailed": "Telegram 無法送達，請確認機器人已加入群組，或收件人已對機器人按下 Start。",

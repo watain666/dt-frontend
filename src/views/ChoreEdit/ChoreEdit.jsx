@@ -1742,7 +1742,14 @@ const ChoreEdit = () => {
                 <Checkbox
                   overlay
                   disabled={true}
-                  checked={true}
+                  checked={
+                    isPrivate ||
+                    projects.some(p => p.id === projectId && p.isPrivate) ||
+                    !(
+                      notificationMetadata?.circleGroup &&
+                      notificationMetadata?.circleGroupID < 0
+                    )
+                  }
                   label={translate('allAssignees')}
                 />
                 <FormHelperText>
