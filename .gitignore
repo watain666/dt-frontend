@@ -45,6 +45,8 @@ fastlane/.env
 fastlane/*.log
 vendor/bundle
 
-# Claude Code skills cache
-.agents/
+# Agent tooling cache and project runbooks
+.agents/*
+!.agents/deployment.md
+!.agents/changelog.md
 skills-lock.json
