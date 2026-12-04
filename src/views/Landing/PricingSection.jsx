@@ -1,9 +1,10 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 /* eslint-disable react/jsx-key */
 import { CheckRounded } from '@mui/icons-material'
 import { Container, Typography } from '@mui/joy'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+
+import { translate } from '../../i18n/translate'
 const PricingSection = () => {
   useTranslation('app')
   const navigate = useNavigate()

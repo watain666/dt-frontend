@@ -1,4 +1,3 @@
-import { translate } from '../i18n/translate'
 import {
   AccountBalance,
   Book,
@@ -25,6 +24,8 @@ import {
   Work,
   Yard,
 } from '@mui/icons-material'
+
+import { translate } from '../i18n/translate'
 const PROJECT_ICONS = [
   {
     get name() {

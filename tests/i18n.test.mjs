@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
 import { after, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+import react from '@vitejs/plugin-react-swc'
 import React, { useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { act, create } from 'react-test-renderer'
 import ShallowRenderer from 'react-test-renderer/shallow.js'
 import { build, createServer } from 'vite'
+
 import productionConfig from '../vite.config.mjs'
-import react from '@vitejs/plugin-react-swc'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const storage = new Map()
@@ -81,12 +83,12 @@ if (!i18n.isInitialized)
 const { translate } = await load('i18n/translate.js')
 const { TIME_UNITS } = await load('utils/DurationUtils.js')
 const formats = await load('i18n/formatters.js')
-const { normalizeLanguage, getSavedLanguage } = await load('i18n/languages.js')
+const { getSavedLanguage, normalizeLanguage } = await load('i18n/languages.js')
 const { parseRepeatV2 } = await load('views/components/CustomParsers.js')
 const { useProjectFilter } = await load(
   'views/Chores/hooks/useProjectFilter.js',
 )
-const { LocalizationProvider, useLocalization, DATE_FORMATS } = await load(
+const { DATE_FORMATS, LocalizationProvider, useLocalization } = await load(
   'contexts/LocalizationContext.jsx',
 )
 const { getRecurrentChipText } = await load('utils/ChoreCardHelpers.jsx')

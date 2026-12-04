@@ -1,8 +1,9 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { Button, Snackbar } from '@mui/joy'
 import Cookies from 'js-cookie'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { translate } from '../../i18n/translate'
 const CookiePermissionSnackbar = () => {
   useTranslation('app')
   useEffect(() => {

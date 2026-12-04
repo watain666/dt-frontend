@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+
 import {
   bumpReleaseVersion,
   formatReleaseVersion,
@@ -68,7 +69,7 @@ if (
   pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url
 ) {
   try {
-    const { type, options } = parseOptions(process.argv.slice(2))
+    const { options, type } = parseOptions(process.argv.slice(2))
     console.log(`Version: ${updateVersion(type, options)}`)
   } catch (error) {
     console.error(error.message)

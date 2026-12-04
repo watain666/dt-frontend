@@ -3,6 +3,14 @@
 本檔案依 Git 歷史整理，使用發行 commit 作為每一段的邊界，最新版本列在最上方。
 自訂版使用獨立的 Semantic Versioning，`+upstream.X.Y.Z` 保留官方基底版本，完整規則見 [VERSIONING.md](VERSIONING.md)。
 
+## 尚未發行
+
+### 維護
+
+- 修正導致 GitHub Build validation 失敗的 import、export 與解構排序；發行指令加入完整 CI 格式檢查，讓相同問題能在發布前被攔下。
+- Build validation 改由 `main` 推送或 PR 觸發，避免同次發布因功能分支、版本 tag 重複檢查而寄出多封通知；同一分支的新提交會取消尚未完成的舊檢查。
+- CI 依 lockfile 使用 `npm ci` 安裝相同版本的依賴。
+
 ## [**v1.4.3+upstream.1.2.78**](https://github.com/watain666/dt-frontend/commit/de3aba2d6fb3ff576bd907029f290ea13a978746) — 2026-12-04
 
 ### 修正

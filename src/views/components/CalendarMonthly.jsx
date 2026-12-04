@@ -1,6 +1,7 @@
-import { getLocale } from '../../i18n/translate'
 import Calendar from 'react-calendar'
+
 import { useLocalization } from '../../contexts/LocalizationContext'
+import { getLocale } from '../../i18n/translate'
 import { getPriorityColor } from '../../utils/Colors'
 import styles from './Calendar.module.css'
 const CalendarMonthly = ({ chores, onDateChange }) => {

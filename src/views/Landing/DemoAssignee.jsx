@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import {
   Box,
   Card,
@@ -12,6 +10,9 @@ import {
   Typography,
 } from '@mui/joy'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { translate } from '../../i18n/translate'
 const ASSIGN_STRATEGIES = [
   'random',
   'least_assigned',

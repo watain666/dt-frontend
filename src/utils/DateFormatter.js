@@ -1,6 +1,7 @@
-import { getLocale } from '../i18n/translate'
-import { localizeDatePattern } from '../i18n/formatters'
 import moment from 'moment'
+
+import { localizeDatePattern } from '../i18n/formatters'
+import { getLocale } from '../i18n/translate'
 export const createDateFormatter = (dateFormat, timeFormat, firstDayOfWeek) => {
   moment.updateLocale(getLocale(), {
     week: {
