@@ -2283,5 +2283,17 @@
     "open": "Open",
     "loading": "Loading…",
     "noOptions": "No options"
+  },
+  "quickReminder": {
+    "timeLabel": "When should I remind you?",
+    "inFiveMinutes": "In 5 minutes",
+    "inThirtyMinutes": "In 30 minutes",
+    "tonight": "Tonight",
+    "tomorrowEvening": "Tomorrow evening",
+    "tomorrowMorning": "Tomorrow morning",
+    "enabled": "Reminder on at the selected time.",
+    "pickTime": "Pick a time to turn on a reminder.",
+    "moreOptions": "More options",
+    "fewerOptions": "Fewer options"
   }
 }

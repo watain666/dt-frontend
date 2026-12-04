@@ -5,7 +5,7 @@ import { IconButton, Tooltip, useColorScheme } from '@mui/joy'
 import { useEffect, useRef, useState } from 'react'
 import AutocompleteDropdown from '../TestView/AutocompleteDropdown'
 import './SmartTaskTitleInput.css'
-const renderHighlightedText = (text, cursorPosition) => {
+const renderHighlightedText = text => {
   const parts = []
   let lastIndex = 0
   const regex = /(Tomorrow)|(Every\s+\d+\s+\w+s?)|(#\w+)|(P\d+)/gi
@@ -52,7 +52,7 @@ const SmartTaskTitleInput = ({
   onPhotoSelected,
 }) => {
   useTranslation('app')
-  const { mode, setMode } = useColorScheme()
+  const { mode } = useColorScheme()
   const titleInputRef = useRef(null)
   const photoInputRef = useRef(null)
   const [cursorPosition, setCursorPosition] = useState(value?.length)
@@ -197,6 +197,7 @@ const SmartTaskTitleInput = ({
         <textarea
           ref={titleInputRef}
           autoFocus={autoFocus}
+          aria-label={placeholder}
           rows={1}
           value={value}
           onChange={handleTextareaChange}
@@ -251,9 +252,7 @@ const SmartTaskTitleInput = ({
               {placeholder}
             </span>
           )}
-          {customRenderer
-            ? customRenderer
-            : renderHighlightedText(value, cursorPosition)}
+          {customRenderer ? customRenderer : renderHighlightedText(value)}
           {/* Zero-width space to maintain consistent height */}
           &#8203;
         </div>

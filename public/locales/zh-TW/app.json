@@ -2283,5 +2283,17 @@
     "open": "展開",
     "loading": "載入中…",
     "noOptions": "沒有可選項目"
+  },
+  "quickReminder": {
+    "timeLabel": "什麼時候提醒？",
+    "inFiveMinutes": "5 分鐘後",
+    "inThirtyMinutes": "30 分鐘後",
+    "tonight": "今晚",
+    "tomorrowEvening": "明晚",
+    "tomorrowMorning": "明早",
+    "enabled": "已開啟提醒，會在選定時間通知。",
+    "pickTime": "選個時間，就會自動開啟提醒。",
+    "moreOptions": "更多選項",
+    "fewerOptions": "收起選項"
   }
 }

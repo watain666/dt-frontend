@@ -36,6 +36,7 @@ const DueDatePickerField = ({
   dueDateOnly,
   dueTime,
   useCustomTime,
+  onScheduleChange,
   onDueDateChange,
   onDueTimeChange,
   onUseCustomTimeChange,
@@ -106,7 +107,7 @@ const DueDatePickerField = ({
   }
   const handleQuickSchedule = option => {
     const date = getQuickScheduleDate(option)
-    setLocalDueDateOnly(date.toISOString().split('T')[0])
+    setLocalDueDateOnly(moment(date).format('YYYY-MM-DD'))
   }
   const handleQuickTime = timeStr => {
     // Tap the active chip again to deselect it
@@ -116,7 +117,7 @@ const DueDatePickerField = ({
       return
     }
     if (!localDueDateOnly) {
-      setLocalDueDateOnly(new Date().toISOString().split('T')[0])
+      setLocalDueDateOnly(moment().format('YYYY-MM-DD'))
     }
     setLocalUseCustomTime(true)
     setLocalDueTime(timeStr)
@@ -130,6 +131,14 @@ const DueDatePickerField = ({
     setLocalDueTime(e.target.value)
   }
   const handleSave = () => {
+    if (onScheduleChange) {
+      onScheduleChange({
+        date: localDueDateOnly || '',
+        time: localUseCustomTime ? localDueTime || '18:00' : '',
+      })
+      setIsOpen(false)
+      return
+    }
     onDueDateChange?.({
       target: {
         value: localDueDateOnly || '',
@@ -373,9 +382,9 @@ const DueDatePickerField = ({
                 ),
               },
             ].map(opt => {
-              const dateStr = getQuickScheduleDate(opt.key)
-                .toISOString()
-                .split('T')[0]
+              const dateStr = moment(getQuickScheduleDate(opt.key)).format(
+                'YYYY-MM-DD',
+              )
               return (
                 <ListItem key={opt.key}>
                   <Checkbox

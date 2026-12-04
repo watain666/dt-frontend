@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { translate } from '../../i18n/translate'
-import { Add } from '@mui/icons-material'
+import { Add, ExpandLess, ExpandMore } from '@mui/icons-material'
 import { Box, Button, Typography } from '@mui/joy'
 import { useMediaQuery } from '@mui/material'
 import * as chrono from 'chrono-node'
@@ -26,6 +26,11 @@ import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
 import { useDocumentScanner } from '../../hooks/useDocumentScanner'
 import { localAIService } from '../../service/LocalAIService'
 import { TASK_COLOR } from '../../utils/Colors'
+import { useNotification } from '../../service/NotificationProvider'
+import {
+  getQuickReminderPresets,
+  getQuickReminderSettings,
+} from '../../utils/QuickReminder'
 import AdvancedOptionsSection, {
   AdvancedOptionsTrigger,
 } from './AdvancedOptionsSection'
@@ -40,34 +45,7 @@ import RepeatPickerField from './RepeatPickerField'
 import RichTextEditor from './RichTextEditor'
 import ScanPanel from './ScanToTask/ScanPanel'
 import SubTasks from './SubTask'
-const getDefaultNotification = () => {
-  const storedDefault = localStorage.getItem('defaultNotificationTemplate')
-  if (storedDefault) {
-    return JSON.parse(storedDefault)
-  }
-  const defaultNotification = [
-    {
-      value: 1,
-      unit: 'days',
-      type: 'before',
-    },
-    {
-      value: 0,
-      unit: 'minutes',
-      type: 'ondue',
-    },
-    {
-      value: 1,
-      unit: 'days',
-      type: 'after',
-    },
-  ]
-  localStorage.setItem(
-    'defaultNotificationTemplate',
-    JSON.stringify(defaultNotification),
-  )
-  return defaultNotification
-}
+const getDefaultNotification = () => [{ value: 0, unit: 'm' }]
 const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
   useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
@@ -78,6 +56,7 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
     useCircleMembers()
   const { isLoading: isProjectsLoading } = useProjects()
   const createChoreMutation = useCreateChore()
+  const { showError } = useNotification()
   const { data: userProfile } = useUserProfile()
 
   // Get initial project from localStorage (current active project)
@@ -118,6 +97,7 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
   const [assignStrategy, setAssignStrategy] = useState('keep_last_assigned')
   const [isPrivate, setIsPrivate] = useState(false)
   const [showAdvanced, setShowAdvanced] = useState(false)
+  const [showMore, setShowMore] = useState(false)
   const [dueDateOnly, setDueDateOnly] = useState(null)
   const [dueTime, setDueTime] = useState(null)
   const [useCustomTime, setUseCustomTime] = useState(false)
@@ -610,13 +590,16 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
     setAssignStrategy('keep_last_assigned')
     setIsPrivate(false)
     setShowAdvanced(false)
+    setShowMore(false)
+    setNotificationMetadata({ templates: getDefaultNotification() })
     setDueDateOnly(null)
     setDueTime(null)
     setUseCustomTime(false)
     setAttachments([])
     setDraftId(generateUUID())
   }
-  const createChore = () => {
+  const createChore = async () => {
+    if (!taskTitle.trim() || createChoreMutation.isPending) return
     // Handle different assignee scenarios
     let finalAssignees = assignees
     let finalAssignedTo = null
@@ -665,38 +648,33 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
       chore.frequencyType = frequency.frequencyType
       chore.frequencyMetadata = frequency.frequencyMetadata
       chore.frequency = frequency.frequency
-      if (isPlusAccount(userProfile)) {
-        chore.notification = true
-        chore.notificationMetadata = notificationMetadata
-      }
     }
-    if (!frequency && dueDate) {
-      // Use RFC3339/ISO-8601 format expected by backend.
+    if (dueDate) {
       chore.nextDueDate = new Date(dueDate).toISOString()
-      chore.notificationMetadata = notificationMetadata
     }
-    createChoreMutation
-      .mutateAsync(chore)
-      .then(result => {
-        const choreData = result
-        if (choreData?._pendingCreate) {
-          // Offline: task queued, add temp chore to UI immediately
-          onChoreUpdate(choreData)
-        } else {
-          // Online: choreData is the created chore object returned by the mutation
-          onChoreUpdate({
-            ...chore,
-            ...choreData,
-            id: choreData?.id,
-            nextDueDate: chore.dueDate,
-          })
-        }
-        setTaskText('')
-      })
-      .catch(error => {
-        console.error('Error creating chore:', error)
-      })
-    handleCloseModal(false)
+    Object.assign(
+      chore,
+      getQuickReminderSettings(
+        (!frequency || isPlusAccount(userProfile)) && dueDate,
+        notificationMetadata,
+      ),
+    )
+    try {
+      const choreData = await createChoreMutation.mutateAsync(chore)
+      if (choreData?._pendingCreate) {
+        onChoreUpdate(choreData)
+      } else {
+        onChoreUpdate({
+          ...chore,
+          ...choreData,
+          id: choreData?.id,
+          nextDueDate: chore.nextDueDate || null,
+        })
+      }
+      handleCloseModal(false)
+    } catch {
+      showError({ message: translate('failedToCreateChore') })
+    }
   }
   latestRef.current = {
     isModalOpen,
@@ -746,7 +724,8 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
               size='lg'
               variant='solid'
               color='primary'
-              disabled={!taskTitle.trim()}
+              loading={createChoreMutation.isPending}
+              disabled={!taskTitle.trim() || createChoreMutation.isPending}
               onClick={createChore}
             >
               {translate('create')}
@@ -947,6 +926,60 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
               />
             </Box>
 
+            <Box sx={{ mt: 2 }}>
+              <Typography level='title-sm' sx={{ mb: 1 }}>
+                {translate('quickReminder.timeLabel')}
+              </Typography>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, 1fr)',
+                  gap: 1,
+                }}
+              >
+                {getQuickReminderPresets().map(preset => (
+                  <Button
+                    key={preset.key}
+                    variant={
+                      dueDate &&
+                      Math.abs(new Date(dueDate) - preset.date) < 60_000
+                        ? 'soft'
+                        : 'outlined'
+                    }
+                    color='neutral'
+                    onClick={() => {
+                      const date = moment(preset.date)
+                      setDueDate(date.format('YYYY-MM-DDTHH:mm:ss'))
+                      setDueDateOnly(date.format('YYYY-MM-DD'))
+                      setDueTime(date.format('HH:mm'))
+                      setUseCustomTime(true)
+                    }}
+                    sx={{
+                      minHeight: 48,
+                      justifyContent: 'space-between',
+                      px: 1.5,
+                    }}
+                  >
+                    <span>{translate(`quickReminder.${preset.key}`)}</span>
+                    <Typography level='body-sm' textColor='text.secondary'>
+                      {moment(preset.date).format('HH:mm')}
+                    </Typography>
+                  </Button>
+                ))}
+              </Box>
+              <Typography
+                level='body-sm'
+                textColor='text.secondary'
+                sx={{ mt: 1 }}
+              >
+                {translate(
+                  dueDate && notificationMetadata.templates?.length
+                    ? 'quickReminder.enabled'
+                    : 'quickReminder.pickTime',
+                )}
+              </Typography>
+            </Box>
+
             <Box
               sx={{
                 paddingTop: 2,
@@ -966,6 +999,22 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
                 dueDateOnly={dueDateOnly}
                 dueTime={dueTime}
                 useCustomTime={useCustomTime}
+                onScheduleChange={({ date, time }) => {
+                  setDueDateOnly(date || null)
+                  setDueTime(time || null)
+                  setUseCustomTime(Boolean(time))
+                  setDueDate(
+                    date
+                      ? moment(time ? `${date}T${time}` : date)
+                          .set(
+                            time
+                              ? { second: 0 }
+                              : { hour: 23, minute: 59, second: 59 },
+                          )
+                          .format('YYYY-MM-DDTHH:mm:ss')
+                      : null,
+                  )
+                }}
                 onDueDateChange={handleDueDateChange}
                 onDueTimeChange={handleDueTimeChange}
                 onUseCustomTimeChange={handleUseCustomTimeChange}
@@ -976,183 +1025,202 @@ const TaskInput = ({ onChoreUpdate, isModalOpen, onClose }) => {
                   setUseCustomTime(false)
                 }}
               />
-              <RepeatPickerField
-                emptyDisplay={pickerEmptyDisplay}
-                value={frequency}
-                onChange={setFrequency}
-                onClear={() => setFrequency(null)}
-              />
-              <PriorityPickerField
-                value={priority}
-                onChange={setPriority}
-                onClear={() => setPriority(0)}
-                emptyDisplay={pickerEmptyDisplay}
-                priorityColors={priorityColors}
-                priorityLabels={priorityLabels}
-              />
-              <AssigneePickerField
-                emptyDisplay={pickerEmptyDisplay}
-                values={assignees.map(a => a.userId)}
-                isAnyone={isAnyoneTask}
-                onChange={userIds => {
-                  if (userIds.includes('anyone')) {
-                    setIsAnyoneTask(true)
-                    setAssignees([])
-                  } else {
+              <Button
+                variant='plain'
+                color='neutral'
+                onClick={() => setShowMore(value => !value)}
+                aria-expanded={showMore}
+                endDecorator={showMore ? <ExpandLess /> : <ExpandMore />}
+                sx={{ minHeight: 40 }}
+              >
+                {translate(
+                  showMore
+                    ? 'quickReminder.fewerOptions'
+                    : 'quickReminder.moreOptions',
+                )}
+              </Button>
+              <Box sx={{ display: showMore ? 'contents' : 'none' }}>
+                <RepeatPickerField
+                  emptyDisplay={pickerEmptyDisplay}
+                  value={frequency}
+                  onChange={setFrequency}
+                  onClear={() => setFrequency(null)}
+                />
+                <PriorityPickerField
+                  value={priority}
+                  onChange={setPriority}
+                  onClear={() => setPriority(0)}
+                  emptyDisplay={pickerEmptyDisplay}
+                  priorityColors={priorityColors}
+                  priorityLabels={priorityLabels}
+                />
+                <AssigneePickerField
+                  emptyDisplay={pickerEmptyDisplay}
+                  values={assignees.map(a => a.userId)}
+                  isAnyone={isAnyoneTask}
+                  onChange={userIds => {
+                    if (userIds.includes('anyone')) {
+                      setIsAnyoneTask(true)
+                      setAssignees([])
+                    } else {
+                      setIsAnyoneTask(false)
+                      setAssignees(
+                        userIds.map(userId => ({
+                          userId,
+                        })),
+                      )
+                    }
+                  }}
+                  onClear={() => {
                     setIsAnyoneTask(false)
-                    setAssignees(
-                      userIds.map(userId => ({
-                        userId,
-                      })),
-                    )
+                    setAssignees([])
+                  }}
+                  currentUserId={userProfile?.id}
+                  members={circleMembers?.res || []}
+                />
+                <LabelsPickerField
+                  emptyDisplay={pickerEmptyDisplay}
+                  values={labelsV2 || []}
+                  onChange={setLabelsV2}
+                  onClear={() => setLabelsV2([])}
+                  labels={userLabels || []}
+                />
+                <AttachmentPickerField
+                  attachments={attachments}
+                  onChange={setAttachments}
+                  onClear={() => setAttachments([])}
+                  emptyDisplay={pickerEmptyDisplay}
+                  entityType='chore_attachment_draft'
+                  draftId={draftId}
+                />
+                <NotificationPickerField
+                  value={notificationMetadata}
+                  onChange={setNotificationMetadata}
+                  onClear={() =>
+                    setNotificationMetadata({
+                      templates: [],
+                    })
                   }
-                }}
-                onClear={() => {
-                  setIsAnyoneTask(false)
-                  setAssignees([])
-                }}
-                currentUserId={userProfile?.id}
-                members={circleMembers?.res || []}
-              />
-              <LabelsPickerField
-                emptyDisplay={pickerEmptyDisplay}
-                values={labelsV2 || []}
-                onChange={setLabelsV2}
-                onClear={() => setLabelsV2([])}
-                labels={userLabels || []}
-              />
-              <AttachmentPickerField
-                attachments={attachments}
-                onChange={setAttachments}
-                onClear={() => setAttachments([])}
-                emptyDisplay={pickerEmptyDisplay}
-                entityType='chore_attachment_draft'
-                draftId={draftId}
-              />
-              <NotificationPickerField
-                value={notificationMetadata}
-                onChange={setNotificationMetadata}
-                onClear={() =>
-                  setNotificationMetadata({
-                    templates: [],
-                  })
-                }
-                emptyDisplay={pickerEmptyDisplay}
-              />
+                  emptyDisplay={pickerEmptyDisplay}
+                />
+              </Box>
             </Box>
 
-            <Box
-              sx={{
-                mt: 1,
-                display: 'flex',
-                flexDirection: 'row',
-                gap: 1.5,
-                flexWrap: 'wrap',
-                alignItems: 'center',
-              }}
-            >
-              {!hasDescription && (
-                <Button
-                  size='sm'
-                  variant='outlined'
-                  color='neutral'
-                  onClick={() => setHasDescription(true)}
-                  endDecorator={
-                    showKeyboardShortcuts && (
-                      <KeyboardShortcutHint shortcut='E' />
-                    )
-                  }
+            {showMore && (
+              <>
+                <Box
                   sx={{
-                    borderRadius: '128px',
-                    minHeight: 40,
-                    px: 1.25,
-                    gap: 1,
-                    transition: 'all 0.25s ease-in-out',
+                    mt: 1,
+                    display: 'flex',
+                    flexDirection: 'row',
+                    gap: 1.5,
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
                   }}
                 >
-                  <Add
-                    sx={{
-                      fontSize: 20,
-                    }}
+                  {!hasDescription && (
+                    <Button
+                      size='sm'
+                      variant='outlined'
+                      color='neutral'
+                      onClick={() => setHasDescription(true)}
+                      endDecorator={
+                        showKeyboardShortcuts && (
+                          <KeyboardShortcutHint shortcut='E' />
+                        )
+                      }
+                      sx={{
+                        borderRadius: '128px',
+                        minHeight: 40,
+                        px: 1.25,
+                        gap: 1,
+                        transition: 'all 0.25s ease-in-out',
+                      }}
+                    >
+                      <Add
+                        sx={{
+                          fontSize: 20,
+                        }}
+                      />
+                      <Typography
+                        level='body-sm'
+                        sx={{
+                          color: 'inherit',
+                        }}
+                      >
+                        {translate('description')}
+                      </Typography>
+                    </Button>
+                  )}
+                  {!hasSubTasks && (
+                    <Button
+                      size='sm'
+                      variant='outlined'
+                      color='neutral'
+                      onClick={() => setHasSubTasks(true)}
+                      endDecorator={
+                        showKeyboardShortcuts && (
+                          <KeyboardShortcutHint shortcut='J' />
+                        )
+                      }
+                      sx={{
+                        borderRadius: '128px',
+                        minHeight: 40,
+                        px: 1.25,
+                        gap: 1,
+                        transition: 'all 0.25s ease-in-out',
+                      }}
+                    >
+                      <Add
+                        sx={{
+                          fontSize: 20,
+                        }}
+                      />
+                      <Typography
+                        level='body-sm'
+                        sx={{
+                          color: 'inherit',
+                        }}
+                      >
+                        {translate('subtasks')}
+                      </Typography>
+                    </Button>
+                  )}
+                  <AdvancedOptionsTrigger
+                    open={showAdvanced}
+                    onToggle={() => setShowAdvanced(v => !v)}
+                    activeCount={
+                      [
+                        points > -1,
+                        requireApproval,
+                        completionWindow > -1,
+                        deadlineOffset > -1,
+                      ].filter(Boolean).length
+                    }
+                    emptyDisplay={pickerEmptyDisplay}
                   />
-                  <Typography
-                    level='body-sm'
-                    sx={{
-                      color: 'inherit',
-                    }}
-                  >
-                    {translate('description')}
-                  </Typography>
-                </Button>
-              )}
-              {!hasSubTasks && (
-                <Button
-                  size='sm'
-                  variant='outlined'
-                  color='neutral'
-                  onClick={() => setHasSubTasks(true)}
-                  endDecorator={
-                    showKeyboardShortcuts && (
-                      <KeyboardShortcutHint shortcut='J' />
-                    )
-                  }
-                  sx={{
-                    borderRadius: '128px',
-                    minHeight: 40,
-                    px: 1.25,
-                    gap: 1,
-                    transition: 'all 0.25s ease-in-out',
-                  }}
-                >
-                  <Add
-                    sx={{
-                      fontSize: 20,
-                    }}
-                  />
-                  <Typography
-                    level='body-sm'
-                    sx={{
-                      color: 'inherit',
-                    }}
-                  >
-                    {translate('subtasks')}
-                  </Typography>
-                </Button>
-              )}
-              <AdvancedOptionsTrigger
-                open={showAdvanced}
-                onToggle={() => setShowAdvanced(v => !v)}
-                activeCount={
-                  [
-                    points > -1,
-                    requireApproval,
-                    completionWindow > -1,
-                    deadlineOffset > -1,
-                  ].filter(Boolean).length
-                }
-                emptyDisplay={pickerEmptyDisplay}
-              />
-            </Box>
+                </Box>
 
-            <AdvancedOptionsSection
-              open={showAdvanced}
-              points={points}
-              onPointsChange={setPoints}
-              requireApproval={requireApproval}
-              onRequireApprovalChange={setRequireApproval}
-              completionWindow={completionWindow}
-              onCompletionWindowChange={setCompletionWindow}
-              deadlineOffset={deadlineOffset}
-              onDeadlineOffsetChange={setDeadlineOffset}
-              assignStrategy={assignStrategy}
-              onAssignStrategyChange={setAssignStrategy}
-              hasDueDate={!!dueDate}
-              hasMultipleAssignees={assignees.length > 1}
-              hasAssignees={assignees.length > 0}
-              isPrivate={isPrivate}
-              onIsPrivateChange={setIsPrivate}
-            />
-
+                <AdvancedOptionsSection
+                  open={showAdvanced}
+                  points={points}
+                  onPointsChange={setPoints}
+                  requireApproval={requireApproval}
+                  onRequireApprovalChange={setRequireApproval}
+                  completionWindow={completionWindow}
+                  onCompletionWindowChange={setCompletionWindow}
+                  deadlineOffset={deadlineOffset}
+                  onDeadlineOffsetChange={setDeadlineOffset}
+                  assignStrategy={assignStrategy}
+                  onAssignStrategyChange={setAssignStrategy}
+                  hasDueDate={!!dueDate}
+                  hasMultipleAssignees={assignees.length > 1}
+                  hasAssignees={assignees.length > 0}
+                  isPrivate={isPrivate}
+                  onIsPrivateChange={setIsPrivate}
+                />
+              </>
+            )}
             {hasDescription && (
               <Box>
                 <Typography level='body-sm'>
