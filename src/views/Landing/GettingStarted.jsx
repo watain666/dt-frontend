@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import {
   AddHome,
   Android,
@@ -12,8 +10,10 @@ import {
 } from '@mui/icons-material'
 import { Box, Button, Card, Container, Grid, Typography } from '@mui/joy'
 import { useNavigate } from 'react-router-dom'
-function StartOptionCard({ icon: Icon, title, description, button, index }) {
-  useTranslation('app')
+
+import { viewportMedia } from '../../constants/responsive'
+
+function StartOptionCard({ button, description, icon: Icon, index, title }) {
   return (
     <Card
       data-aos='fade-up'
@@ -21,16 +21,9 @@ function StartOptionCard({ icon: Icon, title, description, button, index }) {
       data-aos-duration='800'
       variant='outlined'
       sx={{
-        p: {
-          xs: 3,
-          sm: 4,
-          md: 4,
-        },
+        p: { xs: 3, sm: 4, md: 4 },
         height: '100%',
-        borderRadius: {
-          xs: 16,
-          md: 20,
-        },
+        borderRadius: { xs: 16, md: 20 },
         border: '1px solid',
         borderColor: 'divider',
         background: 'background.surface',
@@ -38,10 +31,7 @@ function StartOptionCard({ icon: Icon, title, description, button, index }) {
         position: 'relative',
         overflow: 'hidden',
         cursor: 'pointer',
-        minHeight: {
-          xs: 300,
-          sm: 320,
-        },
+        minHeight: { xs: 300, sm: 320 },
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -71,7 +61,7 @@ function StartOptionCard({ icon: Icon, title, description, button, index }) {
           transition: 'opacity 0.4s ease',
           pointerEvents: 'none',
         },
-        '@media (max-width: 600px)': {
+        [viewportMedia.compact]: {
           '&:active': {
             transform: 'scale(0.98)',
           },
@@ -93,28 +83,16 @@ function StartOptionCard({ icon: Icon, title, description, button, index }) {
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: {
-              xs: 60,
-              sm: 80,
-            },
-            height: {
-              xs: 60,
-              sm: 80,
-            },
-            borderRadius: {
-              xs: 16,
-              sm: 20,
-            },
+            width: { xs: 60, sm: 80 },
+            height: { xs: 60, sm: 80 },
+            borderRadius: { xs: 16, sm: 20 },
             background:
               'linear-gradient(135deg, var(--joy-palette-primary-50) 0%, var(--joy-palette-primary-100) 100%)',
             color: 'primary.500',
             mb: 3,
             transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
             '& svg': {
-              fontSize: {
-                xs: 32,
-                sm: 40,
-              },
+              fontSize: { xs: 32, sm: 40 },
             },
           }}
         >
@@ -125,10 +103,7 @@ function StartOptionCard({ icon: Icon, title, description, button, index }) {
           className='option-title'
           level='title-lg'
           sx={{
-            fontSize: {
-              xs: 20,
-              sm: 24,
-            },
+            fontSize: { xs: 20, sm: 24 },
             fontWeight: 700,
             color: 'text.primary',
             lineHeight: 1.3,
@@ -144,10 +119,7 @@ function StartOptionCard({ icon: Icon, title, description, button, index }) {
         sx={{
           color: 'text.secondary',
           lineHeight: 1.6,
-          fontSize: {
-            xs: 14,
-            sm: 15,
-          },
+          fontSize: { xs: 14, sm: 15 },
           textAlign: 'center',
           mb: 3,
           flex: 1,
@@ -156,24 +128,19 @@ function StartOptionCard({ icon: Icon, title, description, button, index }) {
         {description}
       </Typography>
 
-      <Box
-        sx={{
-          mt: 'auto',
-        }}
-      >
-        {button}
-      </Box>
+      <Box sx={{ mt: 'auto' }}>{button}</Box>
     </Card>
   )
 }
+
 const GettingStarted = () => {
-  useTranslation('app')
   const navigate = useNavigate()
   const information = [
     {
-      title: translate('donetickWeb'),
+      title: 'Donetick Web',
       icon: <Cloud />,
-      description: translate('theEasiestWayJustCreateAccountAndStartUsing'),
+      description:
+        'The easiest way! Just create account and start using Donetick',
       button: (
         <Button
           size='lg'
@@ -183,16 +150,14 @@ const GettingStarted = () => {
             navigate('/chores')
           }}
         >
-          {translate('startNow')}
+          Start Now!
         </Button>
       ),
     },
     {
-      title: translate('selfhosted'),
+      title: 'Selfhosted',
       icon: <Storage />,
-      description: translate(
-        'downloadTheBinaryAndManageYourOwnDonetickInstance',
-      ),
+      description: 'Download the binary and manage your own Donetick instance',
       button: (
         <Button
           size='lg'
@@ -205,16 +170,15 @@ const GettingStarted = () => {
             )
           }}
         >
-          {translate('githubReleases')}
+          Github Releases
         </Button>
       ),
     },
     {
-      title: translate('hassioAddon'),
+      title: 'Hassio Addon',
       icon: <AddHome />,
-      description: translate(
-        'haveHomeAssistantInstallDonetickAsAHomeAssistant',
-      ),
+      description:
+        'Have Home Assistant? Install Donetick as a Home Assistant Addon with single click',
       button: (
         <Button
           size='lg'
@@ -226,50 +190,24 @@ const GettingStarted = () => {
             )
           }}
         >
-          {translate('addAddon')}
+          Add Addon
         </Button>
       ),
     },
   ]
+
   return (
-    <Container
-      maxWidth='xl'
-      sx={{
-        py: {
-          xs: 6,
-          sm: 8,
-          md: 12,
-        },
-      }}
-    >
+    <Container maxWidth='xl' sx={{ py: { xs: 6, sm: 8, md: 12 } }}>
       {/* Section Header */}
-      <Box
-        textAlign='center'
-        mb={{
-          xs: 6,
-          md: 8,
-        }}
-        data-aos='fade-up'
-      >
+      <Box textAlign='center' mb={{ xs: 6, md: 8 }} data-aos='fade-up'>
         <Typography
           level='h2'
           sx={{
-            fontSize: {
-              xs: 28,
-              sm: 36,
-              md: 42,
-              lg: 48,
-            },
+            fontSize: { xs: 28, sm: 36, md: 42, lg: 48 },
             fontWeight: 700,
-            mb: {
-              xs: 2,
-              md: 3,
-            },
+            mb: { xs: 2, md: 3 },
             color: 'text.primary',
-            lineHeight: {
-              xs: 1.2,
-              md: 1.1,
-            },
+            lineHeight: { xs: 1.2, md: 1.1 },
             background:
               'linear-gradient(135deg, var(--joy-palette-primary-500) 0%, var(--joy-palette-primary-600) 100%)',
             backgroundClip: 'text',
@@ -278,65 +216,40 @@ const GettingStarted = () => {
             textAlign: 'center',
           }}
         >
-          {translate('getStartedToday')}
+          Get Started Today
         </Typography>
         <Typography
           level='body-lg'
           sx={{
-            fontSize: {
-              xs: 16,
-              sm: 17,
-              md: 18,
-              lg: 19,
-            },
+            fontSize: { xs: 16, sm: 17, md: 18, lg: 19 },
             color: 'text.secondary',
-            maxWidth: {
-              xs: '100%',
-              sm: 600,
-              md: 700,
-            },
+            maxWidth: { xs: '100%', sm: 600, md: 700 },
             mx: 'auto',
             lineHeight: 1.6,
-            px: {
-              xs: 1,
-              sm: 0,
-            },
+            px: { xs: 1, sm: 0 },
           }}
         >
-          {translate('readyToTransformYourHouseholdManagementStartWithOur')}
+          Ready to transform your household management? Start with our mobile
+          app for the best experience, or choose from our other convenient
+          options.
         </Typography>
       </Box>
 
       {/* Mobile App CTA Section - Primary */}
       <Box
         textAlign='center'
-        mb={{
-          xs: 8,
-          sm: 10,
-          md: 12,
-        }}
+        mb={{ xs: 8, sm: 10, md: 12 }}
         data-aos='fade-up'
         data-aos-duration='800'
       >
         <Box
           sx={{
-            p: {
-              xs: 5,
-              sm: 6,
-              md: 7,
-            },
-            borderRadius: {
-              xs: 20,
-              md: 24,
-            },
+            p: { xs: 5, sm: 6, md: 7 },
+            borderRadius: { xs: 20, md: 24 },
             background:
               'linear-gradient(135deg, rgba(6, 182, 212, 0.08) 0%, rgba(8, 145, 178, 0.12) 100%)',
             border: '2px solid rgba(6, 182, 212, 0.2)',
-            maxWidth: {
-              xs: '100%',
-              sm: 650,
-              md: 700,
-            },
+            maxWidth: { xs: '100%', sm: 650, md: 700 },
             mx: 'auto',
             position: 'relative',
             overflow: 'hidden',
@@ -348,6 +261,7 @@ const GettingStarted = () => {
               left: 0,
               right: 0,
               bottom: 0,
+
               pointerEvents: 'none',
             },
           }}
@@ -356,41 +270,25 @@ const GettingStarted = () => {
             level='body-lg'
             sx={{
               color: 'text.secondary',
-              mb: {
-                xs: 4,
-                sm: 5,
-              },
+              mb: { xs: 4, sm: 5 },
               lineHeight: 1.6,
-              fontSize: {
-                xs: 16,
-                sm: 17,
-              },
+              fontSize: { xs: 16, sm: 17 },
               position: 'relative',
               zIndex: 1,
-              px: {
-                xs: 0,
-                sm: 2,
-              },
+              px: { xs: 0, sm: 2 },
               maxWidth: 500,
               mx: 'auto',
             }}
           >
-            {translate(
-              'getTheFullDonetickExperienceWithNotificationsRealtimeUpdates',
-            )}
+            Get the full Donetick experience with notifications, realtime
+            updates, and seamless task management on the go
           </Typography>
 
           <Box
             sx={{
               display: 'flex',
-              flexDirection: {
-                xs: 'column',
-                sm: 'row',
-              },
-              gap: {
-                xs: 3,
-                sm: 4,
-              },
+              flexDirection: { xs: 'column', sm: 'row' },
+              gap: { xs: 3, sm: 4 },
               justifyContent: 'center',
               alignItems: 'center',
               position: 'relative',
@@ -417,22 +315,13 @@ const GettingStarted = () => {
                   background: '#000000',
                   borderRadius: '12px',
                   padding: '12px 24px',
-                  minWidth: {
-                    xs: 200,
-                    sm: 180,
-                  },
+                  minWidth: { xs: 200, sm: 180 },
                   height: 60,
                   border: '1px solid #333',
                   boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
                 }}
               >
-                <Apple
-                  sx={{
-                    color: 'white',
-                    fontSize: 40,
-                    mr: 2,
-                  }}
-                />
+                <Apple sx={{ color: 'white', fontSize: 40, mr: 2 }} />
                 <Box>
                   <Typography
                     level='body-xs'
@@ -444,7 +333,7 @@ const GettingStarted = () => {
                       fontWeight: 400,
                     }}
                   >
-                    {translate('downloadOnThe')}
+                    Download on the
                   </Typography>
                   <Typography
                     level='title-md'
@@ -455,7 +344,7 @@ const GettingStarted = () => {
                       fontWeight: 600,
                     }}
                   >
-                    {translate('appStore')}
+                    App Store
                   </Typography>
                 </Box>
               </Box>
@@ -482,10 +371,7 @@ const GettingStarted = () => {
                     'linear-gradient(135deg, #000000 0%, #1a1a1a 100%)',
                   borderRadius: '12px',
                   padding: '12px 24px',
-                  minWidth: {
-                    xs: 200,
-                    sm: 180,
-                  },
+                  minWidth: { xs: 200, sm: 180 },
                   height: 60,
                   border: '1px solid #333',
                   boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
@@ -501,12 +387,7 @@ const GettingStarted = () => {
                     height: 32,
                   }}
                 >
-                  <Android
-                    sx={{
-                      color: 'white',
-                      fontSize: 40,
-                    }}
-                  />
+                  <Android sx={{ color: 'white', fontSize: 40 }} />
                 </Box>
                 <Box>
                   <Typography
@@ -519,7 +400,7 @@ const GettingStarted = () => {
                       fontWeight: 400,
                     }}
                   >
-                    {translate('downloadFor')}
+                    Download for
                   </Typography>
                   <Typography
                     level='title-md'
@@ -540,31 +421,17 @@ const GettingStarted = () => {
       </Box>
 
       {/* Alternative Options Section */}
-      <Box
-        textAlign='center'
-        mb={{
-          xs: 4,
-          md: 6,
-        }}
-        data-aos='fade-up'
-      >
+      <Box textAlign='center' mb={{ xs: 4, md: 6 }} data-aos='fade-up'>
         <Typography
           level='h4'
           sx={{
-            fontSize: {
-              xs: 20,
-              sm: 22,
-              md: 24,
-            },
+            fontSize: { xs: 20, sm: 22, md: 24 },
             fontWeight: 600,
-            mb: {
-              xs: 1,
-              md: 1.5,
-            },
+            mb: { xs: 1, md: 1.5 },
             color: 'text.primary',
           }}
         >
-          {translate('otherWaysToGetStarted')}
+          Other Ways to Get Started
         </Typography>
         <Typography
           level='body-md'
@@ -572,25 +439,15 @@ const GettingStarted = () => {
             color: 'text.secondary',
             maxWidth: 500,
             mx: 'auto',
-            fontSize: {
-              xs: 14,
-              sm: 15,
-            },
+            fontSize: { xs: 14, sm: 15 },
           }}
         >
-          {translate('preferADifferentSetupChooseFromTheseAlternatives')}
+          Prefer a different setup? Choose from these alternatives
         </Typography>
       </Box>
 
       {/* Options Grid */}
-      <Grid
-        container
-        spacing={{
-          xs: 3,
-          sm: 4,
-          md: 4,
-        }}
-      >
+      <Grid container spacing={{ xs: 3, sm: 4, md: 4 }}>
         {information.map((info, index) => (
           <Grid item xs={12} md={4} key={index}>
             <StartOptionCard
@@ -606,4 +463,5 @@ const GettingStarted = () => {
     </Container>
   )
 }
+
 export default GettingStarted

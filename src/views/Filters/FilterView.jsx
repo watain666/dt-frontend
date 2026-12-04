@@ -1,13 +1,17 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
-import {
-  Type as ListType,
-  SwipeableList,
-  SwipeableListItem,
-  SwipeAction,
-  TrailingActions,
-} from '@meauxt/react-swipeable-list'
 import '@meauxt/react-swipeable-list/dist/styles.css'
+
+import { SwipeableList, Type as ListType } from '@meauxt/react-swipeable-list'
+import {
+  Add,
+  Close,
+  FilterAlt,
+  MoreVert,
+  Search,
+  SearchOff,
+  Star,
+  StarBorder,
+  Task,
+} from '@mui/icons-material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import {
@@ -17,23 +21,30 @@ import {
   CircularProgress,
   Container,
   IconButton,
-  Stack,
+  Input,
   Typography,
 } from '@mui/joy'
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import {
-  Add,
-  FilterAlt,
-  MoreVert,
-  Star,
-  StarBorder,
-  Task,
-} from '@mui/icons-material'
+import Fuse from 'fuse.js'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+
+import EmptyState from '../../components/common/EmptyState'
+import ItemAudience from '../../components/common/ItemAudience'
+import SortAndFilterMenu from '../../components/common/SortAndFilterMenu'
+import SwipeActionButton from '../../components/common/SwipeActionButton'
+import { TrailingSwipeActions as TrailingActions } from '../../components/common/SwipeActionTray'
+import SwipeListItem, {
+  SWIPE_COMMIT_THRESHOLD,
+} from '../../components/common/SwipeListItem'
+import { viewportMedia } from '../../constants/responsive'
+import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
+import { canCreateQuickFilter } from '../../utils/entitlements'
 import { getFilterCount, getFilterOverdueCount } from '../../utils/FilterEngine'
-import { getSafeBottomStyles } from '../../utils/SafeAreaUtils'
+import { getSafeBottom, getSafeBottomStyles } from '../../utils/SafeAreaUtils'
+import ScrollHideFab from '../components/ScrollHideFab'
 import { useLabels } from '../Labels/LabelQueries'
 import AdvancedFilterBuilder from '../Modals/Inputs/AdvancedFilterBuilder'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -45,25 +56,26 @@ import {
   useToggleFilterPin,
   useUpdateFilter,
 } from './FilterQueries'
+
 const FilterCardContent = ({
+  circleMembers = [],
   filter,
-  taskCount = 0,
-  overdueCount = 0,
   onToggleActions,
+  overdueCount = 0,
+  taskCount = 0,
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation('filters')
+  const audienceMembers = filter.isShared
+    ? circleMembers
+    : circleMembers.filter(member => member.userId === filter.createdBy)
   // Get condition labels for display
   const getConditionSummary = () => {
     if (!filter.conditions || filter.conditions.length === 0) {
-      return translate('noConditions')
+      return t('noConditions')
     }
-    if (filter.conditions.length === 1) {
-      return translate('text1Condition')
-    }
-    return translate('conditions', {
-      value1: filter.conditions.length,
-    })
+    return t('condition', { count: filter.conditions.length })
   }
+
   return (
     <Box
       sx={{
@@ -115,14 +127,7 @@ const FilterCardContent = ({
         }}
       >
         {/* Filter Name */}
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.5,
-            mb: 0.25,
-          }}
-        >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.25 }}>
           <Typography
             level='title-sm'
             sx={{
@@ -182,7 +187,7 @@ const FilterCardContent = ({
               color: overdueCount > 0 ? 'danger.500' : 'primary.500',
             }}
           >
-            {taskCount} {translate('tasks_55d872')}
+            {t('tasks', { count: taskCount })}
           </Chip>
 
           {overdueCount > 0 && (
@@ -196,7 +201,7 @@ const FilterCardContent = ({
                 px: 0.75,
               }}
             >
-              {overdueCount} {translate('overdue_ba2fff')}
+              {t('overdue', { count: overdueCount })}
             </Chip>
           )}
 
@@ -227,12 +232,20 @@ const FilterCardContent = ({
                 color: 'success.600',
               }}
             >
-              {translate('formatting.usedTimes', { count: filter.usageCount })}
+              {t('usedCount', { count: filter.usageCount })}
             </Chip>
           )}
         </Box>
       </Box>
-      <Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+        <ItemAudience
+          label={t(
+            filter.isShared
+              ? 'projects:visibility.chip.everyone'
+              : 'projects:visibility.chip.private',
+          )}
+          members={audienceMembers}
+        />
         {onToggleActions && (
           <IconButton
             color='neutral'
@@ -243,26 +256,21 @@ const FilterCardContent = ({
               onToggleActions()
             }}
           >
-            <MoreVert
-              sx={{
-                fontSize: 18,
-              }}
-            />
+            <MoreVert sx={{ fontSize: 18 }} />
           </IconButton>
         )}
       </Box>
     </Box>
   )
 }
+
 const FilterView = () => {
-  useTranslation('app')
+  const { t } = useTranslation(['filters', 'chores'])
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { data: userProfile } = useUserProfile()
-  const {
-    data: chores = {
-      res: [],
-    },
-  } = useChores(false)
+  const { isPlus, showPaywall } = usePaywall()
+  const { data: chores = { res: [] } } = useChores(false)
   const { data: labels = [] } = useLabels()
   const { data: projects = [] } = useProjects()
   const { data: membersData } = useCircleMembers()
@@ -273,12 +281,28 @@ const FilterView = () => {
   const updateFilterMutation = useUpdateFilter()
   const deleteFilterMutation = useDeleteFilter()
   const togglePinMutation = useToggleFilterPin()
+
   const [filterCounts, setFilterCounts] = useState({})
   const [showAdvancedFilterBuilder, setShowAdvancedFilterBuilder] =
     useState(false)
   const [editingFilter, setEditingFilter] = useState(null)
   const [confirmationModel, setConfirmationModel] = useState({})
   const [showMoreInfoId, setShowMoreInfoId] = useState(null)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [sortBy, setSortBy] = useState(
+    () => localStorage.getItem('filtersSortBy') || 'smart',
+  )
+  const [sortDirection, setSortDirection] = useState(
+    () => localStorage.getItem('filtersSortDirection') || 'asc',
+  )
+  const [pinnedFilter, setPinnedFilter] = useState('all')
+  const searchInputRef = useRef(null)
+
+  useEffect(() => {
+    localStorage.setItem('filtersSortBy', sortBy)
+    localStorage.setItem('filtersSortDirection', sortDirection)
+  }, [sortBy, sortDirection])
+
   // Sort filters: pinned first, then by usage count, then by last used
   const savedFilters = useMemo(() => {
     return [...filtersData].sort((a, b) => {
@@ -295,17 +319,84 @@ const FilterView = () => {
     })
   }, [filtersData])
 
+  const visibleFilters = useMemo(() => {
+    if (pinnedFilter === 'pinned') {
+      return savedFilters.filter(filter => filter.isPinned)
+    }
+    if (pinnedFilter === 'unpinned') {
+      return savedFilters.filter(filter => !filter.isPinned)
+    }
+    return savedFilters
+  }, [pinnedFilter, savedFilters])
+
+  const fuse = useMemo(
+    () =>
+      new Fuse(visibleFilters, {
+        keys: ['name', 'description'],
+        includeScore: true,
+        isCaseSensitive: false,
+        findAllMatches: true,
+      }),
+    [visibleFilters],
+  )
+
+  const filteredFilters = useMemo(() => {
+    const matched = searchTerm
+      ? fuse.search(searchTerm).map(result => result.item)
+      : visibleFilters
+
+    const direction = sortDirection === 'desc' ? -1 : 1
+
+    // "Smart" keeps the pinned-then-usage order the list already arrives in.
+    if (sortBy === 'smart') {
+      return direction === -1 ? [...matched].reverse() : matched
+    }
+
+    return [...matched].sort((a, b) => {
+      switch (sortBy) {
+        case 'name':
+          return direction * (a.name || '').localeCompare(b.name || '')
+        case 'usage':
+          return direction * ((a.usageCount || 0) - (b.usageCount || 0))
+        case 'lastUsed': {
+          const aUsed = new Date(a.lastUsedAt || 0).getTime()
+          const bUsed = new Date(b.lastUsedAt || 0).getTime()
+          return direction * (aUsed - bUsed)
+        }
+        case 'created': {
+          const aCreated = new Date(a.createdAt || 0).getTime()
+          const bCreated = new Date(b.createdAt || 0).getTime()
+          return direction * (aCreated - bCreated)
+        }
+        default:
+          return 0
+      }
+    })
+  }, [fuse, searchTerm, visibleFilters, sortBy, sortDirection])
+
+  const handleSearchChange = e => {
+    setSearchTerm(e.target.value)
+    setShowMoreInfoId(null)
+  }
+
+  const handleSearchClose = () => {
+    setSearchTerm('')
+    searchInputRef.current?.blur()
+  }
+
   // Calculate task counts for each filter
   useEffect(() => {
     if (chores && chores.res && savedFilters.length > 0) {
       const choresList = chores.res
       const counts = {}
+
       const context = {
         userId: userProfile?.id,
         members: membersData?.res || [],
         labels: labels || [],
         projects: projects || [],
       }
+
       savedFilters.forEach(filter => {
         try {
           const count = getFilterCount(choresList, filter, context)
@@ -314,43 +405,57 @@ const FilterView = () => {
             filter,
             context,
           )
-          counts[filter.id] = {
-            count,
-            overdueCount,
-          }
+          counts[filter.id] = { count, overdueCount }
         } catch (error) {
           console.error(
             `Error calculating count for filter ${filter.id}:`,
             error,
           )
-          counts[filter.id] = {
-            count: 0,
-            overdueCount: 0,
-          }
+          counts[filter.id] = { count: 0, overdueCount: 0 }
         }
       })
+
       setFilterCounts(counts)
     }
   }, [chores, filtersData, userProfile?.id, labels, projects, membersData?.res])
-  const handleAddFilter = () => {
+
+  const handleAddFilter = useCallback(() => {
+    if (!canCreateQuickFilter(filtersData.length, isPlus)) {
+      showPaywall(PAYWALL_REASON.QUICK_FILTER_LIMIT)
+      return
+    }
     setEditingFilter(null)
     setShowAdvancedFilterBuilder(true)
-  }
+  }, [filtersData.length, isPlus, showPaywall])
+
+  // ?create=1 lets other surfaces (global search quick actions) land here with
+  // the filter builder already open.
+  useEffect(() => {
+    if (searchParams.get('create') !== '1') return
+    handleAddFilter()
+    setSearchParams(
+      params => {
+        params.delete('create')
+        return params
+      },
+      { replace: true },
+    )
+  }, [searchParams, setSearchParams, handleAddFilter])
+
   const handleEditFilter = filter => {
     setEditingFilter(filter)
     setShowAdvancedFilterBuilder(true)
   }
+
   const handleDeleteClicked = id => {
     const filter = savedFilters.find(f => f.id === id)
     setConfirmationModel({
       isOpen: true,
-      title: translate('deleteFilter_3c22b4'),
-      message: translate('areYouSureYouWantToDeleteThisCannot', {
-        value1: filter?.name,
-      }),
-      confirmText: translate('delete'),
+      title: t('delete.title'),
+      message: t('delete.message', { name: filter?.name }),
+      confirmText: t('common:delete'),
       color: 'danger',
-      cancelText: translate('cancel'),
+      cancelText: t('common:cancel'),
       onClose: confirmed => {
         if (confirmed === true) {
           handleDeleteFilter(id)
@@ -359,6 +464,7 @@ const FilterView = () => {
       },
     })
   }
+
   const handleDeleteFilter = id => {
     deleteFilterMutation.mutate(id, {
       onSuccess: () => {
@@ -369,17 +475,16 @@ const FilterView = () => {
       },
     })
   }
+
   const handlePinFilter = id => {
     togglePinMutation.mutate(id)
   }
+
   const handleSaveFilter = filterData => {
     if (editingFilter) {
       // Update existing filter
       updateFilterMutation.mutate(
-        {
-          filterId: editingFilter.id,
-          filterData,
-        },
+        { filterId: editingFilter.id, filterData },
         {
           onSuccess: () => {
             setShowAdvancedFilterBuilder(false)
@@ -397,6 +502,7 @@ const FilterView = () => {
       })
     }
   }
+
   if (isLoading) {
     return (
       <Box
@@ -409,48 +515,70 @@ const FilterView = () => {
       </Box>
     )
   }
+
   return (
-    <Container
-      maxWidth='md'
-      sx={{
-        px: 0,
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2,
-          mb: 2,
-          p: 2,
-        }}
-      >
-        <Stack
-          sx={{
-            flex: 1,
-          }}
+    <Container maxWidth='md' sx={{ px: 0, pt: { xs: 0, md: 3 } }}>
+      {savedFilters.length > 0 && (
+        <Box
+          sx={{ px: 2, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}
         >
-          <Typography
-            level='h3'
+          <Input
+            slotProps={{ input: { ref: searchInputRef } }}
+            placeholder={t('searchPlaceholder')}
+            value={searchTerm}
+            fullWidth
             sx={{
-              fontWeight: 'lg',
-              color: 'text.primary',
+              borderRadius: 24,
+              height: 24,
+              borderColor: 'text.disabled',
+              padding: 1,
             }}
-          >
-            {translate('filters')}
-          </Typography>
-          <Typography
-            level='body-sm'
-            sx={{
-              color: 'text.secondary',
+            onChange={handleSearchChange}
+            startDecorator={<Search />}
+            endDecorator={
+              searchTerm && (
+                <IconButton
+                  variant='plain'
+                  size='sm'
+                  onClick={handleSearchClose}
+                  sx={{ borderRadius: '50%' }}
+                >
+                  <Close />
+                </IconButton>
+              )
+            }
+          />
+          <SortAndFilterMenu
+            sortOptions={[
+              { name: t('sort.smart'), value: 'smart' },
+              { name: t('sort.name'), value: 'name' },
+              { name: t('sort.usage'), value: 'usage' },
+              { name: t('sort.lastUsed'), value: 'lastUsed' },
+              { name: t('sort.created'), value: 'created' },
+            ]}
+            selectedSort={sortBy}
+            onSortChange={setSortBy}
+            sortDirection={sortDirection}
+            onSortDirectionChange={setSortDirection}
+            filterTitle={t('show.title')}
+            filterOptions={[
+              { name: t('show.all'), value: 'all' },
+              { name: t('show.pinned'), value: 'pinned' },
+              { name: t('show.unpinned'), value: 'unpinned' },
+            ]}
+            selectedFilter={pinnedFilter}
+            onFilterChange={value => {
+              setPinnedFilter(value)
+              setShowMoreInfoId(null)
             }}
-          >
-            {translate(
-              'saveYourFavoriteFilterCombinationsForQuickAccessCreate',
-            )}
-          </Typography>
-        </Stack>
-      </Box>
+            isActive={
+              pinnedFilter !== 'all' ||
+              sortBy !== 'smart' ||
+              sortDirection !== 'asc'
+            }
+          />
+        </Box>
+      )}
 
       <Box
         sx={{
@@ -458,43 +586,47 @@ const FilterView = () => {
         }}
       >
         {savedFilters.length === 0 ? (
-          <Box
-            sx={{
-              p: 4,
-              textAlign: 'center',
+          <EmptyState
+            fullHeight
+            icon={<FilterAlt />}
+            title={t('empty.title')}
+            description={t('empty.description')}
+            primaryAction={{
+              label: t('empty.createFilter'),
+              startDecorator: <Add />,
+              onClick: handleAddFilter,
             }}
-          >
-            <FilterAlt
-              sx={{
-                fontSize: 48,
-                color: 'neutral.300',
-                mb: 2,
-              }}
-            />
-            <Typography
-              level='title-lg'
-              sx={{
-                mb: 1,
-                color: 'text.secondary',
-              }}
-            >
-              {translate('noSavedFiltersYet')}
-            </Typography>
-            <Typography
-              level='body-sm'
-              sx={{
-                color: 'text.tertiary',
-                mb: 2,
-              }}
-            >
-              {translate('createCustomFiltersToQuicklyAccessYourMostUsed')}
-            </Typography>
-          </Box>
+          />
+        ) : filteredFilters.length === 0 ? (
+          <EmptyState
+            variant='no-results'
+            fullHeight
+            icon={<SearchOff />}
+            title={t('empty.noResultsTitle')}
+            description={
+              searchTerm
+                ? t('empty.noResultsWithSearch', { search: searchTerm })
+                : t('empty.noResultsDefault')
+            }
+            primaryAction={{
+              label: searchTerm
+                ? t('empty.clearSearch')
+                : t('empty.showAllFilters'),
+              onClick: () => {
+                handleSearchClose()
+                setPinnedFilter('all')
+              },
+            }}
+          />
         ) : (
-          <SwipeableList type={ListType.IOS} fullSwipe={false}>
-            {savedFilters.map(filter => {
+          <SwipeableList
+            type={ListType.IOS}
+            fullSwipe
+            threshold={SWIPE_COMMIT_THRESHOLD}
+          >
+            {filteredFilters.map(filter => {
               return (
-                <SwipeableListItem
+                <SwipeListItem
                   swipeActionOpen={
                     showMoreInfoId === filter.id ? 'trailing' : null
                   }
@@ -505,134 +637,44 @@ const FilterView = () => {
                   }
                   key={filter.id}
                   trailingActions={
-                    <TrailingActions>
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          boxShadow: 'inset 2px 0 4px rgba(0,0,0,0.06)',
-                          zIndex: 0,
-                        }}
-                      >
-                        <SwipeAction onClick={() => handlePinFilter(filter.id)}>
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              bgcolor: 'warning.softBg',
-                              color: 'warning.700',
-                              px: 3,
-                              height: '100%',
-                            }}
-                          >
-                            {filter.isPinned ? (
-                              <Star
-                                sx={{
-                                  fontSize: 20,
-                                }}
-                              />
-                            ) : (
-                              <StarBorder
-                                sx={{
-                                  fontSize: 20,
-                                }}
-                              />
-                            )}
-                            <Typography
-                              level='body-xs'
-                              sx={{
-                                mt: 0.5,
-                              }}
-                            >
-                              {filter.isPinned
-                                ? translate('unpin')
-                                : translate('pin')}
-                            </Typography>
-                          </Box>
-                        </SwipeAction>
-                        <SwipeAction onClick={() => handleEditFilter(filter)}>
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              bgcolor: 'neutral.softBg',
-                              color: 'neutral.700',
-                              px: 3,
-                              height: '100%',
-                            }}
-                          >
-                            <EditIcon
-                              sx={{
-                                fontSize: 20,
-                              }}
-                            />
-                            <Typography
-                              level='body-xs'
-                              sx={{
-                                mt: 0.5,
-                              }}
-                            >
-                              {translate('edit')}
-                            </Typography>
-                          </Box>
-                        </SwipeAction>
-                        <SwipeAction
-                          onClick={() => handleDeleteClicked(filter.id)}
-                        >
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              bgcolor: 'danger.softBg',
-                              color: 'danger.700',
-                              px: 3,
-                              height: '100%',
-                            }}
-                          >
-                            <DeleteIcon
-                              sx={{
-                                fontSize: 20,
-                              }}
-                              color='danger'
-                            />
-                            <Typography
-                              level='body-xs'
-                              sx={{
-                                mt: 0.5,
-                              }}
-                              color='danger'
-                            >
-                              {translate('delete')}
-                            </Typography>
-                          </Box>
-                        </SwipeAction>
-                      </Box>
+                    <TrailingActions resourceName={filter.name}>
+                      <SwipeActionButton
+                        disabled={filter.createdBy !== userProfile?.id}
+                        onClick={() => handlePinFilter(filter.id)}
+                        bgcolor='warning.500'
+                        color='#fff'
+                        icon={filter.isPinned ? <Star /> : <StarBorder />}
+                        label={filter.isPinned ? t('unpin') : t('pin')}
+                      />
+                      <SwipeActionButton
+                        disabled={filter.createdBy !== userProfile?.id}
+                        onClick={() => handleEditFilter(filter)}
+                        icon={<EditIcon />}
+                        label={t('common:edit')}
+                      />
+                      <SwipeActionButton
+                        disabled={filter.createdBy !== userProfile?.id}
+                        onClick={() => handleDeleteClicked(filter.id)}
+                        bgcolor='danger.500'
+                        color='#fff'
+                        icon={<DeleteIcon />}
+                        label={t('common:delete')}
+                      />
                     </TrailingActions>
                   }
                 >
                   <FilterCardContent
+                    circleMembers={membersData?.res || []}
                     onToggleActions={() => {
-                      console.log(
-                        'Toggling actions for filter:',
-                        filter.id,
-                        showMoreInfoId,
+                      setShowMoreInfoId(
+                        showMoreInfoId === filter.id ? null : filter.id,
                       )
-                      if (showMoreInfoId === filter.id) {
-                        setShowMoreInfoId(null)
-                      } else {
-                        setShowMoreInfoId(filter.id)
-                      }
                     }}
                     filter={filter}
                     taskCount={filterCounts[filter.id]?.count || 0}
                     overdueCount={filterCounts[filter.id]?.overdueCount || 0}
                   />
-                </SwipeableListItem>
+                </SwipeListItem>
               )
             })}
           </SwipeableList>
@@ -656,20 +698,16 @@ const FilterView = () => {
         />
       )}
 
-      <Box
+      <ScrollHideFab
         sx={{
-          ...getSafeBottomStyles({
-            bottom: 0,
-            padding: 16,
-          }),
-          left: 10,
-          display: 'flex',
-          justifyContent: 'flex-end',
-          gap: 2,
-          'z-index': 1000,
+          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
+          [viewportMedia.mobile]: {
+            bottom: getSafeBottom(56, 16),
+          },
         }}
       >
         <IconButton
+          data-testid='open-add-filter-modal'
           color='primary'
           variant='solid'
           sx={{
@@ -681,10 +719,11 @@ const FilterView = () => {
         >
           <Add />
         </IconButton>
-      </Box>
+      </ScrollHideFab>
 
       <ConfirmationModal config={confirmationModel} />
     </Container>
   )
 }
+
 export default FilterView

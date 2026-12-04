@@ -1,0 +1,74 @@
+{
+  "shared": "共用",
+  "hidden": "隱藏",
+  "hiddenDescription": "此標籤不礙事。從常規視圖中隱藏，用於自動化和內部組織",
+  "delete": {
+    "title": "刪除標籤",
+    "message": "確定要刪除這個標籤嗎？這會將標籤從所有任務中移除。"
+  },
+  "loadError": "無法載入標籤，請再試一次。",
+  "search": {
+    "placeholder": "搜尋標籤",
+    "noResultsTitle": "沒有匹配的標籤",
+    "noResultsDescription": "沒有標籤與“{{searchTerm}}”相符。",
+    "noFilterResultsDescription": "沒有標籤與目前過濾器相符。",
+    "clear": "清除搜尋",
+    "showAll": "顯示所有標籤"
+  },
+  "detail": {
+    "taskCount_one": "{{count}} 任務",
+    "taskCount_other": "{{count}} 個任務",
+    "labelActions": "標籤動作",
+    "filters": {
+      "all": "全選",
+      "overdue": "已逾期",
+      "today": "今天",
+      "undated": "無日期"
+    },
+    "noMatchingStatus": "目前此標籤中沒有任務處於該狀態。",
+    "clearFilters": "顯示所有任務",
+    "searchPlaceholder": "搜尋此標籤中的任務",
+    "emptyTitle": "沒有帶有此標籤的任務",
+    "emptyDescription": "還沒有任何東西被標記為“{{label}}”。將標籤新增到任務中，它將顯示在此處。",
+    "browseTasks": "瀏覽任務",
+    "noResultsTitle": "沒有符合的任務",
+    "noResultsDescription": "此標籤中沒有任務與「{{searchTerm}}」相符。",
+    "notFoundTitle": "未找到標籤",
+    "notFoundDescription": "該標籤可能已被刪除或不再與您共用。",
+    "backToLabels": "返回標籤"
+  },
+  "blurb": "管理標籤，輕鬆整理任務。用於共用任務的標籤，會自動與群組成員共用。",
+  "modal": {
+    "errorEmptyName": "名稱不能留空",
+    "errorDuplicate": "已有相同名稱的標籤",
+    "errorNoColor": "請選擇顏色",
+    "saveFailedTitle": "無法儲存標籤",
+    "saveFailedMessage": "無法儲存標籤，請再試一次。",
+    "name": "名稱：",
+    "systemLabelHelper": "這是一個系統標籤，因為它的名稱以 _ 開頭。將其用於整合和自動化。隱藏在任務卡和詳細資料中，但在編輯器、搜尋和過濾條件中可用。",
+    "editTitle": "編輯標籤",
+    "addTitle": "新增標籤",
+    "color": "顏色",
+    "saveChanges": "儲存變更",
+    "addLabel": "新增標籤",
+    "colorAriaSelect": "選擇{{color}}"
+  },
+  "picker": {
+    "label": "標籤",
+    "createLabel": "建立標籤",
+    "labelsCount_one": "{{count}} 標籤",
+    "labelsCount_other": "{{count}} 個標籤"
+  },
+  "view": {
+    "emptyTitle": "还没有标签",
+    "emptyDescription": "为您圈子中的任务添加标签，例如“厨房”或“账单”，这样您就可以一键筛选出这些任务。",
+    "createLabel": "建立標籤",
+    "filterTitle": "顯示",
+    "sortName": "名稱：",
+    "sortColor": "顏色",
+    "sortRecent": "最近建立",
+    "filterAll": "所有標籤",
+    "filterMine": "由我建立",
+    "filterShared": "與我分享"
+  }
+}

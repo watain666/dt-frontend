@@ -1,8 +1,5 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../../i18n/translate'
 import {
   Box,
-  Button,
   Checkbox,
   CircularProgress,
   FormControl,
@@ -15,11 +12,16 @@ import {
   Typography,
 } from '@mui/joy'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import ModalActions from '../../../components/common/ModalActions'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
 import { CreateBackup, RestoreBackup } from '../../../utils/Fetcher'
+
 function BackupRestoreModal({ isOpen, onClose, showNotification }) {
-  useTranslation('app')
+  const { t } = useTranslation('settings')
   const { ResponsiveModal } = useResponsiveModal()
+
   const [activeTab, setActiveTab] = useState(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -33,6 +35,7 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
   const [restoreEncryptionKey, setRestoreEncryptionKey] = useState('')
   const [backupFile, setBackupFile] = useState(null)
   const fileInputRef = useRef(null)
+
   const resetModal = useCallback(() => {
     setActiveTab(0)
     setEncryptionKey('')
@@ -46,14 +49,14 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
       fileInputRef.current.value = ''
     }
   }, [])
+
   const handleClose = useCallback(() => {
     resetModal()
     onClose()
   }, [onClose, resetModal])
+
   const downloadFile = (data, filename) => {
-    const blob = new Blob([data], {
-      type: 'application/octet-stream',
-    })
+    const blob = new Blob([data], { type: 'application/octet-stream' })
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -63,19 +66,23 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
     document.body.removeChild(link)
     window.URL.revokeObjectURL(url)
   }
+
   const handleCreateBackup = async () => {
     if (!encryptionKey.trim()) {
-      setError(translate('encryptionKeyIsRequired'))
+      setError(t('backup.keyRequired'))
       return
     }
+
     setLoading(true)
     setError('')
+
     try {
       const response = await CreateBackup(
         encryptionKey,
         includeAssets,
         backupName,
       )
+
       if (response.ok) {
         const data = await response.json()
         const timestamp = new Date()
@@ -88,21 +95,24 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
 
         // Download the backup file
         downloadFile(data.backup_data, filename)
+
         showNotification({
           type: 'success',
-          message: translate('backupCreatedAndDownloadedSuccessfully'),
+          message: t('backup.created'),
         })
+
         handleClose()
       } else {
         const errorData = await response.json()
-        setError(errorData.message || translate('failedToCreateBackup'))
+        setError(errorData.message || t('backup.createFailed'))
       }
     } catch (err) {
-      setError(translate('failedToCreateBackup'))
+      setError(t('backup.createFailed'))
     } finally {
       setLoading(false)
     }
   }
+
   const handleFileUpload = event => {
     const file = event.target.files[0]
     if (file) {
@@ -110,54 +120,59 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
       setError('')
     }
   }
+
   const handleRestore = async () => {
     if (!restoreEncryptionKey.trim()) {
-      setError(translate('encryptionKeyIsRequired'))
+      setError(t('backup.keyRequired'))
       return
     }
+
     if (!backupFile) {
-      setError(translate('pleaseSelectABackupFile'))
+      setError(t('backup.selectFile'))
       return
     }
+
     setLoading(true)
     setError('')
+
     try {
       const reader = new FileReader()
       reader.onload = async e => {
         try {
           const backupData = e.target.result
           const response = await RestoreBackup(restoreEncryptionKey, backupData)
+
           if (response.ok) {
-            const data = await response.json()
             showNotification({
               type: 'success',
-              message: translate(
-                'backupRestoredSuccessfullyPleaseRefreshThePage',
-              ),
+              message: t('backup.restored'),
             })
 
             // Refresh the page after a short delay to allow user to see the message
             setTimeout(() => {
               window.location.reload()
             }, 2000)
+
             handleClose()
           } else {
             const errorData = await response.json()
-            setError(errorData.message || translate('failedToRestoreBackup'))
+            setError(errorData.message || t('backup.restoreFailed'))
           }
         } catch (err) {
-          setError(translate('failedToRestoreBackup'))
+          setError(t('backup.restoreFailed'))
         } finally {
           setLoading(false)
         }
       }
+
       reader.onerror = () => {
-        setError(translate('failedToReadBackupFile'))
+        setError(t('backup.readFailed'))
         setLoading(false)
       }
+
       reader.readAsText(backupFile)
     } catch (err) {
-      setError(translate('failedToRestoreBackup'))
+      setError(t('backup.restoreFailed'))
       setLoading(false)
     }
   }
@@ -166,69 +181,56 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
   useEffect(() => {
     const handleKeyDown = event => {
       if (!isOpen) return
+
       if (event.key === 'Escape') {
         event.preventDefault()
         handleClose()
         return
       }
     }
+
     if (isOpen) {
       document.addEventListener('keydown', handleKeyDown)
     }
+
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [isOpen, handleClose])
+
   const renderBackupTab = () => (
     <Box>
       <Typography level='body-md' mb={3}>
-        {translate('createAnEncryptedBackupOfYourDataThisBackup')}
+        {t('backup.createIntro')}
       </Typography>
 
-      <FormControl
-        sx={{
-          mb: 2,
-        }}
-      >
-        <FormLabel>{translate('encryptionKey')}</FormLabel>
+      <FormControl sx={{ mb: 2 }}>
+        <FormLabel>{t('backup.encryptionKeyRequired')}</FormLabel>
         <Input
           type='password'
           value={encryptionKey}
           onChange={e => setEncryptionKey(e.target.value)}
-          placeholder={translate('enterAStrongEncryptionKey')}
+          placeholder={t('backup.keyPlaceholder')}
         />
-        <Typography
-          level='body-xs'
-          sx={{
-            mt: 0.5,
-          }}
-        >
-          {translate('keepThisKeySafeYouLlNeedItTo')}
+        <Typography level='body-xs' sx={{ mt: 0.5 }}>
+          {t('backup.keySafetyNotice')}
         </Typography>
       </FormControl>
 
-      <FormControl
-        sx={{
-          mb: 2,
-        }}
-      >
-        <FormLabel>{translate('backupNameOptional')}</FormLabel>
+      <FormControl sx={{ mb: 2 }}>
+        <FormLabel>{t('backup.nameOptional')}</FormLabel>
         <Input
           value={backupName}
           onChange={e => setBackupName(e.target.value)}
-          placeholder={translate('eGWeeklyBackup')}
+          placeholder={t('backup.namePlaceholder')}
         />
       </FormControl>
 
-      <FormControl
-        sx={{
-          mb: 3,
-        }}
-      >
+      <FormControl sx={{ mb: 3 }}>
         <Checkbox
           checked={includeAssets}
           onChange={e => setIncludeAssets(e.target.checked)}
-          label={translate('includeUploadedFilesAndAssets')}
+          label={t('backup.includeAssets')}
         />
       </FormControl>
 
@@ -237,37 +239,17 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
           {error}
         </Typography>
       )}
-
-      <Box display='flex' justifyContent='space-between' gap={2}>
-        <Button size='lg' variant='outlined' onClick={handleClose} fullWidth>
-          {translate('cancel')}
-        </Button>
-        <Button
-          size='lg'
-          color='primary'
-          onClick={handleCreateBackup}
-          loading={loading}
-          disabled={!encryptionKey.trim()}
-          fullWidth
-        >
-          {translate('createBackup')}
-        </Button>
-      </Box>
     </Box>
   )
+
   const renderRestoreTab = () => (
     <Box>
       <Typography level='body-md' mb={3} color='warning'>
-        <strong>{translate('warning')}</strong>{' '}
-        {translate('restoringABackupWillReplaceAllYourCurrentData')}
+        <strong>{t('backup.warningLabel')}</strong> {t('backup.restoreWarning')}
       </Typography>
 
-      <FormControl
-        sx={{
-          mb: 2,
-        }}
-      >
-        <FormLabel>{translate('backupFile')}</FormLabel>
+      <FormControl sx={{ mb: 2 }}>
+        <FormLabel>{t('backup.fileRequired')}</FormLabel>
         <Input
           type='file'
           accept='.backup'
@@ -275,28 +257,19 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
           ref={fileInputRef}
         />
         {backupFile && (
-          <Typography
-            level='body-xs'
-            sx={{
-              mt: 0.5,
-            }}
-          >
-            {translate('selected_2e0844')} {backupFile.name}
+          <Typography level='body-xs' sx={{ mt: 0.5 }}>
+            {t('backup.selectedFile', { name: backupFile.name })}
           </Typography>
         )}
       </FormControl>
 
-      <FormControl
-        sx={{
-          mb: 3,
-        }}
-      >
-        <FormLabel>{translate('encryptionKey')}</FormLabel>
+      <FormControl sx={{ mb: 3 }}>
+        <FormLabel>{t('backup.encryptionKeyRequired')}</FormLabel>
         <Input
           type='password'
           value={restoreEncryptionKey}
           onChange={e => setRestoreEncryptionKey(e.target.value)}
-          placeholder={translate('enterTheEncryptionKeyUsedForThisBackup')}
+          placeholder={t('backup.restoreKeyPlaceholder')}
         />
       </FormControl>
 
@@ -305,24 +278,9 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
           {error}
         </Typography>
       )}
-
-      <Box display='flex' justifyContent='space-between' gap={2}>
-        <Button size='lg' variant='outlined' onClick={handleClose} fullWidth>
-          {translate('cancel')}
-        </Button>
-        <Button
-          size='lg'
-          color='warning'
-          onClick={handleRestore}
-          loading={loading}
-          disabled={!restoreEncryptionKey.trim() || !backupFile}
-          fullWidth
-        >
-          {translate('restoreBackup')}
-        </Button>
-      </Box>
     </Box>
   )
+
   return (
     <ResponsiveModal
       open={isOpen}
@@ -330,7 +288,29 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
       size='lg'
       fullWidth={true}
       unmountDelay={250}
-      title={translate('backupRestore')}
+      title={t('backup.title')}
+      closeOnBackdrop={!loading}
+      closeOnEscape={!loading}
+      footer={
+        <ModalActions
+          secondary={{
+            label: t('accountSettings.cancel'),
+            onClick: handleClose,
+            disabled: loading,
+          }}
+          primary={{
+            label:
+              activeTab === 0 ? t('backup.createTab') : t('backup.restoreTab'),
+            color: activeTab === 0 ? 'primary' : 'warning',
+            onClick: activeTab === 0 ? handleCreateBackup : handleRestore,
+            loading,
+            disabled:
+              activeTab === 0
+                ? !encryptionKey.trim()
+                : !restoreEncryptionKey.trim() || !backupFile,
+          }}
+        />
+      }
     >
       {loading ? (
         <Box
@@ -340,15 +320,8 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
           minHeight={200}
         >
           <CircularProgress />
-          <Typography
-            level='body-md'
-            sx={{
-              ml: 2,
-            }}
-          >
-            {activeTab === 0
-              ? translate('creatingBackup')
-              : translate('restoringBackup')}
+          <Typography level='body-md' sx={{ ml: 2 }}>
+            {activeTab === 0 ? t('backup.creating') : t('backup.restoring')}
           </Typography>
         </Box>
       ) : (
@@ -357,8 +330,8 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
           onChange={(event, newValue) => setActiveTab(newValue)}
         >
           <TabList>
-            <Tab>{translate('createBackup')}</Tab>
-            <Tab>{translate('restoreBackup')}</Tab>
+            <Tab>{t('backup.createTab')}</Tab>
+            <Tab>{t('backup.restoreTab')}</Tab>
           </TabList>
 
           <TabPanel value={0}>{renderBackupTab()}</TabPanel>
@@ -369,4 +342,5 @@ function BackupRestoreModal({ isOpen, onClose, showNotification }) {
     </ResponsiveModal>
   )
 }
+
 export default BackupRestoreModal

@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import {
   ArrowDropDown,
   DeleteSweep,
@@ -7,21 +5,28 @@ import {
   Pause,
   PlayArrow,
 } from '@mui/icons-material'
-import { Box, ButtonGroup, IconButton, Menu, MenuItem } from '@mui/joy'
+import { Box, Button, ButtonGroup, IconButton, Menu, MenuItem } from '@mui/joy'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { useThemeSkin } from '../../contexts/ThemeSkinContext'
+
 const TimerSplitButton = ({
   chore,
-  onAction,
-  onShowDetails,
-  onResetTimer,
-  onClearAllTime,
   disabled = false,
   fullWidth = false,
+  onAction,
+  onClearAllTime,
+  onResetTimer,
+  onShowDetails,
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation('timer')
+  const { skin } = useThemeSkin()
+  const completionColor = skin === 'default' ? 'success' : 'primary'
   const [anchorEl, setAnchorEl] = useState(null)
   const isMenuOpen = Boolean(anchorEl)
   const menuRef = useRef(null)
+
   const handleMainAction = () => {
     if (chore.status === 1) {
       onAction('pause')
@@ -29,20 +34,25 @@ const TimerSplitButton = ({
       onAction('resume')
     }
   }
+
   const handleMenuOpen = event => {
     setAnchorEl(event.currentTarget)
   }
+
   const handleMenuClose = () => {
     setAnchorEl(null)
   }
+
   const handleShowDetails = () => {
     onShowDetails()
     handleMenuClose()
   }
+
   const handleResetTimer = () => {
     onResetTimer()
     handleMenuClose()
   }
+
   const handleClearAllTime = () => {
     onClearAllTime()
     handleMenuClose()
@@ -60,6 +70,7 @@ const TimerSplitButton = ({
         handleMenuClose()
       }
     }
+
     document.addEventListener('mousedown', handleMenuOutsideClick)
     return () => {
       document.removeEventListener('mousedown', handleMenuOutsideClick)
@@ -70,6 +81,7 @@ const TimerSplitButton = ({
   if (chore.status === 0) {
     return null
   }
+
   return (
     <Box
       sx={{
@@ -80,7 +92,7 @@ const TimerSplitButton = ({
     >
       <ButtonGroup
         variant='soft'
-        color={chore.status === 1 ? 'warning' : 'success'}
+        color={chore.status === 1 ? 'warning' : completionColor}
         sx={{
           '--ButtonGroup-separatorSize': '1px',
           '--ButtonGroup-connected': '1',
@@ -89,36 +101,25 @@ const TimerSplitButton = ({
         disabled={disabled}
       >
         {/* Main action button */}
-        <IconButton
+        <Button
           onClick={handleMainAction}
           disabled={disabled}
           size='md'
+          startDecorator={chore.status === 1 ? <Pause /> : <PlayArrow />}
           sx={{
-            px: 3,
-            py: 1,
-            borderTopRightRadius: 0,
-            borderBottomRightRadius: 0,
             minWidth: fullWidth ? 'auto' : 120,
             flex: fullWidth ? 1 : 'none',
           }}
         >
-          {chore.status === 1 ? <Pause /> : <PlayArrow />}
-          {chore.status === 1 ? translate('pause') : translate('resume')}
-        </IconButton>
+          {chore.status === 1 ? t('pause') : t('resume')}
+        </Button>
 
         {/* Dropdown arrow button */}
         <IconButton
           onClick={handleMenuOpen}
           disabled={disabled}
-          size='lg'
-          sx={{
-            px: 1,
-            borderTopLeftRadius: 0,
-            borderBottomLeftRadius: 0,
-            borderLeft: '1px solid',
-            borderLeftColor: 'divider',
-            minWidth: 'auto',
-          }}
+          size='md'
+          sx={{ px: 1, minWidth: 'auto' }}
         >
           <ArrowDropDown />
         </IconButton>
@@ -136,27 +137,22 @@ const TimerSplitButton = ({
         }}
       >
         <MenuItem onClick={handleShowDetails}>
-          <Info
-            sx={{
-              mr: 1,
-            }}
-          />
-          {translate('timerDetails')}
+          <Info sx={{ mr: 1 }} />
+          {t('title')}
         </MenuItem>
         {/* <MenuItem onClick={handleResetTimer}>
           <RestartAlt sx={{ mr: 1 }} />
           Restart timer
-         </MenuItem> */}
-        <MenuItem onClick={handleClearAllTime} color='danger'>
-          <DeleteSweep
-            sx={{
-              mr: 1,
-            }}
-          />
-          {translate('clearReset')}
-        </MenuItem>
+        </MenuItem> */}
+        {onClearAllTime && (
+          <MenuItem onClick={handleClearAllTime} color='danger'>
+            <DeleteSweep sx={{ mr: 1 }} />
+            {t('clearAndReset')}
+          </MenuItem>
+        )}
       </Menu>
     </Box>
   )
 }
+
 export default TimerSplitButton

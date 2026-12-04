@@ -1,88 +1,178 @@
 {
   "title": "設定",
-  "circleSettings": {
-    "title": "群組設定",
-    "description": "建立或加入群組後，你的帳號就會與群組連結。分享下方的專屬邀請碼或連結，即可邀請親友加入。有人申請加入時，申請會顯示在下方。若要離開群組，請點選「離開群組」。",
-    "circleCode": "群組邀請碼",
-    "copyCode": "複製邀請碼",
-    "copyLink": "複製連結",
-    "codeCopied": "已複製群組邀請碼！",
-    "linkCopied": "已複製群組邀請連結！",
-    "joinCircle": "加入群組",
-    "joinCirclePlaceholder": "輸入群組邀請碼",
-    "join": "加入",
-    "leave": "離開群組",
-    "leaveConfirmTitle": "離開群組",
-    "leaveConfirmMessage": "確定要離開這個群組嗎？",
-    "circleMembers": "群組成員",
-    "circleMemberRequests": "加入群組的申請",
-    "admin": "管理員",
-    "member": "成員",
-    "pending": "待處理",
-    "accept": "接受",
-    "reject": "拒絕",
-    "makeAdmin": "設為管理員",
-    "makeMember": "設為一般成員",
-    "remove": "移除",
-    "webhookURL": "Webhook 網址",
-    "webhookDescription": "輸入 Webhook 網址，即可接收群組活動通知。",
-    "webhookPlaceholder": "https://your-webhook-url.com"
+  "timezonePrompt": {
+    "ignore": "不要再問",
+    "ignoreHint": "停止此裝置或瀏覽器上的帳號的時區提示。",
+    "title": "新時區？",
+    "missingTitle": "讓我們安排好時間",
+    "description": "您設備的時區與您的個人資料不同。您想更新它以使您的日程安排和提醒保持同步嗎？",
+    "missingDescription": "您的個人資料還沒有時區。我們選擇了您設備的時區，以幫助保持日程安排和提醒同步。",
+    "current": "個人資料時區：{{timezone}}",
+    "detected": "在此裝置上偵測到：{{timezone}}",
+    "update": "更新時區",
+    "confirm": "使用該時區",
+    "later": "現在不行",
+    "settingsHint": "您可以隨時在個人資料設定中變更此設定。",
+    "error": "我們無法保存您的時區。檢查您的連線並重試。",
+    "success": "時區已更新",
+    "successMessage": "您的時區首選項已儲存。"
   },
-  "accountSettings": {
-    "title": "帳號設定",
-    "subscription": "訂閱方案",
-    "subscriptionStatus": "目前方案",
-    "free": "免費方案",
-    "plus": "Plus",
-    "upgrade": "升級",
+  "common": {
+    "save": "儲存",
     "cancel": "取消",
-    "changePassword": "變更密碼",
-    "password": "密碼",
-    "dangerZone": "重要操作",
-    "dangerZoneDescription": "刪除帳號後將無法復原，請確認後再繼續。",
-    "deleteAccount": "刪除帳號"
+    "confirm": "確認",
+    "remove": "移除",
+    "delete": "刪除",
+    "refresh": "重新整理",
+    "loading": "載入中…",
+    "on": "開啟",
+    "off": "關閉",
+    "error": "錯誤",
+    "success": "成功",
+    "plusFeature": "Plus 功能",
+    "earlyAccess": "搶先體驗"
   },
-  "localization": {
-    "title": "語言與地區",
-    "description": "設定你的語言、日期格式及地區偏好。",
-    "language": "語言",
-    "languageDescription": "選擇你偏好的語言",
-    "dateFormat": "日期格式",
-    "dateFormatDescription": "選擇應用程式中的日期顯示方式",
-    "timeFormat": "時間格式",
-    "timeFormatDescription": "選擇 12 小時制或 24 小時制",
-    "12hour": "12 小時制（上午／下午）",
-    "24hour": "24 小時制",
-    "firstDayOfWeek": "每週起始日",
-    "firstDayOfWeekDescription": "選擇每週從哪一天開始",
-    "sunday": "星期日",
-    "monday": "星期一",
-    "saturday": "星期六",
-    "formats": {
-      "mdy": "月／日／年（美式）",
-      "dmy": "日／月／年（歐式）",
-      "ymd": "年－月－日（ISO）",
-      "long": "完整日期（例如：2024年1月15日）",
-      "short": "簡短日期（例如：2024/1/15）"
+  "navigation": {
+    "breadcrumbs": "設定導航"
+  },
+  "integrations": {
+    "adminOnly": "只有圈子管理員可以管理 Webhook 連線。",
+    "loadFailed": "無法載入您的圈圈。請再試一次。",
+    "hint": "將 Donetick 連接到您使用的服務。通知時間和提醒首選項仍然在通知中管理。"
+  },
+  "overview": {
+    "title": "設定",
+    "subtitle": "您的帳號、您的圈子以及 Donetick 為您服務的方式。",
+    "support": "幫助和回饋",
+    "groups": {
+      "account": "您的帳號",
+      "circle": "你的圈子",
+      "preferences": "偏好設定",
+      "connections": "連接",
+      "data": "資料和隱私",
+      "advanced": "進階"
     },
-    "rtlNotice": "這個語言的文字由右至左顯示"
-  },
-  "sidepanel": {
-    "title": "側邊欄設定",
-    "description": "調整側邊欄卡片的排列與顯示項目。這項功能適用於平板、電腦等較大的螢幕。"
-  },
-  "theme": {
-    "title": "外觀主題",
-    "description": "選擇網站的外觀。你可以固定使用一種主題，或跟隨系統自動切換淺色與深色模式。",
-    "themeMode": "顯示模式",
-    "light": "淺色",
-    "dark": "深色",
-    "system": "跟隨系統"
-  },
-  "notifications": {
-    "settingsSaved": "設定已儲存",
-    "settingsSaveFailed": "無法儲存設定",
-    "invalidWebhook": "Webhook 網址格式不正確"
+    "upgrade": {
+      "title": "升級為 Plus",
+      "description": "解鎖更多功能，讓任務管理更有效率",
+      "button": "立即升級",
+      "features": {
+        "richText": "豐富文字格式的任務說明",
+        "notifications": "任務通知",
+        "apiIntegrations": "API 整合",
+        "advancedAutomation": "進階自動化"
+      }
+    },
+    "sections": {
+      "integrations": {
+        "title": "整合",
+        "description": "連接日曆、通知服務和其他應用程式。"
+      },
+      "webhooks": {
+        "title": "圓形網路鉤子",
+        "description": "將圈子任務和事物更新發送到外部服務。"
+      },
+      "mcp": {
+        "title": "人工智慧助理（MCP）",
+        "description": "讓 Claude、Cursor 和其他 AI 助手閱讀和管理您的任務。"
+      },
+      "notification-integrations": {
+        "title": "通知集成",
+        "description": "連接 Telegram、Pushover 或 webhook 以取得任務通知。"
+      },
+      "profile": {
+        "title": "個人資料",
+        "description": "更新個人資料、照片、顯示名稱與時區。"
+      },
+      "circle": {
+        "title": "「群組」",
+        "description": "成員、邀請、加入請求和管理帳號。"
+      },
+      "account": {
+        "title": "帳號和訂閱",
+        "description": "管理您的計劃、密碼和帳號刪除。"
+      },
+      "subaccounts": {
+        "title": "子帳號管理",
+        "description": "為需要您協助登入的家庭成員建立和管理帳號。"
+      },
+      "notifications": {
+        "title": "通知設定",
+        "description": "選擇提醒時間、應用程式內提醒和推播提醒以及註冊裝置。"
+      },
+      "mfa": {
+        "title": "安全性",
+        "description": "使用驗證器應用程式，為帳號增加一層保護。"
+      },
+      "apitokens": {
+        "title": "API 權杖",
+        "description": "建立及管理存取權杖，供第三方服務整合與 API 存取使用。"
+      },
+      "bridge": {
+        "title": "頓尼克橋",
+        "description": "連接到 Donetick Bridge 以從此自託管實例傳送推播通知。"
+      },
+      "calendar": {
+        "title": "行事曆同步",
+        "description": "從 Apple 日曆、Google 日曆、Outlook 或其他日曆應用程式訂閱您的任務。"
+      },
+      "templates": {
+        "title": "範本",
+        "description": "為您擁有的物品準備好一組重複任務。選擇一個，對其進行個性化，然後一次性添加它們。"
+      },
+      "storage": {
+        "title": "儲存和備份",
+        "description": "備份及還原資料，管理本機儲存空間與同步偏好。"
+      },
+      "layout": {
+        "title": "佈局和導航",
+        "description": "選擇應用程式開啟的螢幕，以及周圍的捷徑和麵板。"
+      },
+      "theme": {
+        "title": "外觀",
+        "description": "選擇偏好的外觀主題，設定深色或淺色模式。"
+      },
+      "localization": {
+        "title": "語言和地區",
+        "description": "設定語言、日期格式、時間格式與地區偏好。"
+      },
+      "advanced": {
+        "title": "進階選項",
+        "description": "離線行為、即時更新和開發人員工具。"
+      },
+      "privacy": {
+        "title": "隱私與分析",
+        "description": "控制匿名使用分析和崩潰報告。"
+      },
+      "developer": {
+        "title": "開發者工具",
+        "description": "查看驗證權杖、SSE 連線與除錯資料等技術資訊。"
+      },
+      "feedback": {
+        "title": "傳送回饋",
+        "description": "告訴我們 Donetick 如何為您工作或要求一項功能。"
+      },
+      "bugReport": {
+        "title": "報告問題",
+        "description": "告訴我們什麼不起作用，我們將為您附上技術細節。"
+      },
+      "home-sections": {
+        "title": "概覽客製",
+        "description": "在主畫面上顯示、隱藏和重新排序部分。"
+      },
+      "quick-add": {
+        "title": "快速添加客製化",
+        "description": "選擇哪些任務欄位在「快速新增」中保持可見以及哪些任務欄位位於「更多」下。"
+      },
+      "widgets": {
+        "title": "主螢幕小工具",
+        "description": "控制 Donetick 的主螢幕小工具在此裝置上的外觀。"
+      },
+      "connection": {
+        "title": "連接和伺服器",
+        "description": "檢查 Donetick 是否可以存取其伺服器，並查看該應用程式使用哪個伺服器。"
+      }
+    }
   },
   "profile": {
     "title": "個人資料",
@@ -96,6 +186,7 @@
     "updateFailed": "更新失敗",
     "updateFailedMessage": "無法更新個人資料，請確認網路連線後再試一次。",
     "changePhoto": "變更照片",
+    "editPhoto": "編輯個人資料照片",
     "displayName": "顯示名稱",
     "displayNamePlaceholder": "輸入你的顯示名稱",
     "timezone": "時區",
@@ -103,73 +194,1028 @@
     "save": "儲存",
     "cancel": "取消"
   },
-  "overview": {
-    "title": "設定",
-    "subtitle": "調整使用偏好，管理你的帳號",
-    "upgrade": {
-      "title": "升級為 Plus",
-      "description": "解鎖更多功能，讓任務管理更有效率",
-      "button": "立即升級",
-      "features": {
-        "richText": "豐富文字格式的任務說明",
-        "notifications": "任務通知",
-        "apiIntegrations": "API 整合",
-        "advancedAutomation": "進階自動化"
+  "circleSettings": {
+    "title": "群組設定",
+    "description": "當您建立或加入圈子時，您的帳號會自動連接到圈子。您可以透過分享獨特的圈子代碼或下面的連結輕鬆邀請朋友。當有人要求加入您的圈子時，您會收到下面的通知。",
+    "memberOf": "你是{{name}}的一部分",
+    "yourCircleCode": "您的圈子代碼是：",
+    "pendingApprovalMessage": "您加入 {{name}} 的請求正在等待圈子管理員的批准。",
+    "cancelRequest": "取消請求",
+    "cancelRequestTitle": "取消加入請求",
+    "cancelRequestMessage": "您確定要取消加入此圈的請求嗎？",
+    "cancelRequestButton": "取消請求",
+    "requestCancelled": "請求已成功取消",
+    "cancelRequestFailed": "取消請求失敗",
+    "copyCode": "複製邀請碼",
+    "shareInvite": "分享邀請",
+    "codeCopied": "已將邀請碼複製到剪貼簿",
+    "linkCopied": "邀請連結已複製到剪貼簿",
+    "myCircle": "我的圈子",
+    "shareTitle": "加入 Donetick 上的 {{name}}",
+    "shareText": "我想邀請您加入 Donetick 上的 {{name}}。",
+    "shareDialogTitle": "分享圈邀請",
+    "leave": "離開群組",
+    "leaveConfirmTitle": "離開群組",
+    "leaveConfirmMessage": "確定要離開群組嗎？",
+    "leaveConfirmButton": "離開",
+    "leftCircle": "已離開群組",
+    "leaveFailed": "無法離開群組",
+    "circleMembers": "群組成員",
+    "you": "你",
+    "pendingApproval": "待審核",
+    "joinedOn": "於 {{date}} 加入",
+    "requestedToJoin": "請求加入 {{date}}",
+    "roles": {
+      "member": "成員",
+      "memberDescription": "群組的一般成員",
+      "manager": "協作管理員",
+      "managerDescription": "可以其他使用者的身分代為操作",
+      "admin": "管理員",
+      "adminDescription": "擁有群組的完整權限"
+    },
+    "roleUpdateFailed": "無法更新角色",
+    "removeMemberTitle": "移除成員",
+    "removeMemberMessage": "您確定要從您的圈子中刪除 {{name}} 嗎？",
+    "memberRemoved": "已移除成員",
+    "circleMemberRequests": "加入群組的申請",
+    "lastUpdated": "最後更新時間：{{time}}",
+    "refreshing": "更新中…",
+    "refreshFailed": "無法更新加入申請",
+    "wantsToJoin": "{{name}}想要加入您的圈子。",
+    "noPendingRequests": "現在沒有人在等待加入。",
+    "accept": "接受",
+    "memberLimitReachedTitle": "你的圈子已經滿了",
+    "memberLimitReachedMessage": "您目前的計劃包括 {{memberLimit}} 個活躍圈子成員。升級到 Plus 以接受更多。",
+    "acceptRequestTitle": "核准加入申請",
+    "acceptRequestMessage": "您確定要接受 {{name}}（使用者名稱：{{username}}）加入您的圈子嗎？",
+    "requestAccepted": "想加入其他人的群組嗎？請向對方索取專屬邀請碼或加入連結，並在下方輸入邀請碼。",
+    "decline": "拒絕",
+    "declineRequestTitle": "拒絕會員請求",
+    "declineRequestMessage": "您確定要拒絕 {{name}}（使用者名稱：{{username}}）加入您的圈子的請求嗎？",
+    "declineRequestButton": "拒絕",
+    "requestDeclined": "成功拒絕請求",
+    "declineRequestFailed": "無法拒絕請求",
+    "or": "或",
+    "joinOtherDescription": "想加入別人的圈子嗎？詢問他們獨特的圈子代碼或加入連結。輸入下面的程式碼即可加入他們的圈子。",
+    "enterCircleCode": "輸入群組邀請碼",
+    "enterCodePlaceholder": "輸入邀請碼",
+    "joinCircle": "加入群組",
+    "joinedPending": "加入申請已送出，請等待群組擁有者接受。",
+    "alreadyMember": "你已經是這個群組的成員",
+    "joinFailed": "無法加入群組",
+    "copyLink": "複製連結"
+  },
+  "accountSettings": {
+    "title": "帳號設定",
+    "description": "變更帳號設定、方案類型或更新密碼",
+    "accountType": "帳號類型：{{type}}",
+    "free": "免費方案",
+    "plus": "Plus",
+    "plusUntil": "加號（截至 {{date}}）",
+    "activeDescription": "您目前訂閱了 Plus 方案。您的訂閱將於 {{date}} 續訂。",
+    "cancelledDescription": "您已取消訂閱。您的帳號將於 {{date}} 降級為免費套餐。",
+    "freeDescription": "你目前使用免費方案。升級為 Plus，即可解鎖更多功能。",
+    "upgrade": "升級",
+    "cancel": "取消",
+    "password": "密碼",
+    "changePassword": "變更密碼",
+    "resetPassword": "重設密碼",
+    "passwordLocalDescription": "為此帳號設定新密碼。",
+    "passwordResetDescription": "我們將透過電子郵件向您發送用於設定新密碼的安全連結。",
+    "passwordNoEmailDescription": "該帳號沒有電子郵件地址，因此無法發送重置連結。請要求管理您帳號的人為您設定新密碼。",
+    "passwordManagedBy": "由 {{provider}} 管理",
+    "passwordProviderDescription": "您使用 {{provider}} 登入，因此無需更改 Donetick 密碼。透過 {{provider}} 管理您的密碼。",
+    "providerGoogle": "Google",
+    "providerApple": "蘋果",
+    "providerSso": "您的單一登入提供者",
+    "passwordChanged": "密碼已變更",
+    "passwordChangeFailed": "密碼變更失敗",
+    "dangerZone": "重要操作",
+    "dangerZoneDescription": "刪除帳號後將無法復原，請確認後再繼續。",
+    "deleteAccount": "刪除帳號",
+    "accountDeleted": "帳號已刪除",
+    "subscriptionCancelled": "訂閱已取消",
+    "subscriptionCancelFailed": "無法取消訂閱",
+    "purchase": {
+      "success": "購買成功！請重新啟動應用程式，即可使用 Plus 功能。",
+      "storeConnection": "商店連線發生問題，請確認網路後再試一次。",
+      "notAllowed": "這台裝置不允許購買，請檢查裝置的使用限制。",
+      "unavailable": "目前無法訂閱這個方案，請稍後再試。",
+      "alreadyProcessed": "這筆購買已處理完成。如果你認為有誤，請聯絡客服。",
+      "receiptMissing": "找不到購買收據，請重新嘗試購買。",
+      "networkError": "網路發生錯誤，請確認連線後再試一次。",
+      "invalidReceipt": "購買收據無效。如果問題持續發生，請聯絡客服。",
+      "pending": "付款正在等待核准，核准後即可使用。",
+      "failed": "購買失敗：{{error}}。請重試或聯絡支援人員。",
+      "unknownError": "未知的錯誤"
+    }
+  },
+  "subaccounts": {
+    "title": "子帳號管理",
+    "description": "管理子帳號，讓子帳號使用者登入並完成指派的任務。",
+    "notParentTitle": "子帳號管理",
+    "notParentMessage": "只有主帳號可以管理子帳號。",
+    "freePlanNotice": "免費方案最多可建立 1 個子帳號；升級為 Plus 後，最多可建立 5 個。",
+    "count": "子帳號 ({{count}})",
+    "add": "新增子帳號",
+    "loading": "正在載入子帳號…",
+    "emptyTitle": "尚無子帳號",
+    "emptyDescription": "建立子帳號，讓團隊成員可以登入並完成指派給自己的任務。",
+    "addFirst": "新增第一個子帳號",
+    "username": "使用者名稱：{{username}}",
+    "created": "建立時間：{{date}}",
+    "changePassword": "變更密碼",
+    "deleteAccount": "刪除帳號",
+    "createdSuccess": "兒童帳號「{{name}}」建立成功！",
+    "createFailed": "無法建立兒童帳號：{{error}}",
+    "createFailedGeneric": "無法新增子帳號",
+    "passwordUpdated": "子帳號密碼已更新",
+    "passwordUpdateFailed": "更新密碼失敗：{{error}}",
+    "passwordUpdateFailedGeneric": "無法更新密碼",
+    "deleteConfirmTitle": "刪除子帳號",
+    "deleteConfirmMessage": "您確定要刪除兒童帳號「{{name}}」嗎？此操作無法撤銷。",
+    "deleted": "子帳號「{{name}}」已成功刪除",
+    "deleteFailed": "刪除子帳號失敗：{{error}}",
+    "deleteFailedGeneric": "無法刪除子帳號",
+    "howItWorksTitle": "子帳號如何運作",
+    "howItWorks1": "主使用者建立的子帳號專門針對您希望授予刪除和重設密碼能力的使用者。",
+    "howItWorks2": "• 子帳號可以使用自己的使用者名稱及密碼登入。",
+    "howItWorks3": "子帳號可以完成任務，但管理權限有限",
+    "howItWorks4": "子帳號會自動加入您的圈子中"
+  },
+  "notifications": {
+    "title": "通知設定",
+    "description": "按照你的條件，稍微推一下。選擇您聽到的內容以及提醒到達的位置。",
+    "taskReminders": "任務提醒",
+    "approvals": "批准和請求",
+    "summaries": "摘要",
+    "deliveryTitle": "您收到通知的地方",
+    "deliveryDescription": "打開此設備的通知，我們將處理其餘的內容。",
+    "serviceLabel": "服務",
+    "thisDevice": "這個裝置",
+    "testFailed": "無法發送測試通知。請再試一次。",
+    "deviceSection": "裝置通知",
+    "deviceSectionDescription": "管理裝置通知",
+    "deviceLabel": "裝置通知",
+    "deviceHelper": "任務到期時，在裝置上接收通知",
+    "enableLabel": "啟用通知",
+    "enableHelper": "在此裝置上取得任務提醒，以及傳送到您帳號的提示、公告和作業。",
+    "enableHelperLocal": "當任務到期時，在此裝置上取得提醒。",
+    "pushOnlyFailed": "此裝置上的提醒已開啟，但我們無法註冊它以接收發送到您帳號的通知。您可以在下面重試。",
+    "mobileOnly": "這項功能僅適用於行動裝置",
+    "testNotification": "測試通知",
+    "testNotificationBody": "你有一項任務即將到期",
+    "pushLabel": "推播通知",
+    "pushHelper": "透過推播接收提醒、公告及任務分派通知",
+    "registeredDevices": "已註冊設備 ({{count}}/5)",
+    "registeredDevicesDescription": "已註冊接收此帳號推播通知的裝置",
+    "currentDevice": "目前設備：{{platform}} {{model}}",
+    "currentDeviceNotRegistered": "這台裝置尚未註冊推播通知",
+    "limitReached": "已達上限",
+    "registerDevice": "註冊裝置",
+    "unknownDevice": "未知的裝置",
+    "deviceCreatedAt": "建立於：{{date}}",
+    "noDevices": "尚未註冊任何推播通知裝置",
+    "customSection": "自訂通知",
+    "customSectionDescription": "透過 Telegram、Pushover 或圈子的 Webhook 連線接收任務通知。",
+    "customLabel": "自訂通知",
+    "customHelper": "為您的任務通知選擇外部服務。",
+    "targetNone": "無",
+    "targetTelegram": "電報",
+    "targetPushover": "推倒",
+    "targetWebhooks": "Webhook",
+    "telegramBotHelpBefore": "使用 Telegram 通知前，請先主動傳送訊息給 Bot。",
+    "telegramBotHelpAfter": "開始對話",
+    "clickHere": "點此",
+    "chatId": "Chat ID",
+    "chatIdPlaceholder": "使用者 ID／Chat ID",
+    "telegramChatIdHelpBefore": "如果不知道自己的 Chat ID，請與 userinfobot 開始對話，它會回覆你的 Chat ID。",
+    "telegramChatIdHelpAfter": "與 userinfobot 開始對話",
+    "userKey": "使用者金鑰",
+    "userKeyPlaceholder": "使用者 ID",
+    "chatIdRequired": "請輸入 Chat ID",
+    "chatIdInvalid": "Chat ID 不正確",
+    "userKeyRequired": "請輸入使用者金鑰",
+    "targetUpdated": "通知對象已更新",
+    "targetUpdateFailed": "更新通知目標時發生錯誤：{{error}}",
+    "deviceRegistered": "裝置已完成推播通知註冊。",
+    "deviceLimitTitle": "已達裝置數量上限",
+    "deviceLimitMessage": "已達 5 台註冊裝置的上限，請先移除其他裝置，再註冊這台裝置。",
+    "registrationFailedTitle": "註冊失敗",
+    "registrationFailedMessage": "無法自動註冊裝置，請再試一次。",
+    "permissionRequiredTitle": "需要使用權限",
+    "permissionRequiredMessage": "必須允許推播通知，才能註冊這台裝置。",
+    "registrationInitiatedTitle": "已開始註冊",
+    "registrationInitiatedMessage": "已開始註冊推播通知，系統將自動完成裝置註冊。",
+    "registerDeviceFailed": "無法註冊裝置，請再試一次。",
+    "permissionDeniedTitle": "通知權限遭拒",
+    "permissionDeniedMessage": "你已拒絕通知權限，之後可以在裝置設定中重新啟用。",
+    "pushPermissionDeniedTitle": "推播通知權限遭拒",
+    "pushPermissionDeniedMessage": "推播通知已停用，需要時可以在裝置設定中重新啟用。",
+    "unregisterFailed": "無法取消裝置註冊",
+    "preferenceSection": "通知首選項",
+    "preferenceSectionDescription": "選擇通知配置文件，然後微調個人提醒，包括每日和每週摘要。",
+    "profileLabel": "通知設定檔",
+    "profileSummary": "您會聽過 {{list}}。",
+    "profileSummaryWithDigest": "您將在 {{list}} 聽到有關 {{time}} 的摘要。",
+    "profileSummaryMuted": "您不會收到任何通知。選擇一個個人資料或打開下面的提醒。",
+    "profileSummaryLoading": "正在加載您當前的混音...",
+    "profileCustomized_one": "此設定檔的 {{count}} 項目更改",
+    "profileCustomized_other": "此設定檔的 {{count}} 項目更改",
+    "resetToProfile": "重設為{{profile}}",
+    "fineTune": "微調您聽到的內容",
+    "profileBalanced": "平衡",
+    "profilePlanner": "規劃師",
+    "profileJustInTime": "恰逢其時",
+    "profilePersistent": "持久的",
+    "profileQuiet": "安靜",
+    "profileCustom": "自訂",
+    "eventOnAssignmentTitle": "作業時",
+    "eventOnAssignmentLabel": "當有新任務或現有任務分配給我時通知我",
+    "eventOnAssignmentShort": "新任務",
+    "eventOnPendingApprovalTitle": "需要批准",
+    "eventOnPendingApprovalLabel": "告訴我已完成的任務何時等待我的批准",
+    "eventOnPendingApprovalShort": "審核等你來",
+    "eventOnRedemptionRequestTitle": "兌換請求",
+    "eventOnRedemptionRequestLabel": "當有人要求兌換獎勵時告訴我",
+    "eventOnRedemptionRequestShort": "贖回請求",
+    "eventPreDueTitle": "到期前提醒",
+    "eventPreDueLabel": "在雜務到期前提醒我",
+    "eventPreDueShort": "任務到期前的提醒",
+    "eventDueTitle": "到期提醒",
+    "eventDueLabel": "當家事到期時提醒我",
+    "eventDueShort": "任務到期",
+    "eventOverdueFollowupTitle": "逾期跟進",
+    "eventOverdueFollowupLabel": "使用我為任務設定的到期後提醒再次提醒我",
+    "eventOverdueFollowupShort": "逾期跟進",
+    "eventDailyDigestTitle": "每日文摘",
+    "eventDailyDigestLabel": "每日一份逾期和即將完成的家務總結",
+    "eventDailyDigestShort": "每日總結",
+    "eventWeeklyDigestTitle": "每週文摘",
+    "eventWeeklyDigestLabel": "每週預覽未來一周",
+    "eventWeeklyDigestShort": "每週預覽",
+    "digestHourLabel": "摘要交付時間",
+    "digestHourHelper": "發送摘要的當地時間（在您的個人資料時區）",
+    "preferenceUpdateFailed": "無法更新通知首選項。請再試一次。"
+  },
+  "mfa": {
+    "title": "多因素驗證",
+    "description": "啟用多因素驗證（MFA），為帳號多加一層保護。啟用後，登入時除了密碼，還需要輸入驗證器應用程式顯示的驗證碼。",
+    "twoFactor": "雙重驗證",
+    "enabledSubtitle": "你的帳號已受到雙重驗證保護",
+    "disabledSubtitle": "使用驗證器應用程式保護帳號",
+    "enable": "啟用",
+    "disable": "停用",
+    "enabledSuccess": "已啟用多因素驗證！",
+    "disabledSuccess": "已停用多因素驗證！",
+    "errors": {
+      "qrGenerationFailed": "無法產生 QR Code",
+      "invalidResponse": "伺服器回應不正確，缺少 QR Code 或金鑰。",
+      "notFound": "找不到多因素驗證設定端點，目前可能尚未提供這項功能。",
+      "unauthorized": "未獲授權，請重新登入。",
+      "serverError": "伺服器發生錯誤，請稍後再試。",
+      "setupFailed": "無法設定 MFA ({{status}})。請再試一次。",
+      "networkError": "網路發生錯誤，請確認連線後再試一次。",
+      "invalidCode": "驗證碼不正確，請再試一次。",
+      "confirmFailed": "無法確認多因素驗證，請再試一次。",
+      "disableFailed": "無法停用多因素驗證，請再試一次。"
+    },
+    "setup": {
+      "title": "設定多因素驗證",
+      "addedAccount": "我已新增帳號",
+      "back": "返回",
+      "verifyAndEnable": "驗證並啟用",
+      "savedBackupCodes": "我已儲存備用驗證碼",
+      "step1Label": "步驟 1：",
+      "step1": "使用驗證器應用程式（例如 Google Authenticator、Authy）掃描下方的 QR Code",
+      "qrAlt": "多因素驗證 QR Code",
+      "qrFailed": "無法產生 QR Code。請再試一次，或使用下方金鑰手動輸入。",
+      "manualKey": "手動輸入金鑰：",
+      "step2Label": "步驟 2：",
+      "step2": "輸入驗證器應用程式顯示的 6 位數驗證碼",
+      "codePlaceholder": "輸入 6 位數驗證碼",
+      "successTitle": "已啟用多因素驗證！",
+      "backupCodesTitle": "請將備用驗證碼存放在安全的地方",
+      "backupCodesDescription": "如果遺失驗證器裝置，可以使用這些驗證碼登入帳號。每組驗證碼只能使用一次。"
+    },
+    "disableModal": {
+      "title": "停用多因素驗證",
+      "warning": "停用多因素驗證會降低帳號的安全性。確定要繼續嗎？",
+      "prompt": "請輸入驗證器應用程式顯示的驗證碼以確認：",
+      "confirm": "停用多因素驗證"
+    },
+    "backupCodesModal": {
+      "title": "新的備用驗證碼",
+      "warning": "原本的備用驗證碼已失效。請妥善保管新的驗證碼，每組只能使用一次。"
+    },
+    "generateCodes": "產生新程式碼"
+  },
+  "apiTokens": {
+    "title": "API 權杖",
+    "accessToken": "存取權杖",
+    "description": "建立 API 權杖，用來更新物品狀態並觸發任務",
+    "plusNotice": "基本方案不提供 API 權杖。升級為 Plus，即可建立權杖來串接外部系統及自動化任務。",
+    "tokenCreatedTitle": "代幣已建立",
+    "tokenCreatedWarning": "立即複製此權杖。為了您的安全，您將無法再次看到它。",
+    "copyToken": "複製權杖",
+    "removeTitle": "移除權杖",
+    "removeMessage": "您確定要刪除 {{name}} 嗎？",
+    "removedTitle": "已移除",
+    "removedMessage": "API 權杖已移除",
+    "tokenCopied": "已將權杖複製到剪貼簿",
+    "generateNew": "建立新權杖",
+    "nameModalTitle": "為新權杖取個容易辨識的名稱。",
+    "generateToken": "產生權杖"
+  },
+  "mcp": {
+    "copied": "已複製到剪貼簿",
+    "copyConfig": "複製配置",
+    "copySnippet": "複製片段",
+    "tokenFailed": "無法建立權杖。請再試一次。",
+    "about": {
+      "title": "這是做什麼的",
+      "description": "Donetick 使用模型上下文協定 (MCP)，這是一種用於將人工智慧助理連接到應用程式的開放標準。連接後，助手可以看到您的任務並為您執行操作：「今天到期什麼？」、「每週二添加垃圾之夜」、「標記已完成的菜餚」。",
+      "permissions": "該助手透過您自己的帳號進行工作：它所看到的正是您所看到的，並且每次更改都遵循與應用程式本身相同的權限、提醒和網路鉤子。",
+      "docs": "閱讀 MCP 文檔",
+      "tools": {
+        "tasks": "任務和雜務",
+        "labels": "標籤",
+        "projects": "專案",
+        "filters": "篩選條件",
+        "things": "物品"
       }
     },
-    "sections": {
-      "profile": {
-        "title": "個人資料",
-        "description": "更新個人資料、照片、顯示名稱與時區。"
+    "enable": {
+      "title": "在您的伺服器上啟用它",
+      "description": "在自架執行個體上，MCP 端點將處於關閉狀態，直到您將其開啟。將其新增至您的設定檔中並重新啟動 Donetick。",
+      "envVar": "您也可以設定 DT_MCP_ENABLED=true 環境變數。",
+      "publicTitle": "檢查您的伺服器是否可達",
+      "public": "在雲端中運行的助手從互聯網而不是從您的網路連接到您的伺服器，因此 LAN 或本地主機位址對它們不起作用。這些需要將 Donetick 發佈到他們可以訪問的地址上，透過 HTTPS 並使用有效證書。在您自己的電腦上執行的使用者端（例如 Claude Code）可以使用本機位址。",
+      "publicUrl": "下面的伺服器 URL 來自此應用程式正在使用的位址。如果這是本機位址，請將其替換為範例中的公用位址。"
+    },
+    "token": {
+      "title": "第 1 步：建立訪問權杖",
+      "description": "您的助理使用長期存在的 API 權杖而不是您的密碼登入。專門為其建立一個，以便您稍後可以自行撤銷它。",
+      "generate": "為AI助理生成token",
+      "manage": "管理所有 API 權杖",
+      "fillLabel": "權杖",
+      "fillHint": "在此處貼上一個權杖，下面的範例將自行填充。您鍵入的任何內容都不會儲存或傳送到任何地方。"
+    },
+    "connect": {
+      "title": "第 2 步：連接您的助手",
+      "description": "將您的 MCP 使用者端指向此伺服器並在金鑰標頭中傳送權杖。",
+      "serverUrl": "伺服器網址",
+      "copyUrl": "複製伺服器網址",
+      "transport": "傳輸：串流 HTTP。 Secretkey 標頭與 API 的其餘部分使用的相同；如果您的使用者端僅支援 Authorization: Bearer 標頭，則該標頭也可以運作。"
+    },
+    "clients": {
+      "claudeCode": "克勞德·科德",
+      "claudeCodeHint": "在終端機中運行一次；克勞德·科德記得伺服器。",
+      "claudeDesktop": "克勞德桌面",
+      "claudeDesktopHint": "將其新增至 claude_desktop_config.json（設定 → 開發人員 → 編輯設定），然後重新啟動 Claude Desktop。它需要安裝 Node.js。",
+      "muse": "繆斯",
+      "museHint": "Muse 根據請求進行設定，因此向其發送此訊息，它將為您建立連接器。它將單獨詢問您的 API 權杖；在那裡而不是在聊天中給出它。",
+      "other": "其他客戶",
+      "otherHint": "任何支援 Streamable HTTP 的 MCP 使用者端都可以運作：為其提供伺服器 URL 和金鑰標頭。運行此命令來檢查連接；它應該回答可用工具的清單。"
+    }
+  },
+  "calendar": {
+    "title": "行事曆同步",
+    "description": "通过私人 iCalendar 订阅，让您的 Donetick 任务在您首选的日历应用程序中可见。",
+    "plusTitle": "日曆同步是一項 Plus 功能",
+    "plusNotice": "升級到 Plus 可從 Apple 日曆、Google 日曆、Outlook 和其他日曆應用程式訂閱任務。",
+    "upgrade": "升級為 Plus",
+    "activeTitle": "日曆訂閱",
+    "activeStatus": "尚未開始",
+    "urlLabel": "私人日曆訂閱 URL",
+    "copy": "複製網址",
+    "copied": "日曆 URL 已複製到剪貼簿",
+    "copyFailed": "無法複製日曆 URL。請從字段中複製它。",
+    "createdAt": "建立於 {{date}}",
+    "lastUsedAt": "上次取得時間為 {{date}}",
+    "neverUsed": "該日曆尚未取得。",
+    "keepPrivateTitle": "保持此 URL 的私密性",
+    "keepPrivateDescription": "知道此 URL 的任何人都可以在不登入的情況下查看您的任務日曆。如果意外共享，請立即輪換或撤銷它。",
+    "manageTitle": "管理訂閱",
+    "rotate": "旋轉網址",
+    "rotateTitle": "旋轉日曆 URL？",
+    "rotateMessage": "您目前的 URL 將立即停止運作。您需要再次將新 URL 新增到每個日曆應用程式。",
+    "rotated": "日曆 URL 已成功輪換",
+    "revoke": "撤銷網址",
+    "revokeTitle": "撤銷日曆 URL？",
+    "revokeMessage": "您目前的 URL 將立即停止運作，並且訂閱的日曆應用程式將不再接收更新。",
+    "revoked": "日曆 URL 已成功撤銷",
+    "inactiveTitle": "还没有日历订阅",
+    "inactiveDescription": "產生私有 URL，然後將其新增為日曆應用程式中的訂閱日曆。應用程式會自動提取更新。",
+    "generate": "產生日曆 URL",
+    "generated": "日曆 URL 已成功生成",
+    "howToTitle": "將其添加到您的日曆中",
+    "howToDescription": "複製 URL 並在日曆應用程式中選擇「透過 URL 新增日曆」或「訂閱日曆」。刷新時間由該應用程式控制，因此更改可能不會立即顯示。",
+    "errorTitle": "日曆同步錯誤",
+    "actionFailed": "無法更新您的日曆訂閱。請再試一次。",
+    "loadFailed": "無法載入您的日曆訂閱。該伺服器可能尚不支援日曆同步。"
+  },
+  "bridge": {
+    "title": "頓尼克橋",
+    "description": "將您的自託管實例連接到官方 Donetick 應用程式並提供可靠的本機推播通知，而無需維護自己的堆疊",
+    "heroEyebrow": "專為自託管者打造",
+    "freeToStart": "免費開始",
+    "heroTitle": "保持控制。保持聯繫。",
+    "pricingSummary": "從免費計劃開始。當您需要更多通知或設備時，請升級到 Plus。或支持多尼蒂克！",
+    "connectedBadge": "橋接器處於活動狀態",
+    "benefits": {
+      "native": {
+        "title": "原生通知",
+        "description": "透過官方 iOS 和 Android 應用程式聯繫您的家人。"
       },
-      "circle": {
-        "title": "群組設定",
-        "description": "管理群組、邀請成員，並處理加入申請。"
+      "support": {
+        "title": "支持多尼提克",
+        "description": "您的計劃有助於資助持續的開發和維護。"
       },
-      "account": {
-        "title": "帳號設定",
-        "description": "管理訂閱方案、變更密碼或刪除帳號。"
+      "simple": {
+        "title": "沒有 Firebase 設定",
+        "description": "跳過提供者憑證並保持自託管設定簡單。"
+      }
+    },
+    "privacyTitle": "私人設計",
+    "privacyNotice": "通知內容（標題、正文和資料）僅在處理請求時轉發，並且從不儲存或記錄。 Bridge 僅保留帳號、設備和交付計數資訊。",
+    "adminOnly": "只有 Donetick 管理員才能配置 Bridge。",
+    "notConnected": "尚未連接",
+    "checkingStatus": "正在檢查您的 Bridge 連線...",
+    "connectionTitle": "你的聯繫",
+    "connectTitle": "連接橋",
+    "credentialsTitle": "輸入您的實例憑證",
+    "steps": {
+      "1": "建立您的 Bridge 帳號",
+      "2": "新增此 Donetick 實例",
+      "3": "貼上核發的憑證"
+    },
+    "unnamedInstance": "連線實例",
+    "connectedAs": "橋接帳號：{{email}}",
+    "planFree": "免費規劃",
+    "planPlus": "附加計劃",
+    "emailUnverified": "電子郵件未驗證",
+    "getStarted": "建立一個橋帳號",
+    "getStartedHint": "還沒有 Bridge 帳號？建立一個實例並新增一個實例以取得其 ID 和權杖。",
+    "connectIntro": "輸入您在 Bridge 帳號中建立或選擇此實例時顯示的實例 ID 和實例權杖。",
+    "connect": "連接",
+    "connectedTitle": "連接到網橋",
+    "rotateCredential": "輪換憑證",
+    "rotateInstructions": "從您的 Bridge 帳號產生新的實例權杖，然後將其貼到下面進行輪換。舊權杖立即停止運作。",
+    "rotatedTitle": "憑證輪換",
+    "disconnect": "斷開連接",
+    "disconnectTitle": "斷開橋",
+    "disconnectMessage": "此實例將停止透過 Bridge 發送推播通知。保留本機裝置權杖，您可以隨時重新連線。這不會刪除您的 Bridge 帳號或使用記錄。",
+    "disconnectedTitle": "已中斷連線",
+    "refresh": "刷新狀態",
+    "upgrade": "升級為 Plus",
+    "manageBilling": "管理帳單",
+    "upgradeBillingNote": "升級和計費在您的 Bridge 帳號中進行管理。",
+    "connectForm": {
+      "baseUrl": "橋接網址",
+      "instanceId": "實例ID",
+      "instanceIdPlaceholder": "來自您的 Bridge 帳號的實例 ID",
+      "instanceToken": "實例權杖",
+      "instanceTokenPlaceholder": "建立/輪換實例時顯示一次",
+      "instanceTokenHint": "此權杖僅發送到此伺服器，並且在您離開此頁面後不再顯示。",
+      "required": "橋 URL、實例 ID 和實例權杖都是必需的。"
+    },
+    "usage": {
+      "notifications": "本期通知：{{used}} / {{limit}}",
+      "devices": "活躍設備：{{used}} / {{limit}}",
+      "notificationsLabel": "本期通知",
+      "devicesLabel": "有源設備"
+    },
+    "errors": {
+      "title": "橋接錯誤",
+      "generic": "與 Bridge 交談時出了點問題。請再試一次。",
+      "revokedToken": "該實例的憑證被拒絕。它可能已從您的 Bridge 帳號中輪換或撤銷 - 請使用目前實例權杖重新連線。",
+      "serviceUnavailable": "橋暫時無法使用。一旦再次可達，通知就會恢復——無需執行任何操作。",
+      "rateLimited": "現在請求太多。請稍等片刻，然後重試。",
+      "quotaExceeded": "此 Bridge 帳號的每月通知配額已達到。升級到 Plus 或等待下一期。",
+      "deviceLimitReached": "已達到此 Bridge 帳號的活動設備限制。刪除未使用的設備或升級到 Plus。",
+      "validationError": "檢查輸入的值並重試。"
+    }
+  },
+  "storage": {
+    "title": "儲存空間",
+    "serverTitle": "伺服器儲存空間用量",
+    "serverDescription": "這是你的帳號在伺服器上使用的儲存空間，例如已上傳的檔案、圖片及資料。",
+    "usagePlaceholder": "已使用 -- MB／總共 -- MB（--）",
+    "usage": "已使用 {{used}} MB / 總計 {{total}} MB ({{percent}}%)",
+    "basicPlanNotice": "基本方案不提供伺服器儲存空間。升級為 Plus，即可查看伺服器儲存空間用量。",
+    "localTitleApp": "應用程式本地儲存和緩存",
+    "localTitleBrowser": "瀏覽器本地儲存和快取",
+    "localDescription": "這些資料儲存在瀏覽器中，讓存取更快速。清除不會影響伺服器資料，但可能會讓你登出。",
+    "clearLocal": "清除所有本機儲存資料及快取",
+    "clearLocalTitle": "清除所有本機儲存資料",
+    "clearLocalMessage": "確定要清除本機儲存空間與快取嗎？這會移除這個瀏覽器中的所有資料，並需要重新登入。",
+    "clearAll": "全部清除",
+    "appPreferences": "應用程式偏好設定",
+    "deviceOnly": "僅限此裝置",
+    "appPreferencesDescription": "這些偏好設定由應用程式儲存在裝置上。清除後會重設應用程式設定，也可能會讓你登出，但不會影響伺服器資料。",
+    "clearPreferences": "清除應用程式偏好設定",
+    "clearPreferencesTitle": "清除應用程式偏好設定",
+    "clearPreferencesMessage": "確定要清除所有應用程式偏好設定嗎？這會重設應用程式設定，可能需要重新登入。"
+  },
+  "connection": {
+    "title": "連接和伺服器",
+    "states": {
+      "healthy": {
+        "badge": "已連線",
+        "title": "Donetick 正在與伺服器對話",
+        "description": "請求正在正常進行。如果某些內容看起來仍然陳舊，請再次檢查以強制進行新的往返。"
       },
-      "subaccounts": {
-        "title": "子帳號管理",
-        "description": "建立及管理子帳號，讓成員登入並完成指派的任務。"
+      "degraded": {
+        "badge": "伺服器錯誤",
+        "title": "伺服器正在回答錯誤",
+        "description": "伺服器可訪問，但請求失敗。某些操作在恢復之前可能不會儲存。"
       },
-      "notifications": {
-        "title": "通知設定",
-        "description": "設定任務的推播通知、電子郵件通知與通知對象。"
+      "unreachable": {
+        "badge": "伺服器無法存取",
+        "title": "Donetick 無法存取伺服器",
+        "description": "伺服器沒有回傳任何資訊。它可能已關閉、正在重新啟動或被該網路封鎖。"
       },
-      "mfa": {
-        "title": "多因素驗證",
-        "description": "使用驗證器應用程式，為帳號增加一層保護。"
+      "deviceOffline": {
+        "badge": "沒有網路",
+        "title": "該設備已離線",
+        "description": "該設備上沒有網路連接，因此無法從此處存取伺服器。"
       },
-      "apitokens": {
-        "title": "API 權杖",
-        "description": "建立及管理存取權杖，供第三方服務整合與 API 存取使用。"
+      "unknown": {
+        "badge": "未檢查",
+        "title": "還沒有請求到達伺服器",
+        "description": "在此會話中尚未向伺服器發送任何內容。現在檢查以確認其答案。"
+      }
+    },
+    "checkNow": "立即查看",
+    "checking": "正在檢查...",
+    "checkReachable": "服務生回答。",
+    "checkUnreachable": "服務生沒有回答。",
+    "serverTitle": "伺服器",
+    "unknownServer": "沒有配置伺服器",
+    "officialServer": "多尼提克雲",
+    "selfHostedServer": "自行架設",
+    "serverVersion": "伺服器版本 {{version}}",
+    "versionUnknown": "未報告伺服器版本",
+    "lastContact": "最後一次成功回复",
+    "lastFailure": "上次失敗的請求",
+    "never": "從未",
+    "networkError": "沒有回應",
+    "httpStatus": "HTTP {{status}}",
+    "statusPageAction": "開啟狀態頁面",
+    "offlineSettings": "離線設定",
+    "statusPageTitle": "多尼提克狀態頁面",
+    "statusPageDescription": "Donetick Cloud 的即時運作狀況檢查、計畫維護時段和事件更新。",
+    "selfHostedTitle": "檢查自架伺服器",
+    "selfHostedDescription": "Donetick Cloud 狀態頁面不包含您的伺服器。檢查您的 Donetick 實例是否正在運行並且可以從此裝置或網路存取。",
+    "recentFailuresTitle": "最近失敗的請求",
+    "recentFailuresDescription": "伺服器拒絕或從未答覆的最後幾個請求。",
+    "noFailures": "此會話中沒有失敗的請求。",
+    "sessionOnlyNote": "僅在本次會議中收集。當應用程式重新啟動時，這些詳細資訊會重設。"
+  },
+  "sidepanel": {
+    "title": "側邊欄設定",
+    "description": "選擇側邊欄要顯示的卡片與順序。拖曳即可重新排列，也能切換各張卡片是否顯示。",
+    "resetToDefaults": "還原預設設定",
+    "resetHelper": "這會將所有卡片的顯示設定與順序還原為預設值。",
+    "cards": {
+      "welcome": {
+        "name": "切換使用者",
+        "description": "讓管理員以不同使用者的身分查看任務"
       },
-      "storage": {
-        "title": "儲存空間",
-        "description": "備份及還原資料，管理本機儲存空間與同步偏好。"
+      "smartInsights": {
+        "name": "智慧分析",
+        "description": "依據任務提供快速操作"
       },
-      "sidepanel": {
-        "title": "側邊欄設定",
-        "description": "調整側邊欄卡片的排列與顯示項目。"
+      "assignees": {
+        "name": "依負責人分組",
+        "description": "依任務的負責人分組顯示"
       },
-      "theme": {
-        "title": "外觀主題",
-        "description": "選擇偏好的外觀主題，設定深色或淺色模式。"
+      "calendar": {
+        "name": "行事曆檢視",
+        "description": "以行事曆顯示任務"
       },
-      "localization": {
-        "title": "語言與地區",
-        "description": "設定語言、日期格式、時間格式與地區偏好。"
+      "activities": {
+        "name": "最近活動",
+        "description": "顯示最近完成的任務及活動紀錄"
       },
-      "advanced": {
-        "title": "進階設定",
-        "description": "設定 Webhook、即時更新與其他進階功能。"
-      },
-      "developer": {
-        "title": "開發人員設定",
-        "description": "查看驗證權杖、SSE 連線與除錯資料等技術資訊。"
+      "weeklyGoals": {
+        "name": "每週目標",
+        "description": "顯示本週進度與家庭任務完成統計"
       }
     }
+  },
+  "homeSections": {
+    "title": "概覽客製",
+    "description": "讓您的主螢幕適合您。選擇要顯示的部分並將您最常用的部分放在前面。",
+    "taskScope": {
+      "title": "任務可見性",
+      "label": "要顯示的任務",
+      "description": "選擇誰的任務會出現在您的概述清單和摘要中。您的圈子始終顯示圈子活動。",
+      "myTasks": "僅限我的任務",
+      "allCircleTasks": "所有圈子任務"
+    },
+    "sectionsTitle": "主螢幕部分",
+    "resetToDefaults": "還原預設設定",
+    "resetHelper": "這會將所有部分恢復為其預設可見性和順序。",
+    "sections": {
+      "greeting": {
+        "name": "問候語",
+        "description": "頂部的標題總結了您的一天"
+      },
+      "glance": {
+        "name": "概覽",
+        "description": "逾期/今天到期/需求審查/計劃外計數"
+      },
+      "circle": {
+        "name": "你的圈子",
+        "description": "顯示您圈子中的每個人本週攜帶的物品"
+      },
+      "review": {
+        "name": "需求審查",
+        "description": "已完成的任務等待簽核"
+      },
+      "overdue": {
+        "name": "已逾期",
+        "description": "超過截止日期的任務"
+      },
+      "nextUp": {
+        "name": "即將推出",
+        "description": "今天和明天到期什麼"
+      },
+      "filters": {
+        "name": "篩選條件",
+        "description": "快速存取您固定的和最有用的過濾器"
+      },
+      "projects": {
+        "name": "專案",
+        "description": "工作堆積的地方（依專案）"
+      }
+    },
+    "detailedDescription": "自訂主畫面上各部分的佈局和可見性。"
+  },
+  "layout": {
+    "title": "佈局和導航",
+    "detailedDescription": "為您的工作方式騰出空間。選擇您的開始畫面並保留您最喜歡的工具。",
+    "savedOnDevice": "變更會自動儲存在此裝置或瀏覽器上。",
+    "preview": "預覽",
+    "reorderItem": "重新排序 {{name}}",
+    "reorderHint": "拖曳手把進行重新排序。使用鍵盤，聚焦手柄，按空白鍵，然後使用箭頭鍵。",
+    "taskEditor": {
+      "title": "工作編輯器",
+      "description": "選擇如何在任務設定中移動。",
+      "singlePage": "將所有內容保留在一頁上",
+      "helper": "在一個捲動頁面中顯示所有任務設定，而不是單獨的步驟。"
+    },
+    "quickAddSettings": {
+      "title": "快速添加客製化",
+      "description": "選擇哪些任務欄位在「快速新增」中保持可見以及哪些任務欄位位於「更多」下。此首選項保存在此裝置上。",
+      "fieldsTitle": "快速新增字段",
+      "helper": "打開字段以使其在“快速添加”中可見。將其關閉以將其移至“更多”下方。",
+      "inQuickAdd": "在快速添加中可見",
+      "inMore": "可以在「更多」下找到",
+      "fields": {
+        "dueDate": "截止日期",
+        "repeat": "重複",
+        "priority": "優先順序",
+        "assignee": "負責人",
+        "labels": "標籤",
+        "attachments": "附件",
+        "notifications": "通知設定",
+        "points": "點數"
+      },
+      "fieldDescriptions": {
+        "dueDate": "設定任務截止日期。",
+        "repeat": "選擇重複計劃。",
+        "priority": "設定任務優先級。",
+        "assignee": "選擇誰負責。",
+        "labels": "對任務進行分類。",
+        "attachments": "新增照片或文件。",
+        "notifications": "配置任務提醒。",
+        "points": "完成任務後獎勵積分。"
+      }
+    },
+    "defaultView": {
+      "title": "預設視圖",
+      "description": "選擇應用程式在哪個畫面上開啟。",
+      "options": {
+        "home": {
+          "name": "概述",
+          "description": "快速捕捉您今天需要什麼的摘要"
+        },
+        "tasks": {
+          "name": "任務清單",
+          "description": "包含篩選器、搜尋和分組的完整任務列表"
+        }
+      }
+    },
+    "bottomNav": {
+      "title": "底部導覽列",
+      "selectedCount": "已选择 {{count}} 个快捷方式（共 {{max}} 个）",
+      "limitHint": "所有快捷方式槽都在使用中。關閉其中一個以選擇另一個。",
+      "description": "為移動底部導覽列選擇最多 {{max}} 個捷徑，然後拖曳以重新排序。 「更多」始終保留為最後一項並開啟完整選單。",
+      "resetToDefaults": "還原預設設定",
+      "resetHelper": "這會將底部導航恢復為其預設快捷方式和順序。",
+      "hideLabels": {
+        "title": "隱藏標籤",
+        "description": "僅在底部導覽列中顯示圖示以使其更小。"
+      }
+    },
+    "sidepanel": {
+      "title": "桌面側板"
+    }
+  },
+  "theme": {
+    "title": "外觀主題",
+    "description": "使用色彩主題個性化 Donetick，並選擇淺色、深色或系統模式。",
+    "skin": "色彩主題",
+    "skinDescription": "每個主題都支援淺色和深色模式。您的選擇將保存在此裝置上。",
+    "skins": {
+      "default": "預設",
+      "forest": "森林",
+      "lavender": "薰衣草紫",
+      "sand": "沙色",
+      "ocean": "海洋藍",
+      "rose": "玫瑰色",
+      "sunset": "日落",
+      "bubblegum": "亮粉紅色",
+      "mint": "薄荷綠",
+      "graphite": "石墨"
+    },
+    "themeMode": "顯示方式",
+    "modeDescription": "選擇讓您一整天都感覺舒適的外觀。",
+    "systemHint": "系統自動遵循您裝置的淺色或深色外觀。",
+    "light": "淺色",
+    "dark": "深色",
+    "system": "跟隨系統"
+  },
+  "widgets": {
+    "title": "主螢幕小工具",
+    "opacity": {
+      "title": "背景不透明度",
+      "description": "您的小部件的背景有多堅固。較低的值可以讓您的壁紙顯示出來。",
+      "preview": "取出垃圾箱",
+      "perWidgetHint": "這是每個小部件的預設值。若要變更單一小工具，請在主畫面上長按它並開啟其選項 (Android) 或編輯小工具 (iOS)。",
+      "webHint": "主螢幕小工具是 iOS 和 Android 應用程式的一部分 - 此設定僅在其中生效。"
+    },
+    "theme": {
+      "title": "顏色",
+      "description": "您的小部件使用哪個調色板繪製。自動遵循手機的淺色或深色模式。",
+      "options": {
+        "auto": "自動",
+        "light": "始終明亮",
+        "dark": "永遠黑暗"
+      },
+      "perWidgetHint": "這是每個小部件的預設值。若要變更單一小工具，請在主畫面上長按它並開啟其選項 (Android) 或編輯小工具 (iOS)。"
+    }
+  },
+  "localization": {
+    "title": "語言與地區",
+    "description": "讓多尼蒂克熟悉你的語言、約會風格和每週的節奏。",
+    "language": "語言",
+    "languageDescription": "選擇您在多尼提克使用的語言。",
+    "languageDefaultsHint": "更改語言也會設定日期、時間和一週開始的區域預設值。您可以在下面調整它們。",
+    "rtlNotice": "這個語言的文字由右至左顯示",
+    "dateFormat": "日期格式",
+    "dateFormatDescription": "選擇日期的顯示方式。每個選項都顯示相同的範例日期。",
+    "timeFormat": "時間格式",
+    "timeFormatDescription": "選擇 12 小時或 24 小時制。",
+    "preview": "預覽：{{value}}",
+    "12hour": "12 小時制（上午／下午）",
+    "24hour": "24 小時制",
+    "firstDayOfWeek": "本週開始",
+    "firstDayOfWeekDescription": "選擇日曆中最先出現的一天。",
+    "sunday": "星期日",
+    "monday": "星期一",
+    "saturday": "星期六",
+    "helpTranslate": "幫助改進此翻譯",
+    "formats": {
+      "mdy": "月/日/年",
+      "dmy": "日/月/年",
+      "ymd": "年/月/日",
+      "long": "完整的月份名稱",
+      "short": "簡短的月份名稱"
+    },
+    "descriptionLong": "設定語言、日期格式與地區偏好，並套用至整個應用程式。"
+  },
+  "advanced": {
+    "title": "進階設定",
+    "description": "控制離線存取以及您的圈子如何保持同步。",
+    "offlineTitle": "離線支援",
+    "offlineDescription": "即使此裝置或瀏覽器沒有網路，仍可繼續使用 Donetick。變更會先儲存在本機，恢復連線後自動同步。",
+    "offlineToggle": "使用離線支援",
+    "clearingOffline": "清除離線資料...",
+    "offlineHelper": "關閉後，會移除此裝置或瀏覽器上尚未同步的變更及已儲存的離線資料。",
+    "offlineEnabled": "已為此裝置或瀏覽器啟用離線模式",
+    "offlineDisabled": "已關閉離線模式，並清除本機資料",
+    "offlineDisabledPartial": "已關閉離線模式，但部分本機資料可能仍保留",
+    "offlineDisableTitle": "關閉離線模式",
+    "offlineDisableMessage": "關閉離線模式會移除此裝置或瀏覽器上尚未同步的變更，以及已儲存的離線資料。確定要繼續嗎？",
+    "offlineDisableConfirm": "關閉並清除資料",
+    "webhookTitle": "Webhook 整合",
+    "webhookDescription": "群組發生活動時，Webhook 可以即時通知其他服務。設定接收網址，即可取得即時更新。",
+    "webhookPlusNotice": "基本方案不提供 Webhook 通知。升級為 Plus，即可透過 Webhook 接收即時更新。",
+    "webhookToggle": "啟用 Webhook",
+    "webhookHelper": "為任務及物品狀態更新啟用 Webhook 通知。",
+    "webhookURL": "Webhook 網址",
+    "webhookUpdated": "Webhook 網址已更新",
+    "webhookUpdateFailed": "無法更新 Webhook 網址",
+    "realtimeTitle": "即時更新",
+    "realtimeDescription": "與圈子裡的人保持同步。",
+    "realtime": {
+      "toggleLabel": "即時更新",
+      "title": "即時更新",
+      "subtitle": "無需刷新即可查看任務變更。",
+      "statusLabel": "連線：",
+      "status": {
+        "off": "關閉",
+        "connected": "已連線",
+        "connecting": "連線中",
+        "error": "連線問題",
+        "disconnected": "已中斷連線"
+      },
+      "basicPlan": "基本方案不提供即時更新。升級為 Plus，即可在任務更新時收到即時通知。",
+      "disabled": "即時更新已關閉。刷新即可查看最新變更。",
+      "connected": "您圈子中的變更會自動顯示。",
+      "connecting": "正在連線以取得即時更新…",
+      "errored": "即時更新已啟用但不起作用：{{error}}",
+      "notConnected": "即時更新已啟用，但目前尚未連線。",
+      "basicPlanNotice": "與 Donetick Plus 一起提供。開啟即時更新以探索升級。"
+    }
+  },
+  "privacyAnalytics": {
+    "title": "隱私與分析",
+    "description": "Donetick 從不傳送任務名稱、描述、註解或其他任務內容。會話錄製永遠不會啟用。",
+    "analyticsToggle": "匿名分析",
+    "analyticsHelper": "透過共享匿名使用統計數據幫助改進 Donetick。",
+    "crashToggle": "崩潰報告",
+    "crashHelper": "當 Donetick 沒有任務內容崩潰時，請向我們發送錯誤以及導致該錯誤的原因。",
+    "footnote": "您可以隨時變更這些選項。"
+  },
+  "subscription": {
+    "sessionFailed": "無法建立訂閱工作階段",
+    "errorTitle": "訂閱發生錯誤",
+    "errorMessage": "無法開始訂閱流程，請再試一次。",
+    "subscribe": "訂閱",
+    "cancelAnytime": "隨時都能取消，沒有隱藏費用。由 Stripe 提供安全付款服務。",
+    "description": "解鎖提醒、豐富的任務詳細資訊和高級自動化。",
+    "whatsIncluded": "包含以下功能：",
+    "mostPopular": "最受歡迎",
+    "featureNotifications": "任務通知與提醒",
+    "featureRichText": "支援圖片上傳的豐富文字說明",
+    "featureThingTriggers": "依物品狀態觸發任務",
+    "featureApiTokens": "供服務整合使用的 API 權杖",
+    "featureImageUploads": "在說明中上傳圖片",
+    "featureAutomation": "進階任務自動化",
+    "planYearly": "每年",
+    "reasonAdvancedReminders": "任務到期前的提醒和任務到期後的後續行動是一項 Plus 功能。您目前的計劃會在預產期提醒您。",
+    "reasonReminderChannels": "向 Telegram 群組發送任務提醒是一項 Plus 功能。",
+    "reasonHistoryWindow": "您目前的計劃顯示了過去 30 天。升級到 Plus 以了解您的完整歷史記錄和長期趨勢。",
+    "reasonThingTriggers": "從事物改變狀態自動觸發任務是一項 Plus 功能。",
+    "reasonProjectLimit": "您目前的計劃包括 {{projectLimit}} 個專案。升級到 Plus 即可根據需要建立任意數量。",
+    "reasonQuickFilterLimit": "您目前的計劃包含 {{filterLimit}} 已儲存的快速過濾器。升級至 Plus 可享有無限過濾器。",
+    "reasonCircleMemberLimit": "您目前的計劃包括 {{memberLimit}} 個活躍圈子成員。升級到 Plus 以添加更多。",
+    "reasonFileUpload": "附加檔案和圖片是一項 Plus 功能。升級到 Plus 即可將照片、掃描件和文件新增至您的任務。",
+    "reasonCalendarSync": "從 Apple 日曆、Google 日曆、Outlook 或其他日曆應用程式訂閱任務是一項 Plus 功能。"
+  },
+  "childUsers": {
+    "errNameRequired": "請輸入子帳號名稱",
+    "errNameMin": "子帳號名稱至少需要 2 個字元",
+    "errNameMax": "子帳號名稱必須少於 20 個字元",
+    "errNameChars": "子帳號名稱只能包含小寫英文字母、句點及連字號",
+    "errPasswordRequired": "請輸入密碼",
+    "errPasswordLength": "密碼長度必須介於 8～64 個字元",
+    "errPasswordMatch": "兩次輸入的密碼不一致",
+    "errDisplayNameMax": "顯示名稱必須少於 50 個字元",
+    "createTitle": "建立子帳號",
+    "createDescription": "建立可以完成指派給該帳號的任務的登入名稱。",
+    "createButton": "建立帳號",
+    "nameLabel": "子帳號名稱 *",
+    "namePlaceholder": "輸入子帳號名稱，例如 sarah",
+    "displayNameLabel": "顯示名稱",
+    "displayNamePlaceholder": "顯示名稱（選填，預設使用子帳號名稱）",
+    "passwordLabel": "密碼",
+    "passwordPlaceholder": "輸入密碼（8～64 個字元）",
+    "confirmPasswordLabel": "確認密碼",
+    "confirmPasswordPlaceholder": "確認密碼"
+  },
+  "passwordChange": {
+    "minLength": "密碼至少需要 8 個字元",
+    "maxLength": "密碼必須少於 64 個字元",
+    "description": "選擇 8 到 64 個字元之間的密碼。",
+    "mismatch": "兩次輸入的密碼不一致",
+    "newPassword": "新密碼",
+    "newPasswordPlaceholder": "輸入密碼",
+    "confirmPassword": "確認密碼",
+    "confirmPasswordPlaceholder": "重複密碼"
+  },
+  "payment": {
+    "cancelledTitle": "已取消付款",
+    "cancelledRedirect": "即將返回首頁。",
+    "successTitle": "付款成功！",
+    "successRedirect": "即將前往設定頁面。"
+  },
+  "developer": {
+    "tokenRefreshed": "權杖已更新",
+    "endpointCalled": "已成功呼叫權杖更新端點",
+    "clearDbCleared": "已清除本機離線資料庫，正在開始完整同步…",
+    "clearDbDone": "已從頭完成完整同步",
+    "intro": "查看有關您的身份驗證權杖和會話的技術信息",
+    "refreshCookieNote": "網頁版透過 HttpOnly Cookie 管理更新權杖",
+    "noReconnectInfo": "沒有可用的重新連線資訊",
+    "noTimeoutInfo": "沒有可用的逾時資訊",
+    "noDebugInfo": "沒有可用的除錯資訊"
+  },
+  "backup": {
+    "keyRequired": "請輸入加密金鑰",
+    "created": "已建立並下載備份",
+    "createFailed": "無法建立備份",
+    "selectFile": "請選擇備份檔案",
+    "restored": "已還原備份，請重新整理頁面。",
+    "restoreFailed": "無法還原備份",
+    "readFailed": "無法讀取備份檔案",
+    "createIntro": "建立資料的加密備份，內容包含所有任務、歷史紀錄及設定，也可以選擇納入已上傳的檔案。",
+    "keyPlaceholder": "輸入安全強度足夠的加密金鑰",
+    "includeAssets": "包含已上傳的檔案與資源",
+    "warningLabel": "提醒",
+    "restoreWarning": "還原備份會取代目前所有資料，這項操作無法復原。",
+    "restoreKeyPlaceholder": "輸入這份備份使用的加密金鑰",
+    "title": "🔄 備份與還原",
+    "createTab": "建立備份",
+    "restoreTab": "還原備份",
+    "creating": "正在建立備份…",
+    "restoring": "正在還原備份…",
+    "encryptionKeyRequired": "加密金鑰 *",
+    "keySafetyNotice": "請妥善保管這組金鑰，還原備份時會用到",
+    "nameOptional": "備份名稱（選填）",
+    "namePlaceholder": "例如：每週備份",
+    "fileRequired": "備份檔案 *",
+    "selectedFile": "已選：{{name}}"
+  },
+  "deletion": {
+    "passwordResetHelp": "如果您使用 Apple 或 Google 登入，則需要先設定密碼。然後在此輸入該密碼以驗證您的身分。",
+    "sendPasswordReset": "發送密碼重設電子郵件",
+    "passwordResetSent": "我們已將密碼重設連結發送至 {{email}}。點選連結設定您的密碼，然後返回此處確認您的身分並繼續刪除您的帳號。",
+    "passwordResetFailed": "無法傳送密碼重設電子郵件。請再試一次。",
+    "passwordRequired": "請輸入密碼以繼續",
+    "passwordAndDelete": "請輸入密碼，並輸入 DELETE 以確認",
+    "failed": "無法刪除帳號",
+    "passwordPlaceholder": "輸入你的密碼",
+    "transferIntro": "你擁有的群組需要先移轉擁有權，才能刪除帳號。請選擇新的擁有者：",
+    "selectOwner": "選擇新擁有者",
+    "confirmPrompt": "請輸入密碼，並輸入 DELETE 以確認",
+    "typeDelete": "刪除",
+    "warningLead": "這項操作無法復原。",
+    "warningIntro": "刪除帳號將永久移除：",
+    "removesProfile": "• 你的個人資料及登入驗證資料",
+    "removesChores": "• 所有任務、任務歷史紀錄及計時紀錄",
+    "removesTokens": "• API 權杖、雙重驗證工作階段及密碼重設權杖",
+    "removesStorage": "• 儲存的檔案及使用資料",
+    "removesPoints": "• 點數紀錄及通知",
+    "removesCircles": "• 群組成員資格及關聯",
+    "passwordToContinue": "輸入密碼以繼續",
+    "circleLabel": "圓圈：{{name}}",
+    "newOwner": "新擁有者",
+    "logoutNotice": "刪除成功後，系統會將你登出並返回登入頁。",
+    "passwordLabel": "密碼",
+    "typeToConfirm": "輸入“{{word}}”進行確認"
+  },
+  "realtime": {
+    "titleSse": "即時更新（SSE）",
+    "subtitleSse": "透過伺服器傳送事件取得即時通知",
+    "basicPlanDescription": "基本方案不提供即時更新（SSE）。升級為 Plus，即可在任務更新時收到即時通知。",
+    "disabledDescription": "即時更新（SSE）已停用。啟用後，你或其他群組成員完成、略過或修改任務時，畫面會即時更新。",
+    "connectedDescription": "即時更新（SSE）運作正常。你或其他群組成員完成、略過或修改任務時，畫面會即時更新。",
+    "connectingDescription": "正在連線以取得即時更新（SSE）…",
+    "errorDescription": "即時更新（SSE）已啟用但不起作用：{{error}}",
+    "disconnectedDescription": "即時更新（SSE）已啟用，但目前尚未連線。",
+    "enableLabel": "啟用即時更新（SSE）",
+    "statusLabel": "狀態"
+  },
+  "nativeCancel": {
+    "title": "取消訂閱",
+    "dismiss": "關閉",
+    "cancelViaStore": "我會從應用程式商店取消",
+    "cancelDesktop": "取消桌面訂閱",
+    "intro": "請依訂閱時使用的平台取消訂閱，操作方式如下。",
+    "iosHeading": "iOS（iPhone／iPad）：",
+    "iosStep1": "1. 開啟裝置上的<b>設定</b>應用",
+    "iosStep2": "2. 點選畫面上方的姓名",
+    "iosStep3": "3. 點選<b>訂閱</b>",
+    "iosStep4": "4. 找到並點選<b>Donetick</b>",
+    "iosStep5": "5. 點選<b>取消訂閱</b>",
+    "iosNote": "<b>注意：</b>如果您透過 iOS 訂閱並使用網頁/桌面版本，則必須以上述方式透過 iOS 設定取消。",
+    "androidHeading": "Android：",
+    "androidStep1": "1. 開啟 <b>Google Play 商店</b>應用",
+    "androidStep2": "2. 點選右上角的個人資料圖示",
+    "androidStep3": "3. 點選<b>付款和訂閱</b>",
+    "androidStep4": "4. 點選<b>訂閱</b>",
+    "androidStep5": "5. 找到並點選<b>Donetick</b>",
+    "androidStep6": "6. 點選<b>取消訂閱</b>",
+    "androidNote": "<b>注意：</b>如果您透過 Google Play 訂閱並使用網頁/桌面版本，則必須按照上述方式透過 Google Play 取消。",
+    "webHeading": "網頁版／電腦版訂閱：",
+    "webBody": "如果你原本透過網站或電腦應用程式訂閱，可以使用瀏覽器前往網站的「帳號設定」取消訂閱。",
+    "webNote": "<b>重要提示：</b>您必須透過原訂閱的相同平台取消訂閱。如果您透過 iOS App Store 或 Google Play Store 訂閱（即使您現在使用的是網頁/桌面版本），則必須按照上述說明透過原始平台取消。",
+    "footer": "訂閱會維持有效，直到目前的計費週期結束。"
   }
 }

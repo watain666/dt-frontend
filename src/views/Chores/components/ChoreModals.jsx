@@ -1,69 +1,85 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
+import { useTranslation } from 'react-i18next'
+
+import { useChorePermissions } from '../../../hooks/useChorePermissions'
+import DueDatePickerModal, {
+  combineDueDate,
+  splitDueDate,
+} from '../../components/DueDatePickerModal'
+import AssigneeModal from '../../Modals/Inputs/AssigneeModal'
 import DateModal from '../../Modals/Inputs/DateModal'
 import NudgeModal from '../../Modals/Inputs/NudgeModal'
-import SelectModal from '../../Modals/Inputs/SelectModal'
 import TextModal from '../../Modals/Inputs/TextModal'
 import WriteNFCModal from '../../Modals/Inputs/WriteNFCModal'
+
 const getNFCUrl = choreId =>
   Capacitor.getPlatform() === 'android' || Capacitor.getPlatform() === 'ios'
     ? `donetick://chores/${choreId}`
     : `${window.location.origin}/chores/${choreId}`
+
 const ChoreModals = ({
   activeModal,
-  modalChore,
   membersData,
-  onChangeDueDate,
-  onCompleteWithPastDate,
+  modalChore,
   onAssigneeChange,
-  onCompleteWithNote,
-  onNudge,
+  onChangeDueDate,
   onClose,
+  onCompleteWithNote,
+  onCompleteWithPastDate,
+  onNudge,
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
+  const permissions = useChorePermissions(modalChore)
   return (
     <>
       {activeModal === 'changeDueDate' && modalChore && (
-        <DateModal
-          isOpen={true}
+        <DueDatePickerModal
+          open={true}
           key={'changeDueDate' + modalChore.id}
-          current={modalChore.nextDueDate}
-          title={translate('changeDueDate')}
+          title={t('modals.changeDueDate')}
+          {...splitDueDate(modalChore.nextDueDate)}
           onClose={onClose}
-          onSave={onChangeDueDate}
+          onApply={parts =>
+            onChangeDueDate(combineDueDate(parts)?.toISOString() ?? null)
+          }
+          onRemove={() => onChangeDueDate(null)}
         />
       )}
 
       {activeModal === 'completeWithPastDate' && modalChore && (
         <DateModal
+          closeOnSave={false}
           isOpen={true}
           key={'completedInPast' + modalChore.id}
           current={modalChore.nextDueDate}
-          title={translate('saveChoreThatYouCompletedInThePast')}
+          title={t('modals.completePast')}
           onClose={onClose}
           onSave={onCompleteWithPastDate}
         />
       )}
 
       {activeModal === 'changeAssignee' && modalChore && (
-        <SelectModal
+        <AssigneeModal
           isOpen={true}
-          options={membersData?.res || []}
-          displayKey='displayName'
-          title={translate('delegateToSomeoneElse')}
-          placeholder={translate('selectAPerformer')}
+          members={(membersData?.res || []).filter(
+            member =>
+              permissions.edit ||
+              modalChore.assignees?.some(a => a.userId === member.userId),
+          )}
+          assignedTo={modalChore.assignedTo}
+          title={t('modals.delegate')}
           onClose={onClose}
-          onSave={selected => onAssigneeChange(selected.id)}
+          onSave={onAssigneeChange}
         />
       )}
 
       {activeModal === 'completeWithNote' && modalChore && (
         <TextModal
+          closeOnSave={false}
           isOpen={true}
-          title={translate('addNoteToAttachToThisCompletion')}
+          title={t('modals.addNote')}
           onClose={onClose}
-          okText={translate('complete')}
+          okText={t('modals.complete')}
           onSave={onCompleteWithNote}
         />
       )}
@@ -91,4 +107,5 @@ const ChoreModals = ({
     </>
   )
 }
+
 export default ChoreModals

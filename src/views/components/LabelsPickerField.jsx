@@ -1,44 +1,46 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
-import { Add, Label } from '@mui/icons-material'
-import { Button } from '@mui/joy'
+import { Add, Check, Label } from '@mui/icons-material'
+import { Box, Button } from '@mui/joy'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { filterLabels, sortLabels } from '../../utils/LabelPickerOptions'
+import { isSystemLabel } from '../../utils/Labels'
 import LabelModal from '../Modals/Inputs/LabelModal'
 import BaseOptionPicker from './BaseOptionPicker'
+import HiddenLabelIndicator from './HiddenLabelIndicator'
+
 const LabelsPickerField = ({
-  values = [],
+  emptyDisplay = 'icon-text',
+  labels = [],
   onChange,
   onClear,
-  labels = [],
-  emptyDisplay = 'icon-text',
+  values = [],
 }) => {
-  useTranslation('app')
+  const { i18n, t } = useTranslation('labels')
   const [createOpen, setCreateOpen] = useState(false)
-  const options = labels.map(label => ({
-    id: label.id,
-    name: label.name,
-    color: label.color,
-  }))
+  const [pickerOpen, setPickerOpen] = useState(false)
+
+  const options = sortLabels(labels, i18n.resolvedLanguage)
+
   return (
     <>
       <BaseOptionPicker
         items={options}
+        filterItems={filterLabels}
+        searchPlaceholder={t('search.placeholder')}
+        noResultsText={t('search.noResultsTitle')}
         multiple
         values={values}
         onValuesChange={onChange}
         onClear={onClear}
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
         emptyDisplay={emptyDisplay}
-        emptyLabel={translate('labels')}
+        emptyLabel={t('picker.label')}
         getItemValue={item => item.id}
         getItemLabel={item => item.name}
         getItemColor={item => item.color}
-        renderTriggerIcon={() => (
-          <Label
-            sx={{
-              fontSize: '20px',
-            }}
-          />
-        )}
+        renderTriggerIcon={() => <Label sx={{ fontSize: '20px' }} />}
         renderItemStart={({ item }) => (
           <Label
             sx={{
@@ -47,12 +49,18 @@ const LabelsPickerField = ({
             }}
           />
         )}
-        getTriggerText={({ selectedItems, isEmpty }) => {
-          if (isEmpty) return translate('labels')
+        renderItemEnd={({ item, selected }) => (
+          <Box
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto' }}
+          >
+            {isSystemLabel(item) && <HiddenLabelIndicator />}
+            {selected && <Check sx={{ fontSize: 18 }} />}
+          </Box>
+        )}
+        getTriggerText={({ isEmpty, selectedItems }) => {
+          if (isEmpty) return t('picker.label')
           if (selectedItems.length === 1) return selectedItems[0].name
-          return translate('labels_09cbeb', {
-            value1: selectedItems.length,
-          })
+          return t('picker.labelsCount', { count: selectedItems.length })
         }}
         menuMinWidth={220}
         menuFooter={
@@ -60,23 +68,15 @@ const LabelsPickerField = ({
             size='sm'
             variant='plain'
             color='neutral'
-            startDecorator={
-              <Add
-                sx={{
-                  fontSize: '16px',
-                }}
-              />
-            }
+            startDecorator={<Add sx={{ fontSize: '16px' }} />}
             onClick={e => {
               e.stopPropagation()
+              setPickerOpen(false)
               setCreateOpen(true)
             }}
-            sx={{
-              width: '100%',
-              justifyContent: 'flex-start',
-            }}
+            sx={{ width: '100%', justifyContent: 'flex-start' }}
           >
-            {translate('createLabel')}
+            {t('picker.createLabel')}
           </Button>
         }
       />
@@ -88,4 +88,5 @@ const LabelsPickerField = ({
     </>
   )
 }
+
 export default LabelsPickerField

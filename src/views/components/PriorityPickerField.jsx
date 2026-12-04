@@ -1,7 +1,8 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { Flag } from '@mui/icons-material'
+import { useTranslation } from 'react-i18next'
+
 import BaseOptionPicker from './BaseOptionPicker'
+
 const defaultPriorityColors = {
   0: '#9CA3AF',
   1: '#EF4444',
@@ -9,25 +10,26 @@ const defaultPriorityColors = {
   3: '#FBBF24',
   4: '#3B82F6',
 }
+
 const defaultPriorityLabels = {
-  get 0() {
-    return translate('noPriority')
-  },
+  0: 'No Priority',
   1: 'P1',
   2: 'P2',
   3: 'P3',
   4: 'P4',
 }
+
 const PriorityPickerField = ({
-  value = 0,
+  emptyDisplay = 'icon-text',
   onChange,
   onClear,
-  emptyDisplay = 'icon-text',
   priorityColors = defaultPriorityColors,
   priorityLabels = defaultPriorityLabels,
   size = 'sm',
+  value = 0,
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
+
   const options = [1, 2, 3, 4].map(priorityOption => ({
     id: priorityOption,
     label: priorityLabels[priorityOption],
@@ -47,12 +49,12 @@ const PriorityPickerField = ({
       getItemValue={item => item.id}
       getItemLabel={item => item.label}
       getItemColor={item => item.color}
-      getTriggerText={({ selectedItems, isEmpty }) => {
+      getTriggerText={({ isEmpty, selectedItems }) => {
         // For priority 0 (no priority), show empty string (icon only)
-        if (value === 0 || isEmpty) return translate('priority')
+        if (value === 0 || isEmpty) return t('priority')
         return selectedItems[0]?.label || ''
       }}
-      renderTriggerIcon={({ selectedItems, isEmpty }) => (
+      renderTriggerIcon={({ isEmpty, selectedItems }) => (
         <Flag
           sx={{
             color: isEmpty || value === 0 ? '' : selectedItems[0]?.color,
@@ -72,4 +74,5 @@ const PriorityPickerField = ({
     />
   )
 }
+
 export default PriorityPickerField

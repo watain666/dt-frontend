@@ -1,0 +1,128 @@
+{
+  "iconPicker": {
+    "chooseIcon": "選擇專案圖示",
+    "availableIcons": "可用圖示"
+  },
+  "icons": {
+    "FolderOpen": "資料夾",
+    "Work": "工作",
+    "Home": "住家",
+    "School": "學校",
+    "BusinessCenter": "商務",
+    "Code": "程式碼",
+    "Build": "工具",
+    "Palette": "設計",
+    "SportsSoccer": "運動",
+    "FitnessCenter": "健身",
+    "ShoppingCart": "購物",
+    "Restaurant": "飲食",
+    "Flight": "旅行",
+    "Book": "學習",
+    "MusicNote": "音樂",
+    "PhotoCamera": "照片",
+    "Games": "遊戲",
+    "Science": "科學",
+    "AccountBalance": "財務",
+    "LocalHospital": "健康",
+    "DirectionsCar": "汽車",
+    "Pets": "寵物",
+    "Garden": "園藝",
+    "Computer": "科技"
+  },
+  "defaultChip": "預設",
+  "tasks_one": "{{count}} 任務",
+  "tasks_other": "{{count}} 個任務",
+  "delete": {
+    "title": "刪除專案",
+    "message": "您確定要刪除“{{name}}”嗎？這將刪除專案但保留所有任務（它們將移至預設專案）。"
+  },
+  "loadError": "無法載入專案，請再試一次。",
+  "search": {
+    "placeholder": "搜尋專案",
+    "noResultsTitle": "沒有匹配的專案",
+    "noResultsDescription": "沒有專案與「{{searchTerm}}」相符。",
+    "noFilterResultsDescription": "沒有專案與目前過濾器相符。",
+    "clear": "清除搜尋",
+    "showAll": "顯示所有專案"
+  },
+  "blurb": "使用專案整理任務。建立自訂工作區，讓任務井然有序，也更容易找到。",
+  "defaultDescription": "未指定專案的所有任務",
+  "selector": {
+    "title": "專案",
+    "createNew": "建立新專案",
+    "createNewDescription": "新增自訂專案工作區",
+    "manage": "管理專案",
+    "manageDescription": "查看、編輯及整理所有專案",
+    "currentProjectTitle": "目前專案：{{project}} (Ctrl+E)",
+    "builtInWorkspace": "內建專案工作區"
+  },
+  "modal": {
+    "errorNameRequired": "請輸入專案名稱",
+    "errorUpdate": "無法更新專案",
+    "errorCreate": "無法建立專案",
+    "namePlaceholder": "輸入專案名稱…",
+    "descriptionPlaceholder": "專案說明（選填）…",
+    "nameLabel": "專案名稱",
+    "descriptionLabel": "說明：",
+    "iconLabel": "專案圖示",
+    "selectIcon": "選擇圖示",
+    "colorLabel": "專案顏色",
+    "displayLabel": "預設視圖",
+    "displayHint": "預設情況下您如何查看此專案的任務。您可以隨時從視圖選單中變更它。",
+    "displayBoard": "董事會",
+    "displayList": "清單",
+    "editTitle": "編輯專案",
+    "createTitle": "建立新專案",
+    "update": "更新",
+    "create": "建立"
+  },
+  "visibility": {
+    "label": "誰可以看到這個專案？",
+    "ownerOnly": "只有该项目的所有者才能更改谁可以看到它。",
+    "changeHint": "更改可以查看此專案的人員也會影響其任務。在保存任何內容之前，您將確切地看到發生了什麼變化。",
+    "private": {
+      "title": "只有我",
+      "description": "對圈子中的其他人（包括管理員）隱藏。其中的任務也是私有的。"
+    },
+    "members": {
+      "title": "選定的成員",
+      "description": "只有您和您在下面選擇的人員才能看到該專案及其所有任務。",
+      "pickerTitle": "分享給",
+      "noCandidates": "你的圈子裡還沒有其他人。先邀請人加入圈子。",
+      "emptyHint": "沒有人被選擇：目前只有您可以看到該專案。您可以隨時新增人員。",
+      "hint_one": "與 {{count}} 人共用。稍後刪除某人會保留所有任務和歷史記錄。",
+      "hint_other": "與 {{count}} 人共用。稍後刪除某人會保留所有任務和歷史記錄。"
+    },
+    "circle": {
+      "title": "整圈",
+      "description": "圈子中的每個人都可以看到這個物品：{{names}}"
+    },
+    "chip": {
+      "private": "只有你",
+      "members_one": "{{count}} 名成員",
+      "members_other": "{{count}} 名成員",
+      "everyone": "所有人"
+    },
+    "review": {
+      "title": "保存前檢查",
+      "back": "返回",
+      "confirm": "儲存變更",
+      "you": "你",
+      "audienceMembers": "選定成員：{{names}}",
+      "audienceMembersNone": "選定成員： 還沒有人",
+      "loseAccess": "將失去存取權限",
+      "loseAccessHint_one": "他們將不再看到該專案或其 {{count}} 任務。已同步的裝置會在下次同步時將其刪除。",
+      "loseAccessHint_other": "他們將不再看到該專案或其 {{count}} 個任務。已同步的裝置會在下次同步時將其刪除。",
+      "gainAccess": "將獲得存取權限",
+      "opensToCircle": "圈子裡的每個人，包括後來加入的人，都會看到這個計畫和它的所有任務。",
+      "assignmentChanges_one": "{{count}} 任務中的分配更改",
+      "assignmentChanges_other": "{{count}} 個任務中的分配更改",
+      "removedAssignees": "不再分配：{{names}}。",
+      "addedAssignees": "添加：{{names}}。",
+      "nowAssigned": "現在負責人：{{name}}。",
+      "nowUnassigned": "現在未分配。",
+      "keepsHistory": "任務、完成歷史記錄和分數保持原樣。如果您稍後再次共用專案，任務和歷史記錄將再次可見；已刪除的指派必須重新設定。",
+      "previewFailed": "無法檢查此變更的效果。請再試一次。"
+    }
+  }
+}

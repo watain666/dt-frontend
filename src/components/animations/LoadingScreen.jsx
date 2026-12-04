@@ -1,17 +1,15 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { Box, CircularProgress, Typography } from '@mui/joy'
 import { styled } from '@mui/joy/styles'
 
 // Styled components with keyframe animations
-const LoadingContainer = styled(Box)({
+const LoadingContainer = styled(Box)(({ theme }) => ({
   position: 'fixed',
   top: 0,
   left: 0,
   right: 0,
   bottom: 0,
-  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-  backdropFilter: 'blur(8px)',
+  backgroundColor: theme.vars.palette.background.body,
+  color: theme.vars.palette.text.primary,
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -26,7 +24,8 @@ const LoadingContainer = styled(Box)({
       opacity: 1,
     },
   },
-})
+}))
+
 const LoadingContent = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
@@ -44,6 +43,7 @@ const LoadingContent = styled(Box)({
     },
   },
 })
+
 const PulsingText = styled(Typography)({
   animation: 'pulse 2s ease-in-out infinite',
   '@keyframes pulse': {
@@ -55,18 +55,18 @@ const PulsingText = styled(Typography)({
     },
   },
 })
+
 const LogoContainer = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
   marginBottom: '24px',
 })
-const LoadingScreen = ({
-  message = translate('loading'),
-  showLogo = true,
-  size = 'lg',
-}) => {
-  useTranslation('app')
+
+import { useTranslation } from 'react-i18next'
+
+const LoadingScreen = ({ message = null, showLogo = true, size = 'lg' }) => {
+  const { t } = useTranslation('common')
   return (
     <LoadingContainer>
       <LoadingContent>
@@ -75,28 +75,22 @@ const LoadingScreen = ({
             <Typography
               level='h1'
               sx={{
-                fontSize: {
-                  xs: '2rem',
-                  sm: '2.5rem',
-                },
+                fontSize: { xs: '2rem', sm: '2.5rem' },
                 fontWeight: 700,
-                color: 'primary.500',
+                color: 'text.primary',
                 mb: 1,
               }}
             >
-              {translate('done')}
-              <span
-                style={{
-                  color: '#06b6d4',
-                }}
-              >
+              {t('done')}
+              <Box component='span' sx={{ color: 'primary.plainColor' }}>
                 tick
-              </span>
+              </Box>
             </Typography>
           </LogoContainer>
         )}
 
         <CircularProgress
+          color='primary'
           size={size}
           sx={{
             '--CircularProgress-size': size === 'lg' ? '60px' : '40px',
@@ -104,9 +98,10 @@ const LoadingScreen = ({
           }}
         />
 
-        <PulsingText level='body-md'>{message}</PulsingText>
+        <PulsingText level='body-md'>{message ?? t('loading')}</PulsingText>
       </LoadingContent>
     </LoadingContainer>
   )
 }
+
 export default LoadingScreen

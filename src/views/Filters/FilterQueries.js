@@ -1,5 +1,8 @@
-import { translate } from '../../i18n/translate'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import { track } from '../../analytics'
+import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
+import { canCreateQuickFilter } from '../../utils/entitlements'
 import {
   CreateFilter,
   DeleteFilter,
@@ -10,6 +13,7 @@ import {
   ToggleFilterPin,
   UpdateFilter,
 } from '../../utils/Fetcher'
+import { offlineDB } from '../../utils/OfflineDB'
 
 // Query hook for fetching all filters
 export const useFilters = () => {
@@ -20,18 +24,23 @@ export const useFilters = () => {
         const response = await GetFilters()
         if (response.ok) {
           const data = await response.json()
-          return data.res || data
+          const filters = data.res || data
+          // Cached so Home (which blocks its render on this query) can paint
+          // from the last known filters instead of waiting out a dead server.
+          if (Array.isArray(filters)) {
+            offlineDB.saveKV('filters', filters).catch(() => {})
+          }
+          return filters
         }
-        throw new Error(translate('failedToFetchFilters'))
+        throw new Error('Failed to fetch filters')
       } catch (error) {
         console.error('Error fetching filters:', error)
-        return []
+        const cached = await offlineDB.getKV('filters')
+        return Array.isArray(cached) ? cached : []
       }
     },
-    staleTime: 5 * 60 * 1000,
-    // 5 minutes
-    cacheTime: 10 * 60 * 1000,
-    // 10 minutes
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    cacheTime: 10 * 60 * 1000, // 10 minutes
     refetchOnWindowFocus: false,
   })
 }
@@ -47,7 +56,7 @@ export const usePinnedFilters = () => {
           const data = await response.json()
           return data.res || data
         }
-        throw new Error(translate('failedToFetchPinnedFilters'))
+        throw new Error('Failed to fetch pinned filters')
       } catch (error) {
         console.error('Error fetching pinned filters:', error)
         return []
@@ -70,7 +79,7 @@ export const useFiltersByUsage = () => {
           const data = await response.json()
           return data.res || data
         }
-        throw new Error(translate('failedToFetchFiltersByUsage'))
+        throw new Error('Failed to fetch filters by usage')
       } catch (error) {
         console.error('Error fetching filters by usage:', error)
         return []
@@ -93,7 +102,7 @@ export const useFilter = filterId => {
           const data = await response.json()
           return data.res || data
         }
-        throw new Error(translate('failedToFetchFilter'))
+        throw new Error('Failed to fetch filter')
       } catch (error) {
         console.error('Error fetching filter:', error)
         return null
@@ -108,16 +117,28 @@ export const useFilter = filterId => {
 // Mutation hook for creating a new filter
 export const useCreateFilter = () => {
   const queryClient = useQueryClient()
+  const { isPlanKnown, isPlus, showPaywall } = usePaywall()
+
   return useMutation({
     mutationFn: async filterData => {
+      // Last line of defense behind the click-time gates: an entry point that
+      // forgets to check can't push a free account past its allowance. Waits
+      // for the plan to be known so a cold load never blocks a Plus user.
+      const existing = queryClient.getQueryData(['filters']) ?? []
+      if (isPlanKnown && !canCreateQuickFilter(existing.length, isPlus)) {
+        showPaywall(PAYWALL_REASON.QUICK_FILTER_LIMIT)
+        throw new Error('Quick filter limit reached')
+      }
+
       try {
         const response = await CreateFilter(filterData)
         if (response.ok) {
           const data = await response.json()
+          track('filter_created', {})
           return data.res || data
         }
         const errorData = await response.json()
-        throw new Error(errorData.message || translate('failedToCreateFilter'))
+        throw new Error(errorData.message || 'Failed to create filter')
       } catch (error) {
         console.error('Error creating filter:', error)
         throw error
@@ -131,7 +152,7 @@ export const useCreateFilter = () => {
       })
 
       // Invalidate and refetch
-      queryClient.invalidateQueries(['filters'])
+      queryClient.invalidateQueries({ queryKey: ['filters'] })
     },
     onError: error => {
       console.error('Create filter mutation failed:', error)
@@ -142,8 +163,9 @@ export const useCreateFilter = () => {
 // Mutation hook for updating an existing filter
 export const useUpdateFilter = () => {
   const queryClient = useQueryClient()
+
   return useMutation({
-    mutationFn: async ({ filterId, filterData }) => {
+    mutationFn: async ({ filterData, filterId }) => {
       try {
         const response = await UpdateFilter(filterId, filterData)
         if (response.ok) {
@@ -151,7 +173,7 @@ export const useUpdateFilter = () => {
           return data.res || data
         }
         const errorData = await response.json()
-        throw new Error(errorData.message || translate('failedToUpdateFilter'))
+        throw new Error(errorData.message || 'Failed to update filter')
       } catch (error) {
         console.error('Error updating filter:', error)
         throw error
@@ -170,7 +192,7 @@ export const useUpdateFilter = () => {
       queryClient.setQueryData(['filters', updatedFilter.id], updatedFilter)
 
       // Invalidate and refetch
-      queryClient.invalidateQueries(['filters'])
+      queryClient.invalidateQueries({ queryKey: ['filters'] })
     },
     onError: error => {
       console.error('Update filter mutation failed:', error)
@@ -181,18 +203,16 @@ export const useUpdateFilter = () => {
 // Mutation hook for deleting a filter
 export const useDeleteFilter = () => {
   const queryClient = useQueryClient()
+
   return useMutation({
     mutationFn: async filterId => {
       try {
         const response = await DeleteFilter(filterId)
         if (response.ok) {
-          return {
-            id: filterId,
-            deleted: true,
-          }
+          return { id: filterId, deleted: true }
         }
         const errorData = await response.json()
-        throw new Error(errorData.message || translate('failedToDeleteFilter'))
+        throw new Error(errorData.message || 'Failed to delete filter')
       } catch (error) {
         console.error('Error deleting filter:', error)
         throw error
@@ -206,7 +226,7 @@ export const useDeleteFilter = () => {
       })
 
       // Invalidate and refetch
-      queryClient.invalidateQueries(['filters'])
+      queryClient.invalidateQueries({ queryKey: ['filters'] })
     },
     onError: error => {
       console.error('Delete filter mutation failed:', error)
@@ -217,6 +237,7 @@ export const useDeleteFilter = () => {
 // Mutation hook for toggling filter pin status
 export const useToggleFilterPin = () => {
   const queryClient = useQueryClient()
+
   return useMutation({
     mutationFn: async filterId => {
       try {
@@ -226,9 +247,7 @@ export const useToggleFilterPin = () => {
           return data.res || data
         }
         const errorData = await response.json()
-        throw new Error(
-          errorData.message || translate('failedToToggleFilterPin'),
-        )
+        throw new Error(errorData.message || 'Failed to toggle filter pin')
       } catch (error) {
         console.error('Error toggling filter pin:', error)
         throw error
@@ -247,8 +266,8 @@ export const useToggleFilterPin = () => {
       queryClient.setQueryData(['filters', updatedFilter.id], updatedFilter)
 
       // Invalidate related queries
-      queryClient.invalidateQueries(['filters'])
-      queryClient.invalidateQueries(['filters', 'pinned'])
+      queryClient.invalidateQueries({ queryKey: ['filters'] })
+      queryClient.invalidateQueries({ queryKey: ['filters', 'pinned'] })
     },
     onError: error => {
       console.error('Toggle filter pin mutation failed:', error)

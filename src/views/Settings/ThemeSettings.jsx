@@ -1,19 +1,26 @@
+import { Box, Typography } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
-import { Typography } from '@mui/joy'
+
 import SettingsLayout from './SettingsLayout'
 import ThemeToggle from './ThemeToggle'
+
 const ThemeSettings = () => {
-  useTranslation('app')
+  const { t } = useTranslation('settings')
+
   return (
-    <SettingsLayout title={translate('themePreferences_de3859')}>
-      <div className='grid gap-4'>
-        <Typography level='body-md'>
-          {translate('chooseHowTheSiteLooksToYouSelectA')}
+    <SettingsLayout title={t('theme.title')}>
+      <Box sx={{ maxWidth: 680, pb: 4 }}>
+        <Typography
+          level='body-md'
+          textColor='text.secondary'
+          sx={{ maxWidth: 560, mb: 3, mt: -1, textWrap: 'pretty' }}
+        >
+          {t('theme.description')}
         </Typography>
         <ThemeToggle />
-      </div>
+      </Box>
     </SettingsLayout>
   )
 }
+
 export default ThemeSettings

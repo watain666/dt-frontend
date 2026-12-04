@@ -1,10 +1,11 @@
-import useStickyState from '@/hooks/useStickyState'
 import moment from 'moment'
 import { createContext, useContext, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AVAILABLE_LANGUAGES, normalizeLanguage } from '../i18n/languages'
 
-export { AVAILABLE_LANGUAGES } from '../i18n/languages'
+import useStickyState from '@/hooks/useStickyState'
+
+import { formatDate as localizedDate } from '../i18n/formatters'
+import { AVAILABLE_LANGUAGES, normalizeLanguage } from '../i18n/languages'
 
 const LocalizationContext = createContext()
 
@@ -23,28 +24,121 @@ export const TIME_FORMATS = {
 
 export const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur']
 
+// Sensible regional defaults applied when the user switches language.
+// These are only a starting point — the user can still override any of
+// them individually afterwards.
+export const LANGUAGE_DEFAULTS = {
+  en: {
+    dateFormat: DATE_FORMATS.MDY,
+    timeFormat: TIME_FORMATS.HOUR_12,
+    firstDayOfWeek: 0,
+  },
+  ar: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_12,
+    firstDayOfWeek: 6,
+  },
+  cs: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 1,
+  },
+  de: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 1,
+  },
+  es: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 1,
+  },
+  fr: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 1,
+  },
+  he: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 0,
+  },
+  it: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 1,
+  },
+  nl: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 1,
+  },
+  ja: {
+    dateFormat: DATE_FORMATS.YMD,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 0,
+  },
+  pl: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 1,
+  },
+  pt: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 0,
+  },
+  ro: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 1,
+  },
+  ru: {
+    dateFormat: DATE_FORMATS.DMY,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 1,
+  },
+  'zh-TW': {
+    dateFormat: DATE_FORMATS.YMD,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 1,
+  },
+  'zh-CN': {
+    dateFormat: DATE_FORMATS.YMD,
+    timeFormat: TIME_FORMATS.HOUR_24,
+    firstDayOfWeek: 1,
+  },
+}
+
+export { AVAILABLE_LANGUAGES } from '../i18n/languages'
+
 export const LocalizationProvider = ({ children }) => {
-  const { t, i18n } = useTranslation('common')
-  const [storedLanguage, setStoredLanguage] = useStickyState(
-    normalizeLanguage(i18n.resolvedLanguage || i18n.language || 'en'),
-    'language',
+  const { i18n } = useTranslation()
+  const initialLanguage = normalizeLanguage(
+    i18n.resolvedLanguage || i18n.language || 'en',
   )
-  const language = normalizeLanguage(storedLanguage)
-  const setLanguage = value => {
-    if (value) setStoredLanguage(normalizeLanguage(value))
-  }
+  const defaults = LANGUAGE_DEFAULTS[initialLanguage] || LANGUAGE_DEFAULTS.en
   const [dateFormat, setDateFormat] = useStickyState(
-    language === 'zh-TW' ? DATE_FORMATS.YMD : DATE_FORMATS.MDY,
+    defaults.dateFormat,
     'dateFormat',
   )
   const [timeFormat, setTimeFormat] = useStickyState(
-    TIME_FORMATS.HOUR_12,
+    defaults.timeFormat,
     'timeFormat',
   )
   const [firstDayOfWeek, setFirstDayOfWeek] = useStickyState(
-    0,
+    defaults.firstDayOfWeek,
     'firstDayOfWeek',
   ) // 0 = Sunday, 1 = Monday
+  const [language, setLanguageRaw] = useStickyState(
+    normalizeLanguage(i18n.resolvedLanguage || i18n.language || 'en'),
+    'language',
+  )
+
+  const setLanguage = value => {
+    const code = normalizeLanguage(value)
+    setLanguageRaw(code)
+  }
 
   useEffect(() => {
     i18n.changeLanguage(language)
@@ -52,56 +146,51 @@ export const LocalizationProvider = ({ children }) => {
   }, [language, i18n])
 
   useEffect(() => {
-    const isRTL = RTL_LANGUAGES.includes(language)
+    const isRTL = RTL_LANGUAGES.some(
+      rtlLanguage =>
+        language === rtlLanguage || language.startsWith(`${rtlLanguage}-`),
+    )
     document.documentElement.dir = isRTL ? 'rtl' : 'ltr'
     document.documentElement.lang = language
   }, [language])
 
-  const localizeDateFormat = format => {
-    if (language !== 'zh-TW') return format
-    return format
-      .replace(DATE_FORMATS.LONG, 'YYYY年M月D日')
-      .replace(DATE_FORMATS.SHORT, 'YYYY/M/D')
-  }
-
   const formatDate = (date, format = dateFormat) => {
     if (!date) return ''
-    return moment(date).locale(language).format(localizeDateFormat(format))
+    return localizedDate(date, format)
   }
 
   const formatDateTime = (date, format) => {
     if (!date) return ''
     const dateTimeFormat = format || `${dateFormat} ${timeFormat}`
-    return moment(date)
-      .locale(language)
-      .format(localizeDateFormat(dateTimeFormat))
+    return moment(date).format(dateTimeFormat)
   }
 
   const formatTime = (date, format = timeFormat) => {
     if (!date) return ''
-    return moment(date).locale(language).format(format)
+    return localizedDate(date, format)
   }
 
   const formatRelative = date => {
     if (!date) return ''
-    return moment(date).locale(language).fromNow()
+    return moment(date).fromNow()
   }
 
   const formatCalendar = date => {
     if (!date) return ''
-    return moment(date)
-      .locale(language)
-      .calendar(null, {
-        sameDay: `[${t('calendar.today')}] ${timeFormat}`,
-        nextDay: `[${t('calendar.tomorrow')}] ${timeFormat}`,
-        nextWeek: `dddd ${timeFormat}`,
-        lastDay: `[${t('calendar.yesterday')}] ${timeFormat}`,
-        lastWeek: `[${t('calendar.last')}] dddd ${timeFormat}`,
-        sameElse: `${localizeDateFormat(dateFormat)} ${timeFormat}`,
-      })
+    return moment(date).calendar(null, {
+      sameDay: `[Today] ${timeFormat}`,
+      nextDay: `[Tomorrow] ${timeFormat}`,
+      nextWeek: `dddd ${timeFormat}`,
+      lastDay: `[Yesterday] ${timeFormat}`,
+      lastWeek: `[Last] dddd ${timeFormat}`,
+      sameElse: `${dateFormat} ${timeFormat}`,
+    })
   }
 
-  const isRTL = RTL_LANGUAGES.includes(language)
+  const isRTL = RTL_LANGUAGES.some(
+    rtlLanguage =>
+      language === rtlLanguage || language.startsWith(`${rtlLanguage}-`),
+  )
 
   const fmt = {
     date: formatDate,

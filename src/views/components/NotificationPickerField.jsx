@@ -1,99 +1,85 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { Close, NotificationsNone } from '@mui/icons-material'
 import { Box, Button, IconButton, Typography } from '@mui/joy'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import ModalActions from '../../components/common/ModalActions'
 import NotificationTemplate from '../../components/NotificationTemplate'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
-const getDisplayLabel = templates => {
-  if (!templates || templates.length === 0) return translate('remind')
+
+const getDisplayLabel = (templates, t) => {
+  if (!templates || templates.length === 0) return t('remind.remind')
   const count = templates.length
   if (count === 1) {
     const n = templates[0]
     const numericValue = Number(n.value)
-    if (numericValue === 0) return translate('onDueDate')
-    const unitName = n.unit === 'm' ? 'min' : n.unit === 'h' ? 'hr' : 'day'
+    if (numericValue === 0) return t('remind.onDueDate')
+    const unitName =
+      n.unit === 'm'
+        ? t('remind.unitMin')
+        : n.unit === 'h'
+          ? t('remind.unitHr')
+          : t('remind.unitDay')
     const absValue = Math.abs(numericValue)
-    const plural = absValue !== 1 ? 's' : ''
-    return `${absValue} ${unitName}${plural} ${numericValue < 0 ? 'before' : 'after'}`
+    const direction = numericValue < 0 ? t('remind.before') : t('remind.after')
+    return `${t('remind.duration', { count: absValue, unit: unitName })} ${direction}`
   }
-  return translate('reminders', {
-    value1: count,
-  })
+  return t('remind.reminder', { count })
 }
+
 const NotificationPickerField = ({
-  value,
+  emptyDisplay = 'icon-text',
   onChange,
   onClear,
-  emptyDisplay = 'icon-text',
   size = 'sm',
+  value,
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
   const [isOpen, setIsOpen] = useState(false)
   const latestTemplatesRef = useRef(value?.templates || [])
   const { ResponsiveModal } = useResponsiveModal()
+
   useEffect(() => {
     if (isOpen) {
       latestTemplatesRef.current = value?.templates || []
     }
   }, [isOpen, value])
+
   const templates = value?.templates || []
   const hasNotifications = templates.length > 0
   const shouldShowLabel = hasNotifications || emptyDisplay === 'icon-text'
-  const displayLabel = getDisplayLabel(templates)
+  const displayLabel = getDisplayLabel(templates, t)
+
   const handleSave = () => {
-    onChange({
-      ...value,
-      templates: latestTemplatesRef.current,
-    })
+    onChange({ ...value, templates: latestTemplatesRef.current })
     setIsOpen(false)
   }
+
   const footer = (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'flex-end',
-        gap: 1,
+    <ModalActions
+      tertiary={
+        hasNotifications
+          ? {
+              label: t('common:removeAll'),
+              color: 'danger',
+              onClick: () => {
+                onClear?.()
+                setIsOpen(false)
+              },
+            }
+          : undefined
+      }
+      secondary={{
+        label: t('choreView.cancel'),
+        onClick: () => setIsOpen(false),
       }}
-    >
-      {hasNotifications && (
-        <Button
-          variant='plain'
-          color='danger'
-          size='lg'
-          onClick={() => {
-            onClear?.()
-            setIsOpen(false)
-          }}
-          sx={{
-            mr: 'auto',
-          }}
-        >
-          {translate('removeAll')}
-        </Button>
-      )}
-      <Button
-        variant='outlined'
-        color='neutral'
-        size='lg'
-        onClick={() => setIsOpen(false)}
-      >
-        {translate('cancel')}
-      </Button>
-      <Button variant='solid' color='primary' size='lg' onClick={handleSave}>
-        {translate('apply')}
-      </Button>
-    </Box>
+      primary={{ label: t('common:apply'), onClick: handleSave }}
+    />
   )
+
   return (
     <>
-      <Box
-        sx={{
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-        }}
-      >
+      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
         <Button
           size={size}
           variant={hasNotifications ? 'soft' : 'outlined'}
@@ -110,11 +96,7 @@ const NotificationPickerField = ({
             transition: 'all 0.25s ease-in-out',
           }}
         >
-          <NotificationsNone
-            sx={{
-              fontSize: '20px',
-            }}
-          />
+          <NotificationsNone sx={{ fontSize: '20px' }} />
           <Typography
             level='body-sm'
             sx={{
@@ -134,6 +116,7 @@ const NotificationPickerField = ({
 
         {hasNotifications && onClear && (
           <IconButton
+            aria-label={t('remind.removeAria')}
             size='sm'
             variant='soft'
             color='danger'
@@ -143,22 +126,14 @@ const NotificationPickerField = ({
             }}
             sx={{
               position: 'absolute',
-              top: -12,
-              right: -16,
+              top: -18,
+              right: -18,
               zIndex: 10,
-              maxHeight: 18,
-              maxWidth: 18,
               borderRadius: '50%',
-              '&:hover': {
-                bgcolor: 'danger.softBg',
-              },
+              '&:hover': { bgcolor: 'danger.softBg' },
             }}
           >
-            <Close
-              sx={{
-                fontSize: '18px',
-              }}
-            />
+            <Close sx={{ fontSize: '18px' }} />
           </IconButton>
         )}
       </Box>
@@ -166,18 +141,20 @@ const NotificationPickerField = ({
       <ResponsiveModal
         open={isOpen}
         onClose={() => setIsOpen(false)}
-        title={translate('reminders_ae8c39')}
+        title={t('remind.title')}
         footer={footer}
       >
         <NotificationTemplate
           value={value}
+          minNotifications={0}
           onChange={({ notifications }) => {
             latestTemplatesRef.current = notifications
           }}
-          showTimeline
+          showTimeline={false}
         />
       </ResponsiveModal>
     </>
   )
 }
+
 export default NotificationPickerField

@@ -7,6 +7,8 @@ import {
   DeleteChore,
   DeleteChoreHistory,
   MarkChoreComplete,
+  MoveProjectChore,
+  MoveProjectSection,
   PauseChore,
   SaveChore,
   SkipChore,
@@ -28,6 +30,14 @@ class SyncEngine {
   constructor() {
     this.isSyncing = false
     this.listeners = []
+    // Timestamp of the next scheduled retry, published by the scheduler in
+    // useSyncOnReconnect so the UI can count down to the real attempt instead
+    // of guessing with a clock of its own. null = nothing scheduled.
+    this.nextRetryAt = null
+    // The run currently in flight, and the single follow-up run queued behind
+    // it. See sync() for why a follow-up is needed rather than just waiting.
+    this.inFlight = null
+    this.queued = null
   }
 
   // Register listener for sync state changes
@@ -42,10 +52,49 @@ class SyncEngine {
     this.listeners.forEach(cb => cb(state))
   }
 
-  // Main sync entry point — returns true if sync succeeded, false otherwise
+  setNextRetryAt(timestamp) {
+    this.nextRetryAt = timestamp
+    this._notify({ nextRetryAt: timestamp })
+  }
+
+  // Main sync entry point — returns true if sync succeeded, false otherwise.
+  //
+  // Concurrent callers are coalesced rather than dropped. Returning early while
+  // another run is in flight used to lose writes: that run's /sync/changes
+  // request may have been issued *before* the caller's change reached the
+  // server, so its cursor skips past the change and the caller reads a cache
+  // that will never contain it until something else triggers a sync. That is
+  // why a task created from the modal could vanish on the refetch right after
+  // it was created. Waiting for the in-flight run is not enough for the same
+  // reason, so callers that arrive mid-run share one follow-up run instead.
   async sync() {
     if (!isOfflineFeatureEnabled()) return false
-    if (this.isSyncing) return false
+
+    // With no network on the device there is nothing a sync can accomplish:
+    // the command replay bails immediately and the delta loop never runs, so
+    // the run used to "succeed" without talking to the server — marking the
+    // server reachable again and reporting a fresh lastSync while offline.
+    if (!networkManager.deviceOnline) return false
+
+    if (this.inFlight) {
+      if (!this.queued) {
+        this.queued = this.inFlight
+          .catch(() => false)
+          .then(() => {
+            this.queued = null
+            return this.sync()
+          })
+      }
+      return this.queued
+    }
+
+    this.inFlight = this._runSync().finally(() => {
+      this.inFlight = null
+    })
+    return this.inFlight
+  }
+
+  async _runSync() {
     this.isSyncing = true
     this._notify({ syncing: true, error: null })
 
@@ -59,9 +108,19 @@ class SyncEngine {
       await this._replayCommands()
 
       // Step 3: Delta sync from server
-      await this._deltaSync()
+      const reachedServer = await this._deltaSync()
 
-      // Sync succeeded — server is reachable (only sync success restores online status)
+      // Sync succeeded — server is reachable (only sync success restores online
+      // status). Requires an actual answered request: if the device dropped off
+      // the network mid-run the delta loop exits without ever asking, which
+      // says nothing about whether the server is up.
+      if (!reachedServer) {
+        // Never reached the server (the device went offline mid-run), so this
+        // is not a sync the UI should report as successful.
+        this._notify({ syncing: false })
+        return false
+      }
+
       networkManager.setServerReachable()
       this._notify({ syncing: false, lastSync: Date.now() })
       // Reconcile the offline image store against the full cached chore list
@@ -85,9 +144,15 @@ class SyncEngine {
   async _replayCommands() {
     const commands = await commandQueue.getPending()
 
-    for (const cmd of commands) {
+    for (const queuedCommand of commands) {
       if (!networkManager.isOnline) break
 
+      // A preceding create may have remapped this command's task or anchor.
+      // Never replay the stale snapshot captured before that create.
+      const cmd = (await commandQueue.getPending()).find(
+        command => command.id === queuedCommand.id,
+      )
+      if (!cmd) continue
       await commandQueue.markSyncing(cmd.id)
 
       try {
@@ -157,12 +222,38 @@ class SyncEngine {
         }
         break
 
+      case CommandType.MOVE_PROJECT_CHORE: {
+        const { afterChoreId, choreId, projectId, sectionId } = cmd.payload
+        if (
+          [choreId, afterChoreId].some(id => String(id).startsWith('temp_'))
+        ) {
+          throw new Error('Task move is waiting for an offline-created task')
+        }
+        response = await MoveProjectChore(
+          projectId,
+          choreId,
+          sectionId,
+          afterChoreId,
+        )
+        break
+      }
+
+      case CommandType.MOVE_PROJECT_SECTION: {
+        const { afterSectionId, projectId, sectionId } = cmd.payload
+        response = await MoveProjectSection(
+          projectId,
+          sectionId,
+          afterSectionId,
+        )
+        break
+      }
+
       case CommandType.UPDATE_CHORE:
         response = await SaveChore(cmd.payload)
         break
 
       case CommandType.COMPLETE_CHORE: {
-        const { id, body, completedDate, performer } = cmd.payload
+        const { body, completedDate, id, performer } = cmd.payload
         response = await MarkChoreComplete(
           id,
           body || {},
@@ -189,7 +280,7 @@ class SyncEngine {
         break
 
       case CommandType.UPDATE_CHORE_HISTORY: {
-        const { choreId, historyId, historyData } = cmd.payload
+        const { choreId, historyData, historyId } = cmd.payload
         response = await UpdateChoreHistory(choreId, historyId, historyData)
         break
       }
@@ -201,7 +292,7 @@ class SyncEngine {
       }
 
       case CommandType.RESCHEDULE_CHORE: {
-        const { id, dueDate } = cmd.payload
+        const { dueDate, id } = cmd.payload
         response = await UpdateDueDate(id, dueDate)
         break
       }
@@ -227,13 +318,31 @@ class SyncEngine {
     }
   }
 
+  // Returns true when at least one /sync/changes request was answered, which
+  // is the only proof the caller has that the server is actually reachable.
   async _deltaSync() {
     const cursor = (await offlineDB.getSyncCursor()) || -1
 
     let hasMore = true
     let currentCursor = cursor
+    let pages = 0
+    let reachedServer = false
 
     while (hasMore && networkManager.deviceOnline) {
+      // Bail out if the user logged out (or switched servers) mid-sync —
+      // without this the loop below has no way to know the session it's
+      // paging through is gone, and keeps hammering the server forever.
+      if (!localStorage.getItem('token')) break
+
+      // Safety valve: a server that reports hasMore without ever advancing
+      // the cursor (bug, or mismatched /sync/changes contract on a custom
+      // server) would otherwise spin this loop indefinitely, flooding the
+      // backend with requests. Bail loudly instead.
+      pages += 1
+      if (pages > 500) {
+        throw new Error('Delta sync aborted: too many pages, possible loop')
+      }
+
       // Use apiClient.get which handles auth and returns a fetch Response
       const response = await apiClient.get(
         `/sync/changes?since=${currentCursor}`,
@@ -249,6 +358,7 @@ class SyncEngine {
         throw error
       }
 
+      reachedServer = true
       const data = await response.json()
 
       // Upsert changed chores first
@@ -275,15 +385,29 @@ class SyncEngine {
       }
 
       // Always advance the cursor, even when there are no changes
+      const cursorAdvanced =
+        data.cursor != null && data.cursor !== currentCursor
       if (data.cursor != null) {
         currentCursor = data.cursor
       }
 
       hasMore = !!data.hasMore
+      // A server reporting hasMore without ever moving the cursor would spin
+      // this loop forever — treat a stuck cursor as "no more" instead.
+      if (hasMore && !cursorAdvanced) {
+        console.error(
+          'Delta sync cursor did not advance, stopping to avoid a request loop',
+        )
+        hasMore = false
+      }
     }
 
-    await offlineDB.setSyncCursor(currentCursor)
-    await offlineDB.setLastSyncTime(Date.now())
+    if (reachedServer) {
+      await offlineDB.setSyncCursor(currentCursor)
+      await offlineDB.setLastSyncTime(Date.now())
+    }
+
+    return reachedServer
   }
 
   // Cache current chores (call after a successful online fetch).
@@ -292,8 +416,10 @@ class SyncEngine {
   // and get removed, so the offline cache doesn't keep ghost chores.
   async cacheChores(chores, { complete = false } = {}) {
     if (!isOfflineFeatureEnabled()) return
-    if (!chores || chores.length === 0) return
+    if (!Array.isArray(chores)) return
     await offlineDB.saveChores(chores)
+    await offlineDB.saveKV('chores_snapshot:false', true)
+    if (complete) await offlineDB.saveKV('chores_snapshot:true', true)
 
     if (complete) {
       try {

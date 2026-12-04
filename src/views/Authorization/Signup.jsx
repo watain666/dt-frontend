@@ -1,24 +1,23 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
-import {
-  Box,
-  Button,
-  Container,
-  Divider,
-  FormControl,
-  FormHelperText,
-  Input,
-  Sheet,
-  Typography,
-} from '@mui/joy'
+import { Box, Link, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import Logo from '../../Logo'
+
+import { useAuth } from '../../hooks/useAuth.jsx'
 import { useNotification } from '../../service/NotificationProvider'
-import { login, signUp } from '../../utils/Fetcher'
+import { signUp } from '../../utils/Fetcher'
+import { getPendingInvite, joinCirclePath } from '../../utils/PendingInvite'
+import {
+  AuthPasswordField,
+  AuthSubmitButton,
+  AuthTextField,
+  LegalLinks,
+} from './AuthFields'
+import AuthShell from './AuthShell'
+
 const SignupView = () => {
-  useTranslation('app')
+  const { t } = useTranslation('auth')
   const [username, setUsername] = React.useState('')
   const [password, setPassword] = React.useState('')
   const Navigate = useNavigate()
@@ -29,24 +28,38 @@ const SignupView = () => {
   const [passwordError, setPasswordError] = React.useState('')
   const [emailError, setEmailError] = React.useState('')
   const [displayNameError, setDisplayNameError] = React.useState('')
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
   const { showError } = useNotification()
-  const handleLogin = (username, password) => {
-    login(username, password).then(response => {
-      if (response.status === 200) {
-        response.json().then(res => {
-          localStorage.setItem('token', res.token)
-          localStorage.setItem('token_expiry', res.expire)
+  const { login: authLogin } = useAuth()
+  // Sign-in goes through the auth context, not a bare fetch: it stores the
+  // refresh token and updates the provider's own state, so the rest of the app
+  // sees the new session without a reload.
+  const handleLogin = async (username, password) => {
+    const result = await authLogin({ username, password })
+    if (!result.success) {
+      showError({
+        title: t('almostThere'),
+        message: t('signupSignInFailed'),
+      })
+      Navigate('/login')
+      return
+    }
 
-          // Invalidate user profile queries to ensure fresh data
-          queryClient.invalidateQueries(['userProfile'])
-          Navigate('/chores')
-        })
-      } else {
-        console.log('Login failed', response)
+    // Invalidate user profile queries to ensure fresh data
+    queryClient.invalidateQueries({ queryKey: ['userProfile'] })
 
-        // Navigate('/login')
-      }
-    })
+    // Someone who signed up from a circle invite is joining an existing
+    // circle, so sending them through "name your circle" is both a dead
+    // end for the invite and the wrong question.
+    const pendingInvite = getPendingInvite()
+    if (pendingInvite) {
+      Navigate(joinCirclePath(pendingInvite), { replace: true })
+      return
+    }
+
+    // "How did you hear about us" (cloud) / privacy preferences (self-hosted)
+    // that view forwards to '/circle-setup' once the user answers.
+    Navigate('/heard-about', { replace: true })
   }
   const handleSignUpValidation = () => {
     // Reset errors before validation
@@ -54,47 +67,49 @@ const SignupView = () => {
     setPasswordError(null)
     setDisplayNameError(null)
     setEmailError(null)
+
     let isValid = true
+
     if (!username.trim()) {
-      setUsernameError(translate('usernameIsRequired'))
+      setUsernameError(t('usernameRequired'))
       isValid = false
     }
     if (username.length < 4) {
-      setUsernameError(translate('usernameMustBeAtLeast4Characters'))
+      setUsernameError(t('usernameMinLength'))
       isValid = false
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setEmailError(translate('invalidEmailAddress'))
+      setEmailError(t('invalidEmail'))
       isValid = false
     }
+
     if (password.length < 8) {
-      setPasswordError(translate('passwordMustBeBetween8And64Characters'))
+      setPasswordError(t('passwordLength'))
       isValid = false
     }
+
     if (password.length > 64) {
-      setPasswordError(translate('passwordMustBeBetween8And64Characters'))
+      setPasswordError(t('passwordLength'))
       isValid = false
     }
+
     if (!displayName.trim()) {
-      setDisplayNameError(translate('displayNameIsRequired'))
+      setDisplayNameError(t('displayNameRequired'))
       isValid = false
     }
 
-    // display name should only contain letters and spaces and numbers:
-    if (!/^[a-zA-Z0-9 ]+$/.test(displayName)) {
-      setDisplayNameError(
-        translate('displayNameCanOnlyContainLettersAndNumbers'),
-      )
+    // display name should only contain letters and spaces and numbers (any script):
+    if (!/^[\p{L}\p{M}\p{N} ]+$/u.test(displayName)) {
+      setDisplayNameError(t('displayNameChars'))
       isValid = false
     }
 
-    // username should only contain lowercase letters, dot and dash:
-    if (!/^[a-z.-]+$/.test(username)) {
-      setUsernameError(
-        translate('usernameCanOnlyContainLowercaseLettersDotAndDash'),
-      )
+    // username should only contain lowercase letters, numbers, dot and dash:
+    if (!/^[a-z0-9.-]+$/.test(username)) {
+      setUsernameError(t('usernameCharsInvalid'))
       isValid = false
     }
+
     return isValid
   }
   const handleSubmit = async e => {
@@ -102,220 +117,134 @@ const SignupView = () => {
     if (!handleSignUpValidation()) {
       return
     }
-    signUp(username, password, displayName, email).then(response => {
-      if (response.status === 201) {
-        handleLogin(username, password)
-      } else if (response.status === 403) {
-        showError({
-          title: translate('signupFailed'),
-          message: translate('signupDisabledPleaseContactAdmin'),
-        })
-      } else {
-        console.log('Signup failed')
-        response.json().then(res => {
+    setIsSubmitting(true)
+    signUp(username, password, displayName, email)
+      .then(response => {
+        if (response.status === 201) {
+          handleLogin(username, password)
+        } else if (response.status === 403) {
           showError({
-            title: translate('signupFailed'),
-            message: res.error || translate('anErrorOccurredDuringSignup'),
+            title: t('signupFailed'),
+            message: t('signupDisabled'),
           })
-        })
-      }
-    })
+        } else {
+          console.log('Signup failed')
+          response.json().then(res => {
+            showError({
+              title: t('signupFailed'),
+              message: res.error || t('signupGenericError'),
+            })
+          })
+        }
+      })
+      .finally(() => setIsSubmitting(false))
   }
-  return (
-    <Container component='main' maxWidth='xs'>
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          marginTop: 4,
-        }}
-      >
-        <Sheet
-          component='form'
-          sx={{
-            mt: 1,
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            // alignItems: 'center',
-            padding: 2,
-            borderRadius: '8px',
-            boxShadow: 'md',
-          }}
-        >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              flexDirection: 'column',
-            }}
-          >
-            <Logo />
-            <Typography level='h2'>
-              {translate('done')}
-              <span
-                style={{
-                  color: '#06b6d4',
-                }}
-              >
-                tick
-              </span>
-            </Typography>
-            <Typography level='body2'>
-              {translate('createAnAccountToGetStarted')}
-            </Typography>
-          </Box>
-          <Typography level='body2' alignSelf={'start'} mt={4}>
-            {translate('username')}
-          </Typography>
-          <Input
-            margin='normal'
-            required
-            fullWidth
-            id='username'
-            label={translate('username')}
-            name='username'
-            autoComplete='username'
-            autoFocus
-            value={username}
-            onChange={e => {
-              setUsernameError(null)
-              setUsername(e.target.value.trim())
-            }}
-          />
-          <FormControl error={usernameError}>
-            <FormHelperText c>{usernameError}</FormHelperText>
-          </FormControl>
-          {/* Error message display */}
-          <Typography level='body2' alignSelf={'start'}>
-            {translate('email')}
-          </Typography>
-          <Input
-            margin='normal'
-            required
-            fullWidth
-            id='email'
-            label={translate('email')}
-            name='email'
-            autoComplete='email'
-            value={email}
-            onChange={e => {
-              setEmailError(null)
-              setEmail(e.target.value.trim())
-            }}
-          />
-          <FormControl error={emailError}>
-            <FormHelperText c>{emailError}</FormHelperText>
-          </FormControl>
-          <Typography level='body2' alignSelf={'start'}>
-            {translate('password')}
-          </Typography>
-          <Input
-            margin='normal'
-            required
-            fullWidth
-            name='password'
-            label={translate('password_8be3c9')}
-            type='password'
-            id='password'
-            placeholder={translate('enterPassword864Characters')}
-            value={password}
-            onChange={e => {
-              setPasswordError(null)
-              setPassword(e.target.value)
-            }}
-          />
-          <FormControl error={passwordError}>
-            <FormHelperText>{passwordError}</FormHelperText>
-          </FormControl>
-          <Typography level='body2' alignSelf={'start'}>
-            {translate('displayName')}
-          </Typography>
-          <Input
-            margin='normal'
-            required
-            fullWidth
-            name='displayName'
-            label={translate('displayName_8d6b34')}
-            id='displayName'
-            placeholder={translate('howOthersSeeYourName')}
-            value={displayName}
-            onChange={e => {
-              setDisplayNameError(null)
-              setDisplayName(e.target.value)
-            }}
-          />
-          <FormControl error={displayNameError}>
-            <FormHelperText>{displayNameError}</FormHelperText>
-          </FormControl>
-          <Typography
-            level='body2'
-            sx={{
-              mt: 2,
-              mb: 1,
-              textAlign: 'center',
-              color: 'text.secondary',
-            }}
-          >
-            {translate('bySigningUpYouAgreeToOurTermsOf')}
-          </Typography>
-          <Button
-            // type='submit'
-            size='lg'
-            fullWidth
-            variant='solid'
-            sx={{
-              mt: 1,
-              mb: 1,
-            }}
-            onClick={handleSubmit}
-          >
-            {translate('signUp')}
-          </Button>
-          <Divider> {translate('or')} </Divider>
-          <Button
-            size='lg'
-            onClick={() => {
-              Navigate('/login')
-            }}
-            fullWidth
-            variant='soft'
-            // sx={{ mt: 3, mb: 2 }}
-          >
-            {translate('login')}
-          </Button>
 
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: 2,
-              mt: 2,
-            }}
-          >
-            <Button
-              variant='plain'
-              size='sm'
-              onClick={() => {
-                window.open('https://donetick.com/privacy-policy', '_blank')
-              }}
-            >
-              {translate('privacyPolicy')}
-            </Button>
-            <Button
-              variant='plain'
-              size='sm'
-              onClick={() => {
-                window.open('https://donetick.com/terms', '_blank')
-              }}
-            >
-              {translate('termsOfUse')}
-            </Button>
-          </Box>
-        </Sheet>
+  return (
+    <AuthShell
+      title={t('createYourAccount')}
+      subtitle={
+        getPendingInvite()
+          ? t('signupSubtitlePendingInvite')
+          : t('signupSubtitleDefault')
+      }
+      footer={<LegalLinks />}
+      logoSize={0}
+    >
+      <Box
+        component='form'
+        onSubmit={handleSubmit}
+        sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+      >
+        <AuthTextField
+          label={t('displayNameLabel')}
+          id='displayName'
+          name='displayName'
+          autoComplete='name'
+          placeholder={t('displayNamePlaceholder')}
+          autoFocus
+          value={displayName}
+          error={displayNameError}
+          onChange={e => {
+            setDisplayNameError(null)
+            setDisplayName(e.target.value)
+          }}
+        />
+
+        <AuthTextField
+          label={t('username')}
+          id='username'
+          name='username'
+          autoComplete='username'
+          placeholder={t('usernameHint')}
+          value={username}
+          error={usernameError}
+          onChange={e => {
+            setUsernameError(null)
+            setUsername(e.target.value.trim())
+          }}
+        />
+
+        <AuthTextField
+          label={t('email')}
+          id='email'
+          name='email'
+          type='email'
+          autoComplete='email'
+          placeholder={t('emailPlaceholder')}
+          value={email}
+          error={emailError}
+          onChange={e => {
+            setEmailError(null)
+            setEmail(e.target.value.trim())
+          }}
+        />
+
+        <AuthPasswordField
+          id='password'
+          name='password'
+          autoComplete='new-password'
+          label={t('passwordLabel')}
+          placeholder={t('signupPasswordPlaceholder')}
+          value={password}
+          error={passwordError}
+          helper={t('signupPasswordHelper')}
+          onChange={e => {
+            setPasswordError(null)
+            setPassword(e.target.value)
+          }}
+        />
+
+        <AuthSubmitButton loading={isSubmitting} sx={{ mt: 1 }}>
+          {t('createAccountButton')}
+        </AuthSubmitButton>
+
+        <Typography
+          level='body-xs'
+          sx={{ textAlign: 'center', color: 'text.secondary' }}
+        >
+          {t('signupTermsNotice')}
+        </Typography>
       </Box>
-    </Container>
+
+      <Typography
+        level='body-sm'
+        sx={{ mt: 3, textAlign: 'center', color: 'text.secondary' }}
+      >
+        {t('alreadyHaveAccount')}{' '}
+        <Link
+          component='button'
+          type='button'
+          level='body-sm'
+          fontWeight={600}
+          underline='hover'
+          onClick={() => Navigate('/login')}
+        >
+          {t('signIn')}
+        </Link>
+      </Typography>
+    </AuthShell>
   )
 }
+
 export default SignupView

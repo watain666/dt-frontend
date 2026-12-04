@@ -1,24 +1,33 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../../i18n/translate'
 import {
   Box,
-  Button,
   Card,
   CircularProgress,
   FormControl,
   FormLabel,
   Input,
+  Link,
   Option,
   Select,
   Typography,
 } from '@mui/joy'
-import { data } from 'autoprefixer'
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+
+import ModalActions from '../../../components/common/ModalActions'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
-import { CheckUserDeletion, DeleteUser } from '../../../utils/Fetcher'
+import {
+  CheckUserDeletion,
+  DeleteUser,
+  ResetPassword,
+} from '../../../utils/Fetcher'
+
+// Sent verbatim to the delete endpoint, so it stays English in every locale —
+// the label around it is what gets translated.
+const CONFIRMATION_WORD = 'DELETE'
+
 function UserDeletionModal({ isOpen, onClose, userProfile }) {
-  useTranslation('app')
+  const { t } = useTranslation('settings')
   const { ResponsiveModal } = useResponsiveModal()
   const Navigate = useNavigate()
   const [step, setStep] = useState(1) // 1: Warning, 2: Transfer, 3: Confirm
@@ -29,6 +38,8 @@ function UserDeletionModal({ isOpen, onClose, userProfile }) {
   const [availableMembers, setAvailableMembers] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [resetStatus, setResetStatus] = useState(null)
+
   const resetModal = useCallback(() => {
     setStep(1)
     setPassword('')
@@ -37,7 +48,9 @@ function UserDeletionModal({ isOpen, onClose, userProfile }) {
     setCirclesRequiringTransfer([])
     setAvailableMembers([])
     setError('')
+    setResetStatus(null)
   }, [])
+
   const handleClose = useCallback(
     success => {
       resetModal()
@@ -45,16 +58,37 @@ function UserDeletionModal({ isOpen, onClose, userProfile }) {
     },
     [onClose, resetModal],
   )
-  const checkDeletionRequirements = async () => {
-    if (password.trim() === '') {
-      setError(translate('pleaseEnterYourPasswordToContinue'))
+
+  const handlePasswordReset = async () => {
+    if (
+      !userProfile?.email ||
+      resetStatus === 'sending' ||
+      resetStatus === 'sent'
+    ) {
       return
     }
+
+    setResetStatus('sending')
+    try {
+      const response = await ResetPassword(userProfile.email)
+      setResetStatus(response.ok ? 'sent' : 'error')
+    } catch {
+      setResetStatus('error')
+    }
+  }
+
+  const checkDeletionRequirements = async () => {
+    if (password.trim() === '') {
+      setError(t('deletion.passwordRequired'))
+      return
+    }
+
     setLoading(true)
     setError('')
     try {
       const response = await CheckUserDeletion(password)
       const data = await response.json()
+
       if (response.ok) {
         if (data.requiresTransfer && data.circles) {
           setCirclesRequiringTransfer(data.circles)
@@ -64,69 +98,61 @@ function UserDeletionModal({ isOpen, onClose, userProfile }) {
           setStep(3)
         }
       } else {
-        setError(data.error || translate('failedToCheckDeletionRequirements'))
+        setError(data.error || 'Failed to check deletion requirements')
       }
     } catch (err) {
-      setError(data.error || translate('failedToCheckDeletionRequirements'))
+      console.error('Failed to check deletion requirements:', err)
+      setError('Failed to check deletion requirements')
     } finally {
       setLoading(false)
     }
   }
+
   const handleTransferSelection = (circleId, newOwnerId, newOwnerName) => {
     setTransferOptions(prev => {
       const existing = prev.find(t => t.circleId === circleId)
       if (existing) {
         return prev.map(t =>
-          t.circleId === circleId
-            ? {
-                ...t,
-                newOwnerId,
-                newOwnerName,
-              }
-            : t,
+          t.circleId === circleId ? { ...t, newOwnerId, newOwnerName } : t,
         )
       } else {
-        return [
-          ...prev,
-          {
-            circleId,
-            newOwnerId,
-            newOwnerName,
-          },
-        ]
+        return [...prev, { circleId, newOwnerId, newOwnerName }]
       }
     })
   }
+
   const proceedToConfirmation = () => {
     if (circlesRequiringTransfer.length === transferOptions.length) {
       setStep(3)
     }
   }
+
   const executeUserDeletion = async () => {
-    if (password.trim() === '' || confirmation !== 'DELETE') {
-      setError(translate('pleaseEnterYourPasswordAndTypeDELETEToConfirm'))
+    if (password.trim() === '' || confirmation !== CONFIRMATION_WORD) {
+      setError(t('deletion.passwordAndDelete'))
       return
     }
+
     setLoading(true)
     setError('')
     try {
       const response = await DeleteUser(password, confirmation, transferOptions)
       const data = await response.json()
       console.log(response)
+
       if (response.status === 200) {
         // Clear authentication tokens
         localStorage.removeItem('ca_token')
         localStorage.removeItem('ca_expiration')
-        Navigate('/login', {
-          replace: true,
-        })
+        Navigate('/login', { replace: true })
         handleClose(true)
         // Redirect to login or home page after successful deletion
       } else {
-        setError(data.message || translate('failedToDeleteAccount'))
+        setError(data.message || 'Failed to delete account')
       }
     } catch (err) {
-      setError(translate('failedToDeleteAccount'))
+      console.error('Failed to delete account:', err)
+      setError(t('deletion.failed'))
     } finally {
       setLoading(false)
     }
@@ -136,112 +162,115 @@ function UserDeletionModal({ isOpen, onClose, userProfile }) {
   useEffect(() => {
     const handleKeyDown = event => {
       if (!isOpen) return
+
       if (event.key === 'Escape') {
         event.preventDefault()
         handleClose(false)
         return
       }
     }
+
     if (isOpen) {
       document.addEventListener('keydown', handleKeyDown)
     }
+
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [isOpen, handleClose])
+
   const renderWarningStep = () => (
     <>
-      <Typography level='h4' mb={2} color='danger'>
-        {translate('deleteAccount')}
-      </Typography>
-
       <Typography level='body-md' mb={2}>
-        <strong>{translate('thisActionCannotBeUndone')}</strong>{' '}
-        {translate('deletingYourAccountWillPermanentlyRemove')}
+        <strong>{t('deletion.warningLead')}</strong>{' '}
+        {t('deletion.warningIntro')}
       </Typography>
 
       <Box mb={3}>
-        <Typography level='body-sm' mb={1}>
-          {translate('yourUserProfileAndAuthenticationData')}
-        </Typography>
-        <Typography level='body-sm' mb={1}>
-          {translate('allYourChoresChoreHistoryAndTimeTrackingSessions')}
-        </Typography>
-        <Typography level='body-sm' mb={1}>
-          {translate('apiTokensMFASessionsAndPasswordResetTokens')}
-        </Typography>
-        <Typography level='body-sm' mb={1}>
-          {translate('storageFilesAndUsageData')}
-        </Typography>
-        <Typography level='body-sm' mb={1}>
-          {translate('pointsHistoryAndNotifications')}
-        </Typography>
-        <Typography level='body-sm' mb={1}>
-          {translate('circleMembershipsAndRelationships')}
-        </Typography>
+        {[
+          'removesProfile',
+          'removesChores',
+          'removesTokens',
+          'removesStorage',
+          'removesPoints',
+          'removesCircles',
+        ].map(key => (
+          <Typography key={key} level='body-sm' mb={1}>
+            • {t(`deletion.${key}`)}
+          </Typography>
+        ))}
       </Box>
 
-      <FormControl
-        sx={{
-          mb: 2,
-        }}
-      >
-        <FormLabel>{translate('enterYourPasswordToContinue')}</FormLabel>
+      <FormControl sx={{ mb: 2 }}>
+        <FormLabel>{t('deletion.passwordToContinue')}</FormLabel>
         <Input
           type='password'
           value={password}
           onChange={e => setPassword(e.target.value)}
-          placeholder={translate('enterYourPassword')}
+          placeholder={t('deletion.passwordPlaceholder')}
         />
       </FormControl>
+
+      {userProfile?.email && (
+        <Box sx={{ mb: 2 }}>
+          <Typography level='body-sm' textColor='text.secondary'>
+            {t('deletion.passwordResetHelp')}{' '}
+            <Link
+              component='button'
+              type='button'
+              level='body-sm'
+              disabled={resetStatus === 'sending' || resetStatus === 'sent'}
+              onClick={handlePasswordReset}
+            >
+              {t('deletion.sendPasswordReset')}
+            </Link>
+          </Typography>
+          {resetStatus === 'sent' && (
+            <Typography
+              level='body-sm'
+              color='success'
+              role='status'
+              sx={{ mt: 1 }}
+            >
+              {t('deletion.passwordResetSent', { email: userProfile.email })}
+            </Typography>
+          )}
+          {resetStatus === 'error' && (
+            <Typography
+              level='body-sm'
+              color='danger'
+              role='alert'
+              sx={{ mt: 1 }}
+            >
+              {t('deletion.passwordResetFailed')}
+            </Typography>
+          )}
+        </Box>
+      )}
 
       {error && (
         <Typography level='body-sm' color='danger' mb={2}>
           {error}
         </Typography>
       )}
-
-      <Box display='flex' justifyContent='space-between' mt={3} gap={2}>
-        <Button variant='outlined' onClick={() => handleClose(false)} fullWidth>
-          {translate('cancel')}
-        </Button>
-        <Button
-          color='danger'
-          onClick={checkDeletionRequirements}
-          loading={loading}
-          disabled={!password}
-          fullWidth
-        >
-          {translate('continue')}
-        </Button>
-      </Box>
     </>
   )
+
   const renderTransferStep = () => (
     <>
-      <Typography level='h4' mb={2} color='warning'>
-        {translate('circleOwnershipTransferRequired')}
-      </Typography>
-
       <Typography level='body-md' mb={3}>
-        {translate('youOwnCirclesThatRequireOwnershipTransferBeforeDeletion')}
+        {t('deletion.transferIntro')}
       </Typography>
 
       {circlesRequiringTransfer.map(circle => (
-        <Card
-          key={circle.id}
-          sx={{
-            mb: 2,
-            p: 2,
-          }}
-        >
+        <Card key={circle.id} sx={{ mb: 2, p: 2 }}>
           <Typography level='title-sm' mb={1}>
-            {translate('circle')} {circle.name}
+            {t('deletion.circleLabel', { name: circle.name })}
           </Typography>
           <FormControl>
-            <FormLabel>{translate('newOwner')}</FormLabel>
+            <FormLabel>{t('deletion.newOwner')}</FormLabel>
             <Select
-              placeholder={translate('selectNewOwner')}
+              placeholder={t('deletion.selectOwner')}
               value={
                 transferOptions.find(t => t.circleId === circle.id)
                   ?.newOwnerId || ''
@@ -264,61 +293,36 @@ function UserDeletionModal({ isOpen, onClose, userProfile }) {
           </FormControl>
         </Card>
       ))}
-
-      <Box display='flex' justifyContent='space-between' mt={3} gap={2}>
-        <Button variant='outlined' onClick={() => handleClose(false)} fullWidth>
-          {translate('cancel')}
-        </Button>
-        <Button
-          color='primary'
-          onClick={proceedToConfirmation}
-          disabled={circlesRequiringTransfer.length !== transferOptions.length}
-          fullWidth
-        >
-          {translate('continue')}
-        </Button>
-      </Box>
     </>
   )
+
   const renderConfirmationStep = () => (
     <>
-      <Typography level='h4' mb={2} color='danger'>
-        {translate('finalConfirmation')}
-      </Typography>
-
       <Typography level='body-md' mb={3}>
-        {translate('pleaseEnterYourPasswordAndType')}{' '}
-        <strong>{translate('delete_d6f563')}</strong>{' '}
-        {translate('toConfirmAccountDeletion')}
+        {t('deletion.confirmPrompt')}
       </Typography>
       <Typography level='body-sm' mb={2}>
-        {translate('onSuccessfulDeletionYouWillBeLoggedOutAnd')}
+        {t('deletion.logoutNotice')}
       </Typography>
 
-      <FormControl
-        sx={{
-          mb: 2,
-        }}
-      >
-        <FormLabel>{translate('password_8be3c9')}</FormLabel>
+      <FormControl sx={{ mb: 2 }}>
+        <FormLabel>{t('deletion.passwordLabel')}</FormLabel>
         <Input
           type='password'
           value={password}
           onChange={e => setPassword(e.target.value)}
-          placeholder={translate('enterYourPassword')}
+          placeholder={t('deletion.passwordPlaceholder')}
         />
       </FormControl>
 
-      <FormControl
-        sx={{
-          mb: 3,
-        }}
-      >
-        <FormLabel>{translate('typeDELETEToConfirm')}</FormLabel>
+      <FormControl sx={{ mb: 3 }}>
+        <FormLabel>
+          {t('deletion.typeToConfirm', { word: CONFIRMATION_WORD })}
+        </FormLabel>
         <Input
           value={confirmation}
           onChange={e => setConfirmation(e.target.value)}
-          placeholder={translate('delete_d6f563')}
+          placeholder={t('deletion.typeDelete')}
         />
       </FormControl>
 
@@ -327,23 +331,9 @@ function UserDeletionModal({ isOpen, onClose, userProfile }) {
           {error}
         </Typography>
       )}
-
-      <Box display='flex' justifyContent='space-between' gap={2}>
-        <Button variant='outlined' onClick={() => handleClose(false)} fullWidth>
-          {translate('cancel')}
-        </Button>
-        <Button
-          color='danger'
-          onClick={executeUserDeletion}
-          loading={loading}
-          disabled={!password || confirmation !== 'DELETE'}
-          fullWidth
-        >
-          {translate('deleteAccount')}
-        </Button>
-      </Box>
     </>
   )
+
   const renderStep = () => {
     switch (step) {
       case 1:
@@ -356,13 +346,48 @@ function UserDeletionModal({ isOpen, onClose, userProfile }) {
         return renderWarningStep()
     }
   }
+
   return (
     <ResponsiveModal
       open={isOpen}
       onClose={() => handleClose(false)}
       size='lg'
-      fullWidth={true}
-      title={translate('deleteAccount')}
+      title={
+        step === 1
+          ? 'Delete Account'
+          : step === 2
+            ? 'Transfer Circle Ownership'
+            : 'Final Confirmation'
+      }
+      role={step === 3 ? 'alertdialog' : 'dialog'}
+      closeOnBackdrop={false}
+      footer={
+        !loading && (
+          <ModalActions
+            stackOnMobile
+            secondary={{
+              label: t('accountSettings.cancel'),
+              onClick: () => handleClose(false),
+            }}
+            primary={{
+              label: step === 3 ? 'Delete Account' : 'Continue',
+              color: step === 3 ? 'danger' : 'primary',
+              onClick:
+                step === 1
+                  ? checkDeletionRequirements
+                  : step === 2
+                    ? proceedToConfirmation
+                    : executeUserDeletion,
+              disabled:
+                step === 1
+                  ? !password
+                  : step === 2
+                    ? circlesRequiringTransfer.length !== transferOptions.length
+                    : !password || confirmation !== CONFIRMATION_WORD,
+            }}
+          />
+        )
+      }
     >
       {loading && step === 1 ? (
         <Box
@@ -379,4 +404,5 @@ function UserDeletionModal({ isOpen, onClose, userProfile }) {
     </ResponsiveModal>
   )
 }
+
 export default UserDeletionModal

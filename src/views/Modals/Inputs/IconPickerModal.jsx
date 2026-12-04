@@ -1,30 +1,26 @@
+import { Avatar, Box, FormControl, FormLabel, Grid, Typography } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
-import { translate } from '../../../i18n/translate'
-import {
-  Avatar,
-  Box,
-  Button,
-  FormControl,
-  FormLabel,
-  Grid,
-  Typography,
-} from '@mui/joy'
+
+import ModalActions from '../../../components/common/ModalActions'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
 import { getTextColorFromBackgroundColor } from '../../../utils/Colors'
 import PROJECT_ICONS from '../../../utils/ProjectIcons'
+
 const IconPickerModal = ({
+  currentIcon,
   isOpen,
   onClose,
   onSelect,
-  currentIcon,
   projectColor,
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation('projects')
   const { ResponsiveModal } = useResponsiveModal()
+
   const handleIconClick = iconValue => {
     onSelect(iconValue)
     onClose()
   }
+
   return (
     <ResponsiveModal
       open={isOpen}
@@ -32,18 +28,19 @@ const IconPickerModal = ({
       size='lg'
       fullWidth={true}
       unmountDelay={250}
-      title={translate('chooseProjectIcon')}
+      title={t('iconPicker.chooseIcon')}
+      footer={
+        <ModalActions
+          secondary={{ label: t('common:cancel'), onClick: onClose }}
+        />
+      }
     >
       <FormControl>
-        <FormLabel>{translate('availableIcons')}</FormLabel>
+        <FormLabel>{t('iconPicker.availableIcons')}</FormLabel>
         <Grid
           container
           spacing={1}
-          sx={{
-            maxHeight: '300px',
-            overflowY: 'auto',
-            mb: 2,
-          }}
+          sx={{ maxHeight: '300px', overflowY: 'auto', mb: 2 }}
         >
           {PROJECT_ICONS.map(iconData => {
             const IconComponent = iconData.icon
@@ -93,7 +90,7 @@ const IconPickerModal = ({
                       lineHeight: 1.2,
                     }}
                   >
-                    {iconData.name}
+                    {t(`icons.${iconData.value}`)}
                   </Typography>
                 </Box>
               </Grid>
@@ -101,13 +98,8 @@ const IconPickerModal = ({
           })}
         </Grid>
       </FormControl>
-
-      <Box display='flex' justifyContent='center' mt={3}>
-        <Button variant='outlined' onClick={onClose} fullWidth size='lg'>
-          {translate('cancel')}
-        </Button>
-      </Box>
     </ResponsiveModal>
   )
 }
+
 export default IconPickerModal

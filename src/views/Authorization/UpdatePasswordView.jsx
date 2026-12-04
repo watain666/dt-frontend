@@ -1,183 +1,185 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
-// create boilerplate for ResetPasswordView:
-import {
-  Box,
-  Button,
-  Container,
-  FormControl,
-  FormHelperText,
-  Input,
-  Sheet,
-  Typography,
-} from '@mui/joy'
+import { Box, Button } from '@mui/joy'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import Logo from '../../Logo'
+
 import { useNotification } from '../../service/NotificationProvider'
 import { ChangePassword } from '../../utils/Fetcher'
+import { AuthPasswordField, AuthSubmitButton, LegalLinks } from './AuthFields'
+import AuthShell from './AuthShell'
+import { authButtonSx } from './authStyles'
+
 const UpdatePasswordView = () => {
-  useTranslation('app')
+  const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [passwordError, setPasswordError] = useState(null)
-  const [passworConfirmationError, setPasswordConfirmationError] =
+  const [passwordConfirmationError, setPasswordConfirmationError] =
     useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [searchParams] = useSearchParams()
   const { showError, showNotification } = useNotification()
-  const verifiticationCode = searchParams.get('c')
+
+  const verificationCode = searchParams.get('c')
+
   const handlePasswordChange = e => {
-    const password = e.target.value
-    setPassword(password)
-    if (password.length < 8 || password.length > 64) {
-      setPasswordError(translate('passwordMustBeBetween8And64Characters'))
-    } else {
+    setPassword(e.target.value)
+    if (passwordError) {
       setPasswordError(null)
     }
   }
+
   const handlePasswordConfirmChange = e => {
     setPasswordConfirm(e.target.value)
-    if (e.target.value !== password) {
-      setPasswordConfirmationError(translate('passwordsDoNotMatch'))
-    } else {
+    if (passwordConfirmationError) {
       setPasswordConfirmationError(null)
     }
   }
-  const handleSubmit = async () => {
-    if (passwordError != null || passworConfirmationError != null) {
+
+  const validate = () => {
+    let isValid = true
+
+    if (password.length < 8 || password.length > 64) {
+      setPasswordError(t('passwordLength'))
+      isValid = false
+    }
+
+    if (passwordConfirm !== password) {
+      setPasswordConfirmationError(t('passwordsNoMatch'))
+      isValid = false
+    }
+
+    return isValid
+  }
+
+  const handleSubmit = async e => {
+    e?.preventDefault()
+
+    // The old version only bailed when an error was already set, so an
+    // untouched form submitted an empty password.
+    if (!validate()) {
       return
     }
+
+    setIsSubmitting(true)
     try {
-      const response = await ChangePassword(verifiticationCode, password)
+      const response = await ChangePassword(verificationCode, password)
+
       if (response.ok) {
         showNotification({
           type: 'success',
-          title: translate('passwordUpdated'),
-          message: translate(
-            'yourPasswordHasBeenUpdatedSuccessfullyRedirectingToLogin',
-          ),
+          title: t('passwordUpdated'),
+          message: t('passwordUpdatedMsg'),
         })
-        //  wait 3 seconds and then redirect to login:
         setTimeout(() => {
           navigate('/login')
         }, 3000)
       } else {
         showError({
-          title: translate('passwordUpdateFailed'),
-          message: translate('failedToUpdatePasswordPleaseTryAgainLater'),
+          title: t('passwordUpdateFailed'),
+          message: t('passwordUpdateFailedMsg'),
         })
       }
     } catch (error) {
       showError({
-        title: translate('passwordUpdateFailed'),
-        message: translate('failedToUpdatePasswordPleaseTryAgainLater'),
+        title: t('passwordUpdateFailed'),
+        message: t('passwordUpdateFailedMsg'),
       })
+    } finally {
+      setIsSubmitting(false)
     }
   }
-  return (
-    <Container component='main' maxWidth='xs'>
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          marginTop: 4,
-        }}
+
+  if (!verificationCode) {
+    return (
+      <AuthShell
+        title={t('linkInvalid')}
+        subtitle={t('linkInvalidSubtitle')}
+        footer={<LegalLinks />}
+        showLogo
       >
-        <Sheet
-          component='form'
-          sx={{
-            mt: 1,
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            // alignItems: 'center',
-            padding: 2,
-            borderRadius: '8px',
-            boxShadow: 'md',
-          }}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          <Button
+            fullWidth
+            size='lg'
+            variant='solid'
+            sx={authButtonSx}
+            onClick={() => navigate('/forgot-password')}
+          >
+            {t('requestNewLink')}
+          </Button>
+          <Button
+            fullWidth
+            size='lg'
+            variant='plain'
+            color='neutral'
+            sx={authButtonSx}
+            onClick={() => navigate('/login')}
+          >
+            {t('backToSignIn')}
+          </Button>
+        </Box>
+      </AuthShell>
+    )
+  }
+
+  return (
+    <AuthShell
+      title={t('setNewPassword')}
+      subtitle={t('chooseNewPasswordSubtitle')}
+      footer={<LegalLinks />}
+      // Reached from an emailed link, usually in a browser: an unbranded page
+      // asking for a new password is the exact shape of a phishing screen.
+      showLogo
+    >
+      <Box
+        component='form'
+        onSubmit={handleSubmit}
+        sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+      >
+        <AuthPasswordField
+          label={t('newPassword')}
+          id='password'
+          name='password'
+          autoComplete='new-password'
+          placeholder={t('signupPasswordPlaceholder')}
+          autoFocus
+          value={password}
+          error={passwordError}
+          helper={t('signupPasswordHelper')}
+          onChange={handlePasswordChange}
+        />
+
+        <AuthPasswordField
+          label={t('confirmNewPassword')}
+          id='passwordConfirm'
+          name='passwordConfirm'
+          autoComplete='new-password'
+          placeholder={t('reenterPassword')}
+          value={passwordConfirm}
+          error={passwordConfirmationError}
+          onChange={handlePasswordConfirmChange}
+        />
+
+        <AuthSubmitButton loading={isSubmitting} sx={{ mt: 1 }}>
+          {t('savePassword')}
+        </AuthSubmitButton>
+
+        <Button
+          type='button'
+          fullWidth
+          size='lg'
+          variant='plain'
+          color='neutral'
+          sx={authButtonSx}
+          onClick={() => navigate('/login')}
         >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              flexDirection: 'column',
-            }}
-          >
-            <Logo />
-            <Typography level='h2'>
-              {translate('done')}
-              <span
-                style={{
-                  color: '#06b6d4',
-                }}
-              >
-                tick
-              </span>
-            </Typography>
-            <Typography level='body2' mb={4}>
-              {translate('pleaseEnterYourNewPasswordBelow')}
-            </Typography>
-          </Box>
-
-          <FormControl error>
-            <Input
-              placeholder={translate('password_8be3c9')}
-              type='password'
-              value={password}
-              onChange={handlePasswordChange}
-              error={passwordError !== null}
-              // onKeyDown={e => {
-              //   if (e.key === 'Enter' && validateForm(validateFormInput)) {
-              //     handleSubmit(e)
-              //   }
-              // }}
-            />
-            <FormHelperText>{passwordError}</FormHelperText>
-          </FormControl>
-
-          <FormControl error>
-            <Input
-              placeholder={translate('confirmPassword')}
-              type='password'
-              value={passwordConfirm}
-              onChange={handlePasswordConfirmChange}
-              error={passworConfirmationError !== null}
-              // onKeyDown={e => {
-              //   if (e.key === 'Enter' && validateForm(validateFormInput)) {
-              //     handleSubmit(e)
-              //   }
-              // }}
-            />
-            <FormHelperText>{passworConfirmationError}</FormHelperText>
-          </FormControl>
-          {/* helper to show password not matching : */}
-
-          <Button
-            fullWidth
-            size='lg'
-            sx={{
-              mt: 5,
-              mb: 1,
-            }}
-            onClick={handleSubmit}
-          >
-            {translate('savePassword')}
-          </Button>
-          <Button
-            fullWidth
-            size='lg'
-            variant='soft'
-            onClick={() => {
-              navigate('/login')
-            }}
-          >
-            {translate('cancel')}
-          </Button>
-        </Sheet>
+          {t('common:cancel')}
+        </Button>
       </Box>
-    </Container>
+    </AuthShell>
   )
 }
+
 export default UpdatePasswordView

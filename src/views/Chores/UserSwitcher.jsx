@@ -1,22 +1,23 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { SupervisorAccount } from '@mui/icons-material'
 import { Avatar, Box, Button, Sheet, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import UserModal from '../Modals/Inputs/UserModal'
 const UserSwitcher = () => {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
   const {
+    canImpersonate,
     impersonatedUser,
     isImpersonating,
     startImpersonation,
     stopImpersonation,
-    canImpersonate,
   } = useImpersonateUser()
   const { data: userProfile } = useUserProfile()
   const [isModalOpen, setIsModalOpen] = useState(false)
+
   const { data: circleMembersData, isLoading: isCircleMembersLoading } =
     useCircleMembers()
 
@@ -41,18 +42,9 @@ const UserSwitcher = () => {
           mb: 1,
         }}
       >
-        <Box
-          sx={{
-            textAlign: 'center',
-            width: '100%',
-          }}
-        >
+        <Box sx={{ textAlign: 'center', width: '100%' }}>
           {/* Header */}
-          <Box
-            sx={{
-              mb: 2,
-            }}
-          >
+          <Box sx={{ mb: 2 }}>
             <Box
               sx={{
                 display: 'flex',
@@ -63,31 +55,16 @@ const UserSwitcher = () => {
             >
               <SupervisorAccount color='' />
               <Typography level='title-md'>
-                {translate('viewTasksAs')}
+                {t('impersonate.viewAs')}
               </Typography>
             </Box>
           </Box>
-          <Box
-            sx={{
-              mb: 2,
-            }}
-          >
-            <Typography
-              level='title-md'
-              sx={{
-                mb: 0.5,
-              }}
-            >
-              {translate('switchToUserView')}
+          <Box sx={{ mb: 2 }}>
+            <Typography level='title-md' sx={{ mb: 0.5 }}>
+              {t('impersonate.switchTitle')}
             </Typography>
-            <Typography
-              level='body-sm'
-              sx={{
-                mb: 1,
-                color: 'text.secondary',
-              }}
-            >
-              {translate('tasksWillBeFilteredToShowOnlyAssignmentsFor')}
+            <Typography level='body-sm' sx={{ mb: 1, color: 'text.secondary' }}>
+              {t('impersonate.switchHint')}
             </Typography>
           </Box>
           <Button
@@ -96,7 +73,7 @@ const UserSwitcher = () => {
             onClick={() => setIsModalOpen(true)}
             size='sm'
           >
-            {translate('chooseUser')}
+            {t('impersonate.chooseUser')}
           </Button>
           <UserModal
             isOpen={isModalOpen}
@@ -111,6 +88,7 @@ const UserSwitcher = () => {
       </Sheet>
     )
   }
+
   return (
     <Sheet
       variant='plain'
@@ -136,12 +114,7 @@ const UserSwitcher = () => {
         }}
       >
         {/* Header */}
-        <Box
-          sx={{
-            mb: 2,
-            width: '100%',
-          }}
-        >
+        <Box sx={{ mb: 2, width: '100%' }}>
           <Box
             sx={{
               display: 'flex',
@@ -151,22 +124,12 @@ const UserSwitcher = () => {
             }}
           >
             <SupervisorAccount color='' />
-            <Typography level='title-md'>{translate('viewTasksAs')}</Typography>
+            <Typography level='title-md'>{t('impersonate.viewAs')}</Typography>
           </Box>
         </Box>
 
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            width: '100%',
-          }}
-        >
-          <Box
-            sx={{
-              mr: 2,
-            }}
-          >
+        <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+          <Box sx={{ mr: 2 }}>
             <Avatar
               sx={{
                 width: 48,
@@ -178,23 +141,13 @@ const UserSwitcher = () => {
               alt={impersonatedUser?.displayName || impersonatedUser?.name}
             />
           </Box>
-          <Box
-            sx={{
-              flex: 1,
-            }}
-          >
-            <Typography
-              level='title-md'
-              sx={{
-                mb: 1,
-                ml: 0.5,
-              }}
-            >
+          <Box sx={{ flex: 1 }}>
+            <Typography level='title-md' sx={{ mb: 1, ml: 0.5 }}>
               {impersonatedUser?.displayName || impersonatedUser?.name}
             </Typography>
             {/* <Box sx={{ fontSize: 14, color: 'text.secondary', mb: 0.5 }}>
               5 chores assigned, 2 due soon
-             </Box> */}
+            </Box> */}
             <Box>
               <Button
                 variant='plain'
@@ -204,20 +157,18 @@ const UserSwitcher = () => {
                   setIsModalOpen(true)
                 }}
               >
-                {translate('changeUser')}
+                {t('impersonate.changeUser')}
               </Button>
               <Button
                 variant='plain'
                 color='neutral'
                 size='sm'
-                sx={{
-                  ml: 0.5,
-                }}
+                sx={{ ml: 0.5 }}
                 onClick={() => {
                   stopImpersonation()
                 }}
               >
-                {translate('cancel')}
+                {t('common:cancel')}
               </Button>
             </Box>
           </Box>

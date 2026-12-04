@@ -1,9 +1,7 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import {
+  closestCenter,
   DndContext,
   PointerSensor,
-  closestCenter,
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
@@ -14,28 +12,54 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import {
+  Add,
   ChevronRight,
   Delete,
   DragIndicator,
+  Edit,
   ExpandMore,
   KeyboardReturn,
+  MoreVert,
+  PlaylistAdd,
+  SubdirectoryArrowLeft,
 } from '@mui/icons-material'
 import {
   Box,
+  Button,
   Checkbox,
   Chip,
+  Dropdown,
   IconButton,
   Input,
   List,
   ListItem,
+  Menu,
+  MenuButton,
+  MenuItem,
+  Textarea,
   Typography,
 } from '@mui/joy'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { useLocalization } from '../../contexts/LocalizationContext'
+import { useTranslation } from 'react-i18next'
+
+import AppModal from '../../components/common/AppModal'
+import ModalActions from '../../components/common/ModalActions'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
+import { useLocalization } from '../../contexts/LocalizationContext'
+import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useUserProfile } from '../../queries/UserQueries'
+import { useNotification } from '../../service/NotificationProvider'
 import { CompleteSubTask } from '../../utils/Fetcher'
+
+// Keep deep trees usable on narrow screens. The hierarchy remains unlimited,
+// but indentation is capped so controls and task names never get pushed beyond
+// the container.
+const MOBILE_MAX_INDENT_LEVEL = 3
+const DESKTOP_MAX_INDENT_LEVEL = 5
+const MOBILE_INDENT_SIZE = 12
+const DESKTOP_INDENT_SIZE = 16
+
 function getVisibleOrder(tasks, expandedIds) {
   const result = []
   const addTask = task => {
@@ -53,55 +77,86 @@ function getVisibleOrder(tasks, expandedIds) {
     .forEach(addTask)
   return result
 }
+
 function nextTempId(tasks) {
   return Math.min(0, ...tasks.map(t => t.id)) - 1
 }
+
 function SortableItem({
-  task,
   allTasks,
-  setTasks,
-  level,
   editMode,
   expandedIds,
-  onToggleExpand,
   handleToggle,
   inputRefs,
+  isSmallScreen,
+  level,
+  onAddChild,
+  onAddSibling,
+  onEdit,
+  onFocusTask,
   onKeyDown,
+  onToggleExpand,
   performers,
+  readOnly,
+  setTasks,
+  task,
 }) {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
   const { fmt } = useLocalization()
   const { attributes, listeners, setNodeRef, transform, transition } =
-    useSortable({
-      id: task.id,
-    })
+    useSortable({ id: task.id })
+
   const expanded = expandedIds.has(task.id)
   const childTasks = allTasks
     .filter(t => t.parentId === task.id)
     .sort((a, b) => a.orderId - b.orderId)
   const hasChildren = childTasks.length > 0
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    display: 'flex',
-    alignItems: 'center',
-    touchAction: 'auto',
-    paddingLeft: `${level * 24}px`,
   }
+  const mobileIndent =
+    Math.min(level, MOBILE_MAX_INDENT_LEVEL) * MOBILE_INDENT_SIZE
+  const desktopIndent =
+    Math.min(level, DESKTOP_MAX_INDENT_LEVEL) * DESKTOP_INDENT_SIZE
+
   return (
     <>
-      <ListItem ref={setNodeRef} style={style} {...attributes}>
+      <ListItem
+        ref={setNodeRef}
+        style={style}
+        {...attributes}
+        sx={{
+          alignItems: 'center',
+          boxSizing: 'border-box',
+          columnGap: 0,
+          display: 'flex',
+          maxWidth: '100%',
+          minWidth: 0,
+          paddingInlineEnd: 0,
+          paddingInlineStart: {
+            xs: `${mobileIndent}px`,
+            sm: `${desktopIndent}px`,
+          },
+          touchAction: 'auto',
+          width: '100%',
+        }}
+      >
         {editMode && (
           <IconButton
             {...listeners}
             size='sm'
             data-drag-handle='true'
             sx={{
-              touchAction: 'none',
+              '--IconButton-size': '28px',
               cursor: 'grab',
+              flexShrink: 0,
+              p: 0,
+              touchAction: 'none',
             }}
           >
-            <DragIndicator />
+            <DragIndicator sx={{ fontSize: 18 }} />
           </IconButton>
         )}
 
@@ -111,68 +166,99 @@ function SortableItem({
             variant='plain'
             color='neutral'
             onClick={() => onToggleExpand(task.id)}
+            sx={{ '--IconButton-size': '24px', flexShrink: 0, p: 0 }}
           >
-            {expanded ? <ExpandMore /> : <ChevronRight />}
+            {expanded ? (
+              <ExpandMore sx={{ fontSize: 18 }} />
+            ) : (
+              <ChevronRight sx={{ fontSize: 18 }} />
+            )}
           </IconButton>
-        ) : level > 0 ? (
-          <Box
-            sx={{
-              width: 28,
-            }}
-          />
         ) : null}
 
         <Box
           sx={{
-            display: 'flex',
             alignItems: 'center',
-            gap: 1,
+            display: 'flex',
             flex: 1,
+            gap: 1,
+            minWidth: 0,
           }}
         >
           {!editMode && (
             <Checkbox
               checked={!!task.completedAt}
+              disabled={readOnly}
               onChange={() => handleToggle(task.id)}
             />
           )}
 
           {editMode ? (
-            <Input
-              slotProps={{
-                input: {
-                  ref: el => {
-                    inputRefs.current[task.id] = el
+            isSmallScreen ? (
+              <Box
+                component='button'
+                type='button'
+                onClick={() => onEdit(task)}
+                sx={{
+                  appearance: 'none',
+                  bgcolor: 'transparent',
+                  border: 0,
+                  color: 'inherit',
+                  cursor: 'pointer',
+                  flex: 1,
+                  font: 'inherit',
+                  minWidth: 0,
+                  px: 0.5,
+                  py: 0.625,
+                  textAlign: 'start',
+                }}
+              >
+                <Typography
+                  level='body-md'
+                  sx={{
+                    display: '-webkit-box',
+                    overflow: 'hidden',
+                    overflowWrap: 'anywhere',
+                    WebkitBoxOrient: 'vertical',
+                    WebkitLineClamp: 2,
+                  }}
+                >
+                  {task.name || t('subTask.untitled')}
+                </Typography>
+              </Box>
+            ) : (
+              <Input
+                slotProps={{
+                  input: {
+                    ref: el => {
+                      inputRefs.current[task.id] = el
+                    },
                   },
-                },
-              }}
-              value={task.name}
-              placeholder={translate('taskName')}
-              onChange={e =>
-                setTasks(prev =>
-                  prev.map(t =>
-                    t.id === task.id
-                      ? {
-                          ...t,
-                          name: e.target.value,
-                        }
-                      : t,
-                  ),
-                )
-              }
-              onKeyDown={e => onKeyDown(e, task)}
-              sx={{
-                flex: 1,
-                border: 'none',
-                backgroundColor: 'transparent',
-                boxShadow: 'none',
-                '--Input-focusedHighlight': 'var(--joy-palette-primary-300)',
-                '&:not(:focus-within)': {
-                  boxShadow: 'none',
+                }}
+                value={task.name}
+                placeholder={t('subTask.namePlaceholder')}
+                onChange={e =>
+                  setTasks(prev =>
+                    prev.map(t =>
+                      t.id === task.id ? { ...t, name: e.target.value } : t,
+                    ),
+                  )
+                }
+                onKeyDown={e => onKeyDown(e, task)}
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  border: 'none',
                   backgroundColor: 'transparent',
-                },
-              }}
-            />
+                  boxShadow: 'none',
+                  '--Input-focusedHighlight': 'var(--joy-palette-primary-300)',
+                  '&:not(:focus-within)': {
+                    boxShadow: 'none',
+                    backgroundColor: 'transparent',
+                  },
+                }}
+              />
+            )
           ) : (
             <Box
               sx={{
@@ -182,23 +268,20 @@ function SortableItem({
                 flexDirection: 'column',
                 justifyContent: 'center',
                 cursor: 'pointer',
+                minWidth: 0,
               }}
-              onClick={() => handleToggle(task.id)}
+              onClick={() => !readOnly && handleToggle(task.id)}
             >
               <Typography
                 sx={{
+                  overflowWrap: 'anywhere',
                   textDecoration: task.completedAt ? 'line-through' : 'none',
                 }}
               >
                 {task.name}
               </Typography>
               {task.completedAt && (
-                <Typography
-                  sx={{
-                    color: 'text.secondary',
-                    fontSize: 'sm',
-                  }}
-                >
+                <Typography sx={{ color: 'text.secondary', fontSize: 'sm' }}>
                   {fmt.dateTime(task.completedAt)}
                   {performers?.find(p => p.userId === task.completedBy) && (
                     <Chip>
@@ -215,48 +298,127 @@ function SortableItem({
         </Box>
 
         {editMode && (
-          <Box
-            sx={{
-              display: 'flex',
-              gap: 1,
-            }}
-          >
-            <IconButton
-              variant='soft'
-              color='danger'
-              size='sm'
-              title={translate('deleteShiftBackspace')}
-              onClick={() =>
-                onKeyDown(
-                  {
-                    key: 'Backspace',
-                    shiftKey: true,
-                    preventDefault: () => {},
+          <Box sx={{ display: 'flex', flexShrink: 0, gap: 0.5 }}>
+            <Dropdown>
+              <MenuButton
+                slots={{ root: IconButton }}
+                slotProps={{
+                  root: {
+                    'aria-label': t('subTask.actions'),
+                    color: 'neutral',
+                    size: 'sm',
+                    sx: {
+                      '--IconButton-size': '28px',
+                      marginInlineEnd: isSmallScreen ? -0.5 : 0,
+                      p: 0,
+                    },
+                    variant: 'plain',
                   },
-                  task,
-                )
-              }
-            >
-              <Delete />
-            </IconButton>
+                }}
+              >
+                <MoreVert />
+              </MenuButton>
+              <Menu placement='bottom-end' size='sm'>
+                <MenuItem
+                  onClick={() =>
+                    isSmallScreen ? onEdit(task) : onFocusTask(task.id)
+                  }
+                >
+                  <Edit />
+                  {t('subTask.edit')}
+                </MenuItem>
+                <MenuItem
+                  onClick={() =>
+                    isSmallScreen
+                      ? onAddSibling(task)
+                      : onKeyDown(
+                          {
+                            key: 'Enter',
+                            shiftKey: false,
+                            preventDefault: () => {},
+                          },
+                          task,
+                        )
+                  }
+                >
+                  <PlaylistAdd />
+                  {t('subTask.addBelow')}
+                </MenuItem>
+                <MenuItem
+                  onClick={() =>
+                    isSmallScreen
+                      ? onAddChild(task)
+                      : onKeyDown(
+                          {
+                            key: 'Enter',
+                            shiftKey: true,
+                            preventDefault: () => {},
+                          },
+                          task,
+                        )
+                  }
+                >
+                  <Add />
+                  {t('subTask.addChild')}
+                </MenuItem>
+                <MenuItem
+                  disabled={task.parentId === null}
+                  onClick={() =>
+                    onKeyDown(
+                      {
+                        key: 'Tab',
+                        shiftKey: true,
+                        preventDefault: () => {},
+                      },
+                      task,
+                    )
+                  }
+                >
+                  <SubdirectoryArrowLeft />
+                  {t('subTask.moveUpLevel')}
+                </MenuItem>
+                <MenuItem
+                  color='danger'
+                  onClick={() =>
+                    onKeyDown(
+                      {
+                        key: 'Backspace',
+                        shiftKey: true,
+                        preventDefault: () => {},
+                      },
+                      task,
+                    )
+                  }
+                >
+                  <Delete />
+                  {t('subTask.delete')}
+                </MenuItem>
+              </Menu>
+            </Dropdown>
           </Box>
         )}
       </ListItem>
 
       {hasChildren && expanded && (
-        <Box>
+        <Box sx={{ maxWidth: '100%', minWidth: 0, width: '100%' }}>
           {childTasks.map(childTask => (
             <SortableItem
               key={childTask.id}
               task={childTask}
               allTasks={allTasks}
               setTasks={setTasks}
+              readOnly={readOnly}
               level={level + 1}
               editMode={editMode}
               expandedIds={expandedIds}
               onToggleExpand={onToggleExpand}
               handleToggle={handleToggle}
               inputRefs={inputRefs}
+              isSmallScreen={isSmallScreen}
+              onAddChild={onAddChild}
+              onAddSibling={onAddSibling}
+              onEdit={onEdit}
+              onFocusTask={onFocusTask}
               onKeyDown={onKeyDown}
               performers={performers}
             />
@@ -266,39 +428,66 @@ function SortableItem({
     </>
   )
 }
+
 const SubTasks = ({
-  editMode = true,
   choreId = 0,
-  tasks = [],
-  setTasks,
+  editMode = true,
   performers,
+  readOnly = false,
+  setTasks,
   shouldFocus = false,
+  tasks = [],
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
+  const { showError } = useNotification()
+  const [isUpdating, setIsUpdating] = useState(false)
   const [newTask, setNewTask] = useState('')
   const [expandedIds, setExpandedIds] = useState(new Set())
+  const [editor, setEditor] = useState(null)
+  const [editorText, setEditorText] = useState('')
+  const isSmallScreen = useResponsiveQuery('small')
   const { data: userProfile } = useUserProfile()
   const { impersonatedUser } = useImpersonateUser()
   const inputRefs = useRef({})
+  const editorInputRef = useRef(null)
+
+  useEffect(() => {
+    if (!editor) return undefined
+
+    // Menus restore focus to their trigger when they close. Focusing on the
+    // next frame ensures the newly opened mobile editor wins that race.
+    const frame = requestAnimationFrame(() => {
+      const input = editorInputRef.current
+      if (!input) return
+
+      input.focus()
+      const end = input.value.length
+      input.setSelectionRange(end, end)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [editor])
+
   const focusId = id => {
     setTimeout(() => {
       inputRefs.current[id]?.focus()
     }, 50)
   }
+
   const topLevelTasks = tasks.filter(task => task.parentId === null)
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
-      activationConstraint: {
-        delay: 100,
-        tolerance: 8,
-      },
+      activationConstraint: { delay: 100, tolerance: 8 },
     }),
   )
-  const handleToggle = taskId => {
+
+  const handleToggle = async taskId => {
+    if (readOnly || isUpdating) return
     const updatedTask = tasks.find(task => task.id === taskId)
     const newCompletedAt = updatedTask.completedAt
       ? null
       : new Date().toISOString()
+
     const updatedTasks = tasks.map(task =>
       task.id === taskId
         ? {
@@ -308,6 +497,7 @@ const SubTasks = ({
           }
         : task,
     )
+
     if (newCompletedAt) {
       const completeChildren = parentId => {
         const children = updatedTasks.filter(t => t.parentId === parentId)
@@ -324,11 +514,18 @@ const SubTasks = ({
       }
       completeChildren(taskId)
     }
-    CompleteSubTask(taskId, Number(choreId), newCompletedAt).then(res => {
-      if (res.status !== 200) console.log('Error updating task')
-    })
-    setTasks(updatedTasks)
+
+    setIsUpdating(true)
+    try {
+      await CompleteSubTask(taskId, Number(choreId), newCompletedAt)
+      setTasks(updatedTasks)
+    } catch (error) {
+      showError({ message: error.message || t('permissions.failed') })
+    } finally {
+      setIsUpdating(false)
+    }
   }
+
   const handleDelete = useCallback(
     taskId => {
       const findDescendants = id => {
@@ -353,6 +550,7 @@ const SubTasks = ({
     },
     [tasks, setTasks],
   )
+
   const handleToggleExpand = useCallback(taskId => {
     setExpandedIds(prev => {
       const next = new Set(prev)
@@ -360,6 +558,81 @@ const SubTasks = ({
       return next
     })
   }, [])
+
+  const openTaskEditor = useCallback(task => {
+    setEditor({ taskId: task.id })
+    setEditorText(task.name || '')
+  }, [])
+
+  const openNewChildEditor = useCallback(
+    task => {
+      setEditor({
+        parentId: task.id,
+        orderId: tasks.filter(item => item.parentId === task.id).length,
+        type: 'child',
+      })
+      setEditorText('')
+      setExpandedIds(prev => new Set([...prev, task.id]))
+    },
+    [tasks],
+  )
+
+  const openNewSiblingEditor = useCallback(task => {
+    setEditor({
+      parentId: task.parentId,
+      orderId: task.orderId + 1,
+      type: 'sibling',
+    })
+    setEditorText('')
+  }, [])
+
+  const openNewRootEditor = useCallback(() => {
+    const lastOrderId = Math.max(
+      -1,
+      ...tasks.filter(task => task.parentId === null).map(task => task.orderId),
+    )
+    setEditor({ parentId: null, orderId: lastOrderId + 1, type: 'root' })
+    setEditorText('')
+  }, [tasks])
+
+  const closeTaskEditor = () => {
+    setEditor(null)
+    setEditorText('')
+  }
+
+  const saveTaskEditor = () => {
+    const name = editorText.trim()
+    if (!name || !editor) return
+
+    if (editor.taskId !== undefined) {
+      setTasks(prev => {
+        const currentTasks = Array.isArray(prev) ? prev : []
+        return currentTasks.map(task =>
+          task.id === editor.taskId ? { ...task, name } : task,
+        )
+      })
+    } else {
+      setTasks(prev => {
+        const currentTasks = Array.isArray(prev) ? prev : []
+        return [
+          ...currentTasks.map(task =>
+            task.parentId === editor.parentId && task.orderId >= editor.orderId
+              ? { ...task, orderId: task.orderId + 1 }
+              : task,
+          ),
+          {
+            id: nextTempId(currentTasks),
+            name,
+            completedAt: null,
+            parentId: editor.parentId,
+            orderId: editor.orderId,
+          },
+        ]
+      })
+    }
+    closeTaskEditor()
+  }
+
   const handleKeyDown = useCallback(
     (e, task) => {
       const input = inputRefs.current[task.id]
@@ -383,10 +656,7 @@ const SubTasks = ({
         setTasks(prev => [
           ...prev.map(t =>
             t.parentId === task.parentId && t.orderId > task.orderId
-              ? {
-                  ...t,
-                  orderId: t.orderId + 1,
-                }
+              ? { ...t, orderId: t.orderId + 1 }
               : t,
           ),
           newTaskObj,
@@ -458,10 +728,7 @@ const SubTasks = ({
                 t.orderId >= parent.orderId &&
                 t.id !== task.id
               )
-                return {
-                  ...t,
-                  orderId: t.orderId + 1,
-                }
+                return { ...t, orderId: t.orderId + 1 }
               return t
             }),
           )
@@ -471,16 +738,8 @@ const SubTasks = ({
         const prev = siblings[idx - 1]
         setTasks(all =>
           all.map(t => {
-            if (t.id === task.id)
-              return {
-                ...t,
-                orderId: prev.orderId,
-              }
-            if (t.id === prev.id)
-              return {
-                ...t,
-                orderId: task.orderId,
-              }
+            if (t.id === task.id) return { ...t, orderId: prev.orderId }
+            if (t.id === prev.id) return { ...t, orderId: task.orderId }
             return t
           }),
         )
@@ -513,10 +772,7 @@ const SubTasks = ({
                 t.orderId > parent.orderId &&
                 t.id !== task.id
               )
-                return {
-                  ...t,
-                  orderId: t.orderId + 1,
-                }
+                return { ...t, orderId: t.orderId + 1 }
               return t
             }),
           )
@@ -526,16 +782,8 @@ const SubTasks = ({
         const next = siblings[idx + 1]
         setTasks(all =>
           all.map(t => {
-            if (t.id === task.id)
-              return {
-                ...t,
-                orderId: next.orderId,
-              }
-            if (t.id === next.id)
-              return {
-                ...t,
-                orderId: task.orderId,
-              }
+            if (t.id === task.id) return { ...t, orderId: next.orderId }
+            if (t.id === next.id) return { ...t, orderId: task.orderId }
             return t
           }),
         )
@@ -547,6 +795,7 @@ const SubTasks = ({
       const shouldOutdent =
         (e.key === 'ArrowLeft' && e.shiftKey && cursorAtStart) ||
         (e.key === 'Tab' && e.shiftKey)
+
       if (shouldOutdent) {
         e.preventDefault()
         if (task.parentId === null) return
@@ -556,20 +805,13 @@ const SubTasks = ({
         setTasks(prev =>
           prev.map(t => {
             if (t.id === task.id)
-              return {
-                ...t,
-                parentId: parent.parentId,
-                orderId: newOrderId,
-              }
+              return { ...t, parentId: parent.parentId, orderId: newOrderId }
             if (
               t.parentId === parent.parentId &&
               t.orderId >= newOrderId &&
               t.id !== task.id
             )
-              return {
-                ...t,
-                orderId: t.orderId + 1,
-              }
+              return { ...t, orderId: t.orderId + 1 }
             return t
           }),
         )
@@ -581,6 +823,7 @@ const SubTasks = ({
       const shouldIndent =
         (e.key === 'ArrowRight' && e.shiftKey && cursorAtEnd) ||
         (e.key === 'Tab' && !e.shiftKey)
+
       if (shouldIndent) {
         e.preventDefault()
         const siblings = tasks
@@ -596,11 +839,7 @@ const SubTasks = ({
         setTasks(prev =>
           prev.map(t =>
             t.id === task.id
-              ? {
-                  ...t,
-                  parentId: newParent.id,
-                  orderId: newChildCount,
-                }
+              ? { ...t, parentId: newParent.id, orderId: newChildCount }
               : t,
           ),
         )
@@ -636,7 +875,9 @@ const SubTasks = ({
     },
     [tasks, expandedIds, setTasks, handleDelete],
   )
+
   const addInputRef = useRef(null)
+
   const handleAdd = () => {
     if (!newTask.trim()) return
     const id1 = nextTempId(tasks)
@@ -651,48 +892,42 @@ const SubTasks = ({
           orderId: 0,
           parentId: null,
         },
-        {
-          id: id2,
-          name: '',
-          completedAt: null,
-          orderId: 1,
-          parentId: null,
-        },
+        { id: id2, name: '', completedAt: null, orderId: 1, parentId: null },
       ])
       setNewTask('')
     })
     inputRefs.current[id2]?.focus()
   }
+
   const onDragEnd = event => {
     const { active, over } = event
     if (!over || active.id === over.id) return
+
     setTasks(items => {
       const oldIndex = items.findIndex(item => item.id === active.id)
       const newIndex = items.findIndex(item => item.id === over.id)
       if (oldIndex === -1 || newIndex === -1) return items
+
       const activeItem = items[oldIndex]
       const overItem = items[newIndex]
+
       const reordered = [...items]
       reordered.splice(oldIndex, 1)
       reordered.splice(newIndex, 0, activeItem)
+
       const parentId = overItem.parentId
       const siblings = reordered.filter(item => item.parentId === parentId)
+
       return reordered.map(item => {
         if (item.id === activeItem.id)
-          return {
-            ...item,
-            parentId,
-            orderId: siblings.indexOf(item),
-          }
+          return { ...item, parentId, orderId: siblings.indexOf(item) }
         return item.parentId === parentId
-          ? {
-              ...item,
-              orderId: siblings.indexOf(item),
-            }
+          ? { ...item, orderId: siblings.indexOf(item) }
           : item
       })
     })
   }
+
   return (
     <DndContext
       collisionDetection={closestCenter}
@@ -702,10 +937,14 @@ const SubTasks = ({
       <SortableContext items={tasks} strategy={verticalListSortingStrategy}>
         <List
           sx={{
-            padding: 0,
+            boxSizing: 'border-box',
             maxHeight: 'inherit',
+            maxWidth: '100%',
+            minWidth: 0,
             overflow: 'visible',
+            padding: 0,
             WebkitOverflowScrolling: 'touch',
+            width: '100%',
           }}
         >
           {topLevelTasks
@@ -716,34 +955,55 @@ const SubTasks = ({
                 task={task}
                 allTasks={tasks}
                 setTasks={setTasks}
+                readOnly={readOnly || isUpdating}
                 level={0}
                 editMode={editMode}
                 expandedIds={expandedIds}
                 onToggleExpand={handleToggleExpand}
                 handleToggle={handleToggle}
                 inputRefs={inputRefs}
+                isSmallScreen={isSmallScreen}
+                onAddChild={openNewChildEditor}
+                onAddSibling={openNewSiblingEditor}
+                onEdit={openTaskEditor}
+                onFocusTask={focusId}
                 onKeyDown={handleKeyDown}
                 performers={performers}
               />
             ))}
 
-          {editMode && tasks.length === 0 && (
-            <ListItem
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-              }}
-            >
-              <Input
-                autoFocus={shouldFocus}
-                placeholder={translate('addNewTaskEnterToAdd')}
-                value={newTask}
-                slotProps={{
-                  input: {
-                    ref: addInputRef,
+          {editMode && isSmallScreen && (
+            <ListItem sx={{ p: 0.5 }}>
+              <Button
+                color='neutral'
+                fullWidth
+                onClick={openNewRootEditor}
+                startDecorator={<Add />}
+                variant='outlined'
+                sx={{
+                  bgcolor: 'background.surface',
+                  borderStyle: 'dashed',
+                  justifyContent: 'flex-start',
+                  minHeight: 40,
+                  '&:hover': {
+                    bgcolor: 'primary.softBg',
+                    borderColor: 'primary.outlinedBorder',
+                    color: 'primary.700',
                   },
                 }}
+              >
+                {t('subTask.addTitle')}
+              </Button>
+            </ListItem>
+          )}
+
+          {editMode && !isSmallScreen && tasks.length === 0 && (
+            <ListItem sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Input
+                autoFocus={shouldFocus}
+                placeholder={t('subTask.addPlaceholder')}
+                value={newTask}
+                slotProps={{ input: { ref: addInputRef } }}
                 onChange={e => setNewTask(e.target.value)}
                 onKeyDown={e => {
                   if (e.key === 'Enter') {
@@ -751,9 +1011,7 @@ const SubTasks = ({
                     handleAdd()
                   }
                 }}
-                sx={{
-                  flex: 1,
-                }}
+                sx={{ flex: 1 }}
               />
               <IconButton onClick={handleAdd}>
                 <KeyboardReturn />
@@ -762,7 +1020,46 @@ const SubTasks = ({
           )}
         </List>
       </SortableContext>
+
+      <AppModal
+        open={Boolean(editor)}
+        onClose={closeTaskEditor}
+        title={
+          editor?.taskId !== undefined
+            ? t('subTask.editTitle')
+            : editor?.type === 'child'
+              ? t('subTask.addChildTitle')
+              : t('subTask.addTitle')
+        }
+        size='sm'
+        mobilePresentation='sheet'
+        showHandle
+        footer={
+          <ModalActions
+            secondary={{
+              label: t('common:cancel'),
+              onClick: closeTaskEditor,
+            }}
+            primary={{
+              disabled: !editorText.trim(),
+              label: t('common:save'),
+              onClick: saveTaskEditor,
+            }}
+          />
+        }
+      >
+        <Textarea
+          autoFocus
+          slotProps={{ textarea: { ref: editorInputRef } }}
+          minRows={3}
+          maxRows={8}
+          placeholder={t('subTask.namePlaceholder')}
+          value={editorText}
+          onChange={event => setEditorText(event.target.value)}
+        />
+      </AppModal>
     </DndContext>
   )
 }
+
 export default SubTasks

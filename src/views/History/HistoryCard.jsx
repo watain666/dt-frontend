@@ -1,7 +1,3 @@
-import { formatTimeOffset } from '../../i18n/formatters'
-import { localizeDatePattern } from '../../i18n/formatters'
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import {
   AccessTime,
   Check,
@@ -14,9 +10,12 @@ import {
 } from '@mui/icons-material'
 import { Avatar, Box, Card, Chip, IconButton, Typography } from '@mui/joy'
 import moment from 'moment'
+import { useTranslation } from 'react-i18next'
+
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { TASK_COLOR } from '../../utils/Colors.jsx'
 import PendingBadge from '../components/PendingBadge'
+
 const formatTime = seconds => {
   if (typeof seconds !== 'number' || isNaN(seconds) || seconds < 0) return null
   const h = Math.floor(seconds / 3600)
@@ -24,6 +23,7 @@ const formatTime = seconds => {
   const s = seconds % 60
   return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
 }
+
 const stripHtmlTags = html => {
   if (!html) return ''
   if (typeof document === 'undefined') {
@@ -33,121 +33,90 @@ const stripHtmlTags = html => {
   div.innerHTML = html
   return div.textContent || div.innerText || ''
 }
+
 const statusConfig = {
-  0: {
-    get label() {
-      return translate('inProgress')
-    },
-    color: 'primary',
-    icon: <AccessTime />,
-  },
-  1: {
-    get label() {
-      return translate('completed')
-    },
-    color: 'success',
-    icon: <Check />,
-  },
-  2: {
-    get label() {
-      return translate('skipped')
-    },
-    color: 'warning',
-    icon: <Redo />,
-  },
+  0: { labelKey: 'status.inProgress', color: 'primary', icon: <AccessTime /> },
+  1: { labelKey: 'status.completed', color: 'success', icon: <Check /> },
+  2: { labelKey: 'status.skipped', color: 'warning', icon: <Redo /> },
   3: {
-    get label() {
-      return translate('pendingApproval')
-    },
+    labelKey: 'status.pendingApproval',
     color: 'neutral',
     icon: <HourglassEmpty />,
   },
-  4: {
-    get label() {
-      return translate('rejected')
-    },
-    color: 'danger',
-    icon: <ThumbDown />,
-  },
+  4: { labelKey: 'status.rejected', color: 'danger', icon: <ThumbDown /> },
   5: {
-    get label() {
-      return translate('missed')
-    },
+    labelKey: 'status.missed',
     color: 'danger',
     icon: <RunningWithErrors />,
   },
-  6: {
-    get label() {
-      return translate('rescheduled')
-    },
-    color: 'warning',
-    icon: <Schedule />,
-  },
+  6: { labelKey: 'status.rescheduled', color: 'warning', icon: <Schedule /> },
 }
+
 const HistoryCard = ({
+  actionsOpen = false,
   allHistory,
-  performers,
   historyEntry,
   index,
-  pendingCommands,
   onToggleActions,
-  onViewNote,
   onViewDetails,
+  onViewNote,
+  pendingCommands,
+  performers,
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation(['history', 'chores'])
   const { fmt } = useLocalization()
   const performer = performers.find(p => p.userId === historyEntry.completedBy)
   const assignedTo = performers.find(p => p.userId === historyEntry.assignedTo)
   const config = statusConfig[historyEntry.status] ?? statusConfig[1]
   const displayLabel =
     historyEntry.status === 6 && !historyEntry.dueDate
-      ? translate('scheduled')
-      : config.label
+      ? t('status.scheduled')
+      : t(config.labelKey)
   const actionDate = historyEntry.performedAt || historyEntry.updatedAt
+
   const getTimingLine = () => {
-    const { status, performedAt, dueDate } = historyEntry
+    const { dueDate, performedAt, status } = historyEntry
     if (!dueDate) return null
-    if (status === 6) {
-      return translate('wasDue', {
-        value1: moment(dueDate).format(localizeDatePattern('MMM D')),
-      })
-    }
-    if (status === 5) {
-      return translate('wasDue', {
-        value1: moment(dueDate).format(localizeDatePattern('MMM D')),
-      })
+
+    if (status === 6 || status === 5) {
+      return t('card.wasDue', { date: fmt.date(dueDate) })
     }
     if ((status === 1 || status === 2 || status === 0) && performedAt) {
       const diffHours = moment(performedAt).diff(dueDate, 'hours')
       const abs = Math.abs(diffHours)
       if (abs <= 6) return null // chip already says "On Time"
-      if (diffHours < 0) return formatTimeOffset(abs, 'beforeDue')
-      return formatTimeOffset(abs, 'afterDue')
+      const early = diffHours < 0
+      if (abs >= 48) {
+        const days = Math.floor(abs / 24)
+        return early
+          ? t('card.daysBeforeDue', { count: days })
+          : t('card.daysAfterDue', { count: days })
+      }
+      return early
+        ? t('card.hoursBeforeDue', { count: abs })
+        : t('card.hoursAfterDue', { count: abs })
     }
     return null
   }
+
   const timingLine = getTimingLine()
-  const noteLabel =
-    historyEntry.status === 2 || historyEntry.status === 4
-      ? translate('reason')
-      : translate('note_2c924e')
   const plainTextNotes = historyEntry.notes
     ? stripHtmlTags(historyEntry.notes)
     : ''
+
   const metaTextParts = [
     fmt.dateTime(actionDate),
     historyEntry.completedBy !== historyEntry.assignedTo && assignedTo
-      ? translate('assignedTo_80b750', {
-          value1: assignedTo.displayName,
-        })
+      ? t('card.assignedTo', { name: assignedTo.displayName })
       : null,
     historyEntry?.duration > 0
       ? `⏱ ${formatTime(historyEntry.duration)}`
       : null,
     historyEntry?.points > 0
-      ? `★ ${translate('formatting.points', { count: historyEntry.points })}`
+      ? t('card.points', { count: historyEntry.points })
       : null,
   ].filter(Boolean)
+
   return (
     <Box
       onClick={() => onViewDetails?.()}
@@ -160,21 +129,10 @@ const HistoryCard = ({
         borderLeft: '3px solid',
         borderLeftColor: `${config.color}.400`,
         cursor: onViewDetails ? 'pointer' : 'default',
-        '&:hover': onViewDetails
-          ? {
-              bgcolor: 'background.level1',
-            }
-          : {},
+        '&:hover': onViewDetails ? { bgcolor: 'background.level1' } : {},
       }}
     >
-      <Box
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          px: 2,
-          py: 1.5,
-        }}
-      >
+      <Box sx={{ flex: 1, minWidth: 0, px: 2, py: 1.5 }}>
         {/* Status + timing chip */}
         <Box
           sx={{
@@ -184,33 +142,19 @@ const HistoryCard = ({
             mb: 0.5,
           }}
         >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.75,
-            }}
-          >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
             <Avatar
               size='sm'
               color={config.color}
               variant='soft'
-              sx={{
-                width: 20,
-                height: 20,
-                '& svg': {
-                  fontSize: '11px',
-                },
-              }}
+              sx={{ width: 20, height: 20, '& svg': { fontSize: '11px' } }}
             >
               {config.icon}
             </Avatar>
             <Typography
               level='title-sm'
               fontWeight='lg'
-              sx={{
-                color: `${config.color}.plainColor`,
-              }}
+              sx={{ color: `${config.color}.plainColor` }}
             >
               {displayLabel}
             </Typography>
@@ -219,13 +163,7 @@ const HistoryCard = ({
 
         {/* Timing relationship line */}
         {timingLine && (
-          <Typography
-            level='body-xs'
-            sx={{
-              color: 'text.tertiary',
-              mb: 0.25,
-            }}
-          >
+          <Typography level='body-xs' sx={{ color: 'text.tertiary', mb: 0.25 }}>
             {timingLine}
           </Typography>
         )}
@@ -283,10 +221,7 @@ const HistoryCard = ({
                 <Avatar
                   src={performer.image}
                   alt={performer.displayName}
-                  sx={{
-                    width: 14,
-                    height: 14,
-                  }}
+                  sx={{ width: 14, height: 14 }}
                 />
               }
             >
@@ -294,12 +229,7 @@ const HistoryCard = ({
             </Chip>
           )}
           {metaTextParts.length > 0 && (
-            <Typography
-              level='body-xs'
-              sx={{
-                color: 'text.tertiary',
-              }}
-            >
+            <Typography level='body-xs' sx={{ color: 'text.tertiary' }}>
               {metaTextParts.join(' · ')}
             </Typography>
           )}
@@ -307,15 +237,13 @@ const HistoryCard = ({
       </Box>
 
       <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          pr: 0.5,
-        }}
+        sx={{ display: 'flex', alignItems: 'center', pr: 0.5 }}
         onClick={e => e.stopPropagation()}
       >
         {onToggleActions && (
           <IconButton
+            aria-label={t('chores:swipeActionsLabel')}
+            aria-expanded={actionsOpen}
             color='neutral'
             variant='plain'
             size='sm'
@@ -324,11 +252,7 @@ const HistoryCard = ({
               onToggleActions()
             }}
           >
-            <MoreVert
-              sx={{
-                fontSize: 18,
-              }}
-            />
+            <MoreVert sx={{ fontSize: 18 }} />
           </IconButton>
         )}
       </Box>
@@ -347,4 +271,5 @@ const HistoryCard = ({
     </Box>
   )
 }
+
 export default HistoryCard

@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../i18n/translate'
 import { Sync, SyncDisabled } from '@mui/icons-material'
 import {
   Box,
@@ -11,26 +9,32 @@ import {
   Switch,
   Typography,
 } from '@mui/joy'
+import { useTranslation } from 'react-i18next'
+
+import { PAYWALL_REASON, usePaywall } from '../contexts/PaywallContext'
 import { useSSEContext } from '../hooks/useSSEContext'
 import { useUserProfile } from '../queries/UserQueries'
 import { isPlusAccount } from '../utils/Helpers'
 import SSEConnectionStatus from './SSEConnectionStatus'
+
 const SSESettings = () => {
-  useTranslation('app')
+  const { t } = useTranslation('settings')
   const { data: userProfile } = useUserProfile()
+  const { showPaywall } = usePaywall()
   const {
-    isConnected,
-    isConnecting,
     error,
     getConnectionStatus,
-    toggleSSEEnabled,
+    isConnected,
+    isConnecting,
     isSSEEnabled,
+    toggleSSEEnabled,
   } = useSSEContext()
+
   const handleToggle = () => {
     console.log('=== TOGGLE CLICKED ===')
     if (!isPlusAccount(userProfile)) {
-      console.log('Not a Plus account, returning early')
-      return // Don't allow toggle for non-Plus users
+      showPaywall(PAYWALL_REASON.REALTIME_SYNC)
+      return
     }
     const currentlyEnabled = isSSEEnabled()
     console.log('SSE Settings - Toggle clicked:', {
@@ -41,67 +45,39 @@ const SSESettings = () => {
     })
     toggleSSEEnabled(!currentlyEnabled)
   }
+
   const getStatusDescription = () => {
-    if (!isPlusAccount(userProfile)) {
-      return translate('realTimeUpdatesSSEAreNotAvailableInThe')
-    }
     if (!isSSEEnabled()) {
-      return translate('realTimeUpdatesSSEAreDisabledEnableToSee')
+      return t('realtime.disabledDescription')
     }
+
     if (isConnected) {
-      return translate('realTimeUpdatesSSEAreWorkingYouLlSee')
+      return t('realtime.connectedDescription')
     }
+
     if (isConnecting) {
-      return translate('connectingToRealTimeUpdatesSSE')
+      return t('realtime.connectingDescription')
     }
+
     if (error) {
-      return translate('realTimeUpdatesSSEAreEnabledButNotWorking', {
-        value1: error,
-      })
+      return t('realtime.errorDescription', { error })
     }
-    return translate('realTimeUpdatesSSEAreEnabledButNotCurrently')
+
+    return t('realtime.disconnectedDescription')
   }
+
   return (
-    <Card
-      sx={{
-        mt: 2,
-        p: 3,
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2,
-          mb: 2,
-        }}
-      >
+    <Card sx={{ mt: 2, p: 3 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
         {isSSEEnabled() && isPlusAccount(userProfile) ? (
           <Sync color={isConnected ? 'success' : 'disabled'} />
         ) : (
           <SyncDisabled color='disabled' />
         )}
-        <Box
-          sx={{
-            flex: 1,
-          }}
-        >
-          <Typography level='title-md'>
-            {translate('realTimeUpdatesSSE')}
-            {!isPlusAccount(userProfile) && (
-              <Chip
-                variant='soft'
-                color='warning'
-                sx={{
-                  ml: 1,
-                }}
-              >
-                {translate('plusFeature')}
-              </Chip>
-            )}
-          </Typography>
+        <Box sx={{ flex: 1 }}>
+          <Typography level='title-md'>{t('realtime.titleSse')}</Typography>
           <Typography level='body-sm' color='neutral'>
-            {translate('getInstantNotificationsViaServerSentEvents')}
+            {t('realtime.subtitleSse')}
           </Typography>
         </Box>
         {isSSEEnabled() && isPlusAccount(userProfile) && (
@@ -109,60 +85,33 @@ const SSESettings = () => {
         )}
       </Box>
 
-      <FormControl
-        orientation='horizontal'
-        sx={{
-          mb: 2,
-        }}
-      >
-        <Box
-          sx={{
-            flex: 1,
-          }}
-        >
-          <FormLabel>{translate('enableRealTimeUpdatesSSE')}</FormLabel>
-          <FormHelperText
-            sx={{
-              mt: 0,
-            }}
-          >
+      <FormControl orientation='horizontal' sx={{ mb: 2 }}>
+        <Box sx={{ flex: 1 }}>
+          <FormLabel>{t('realtime.enableLabel')}</FormLabel>
+          <FormHelperText sx={{ mt: 0 }}>
             {getStatusDescription()}
           </FormHelperText>
         </Box>
         <Switch
           checked={isSSEEnabled() && isPlusAccount(userProfile)}
           onChange={handleToggle}
-          disabled={!isPlusAccount(userProfile)}
           color={
             isSSEEnabled() && isPlusAccount(userProfile) ? 'success' : 'neutral'
           }
           variant='solid'
           endDecorator={
             isSSEEnabled() && isPlusAccount(userProfile)
-              ? translate('on')
-              : translate('off')
+              ? t('common.on')
+              : t('common.off')
           }
-          slotProps={{
-            endDecorator: {
-              sx: {
-                minWidth: 24,
-              },
-            },
-          }}
+          slotProps={{ endDecorator: { sx: { minWidth: 24 } } }}
         />
       </FormControl>
 
       {isSSEEnabled() && isPlusAccount(userProfile) && (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            mt: 1,
-          }}
-        >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
           <Typography level='body-xs' color='neutral'>
-            {translate('status')}
+            {t('realtime.statusLabel')}
           </Typography>
           <Chip
             size='sm'
@@ -180,19 +129,8 @@ const SSESettings = () => {
           )}
         </Box>
       )}
-
-      {!isPlusAccount(userProfile) && (
-        <Typography
-          level='body-sm'
-          color='warning'
-          sx={{
-            mt: 1,
-          }}
-        >
-          {translate('realTimeUpdatesSSEAreNotAvailableInThe_2c1a93')}
-        </Typography>
-      )}
     </Card>
   )
 }
+
 export default SSESettings

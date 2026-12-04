@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
 import {
   CheckCircle,
@@ -7,18 +5,15 @@ import {
   ErrorOutline,
   Nfc,
 } from '@mui/icons-material'
-import {
-  Box,
-  Button,
-  CircularProgress,
-  IconButton,
-  Input,
-  Switch,
-  Typography,
-} from '@mui/joy'
+import { Box, IconButton, Input, Switch, Typography } from '@mui/joy'
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import ModalActions from '../../../components/common/ModalActions'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
 import { startNativeNFCWrite } from '../../../service/NFCWriter'
+import { copyText } from '../../../utils/Clipboard'
+
 const pulseKeyframes = `
   @keyframes nfc-pulse {
     0% { transform: scale(1); opacity: 0.6; }
@@ -30,15 +25,13 @@ const pulseKeyframes = `
     70% { transform: scale(2.1); opacity: 0; }
     100% { transform: scale(2.1); opacity: 0; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .nfc-pulse-ring { animation: none !important; }
-  }
 `
+
 function NFCIcon({ status }) {
-  useTranslation('app')
   const isWaiting = status === 'waiting_for_tag'
   const isSuccess = status === 'success'
   const isError = status === 'error'
+
   return (
     <Box
       sx={{
@@ -55,7 +48,6 @@ function NFCIcon({ status }) {
       {isWaiting && (
         <>
           <Box
-            className='nfc-pulse-ring'
             sx={{
               position: 'absolute',
               inset: 0,
@@ -63,10 +55,10 @@ function NFCIcon({ status }) {
               border: '2px solid',
               borderColor: 'primary.400',
               animation: 'nfc-pulse 1.8s ease-out infinite',
+              '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
             }}
           />
           <Box
-            className='nfc-pulse-ring'
             sx={{
               position: 'absolute',
               inset: 0,
@@ -74,6 +66,7 @@ function NFCIcon({ status }) {
               border: '2px solid',
               borderColor: 'primary.300',
               animation: 'nfc-pulse-2 1.8s ease-out infinite 0.4s',
+              '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
             }}
           />
         </>
@@ -97,19 +90,9 @@ function NFCIcon({ status }) {
         }}
       >
         {isSuccess ? (
-          <CheckCircle
-            sx={{
-              fontSize: 40,
-              color: 'success.500',
-            }}
-          />
+          <CheckCircle sx={{ fontSize: 40, color: 'success.500' }} />
         ) : isError ? (
-          <ErrorOutline
-            sx={{
-              fontSize: 40,
-              color: 'danger.500',
-            }}
-          />
+          <ErrorOutline sx={{ fontSize: 40, color: 'danger.500' }} />
         ) : (
           <Nfc
             sx={{
@@ -123,8 +106,9 @@ function NFCIcon({ status }) {
     </Box>
   )
 }
+
 function WriteNFCModal({ config }) {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
   const { ResponsiveModal } = useResponsiveModal()
   const [nfcStatus, setNfcStatus] = useState('idle')
   const [errorMessage, setErrorMessage] = useState('')
@@ -132,11 +116,13 @@ function WriteNFCModal({ config }) {
   const [copied, setCopied] = useState(false)
   const cancelScanRef = useRef(null)
   const isNative = Capacitor.isNativePlatform()
+
   const getURL = () => {
     let url = config.url
     if (isAutoCompleteWhenScan) url += '?auto_complete=true'
     return url
   }
+
   const handleClose = async () => {
     if (cancelScanRef.current) {
       await cancelScanRef.current()
@@ -146,6 +132,7 @@ function WriteNFCModal({ config }) {
     setNfcStatus('idle')
     setErrorMessage('')
   }
+
   const handleCancel = async () => {
     if (cancelScanRef.current) {
       await cancelScanRef.current()
@@ -153,13 +140,16 @@ function WriteNFCModal({ config }) {
     }
     setNfcStatus('idle')
   }
-  const handleCopy = () => {
-    navigator.clipboard.writeText(getURL())
+
+  const handleCopy = async () => {
+    if (!(await copyText(getURL()))) return
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
+
   const writeToNFC = async () => {
     const url = getURL()
+
     if (isNative) {
       setNfcStatus('writing')
       const cancel = await startNativeNFCWrite(url, {
@@ -180,87 +170,89 @@ function WriteNFCModal({ config }) {
         try {
           setNfcStatus('writing')
           const ndef = new window.NDEFReader()
-          await ndef.write({
-            records: [
-              {
-                recordType: 'url',
-                data: url,
-              },
-            ],
-          })
+          await ndef.write({ records: [{ recordType: 'url', data: url }] })
           setNfcStatus('success')
         } catch (error) {
           console.error('Error writing to NFC tag:', error)
           setNfcStatus('error')
-          setErrorMessage(translate('errorWritingToNFCTagPleaseTryAgain'))
+          setErrorMessage(t('nfc.errWrite'))
         }
       } else {
         setNfcStatus('error')
-        setErrorMessage(translate('nfcIsNotSupportedByThisBrowserCopyThe'))
+        setErrorMessage(t('nfc.errUnsupported'))
       }
     }
   }
+
   const isWaiting = nfcStatus === 'waiting_for_tag' || nfcStatus === 'writing'
   const isSuccess = nfcStatus === 'success'
   const isError = nfcStatus === 'error'
+
   const title = isSuccess
-    ? translate('tagWritten')
+    ? t('nfc.titleSuccess')
     : isError
-      ? translate('somethingWentWrong')
+      ? t('nfc.titleError')
       : isWaiting
-        ? translate('holdNearNFCTag')
-        : translate('writeToNFC')
+        ? t('nfc.titleWaiting')
+        : t('actionMenu.writeNFC')
+
   const subtitle = isSuccess
-    ? translate('yourNFCTagIsReadyToUse')
+    ? t('nfc.subSuccess')
     : isError
       ? errorMessage
       : isWaiting
-        ? translate('keepYourDeviceNearTheTagUntilComplete')
-        : translate('encodeThisTaskLinkOntoAnyNFCTag')
+        ? t('nfc.subWaiting')
+        : t('nfc.subIdle')
+
   return (
     <>
       <style>{pulseKeyframes}</style>
-      <ResponsiveModal open={config?.isOpen} onClose={handleClose}>
-        <Box
-          sx={{
-            px: 0.5,
-            pb: 1,
-          }}
-        >
+      <ResponsiveModal
+        open={config?.isOpen}
+        onClose={handleClose}
+        title={title}
+        description={subtitle}
+        closeOnBackdrop={!isWaiting}
+        closeOnEscape={!isWaiting}
+        footer={
+          isSuccess ? (
+            <ModalActions
+              primary={{
+                label: t('activity.status.done'),
+                onClick: handleClose,
+              }}
+            />
+          ) : isWaiting ? (
+            <ModalActions
+              secondary={{
+                label: t('choreView.cancel'),
+                onClick: handleCancel,
+              }}
+            />
+          ) : (
+            <ModalActions
+              secondary={{ label: t('choreView.cancel'), onClick: handleClose }}
+              primary={{
+                label:
+                  nfcStatus === 'writing'
+                    ? t('nfc.startingLabel')
+                    : t('nfc.writeTagButton'),
+                onClick: writeToNFC,
+                disabled: nfcStatus === 'writing',
+                startDecorator: <Nfc />,
+              }}
+            />
+          )
+        }
+      >
+        <Box sx={{ px: 0.5, pb: 1 }}>
           {/* Icon */}
           <NFCIcon status={nfcStatus} />
-
-          {/* Heading */}
-          <Typography
-            level='title-lg'
-            textAlign='center'
-            sx={{
-              mb: 0.75,
-              fontWeight: 600,
-            }}
-          >
-            {title}
-          </Typography>
-          <Typography
-            level='body-sm'
-            textAlign='center'
-            sx={{
-              color: 'text.secondary',
-              mb: 3,
-              px: 2,
-            }}
-          >
-            {subtitle}
-          </Typography>
 
           {/* Idle / Error: URL + toggle + CTA */}
           {!isWaiting && !isSuccess && (
             <>
-              <Box
-                sx={{
-                  mb: 2,
-                }}
-              >
+              <Box sx={{ mb: 2 }}>
                 <Typography
                   level='body-xs'
                   sx={{
@@ -271,7 +263,7 @@ function WriteNFCModal({ config }) {
                     color: 'text.tertiary',
                   }}
                 >
-                  {translate('tagURL')}
+                  {t('nfc.tagUrl')}
                 </Typography>
                 <Input
                   value={getURL()}
@@ -285,30 +277,23 @@ function WriteNFCModal({ config }) {
                   }}
                   endDecorator={
                     <IconButton
+                      aria-label={t('nfc.copyUrl')}
                       size='sm'
                       variant='plain'
                       color={copied ? 'success' : 'neutral'}
                       onClick={handleCopy}
-                      title={translate('copyURL')}
+                      title={t('nfc.copyUrl')}
                     >
-                      <ContentCopy
-                        sx={{
-                          fontSize: 16,
-                        }}
-                      />
+                      <ContentCopy sx={{ fontSize: 16 }} />
                     </IconButton>
                   }
                 />
                 {copied && (
                   <Typography
                     level='body-xs'
-                    sx={{
-                      color: 'success.500',
-                      mt: 0.5,
-                      textAlign: 'right',
-                    }}
+                    sx={{ color: 'success.500', mt: 0.5, textAlign: 'right' }}
                   >
-                    {translate('copied')}
+                    {t('common:copied')}
                   </Typography>
                 )}
               </Box>
@@ -327,15 +312,10 @@ function WriteNFCModal({ config }) {
               >
                 <Box>
                   <Typography level='body-sm' fontWeight={500}>
-                    {translate('autoCompleteOnScan')}
+                    {t('nfc.autoComplete')}
                   </Typography>
-                  <Typography
-                    level='body-xs'
-                    sx={{
-                      color: 'text.tertiary',
-                    }}
-                  >
-                    {translate('markTaskDoneWhenTagIsTapped')}
+                  <Typography level='body-xs' sx={{ color: 'text.tertiary' }}>
+                    {t('nfc.autoCompleteHint')}
                   </Typography>
                 </Box>
                 <Switch
@@ -344,69 +324,12 @@ function WriteNFCModal({ config }) {
                   size='sm'
                 />
               </Box>
-
-              <Box
-                sx={{
-                  display: 'flex',
-                  gap: 1.5,
-                }}
-              >
-                <Button
-                  size='lg'
-                  variant='outlined'
-                  color='neutral'
-                  sx={{
-                    flex: 1,
-                  }}
-                  onClick={isError ? handleClose : handleClose}
-                >
-                  {translate('cancel')}
-                </Button>
-                <Button
-                  size='lg'
-                  sx={{
-                    flex: 1,
-                  }}
-                  onClick={writeToNFC}
-                  disabled={nfcStatus === 'writing'}
-                  startDecorator={
-                    nfcStatus === 'writing' ? (
-                      <CircularProgress size='sm' />
-                    ) : (
-                      <Nfc />
-                    )
-                  }
-                >
-                  {nfcStatus === 'writing'
-                    ? translate('starting')
-                    : translate('writeTag')}
-                </Button>
-              </Box>
             </>
-          )}
-
-          {/* Waiting state */}
-          {isWaiting && (
-            <Button
-              size='lg'
-              variant='outlined'
-              color='neutral'
-              fullWidth
-              onClick={handleCancel}
-            >
-              {translate('cancel')}
-            </Button>
-          )}
-
-          {/* Success state */}
-          {isSuccess && (
-            <Button size='lg' fullWidth onClick={handleClose}>
-              {translate('done')}
-            </Button>
           )}
         </Box>
       </ResponsiveModal>
     </>
   )
 }
+
 export default WriteNFCModal

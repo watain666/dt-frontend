@@ -1,69 +1,89 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
-import { Close } from '@mui/icons-material'
-import { Box, Button, IconButton, Sheet, Typography } from '@mui/joy'
+import { Close, Search } from '@mui/icons-material'
+import { Box, Button, IconButton, Input, Sheet, Typography } from '@mui/joy'
 import { ClickAwayListener, Popper } from '@mui/material'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Z_INDEX } from '../../constants/zIndex'
+
 const BaseOptionPicker = ({
-  items = [],
-  value = null,
-  values = [],
-  multiple = false,
-  onChange,
-  onValuesChange,
   emptyDisplay = 'icon',
-  emptyLabel = translate('select'),
-  placement = 'top-start',
-  menuMinWidth = 180,
-  menuMaxHeight = 280,
-  getItemValue = item => item.id,
+  emptyLabel = 'Select',
+  filterItems,
+  getItemColor,
   getItemLabel = item => item.label,
+  getItemValue = item => item.id,
+  getTriggerText,
+  items = [],
+  menuFooter,
+  menuMaxHeight = 280,
+  menuMinWidth = 180,
+  multiple = false,
+  noResultsText,
+  onChange,
+  onClear,
+  onOpenChange,
+  onValuesChange,
+  open: openProp,
+  placement = 'top-start',
+  renderItemEnd,
   renderItemStart,
   renderTriggerIcon,
-  getItemColor,
-  getTriggerText,
-  onClear,
-  menuFooter,
+  searchPlaceholder,
+  value = null,
+  values = [],
 }) => {
-  useTranslation('app')
-  const [isOpen, setIsOpen] = useState(false)
+  const [internalOpen, setInternalOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const visibleItems = filterItems ? filterItems(items, query) : items
+  const isControlled = openProp !== undefined
+  const isOpen = isControlled ? openProp : internalOpen
+  const setIsOpen = value => {
+    if (!isControlled) setInternalOpen(value)
+    const nextValue = typeof value === 'function' ? value(isOpen) : value
+    setQuery('')
+    onOpenChange?.(nextValue)
+  }
   const buttonRef = useRef(null)
+
   useEffect(() => {
     if (!isOpen) return
+
     const handleEscape = event => {
       if (event.key === 'Escape') {
         setIsOpen(false)
+        buttonRef.current?.focus()
       }
     }
+
     document.addEventListener('keydown', handleEscape)
     return () => {
       document.removeEventListener('keydown', handleEscape)
     }
   }, [isOpen])
+
   const selectedItems = useMemo(() => {
     if (multiple) {
       const selectedSet = new Set(values)
       return items.filter(item => selectedSet.has(getItemValue(item)))
     }
+
     if (value === null || value === undefined) return []
     return items.filter(item => getItemValue(item) === value)
   }, [items, multiple, value, values, getItemValue])
+
   const isEmpty = selectedItems.length === 0
   const shouldShowLabel = !isEmpty || emptyDisplay === 'icon-text'
+
   const triggerText = getTriggerText
-    ? getTriggerText({
-        selectedItems,
-        isEmpty,
-      })
+    ? getTriggerText({ selectedItems, isEmpty })
     : isEmpty
       ? emptyLabel
       : getItemLabel(selectedItems[0])
+
   const triggerColor = isEmpty
     ? undefined
     : getItemColor
       ? getItemColor(selectedItems[0])
       : undefined
+
   const handleSelect = selectedValue => {
     if (multiple) {
       const selectedSet = new Set(values)
@@ -75,9 +95,11 @@ const BaseOptionPicker = ({
       onValuesChange?.(Array.from(selectedSet))
       return
     }
+
     onChange?.(selectedValue)
     setIsOpen(false)
   }
+
   const isSelected = item => {
     const optionValue = getItemValue(item)
     if (multiple) {
@@ -85,10 +107,12 @@ const BaseOptionPicker = ({
     }
     return value === optionValue
   }
+
   const handleClear = e => {
     e.stopPropagation()
     onClear?.()
   }
+
   return (
     <>
       <Box
@@ -103,6 +127,8 @@ const BaseOptionPicker = ({
           size={'sm'}
           variant={isEmpty ? 'outlined' : 'soft'}
           color='neutral'
+          aria-label={emptyLabel}
+          aria-expanded={isOpen}
           onClick={() => setIsOpen(prev => !prev)}
           sx={{
             borderRadius: '128px',
@@ -122,10 +148,7 @@ const BaseOptionPicker = ({
             },
           }}
         >
-          {renderTriggerIcon?.({
-            selectedItems,
-            isEmpty,
-          })}
+          {renderTriggerIcon?.({ selectedItems, isEmpty })}
           <Typography
             level='body-sm'
             sx={{
@@ -161,11 +184,7 @@ const BaseOptionPicker = ({
               },
             }}
           >
-            <Close
-              sx={{
-                fontSize: '18px',
-              }}
-            />
+            <Close sx={{ fontSize: '18px' }} />
           </IconButton>
         )}
       </Box>
@@ -188,18 +207,47 @@ const BaseOptionPicker = ({
                 fallbackPlacements: ['bottom-start', 'top-start'],
               },
             },
+            {
+              name: 'preventOverflow',
+              options: {
+                rootBoundary: 'viewport',
+                padding: 12,
+                // Also constrain the vertical axis for top/bottom placements.
+                altAxis: true,
+                tether: false,
+              },
+            },
           ]}
-          sx={{
-            zIndex: Z_INDEX.MODAL_CLOSE_BUTTON + 1,
-          }}
+          sx={{ zIndex: 'calc(var(--joy-zIndex-modal) + 1)' }}
         >
           <ClickAwayListener onClickAway={() => setIsOpen(false)}>
             <Sheet
               variant='outlined'
+              onKeyDown={event => {
+                if (
+                  !filterItems ||
+                  !['ArrowDown', 'ArrowUp'].includes(event.key)
+                )
+                  return
+                const targets = Array.from(
+                  event.currentTarget.querySelectorAll(
+                    'input, button:not([disabled])',
+                  ),
+                )
+                const index = targets.indexOf(document.activeElement)
+                const direction = event.key === 'ArrowDown' ? 1 : -1
+                event.preventDefault()
+                targets[
+                  (index + direction + targets.length) % targets.length
+                ]?.focus()
+              }}
               sx={{
                 minWidth: menuMinWidth,
-                maxHeight: menuMaxHeight,
-                overflowY: 'auto',
+                maxWidth: 'calc(100vw - 24px)',
+                display: 'flex',
+                flexDirection: 'column',
+                maxHeight: filterItems ? 'min(420px, 70dvh)' : menuMaxHeight,
+                overflowY: filterItems ? 'hidden' : 'auto',
                 overflowX: 'hidden',
                 p: 0.75,
                 borderRadius: 'md',
@@ -207,53 +255,67 @@ const BaseOptionPicker = ({
                 bgcolor: 'background.popup',
               }}
             >
-              {items.map((item, index) => {
-                const optionValue = getItemValue(item)
-                const selected = isSelected(item)
-                const itemColor = getItemColor ? getItemColor(item) : undefined
-                return (
-                  <Button
-                    key={optionValue ?? index}
-                    variant={selected ? 'soft' : 'plain'}
-                    color='neutral'
-                    onClick={() => handleSelect(optionValue)}
-                    sx={{
-                      width: '100%',
-                      display: 'flex',
-                      justifyContent: 'flex-start',
-                      gap: 1,
-                      whiteSpace: 'nowrap',
-                      mb: index === items.length - 1 ? 0 : 0.5,
-                      color: selected
-                        ? itemColor || 'text.primary'
-                        : 'text.primary',
-                    }}
-                  >
-                    {renderItemStart?.({
-                      item,
-                      selected,
-                    })}
-                    <Typography
-                      level='body-sm'
+              {filterItems && (
+                <Input
+                  size='sm'
+                  placeholder={searchPlaceholder}
+                  startDecorator={<Search sx={{ fontSize: 18 }} />}
+                  value={query}
+                  onChange={event => setQuery(event.target.value)}
+                  slotProps={{ input: { 'aria-label': searchPlaceholder } }}
+                  sx={{ mb: 0.75, flexShrink: 0 }}
+                />
+              )}
+              <Box sx={{ overflowY: 'auto', minHeight: 0 }}>
+                {visibleItems.length === 0 && noResultsText && (
+                  <Typography level='body-sm' role='status' sx={{ p: 1 }}>
+                    {noResultsText}
+                  </Typography>
+                )}
+                {visibleItems.map((item, index) => {
+                  const optionValue = getItemValue(item)
+                  const selected = isSelected(item)
+                  const itemColor = getItemColor
+                    ? getItemColor(item)
+                    : undefined
+
+                  return (
+                    <Button
+                      key={optionValue ?? index}
+                      aria-pressed={multiple ? selected : undefined}
+                      variant={selected ? 'soft' : 'plain'}
+                      color='neutral'
+                      onClick={() => handleSelect(optionValue)}
                       sx={{
+                        width: '100%',
+                        display: 'flex',
+                        justifyContent: 'flex-start',
+                        gap: 1,
                         whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
+                        mb: index === visibleItems.length - 1 ? 0 : 0.5,
+                        color: selected
+                          ? itemColor || 'text.primary'
+                          : 'text.primary',
                       }}
                     >
-                      {getItemLabel(item)}
-                    </Typography>
-                  </Button>
-                )
-              })}
+                      {renderItemStart?.({ item, selected })}
+                      <Typography
+                        level='body-sm'
+                        sx={{
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {getItemLabel(item)}
+                      </Typography>
+                      {renderItemEnd?.({ item, selected })}
+                    </Button>
+                  )
+                })}
+              </Box>
               {menuFooter && (
-                <Box
-                  sx={{
-                    mt: items.length > 0 ? 0.5 : 0,
-                  }}
-                >
-                  {menuFooter}
-                </Box>
+                <Box sx={{ mt: 0.5, flexShrink: 0 }}>{menuFooter}</Box>
               )}
             </Sheet>
           </ClickAwayListener>
@@ -262,4 +324,5 @@ const BaseOptionPicker = ({
     </>
   )
 }
+
 export default BaseOptionPicker

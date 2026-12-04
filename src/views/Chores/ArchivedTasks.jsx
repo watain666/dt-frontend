@@ -1,6 +1,3 @@
-import { useLocale } from '../../i18n/useLocale'
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import {
   Archive,
   CheckBox,
@@ -10,12 +7,13 @@ import {
   Label,
   Person,
   PriorityHigh,
+  SearchOff,
   SelectAll,
+  Tune,
   Unarchive,
-  ViewAgenda,
-  ViewModule,
 } from '@mui/icons-material'
 import {
+  Badge,
   Box,
   Button,
   Container,
@@ -23,39 +21,44 @@ import {
   IconButton,
   Input,
   List,
-  Stack,
   Typography,
 } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import Fuse from 'fuse.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+
+import EmptyState from '../../components/common/EmptyState'
 import FilterBar from '../../components/common/FilterBar'
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
+import SortAndFilterMenu from '../../components/common/SortAndFilterMenu'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
+import { usePageShortcutScope } from '../../contexts/KeyboardShortcutScopeContext'
 import { useFilter } from '../../hooks/useFilter'
 import { useUnArchiveChore } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { commandQueue, CommandType } from '../../utils/CommandQueue'
 import { DeleteChore, GetArchivedChores } from '../../utils/Fetcher'
-import Priorities from '../../utils/Priorities'
 import { offlineDB } from '../../utils/OfflineDB'
 import { isOfflineFeatureEnabled } from '../../utils/OfflineFeatureToggle'
+import Priorities from '../../utils/Priorities'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
-import ChoreCard from './ChoreCard'
 import ChoreListView from './ChoreListView.jsx'
-import CompactChoreCard from './CompactChoreCard'
 import MultiSelectHelp from './MultiSelectHelp'
+
 const sortByUpdatedAtDesc = chores =>
   (chores || []).sort((a, b) => {
     const dateA = new Date(a.updatedAt || 0)
     const dateB = new Date(b.updatedAt || 0)
     return dateB - dateA
   })
+
 const applyPendingArchivedState = async chores => {
   const pending = await commandQueue.getPending()
+
   const pendingArchiveIds = new Set(
     pending
       .filter(cmd => cmd.commandType === CommandType.ARCHIVE_CHORE)
@@ -71,6 +74,7 @@ const applyPendingArchivedState = async chores => {
       .filter(cmd => cmd.commandType === CommandType.DELETE_CHORE)
       .map(cmd => String(cmd.entityId)),
   )
+
   return (chores || [])
     .filter(chore => !pendingDeleteIds.has(String(chore.id)))
     .filter(chore => {
@@ -81,21 +85,20 @@ const applyPendingArchivedState = async chores => {
     .map(chore => {
       const id = String(chore.id)
       if (pendingArchiveIds.has(id)) {
-        return {
-          ...chore,
-          isActive: false,
-          _pending: 'archive',
-        }
+        return { ...chore, isActive: false, _pending: 'archive' }
       }
       return chore
     })
 }
+
 const ArchivedTasks = () => {
-  const locale = useLocale()
-  useTranslation('app')
+  const { t } = useTranslation('chores')
+  // Page-level shortcuts (bulk restore/delete, etc.) must defer to whatever
+  // modal currently owns the keyboard — see KeyboardShortcutScopeContext.
+  const isPageShortcutActive = usePageShortcutScope()
   const { data: userProfile, isLoading: isUserProfileLoading } =
     useUserProfile()
-  const { showSuccess, showError } = useNotification()
+  const { showError, showSuccess } = useNotification()
   const { impersonatedUser } = useImpersonateUser()
   const queryClient = useQueryClient()
   const unArchiveChore = useUnArchiveChore()
@@ -104,9 +107,6 @@ const ArchivedTasks = () => {
   const [searchTerm, setSearchTerm] = useState('')
   const [performers, setPerformers] = useState([])
   const navigate = useNavigate()
-  const [viewMode, setViewMode] = useState(
-    localStorage.getItem('archivedChoreCardViewMode') || 'default',
-  )
   const [isLoading, setIsLoading] = useState(true)
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false)
   const searchInputRef = useRef(null)
@@ -115,6 +115,7 @@ const ArchivedTasks = () => {
   const [isMultiSelectMode, setIsMultiSelectMode] = useState(false)
   const [selectedChores, setSelectedChores] = useState(new Set())
   const [confirmModelConfig, setConfirmModelConfig] = useState({})
+
   const { data: membersData, isLoading: membersLoading } = useCircleMembers()
 
   // Unique labels present across all archived chores
@@ -127,11 +128,12 @@ const ArchivedTasks = () => {
     })
     return Object.values(seen)
   }, [archivedChores])
+
   const filterDefs = useMemo(
     () => [
       {
         id: 'assignee',
-        label: translate('assignee'),
+        label: t('toolbar.type.assignee'),
         type: 'multi-select',
         icon: <Person />,
         options: performers.map(p => ({
@@ -143,7 +145,7 @@ const ArchivedTasks = () => {
       },
       {
         id: 'priority',
-        label: translate('priority'),
+        label: t('priority'),
         type: 'multi-select',
         icon: <PriorityHigh />,
         options: Priorities.map(p => ({
@@ -158,7 +160,7 @@ const ArchivedTasks = () => {
         ? [
             {
               id: 'label',
-              label: translate('labels'),
+              label: t('labels.label'),
               type: 'multi-select',
               icon: <Label />,
               options: availableLabels.map(l => ({
@@ -185,7 +187,7 @@ const ArchivedTasks = () => {
         : []),
       {
         id: 'archivedAt',
-        label: translate('archivedDate'),
+        label: t('archived.archivedDate'),
         type: 'date-range',
         icon: <Archive />,
         filterFn: (item, value) => {
@@ -196,15 +198,55 @@ const ArchivedTasks = () => {
         },
       },
     ],
-    [performers, availableLabels, locale],
+    [performers, availableLabels, t],
   )
+
   const {
-    filteredData: finalChores,
+    activeFilterCount,
     activeFilters,
-    setFilter,
     clearAll,
+    filteredData: filteredByBar,
     hasActiveFilters,
+    setFilter,
   } = useFilter(filteredChores, filterDefs)
+
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false)
+
+  const [sortBy, setSortBy] = useState(
+    () => localStorage.getItem('archivedChoresSortBy') || 'archivedAt',
+  )
+  const [sortDirection, setSortDirection] = useState(
+    () => localStorage.getItem('archivedChoresSortDirection') || 'desc',
+  )
+
+  useEffect(() => {
+    localStorage.setItem('archivedChoresSortBy', sortBy)
+    localStorage.setItem('archivedChoresSortDirection', sortDirection)
+  }, [sortBy, sortDirection])
+
+  const finalChores = useMemo(() => {
+    const direction = sortDirection === 'desc' ? -1 : 1
+    return [...filteredByBar].sort((a, b) => {
+      switch (sortBy) {
+        case 'name':
+          return direction * (a.name || '').localeCompare(b.name || '')
+        case 'priority':
+          return direction * ((a.priority ?? 0) - (b.priority ?? 0))
+        case 'dueDate': {
+          const aDue = new Date(a.nextDueDate || 0).getTime()
+          const bDue = new Date(b.nextDueDate || 0).getTime()
+          return direction * (aDue - bDue)
+        }
+        case 'archivedAt':
+        default: {
+          const aDate = new Date(a.updatedAt || 0).getTime()
+          const bDate = new Date(b.updatedAt || 0).getTime()
+          return direction * (aDate - bDate)
+        }
+      }
+    })
+  }, [filteredByBar, sortBy, sortDirection])
+
   useEffect(() => {
     const loadArchivedChores = async () => {
       if (!membersLoading && userProfile) {
@@ -230,8 +272,8 @@ const ArchivedTasks = () => {
             setFilteredChores(sortedChores)
           } catch {
             showError({
-              title: translate('failedToLoadArchivedTasks'),
-              message: translate('pleaseTryAgainLater'),
+              title: t('archived.loadFailTitle'),
+              message: t('archived.loadFailMsg'),
             })
           }
         } finally {
@@ -245,16 +287,13 @@ const ArchivedTasks = () => {
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = event => {
+      if (!isPageShortcutActive) return
+      if (event.repeat) return
+
       const isHoldingCmdOrCtrl = event.ctrlKey || event.metaKey
+
       if (isHoldingCmdOrCtrl) {
         setShowKeyboardShortcuts(true)
-      }
-
-      // Ctrl/Cmd + F to focus search input
-      if (isHoldingCmdOrCtrl && event.key === 'f') {
-        event.preventDefault()
-        searchInputRef.current?.focus()
-        return
       }
 
       // Ctrl/Cmd + S Toggle Multi-select mode
@@ -318,32 +357,28 @@ const ArchivedTasks = () => {
         }
       }
     }
+
     const handleKeyUp = event => {
       if (!event.ctrlKey && !event.metaKey) {
         setShowKeyboardShortcuts(false)
       }
     }
+
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('keyup', handleKeyUp)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUp)
     }
-  }, [isMultiSelectMode, selectedChores.size])
-  const toggleViewMode = () => {
-    const modes = ['default', 'compact']
-    const currentIndex = modes.indexOf(viewMode)
-    const nextIndex = (currentIndex + 1) % modes.length
-    const newMode = modes[nextIndex]
-    setViewMode(newMode)
-    localStorage.setItem('archivedChoreCardViewMode', newMode)
-  }
+  }, [isMultiSelectMode, selectedChores.size, isPageShortcutActive])
+
   const searchOptions = {
     keys: ['name', 'raw_label'],
     includeScore: true,
     isCaseSensitive: false,
     findAllMatches: true,
   }
+
   const fuse = new Fuse(
     archivedChores.map(c => ({
       ...c,
@@ -351,6 +386,7 @@ const ArchivedTasks = () => {
     })),
     searchOptions,
   )
+
   const handleSearchChange = e => {
     const search = e.target.value
     if (search === '') {
@@ -358,15 +394,18 @@ const ArchivedTasks = () => {
       setSearchTerm('')
       return
     }
+
     const term = search.toLowerCase()
     setSearchTerm(term)
     setFilteredChores(fuse.search(term).map(result => result.item))
   }
+
   const handleSearchClose = () => {
     setSearchTerm('')
     setFilteredChores(archivedChores)
     searchInputRef.current?.blur()
   }
+
   const handleChoreUpdated = (updatedChore, event) => {
     if (event === 'unarchive') {
       // Remove from archived list when unarchived
@@ -378,12 +417,81 @@ const ArchivedTasks = () => {
       )
       setArchivedChores(newArchivedChores)
       setFilteredChores(newFilteredChores)
+
       showSuccess({
-        title: translate('taskRestored'),
-        message: translate('theTaskHasBeenRestoredAndIsNowActive'),
+        title: t('archived.restoredTitle'),
+        message: t('archived.restoredMsg'),
       })
     }
   }
+
+  // Single-task restore, used by the per-row swipe action. Mirrors one
+  // iteration of handleBulkRestore's offline-queue handling.
+  const handleChoreRestore = async chore => {
+    const isNetworkError = err =>
+      isOfflineFeatureEnabled() &&
+      err instanceof TypeError &&
+      err.message === 'Failed to fetch'
+
+    unArchiveChore.mutate(chore.id, {
+      onSuccess: () => {
+        handleChoreUpdated(chore, 'unarchive')
+      },
+      onError: async error => {
+        if (isNetworkError(error)) {
+          await commandQueue.enqueue(CommandType.UNARCHIVE_CHORE, chore.id, {
+            id: chore.id,
+          })
+          await offlineDB.saveChores([
+            { ...chore, isActive: true, _pending: 'unarchive' },
+          ])
+          queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
+          handleChoreUpdated(chore, 'unarchive')
+        } else {
+          showError({
+            title: t('archived.bulkRestoreFailTitle'),
+            message: t('archived.unexpectedError'),
+          })
+        }
+      },
+    })
+  }
+
+  // Single-task delete, used by the per-row swipe action. Swiping to delete
+  // is the full-swipe target, so it still gets a confirmation modal rather
+  // than deleting outright.
+  const handleChoreDeleteRequest = chore => {
+    setConfirmModelConfig({
+      isOpen: true,
+      title: t('archived.deleteTasksTitle'),
+      confirmText: t('archived.delete'),
+      cancelText: t('common:cancel'),
+      message: t('archived.deleteConfirm', { count: 1 }),
+      onClose: async isConfirmed => {
+        if (isConfirmed === true) {
+          try {
+            await DeleteChore(chore.id)
+            handleChoreDeleted(chore)
+          } catch (error) {
+            showError({
+              title: t('archived.someFailedTitle'),
+              message: t('archived.deleteFailCount', { count: 1 }),
+            })
+          }
+        }
+        setConfirmModelConfig({})
+      },
+    })
+  }
+
+  const handleArchivedChoreAction = (action, chore) => {
+    if (action === 'restore') {
+      handleChoreRestore(chore)
+    } else if (action === 'delete') {
+      handleChoreDeleteRequest(chore)
+    }
+  }
+
   const handleChoreDeleted = deletedChore => {
     const newArchivedChores = archivedChores.filter(
       chore => chore.id !== deletedChore.id,
@@ -393,9 +501,10 @@ const ArchivedTasks = () => {
     )
     setArchivedChores(newArchivedChores)
     setFilteredChores(newFilteredChores)
+
     showSuccess({
-      title: translate('taskDeleted'),
-      message: translate('theArchivedTaskHasBeenPermanentlyDeleted'),
+      title: t('archived.deletedTitle'),
+      message: t('archived.deletedMsg'),
     })
   }
 
@@ -403,10 +512,12 @@ const ArchivedTasks = () => {
   const toggleMultiSelectMode = () => {
     const newMode = !isMultiSelectMode
     setIsMultiSelectMode(newMode)
+
     if (!newMode) {
       setSelectedChores(new Set())
     }
   }
+
   const toggleChoreSelection = choreId => {
     const newSelection = new Set(selectedChores)
     if (newSelection.has(choreId)) {
@@ -416,11 +527,23 @@ const ArchivedTasks = () => {
     }
     setSelectedChores(newSelection)
   }
+
+  // Press-and-hold on a task card enters multi-select with that task picked
+  const enterMultiSelectWithChore = choreId => {
+    if (!isMultiSelectMode) {
+      setIsMultiSelectMode(true)
+      setSelectedChores(new Set([choreId]))
+      return
+    }
+    toggleChoreSelection(choreId)
+  }
+
   const selectAllVisibleChores = () => {
     if (finalChores.length > 0) {
       setSelectedChores(new Set(finalChores.map(c => c.id)))
     }
   }
+
   const clearSelection = () => {
     if (selectedChores.size === 0) {
       setIsMultiSelectMode(false)
@@ -428,6 +551,7 @@ const ArchivedTasks = () => {
     }
     setSelectedChores(new Set())
   }
+
   const getSelectedChoresData = () => {
     return Array.from(selectedChores)
       .map(id => archivedChores.find(chore => chore.id === id))
@@ -438,25 +562,25 @@ const ArchivedTasks = () => {
   const handleBulkRestore = async () => {
     const selectedData = getSelectedChoresData()
     if (selectedData.length === 0) return
+
     setConfirmModelConfig({
       isOpen: true,
-      title: translate('restoreTasks'),
-      confirmText: translate('restore'),
-      cancelText: translate('cancel'),
-      message: translate('restoreTaskToActiveList', {
-        value1: selectedData.length,
-        count: selectedData.length,
-      }),
+      title: t('archived.restoreTasksTitle'),
+      confirmText: t('archived.restore'),
+      cancelText: t('common:cancel'),
+      message: t('archived.restoreConfirm', { count: selectedData.length }),
       onClose: async isConfirmed => {
         if (isConfirmed === true) {
           try {
             const restoredTasks = []
             const failedTasks = []
+
             const isNetworkError = err =>
               isOfflineFeatureEnabled() &&
               err instanceof TypeError &&
               err.message === 'Failed to fetch'
             const queuedTasks = []
+
             for (const chore of selectedData) {
               try {
                 await new Promise((resolve, reject) => {
@@ -470,16 +594,10 @@ const ArchivedTasks = () => {
                         await commandQueue.enqueue(
                           CommandType.UNARCHIVE_CHORE,
                           chore.id,
-                          {
-                            id: chore.id,
-                          },
+                          { id: chore.id },
                         )
                         await offlineDB.saveChores([
-                          {
-                            ...chore,
-                            isActive: true,
-                            _pending: 'unarchive',
-                          },
+                          { ...chore, isActive: true, _pending: 'unarchive' },
                         ])
                         queuedTasks.push(chore)
                         resolve()
@@ -494,11 +612,12 @@ const ArchivedTasks = () => {
                 // Error already handled in onError callback
               }
             }
+
             const allRestored = [...restoredTasks, ...queuedTasks]
             if (allRestored.length > 0) {
               const offlineNote =
                 queuedTasks.length > 0
-                  ? translate('formatting.queuedOffline')
+                  ? ' (queued — will sync when back online)'
                   : ''
               // Remove from archived view optimistically for both online and queued
               const restoredIds = new Set(allRestored.map(c => c.id))
@@ -511,33 +630,31 @@ const ArchivedTasks = () => {
               setArchivedChores(newArchivedChores)
               setFilteredChores(newFilteredChores)
               if (queuedTasks.length > 0) {
-                queryClient.invalidateQueries({
-                  queryKey: ['pendingCommands'],
-                })
+                queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
               }
               showSuccess({
-                title: translate('tasksRestored'),
-                message: translate('restoredTask', {
-                  value1: allRestored.length,
-                  value3: offlineNote,
+                title: t('archived.restoredBulkTitle'),
+                message: t('archived.restoredCount', {
                   count: allRestored.length,
+                  offline: offlineNote,
                 }),
               })
             }
+
             if (failedTasks.length > 0) {
               showError({
-                title: translate('someTasksFailed'),
-                message: translate('taskCouldNotBeRestored', {
-                  value1: failedTasks.length,
+                title: t('archived.someFailedTitle'),
+                message: t('archived.restoreFailCount', {
                   count: failedTasks.length,
                 }),
               })
             }
+
             clearSelection()
           } catch (error) {
             showError({
-              title: translate('bulkRestoreFailed'),
-              message: translate('anUnexpectedErrorOccurredPleaseTryAgain'),
+              title: t('archived.bulkRestoreFailTitle'),
+              message: t('archived.unexpectedError'),
             })
           }
         }
@@ -545,26 +662,23 @@ const ArchivedTasks = () => {
       },
     })
   }
+
   const handleBulkDelete = async () => {
     const selectedData = getSelectedChoresData()
     if (selectedData.length === 0) return
+
     setConfirmModelConfig({
       isOpen: true,
-      title: translate('deleteArchivedTasks'),
-      confirmText: translate('delete'),
-      cancelText: translate('cancel'),
-      message: translate(
-        'permanentlyDeleteArchivedTaskThisActionCannotBeUndone',
-        {
-          value1: selectedData.length,
-          count: selectedData.length,
-        },
-      ),
+      title: t('archived.deleteTasksTitle'),
+      confirmText: t('archived.delete'),
+      cancelText: t('common:cancel'),
+      message: t('archived.deleteConfirm', { count: selectedData.length }),
       onClose: async isConfirmed => {
         if (isConfirmed === true) {
           try {
             const deletedTasks = []
             const failedTasks = []
+
             for (const chore of selectedData) {
               try {
                 await DeleteChore(chore.id)
@@ -573,14 +687,15 @@ const ArchivedTasks = () => {
                 failedTasks.push(chore)
               }
             }
+
             if (deletedTasks.length > 0) {
               showSuccess({
-                title: translate('tasksDeleted'),
-                message: translate('successfullyDeletedTask', {
-                  value1: deletedTasks.length,
+                title: t('archived.deletedBulkTitle'),
+                message: t('archived.deletedCount', {
                   count: deletedTasks.length,
                 }),
               })
+
               const deletedIds = new Set(deletedTasks.map(c => c.id))
               const newArchivedChores = archivedChores.filter(
                 c => !deletedIds.has(c.id),
@@ -591,20 +706,21 @@ const ArchivedTasks = () => {
               setArchivedChores(newArchivedChores)
               setFilteredChores(newFilteredChores)
             }
+
             if (failedTasks.length > 0) {
               showError({
-                title: translate('someTasksFailed'),
-                message: translate('taskCouldNotBeDeleted', {
-                  value1: failedTasks.length,
+                title: t('archived.someFailedTitle'),
+                message: t('archived.deleteFailCount', {
                   count: failedTasks.length,
                 }),
               })
             }
+
             clearSelection()
           } catch (error) {
             showError({
-              title: translate('bulkDeleteFailed'),
-              message: translate('anUnexpectedErrorOccurredPleaseTryAgain'),
+              title: t('archived.bulkDeleteFailTitle'),
+              message: t('archived.unexpectedError'),
             })
           }
         }
@@ -613,63 +729,20 @@ const ArchivedTasks = () => {
     })
   }
 
-  // Helper function to render the appropriate card component
-  const renderChoreCard = (chore, key) => {
-    const CardComponent = viewMode === 'compact' ? CompactChoreCard : ChoreCard
-    return (
-      <CardComponent
-        key={key || chore.id}
-        chore={chore}
-        onChoreUpdate={handleChoreUpdated}
-        onChoreRemove={handleChoreDeleted}
-        performers={performers}
-        viewOnly={false}
-        showActions={false}
-        // Multi-select props
-        isMultiSelectMode={isMultiSelectMode}
-        isSelected={selectedChores.has(chore.id)}
-        onSelectionToggle={() => toggleChoreSelection(chore.id)}
-      />
-    )
-  }
   if (isUserProfileLoading || performers.length === 0 || isLoading) {
     return <LoadingComponent />
   }
+
   return (
-    <Container maxWidth='md'>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2,
-          mb: 2,
-        }}
-      >
-        {/* <EmojiEvents sx={{ fontSize: '2rem', color: '#FFD700' }} /> */}
-        <Stack
-          sx={{
-            flex: 1,
-          }}
-        >
-          <Typography
-            level='h3'
-            sx={{
-              fontWeight: 'lg',
-              color: 'text.primary',
-            }}
-          >
-            {translate('archivedTasks')}
-          </Typography>
-          <Typography
-            level='body-sm'
-            sx={{
-              color: 'text.secondary',
-            }}
-          >
-            {translate('viewAndManageTasksThatHaveBeenArchivedOr')}
-          </Typography>
-        </Stack>
-      </Box>
+    <Container
+      maxWidth='md'
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        px: { xs: 2, sm: 3 },
+        pt: { xs: 0, md: 3 },
+      }}
+    >
       {/* Header */}
       {/* <Box
         sx={{
@@ -679,13 +752,13 @@ const ArchivedTasks = () => {
           mb: 2,
           pt: 2,
         }}
-       >
+      >
         <Typography
           level='h3'
           sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
         >
           <Archive />
-          Archived Tasks
+          {t('archived.heading')}
         </Typography>
         <Button
           variant='outlined'
@@ -696,7 +769,7 @@ const ArchivedTasks = () => {
         >
           Close
         </Button>
-       </Box> */}
+      </Box> */}
 
       {/* Search and Controls */}
       <Box
@@ -710,12 +783,8 @@ const ArchivedTasks = () => {
         }}
       >
         <Input
-          slotProps={{
-            input: {
-              ref: searchInputRef,
-            },
-          }}
-          placeholder={translate('searchArchivedTasks')}
+          slotProps={{ input: { ref: searchInputRef } }}
+          placeholder={t('archived.searchPlaceholder')}
           value={searchTerm}
           fullWidth
           sx={{
@@ -725,18 +794,9 @@ const ArchivedTasks = () => {
             padding: 1,
           }}
           onChange={handleSearchChange}
-          startDecorator={
-            <KeyboardShortcutHint shortcut='F' show={showKeyboardShortcuts} />
-          }
           endDecorator={
             searchTerm && (
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 0.5,
-                }}
-              >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                 <KeyboardShortcutHint
                   shortcut='X'
                   show={showKeyboardShortcuts}
@@ -745,9 +805,7 @@ const ArchivedTasks = () => {
                   variant='plain'
                   size='sm'
                   onClick={handleSearchClose}
-                  sx={{
-                    borderRadius: '50%',
-                  }}
+                  sx={{ borderRadius: '50%' }}
                 >
                   <Close />
                 </IconButton>
@@ -756,33 +814,47 @@ const ArchivedTasks = () => {
           }
         />
 
-        {/* View Mode Toggle Button */}
-        <IconButton
-          variant='outlined'
-          color='neutral'
+        {/* Filter Sheet Trigger */}
+        <Badge
+          badgeContent={activeFilterCount || null}
+          color='primary'
           size='sm'
-          sx={{
-            height: 32,
-            width: 32,
-            borderRadius: '50%',
-          }}
-          onClick={toggleViewMode}
-          title={
-            viewMode === 'default'
-              ? translate('switchToCompactView')
-              : translate('switchToCardView')
-          }
+          anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+          sx={{ display: 'flex', alignItems: 'center' }}
         >
-          {viewMode === 'default' ? <ViewAgenda /> : <ViewModule />}
-        </IconButton>
+          <IconButton
+            variant={hasActiveFilters ? 'solid' : 'outlined'}
+            color={hasActiveFilters ? 'primary' : 'neutral'}
+            size='sm'
+            sx={{
+              height: 32,
+              width: 32,
+              borderRadius: '50%',
+            }}
+            onClick={() => setIsFilterSheetOpen(true)}
+            title={t('archived.filtersTitle')}
+          >
+            <Tune />
+          </IconButton>
+        </Badge>
+
+        {/* Sort Menu */}
+        <SortAndFilterMenu
+          sortOptions={[
+            { name: t('archived.sortArchivedDate'), value: 'archivedAt' },
+            { name: t('archived.sortName'), value: 'name' },
+            { name: t('archived.sortPriority'), value: 'priority' },
+            { name: t('archived.sortDueDate'), value: 'dueDate' },
+          ]}
+          selectedSort={sortBy}
+          onSortChange={setSortBy}
+          sortDirection={sortDirection}
+          onSortDirectionChange={setSortDirection}
+          isActive={sortBy !== 'archivedAt' || sortDirection !== 'desc'}
+        />
 
         {/* Multi-select Toggle Button */}
-        <Box
-          sx={{
-            position: 'relative',
-            display: 'inline-flex',
-          }}
-        >
+        <Box sx={{ position: 'relative', display: 'inline-flex' }}>
           <IconButton
             variant={isMultiSelectMode ? 'solid' : 'outlined'}
             color={isMultiSelectMode ? 'primary' : 'neutral'}
@@ -795,8 +867,8 @@ const ArchivedTasks = () => {
             onClick={toggleMultiSelectMode}
             title={
               isMultiSelectMode
-                ? translate('exitMultiSelectModeCtrlS')
-                : translate('enableMultiSelectModeCtrlS')
+                ? t('archived.exitMultiSelect')
+                : t('archived.enableMultiSelect')
             }
           >
             {isMultiSelectMode ? <CheckBox /> : <CheckBoxOutlineBlank />}
@@ -821,6 +893,9 @@ const ArchivedTasks = () => {
         onClearAll={clearAll}
         resultCount={finalChores.length}
         totalCount={filteredChores.length}
+        showTrigger={false}
+        open={isFilterSheetOpen}
+        onOpenChange={setIsFilterSheetOpen}
       />
 
       {/* Multi-select Toolbar */}
@@ -874,40 +949,21 @@ const ArchivedTasks = () => {
                 },
               }}
             >
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1,
-                }}
-              >
-                <CheckBox
-                  sx={{
-                    color: 'primary.500',
-                  }}
-                />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <CheckBox sx={{ color: 'primary.500' }} />
                 <Typography level='body-sm' fontWeight='md'>
-                  {selectedChores.size} {translate('task_7fbb72')}
-                  {selectedChores.size !== 1 ? 's' : ''} {translate('selected')}
+                  {t('archived.selected', { count: selectedChores.size })}
                 </Typography>
               </Box>
 
               <Divider
                 orientation='vertical'
                 sx={{
-                  display: {
-                    xs: 'none',
-                    sm: 'block',
-                  },
+                  display: { xs: 'none', sm: 'block' },
                 }}
               />
 
-              <Box
-                sx={{
-                  display: 'flex',
-                  gap: 1,
-                }}
-              >
+              <Box sx={{ display: 'flex', gap: 1 }}>
                 <Button
                   size='sm'
                   variant='outlined'
@@ -919,9 +975,9 @@ const ArchivedTasks = () => {
                     '--Button-paddingInline': '0.75rem',
                     position: 'relative',
                   }}
-                  title={translate('selectAllVisibleTasksCtrlA')}
+                  title={t('archived.selectAllTitle')}
                 >
-                  {translate('all')}
+                  {t('archived.all')}
                   {showKeyboardShortcuts && (
                     <KeyboardShortcutHint
                       shortcut='A'
@@ -950,16 +1006,15 @@ const ArchivedTasks = () => {
                     '--Button-paddingInline': '0.75rem',
                     position: 'relative',
                   }}
-                  title={translate('multiSelectEsc', {
-                    value1:
-                      selectedChores.size === 0
-                        ? translate('close')
-                        : translate('clear'),
-                  })}
+                  title={
+                    selectedChores.size === 0
+                      ? t('archived.closeMultiSelect')
+                      : t('archived.clearMultiSelect')
+                  }
                 >
                   {selectedChores.size === 0
-                    ? translate('close')
-                    : translate('clear')}
+                    ? t('archived.close')
+                    : t('archived.clear')}
                   {showKeyboardShortcuts && (
                     <KeyboardShortcutHint
                       withCtrl={false}
@@ -995,20 +1050,17 @@ const ArchivedTasks = () => {
               <Button
                 size='sm'
                 variant='solid'
-                color='success'
+                color='primary'
                 onClick={handleBulkRestore}
                 startDecorator={<Unarchive />}
                 disabled={selectedChores.size === 0}
                 sx={{
-                  '--Button-paddingInline': {
-                    xs: '0.75rem',
-                    sm: '1rem',
-                  },
+                  '--Button-paddingInline': { xs: '0.75rem', sm: '1rem' },
                   position: 'relative',
                 }}
-                title={translate('restoreSelectedTasksR')}
+                title={t('archived.restoreSelectedTitle')}
               >
-                {translate('restore')}
+                {t('archived.restore')}
                 {showKeyboardShortcuts && selectedChores.size > 0 && (
                   <KeyboardShortcutHint
                     shortcut='R'
@@ -1030,15 +1082,12 @@ const ArchivedTasks = () => {
                 startDecorator={<Delete />}
                 disabled={selectedChores.size === 0}
                 sx={{
-                  '--Button-paddingInline': {
-                    xs: '0.75rem',
-                    sm: '1rem',
-                  },
+                  '--Button-paddingInline': { xs: '0.75rem', sm: '1rem' },
                   position: 'relative',
                 }}
-                title={translate('deleteSelectedTasksE')}
+                title={t('archived.deleteSelectedTitle')}
               >
-                {translate('delete')}
+                {t('archived.delete')}
                 {showKeyboardShortcuts && selectedChores.size > 0 && (
                   <KeyboardShortcutHint
                     shortcut='E'
@@ -1058,93 +1107,59 @@ const ArchivedTasks = () => {
 
       {/* Content */}
       {finalChores.length === 0 ? (
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            flexDirection: 'column',
-            height: '50vh',
-          }}
-        >
-          <Archive
-            sx={{
-              fontSize: '4rem',
-              mb: 1,
-              color: 'text.tertiary',
-            }}
+        searchTerm || hasActiveFilters ? (
+          <EmptyState
+            variant='no-results'
+            fullHeight
+            icon={<SearchOff />}
+            title={t('archived.noMatchTitle')}
+            description={
+              searchTerm
+                ? t('archived.noMatchSearch', { term: searchTerm })
+                : t('archived.noMatchFilters')
+            }
+            primaryAction={
+              searchTerm
+                ? {
+                    label: t('archived.clearSearch'),
+                    onClick: handleSearchClose,
+                  }
+                : { label: t('archived.clearFilters'), onClick: clearAll }
+            }
+            secondaryAction={
+              searchTerm && hasActiveFilters
+                ? { label: t('archived.clearFilters'), onClick: clearAll }
+                : undefined
+            }
           />
-          <Typography level='title-md' gutterBottom>
-            {searchTerm || hasActiveFilters
-              ? translate('noArchivedTasksFound')
-              : translate('noArchivedTasks')}
-          </Typography>
-          <Typography
-            level='body-sm'
-            color='text.secondary'
-            sx={{
-              mb: 2,
-            }}
-          >
-            {searchTerm || hasActiveFilters
-              ? translate('tryAdjustingYourSearchOrFilters')
-              : translate('archivedTasksWillAppearHereWhenYouArchiveThem')}
-          </Typography>
-          {(searchTerm || hasActiveFilters) && (
-            <Box
-              sx={{
-                display: 'flex',
-                gap: 1,
-              }}
-            >
-              {searchTerm && (
-                <Button
-                  onClick={handleSearchClose}
-                  variant='outlined'
-                  color='neutral'
-                >
-                  {translate('clearSearch')}
-                </Button>
-              )}
-              {hasActiveFilters && (
-                <Button onClick={clearAll} variant='outlined' color='neutral'>
-                  {translate('clearFilters')}
-                </Button>
-              )}
-            </Box>
-          )}
-        </Box>
+        ) : (
+          <EmptyState
+            fullHeight
+            icon={<Archive />}
+            title={t('archived.emptyTitle')}
+            description={t('archived.emptyDescription')}
+            primaryAction={{ label: t('archived.backToTasks'), to: '/chores' }}
+          />
+        )
       ) : (
         <Box>
-          <Typography
-            level='body-sm'
-            color='text.secondary'
-            sx={{
-              mb: 2,
-            }}
-          >
-            {finalChores.length} {translate('archivedTask')}
-            {finalChores.length !== 1 ? 's' : ''}
-            {searchTerm &&
-              translate('matching', {
-                value1: searchTerm,
-              })}
+          <Typography level='body-sm' color='text.secondary' sx={{ mb: 2 }}>
+            {t('archived.count', { count: finalChores.length })}
+            {searchTerm && t('archived.matching', { term: searchTerm })}
           </Typography>
 
-          <List
-            sx={{
-              gap: viewMode === 'compact' ? 0 : 1,
-            }}
-          >
+          <List sx={{ gap: 0 }}>
             <ChoreListView
               chores={finalChores}
-              // viewOnly={true}
+              isArchived
               showActions={false}
-              viewMode={viewMode}
+              viewMode='compact'
               membersData={membersData}
+              handleChoreAction={handleArchivedChoreAction}
               isMultiSelectMode={isMultiSelectMode}
               selectedChores={selectedChores}
               toggleChoreSelection={toggleChoreSelection}
+              onLongPressChore={enterMultiSelectWithChore}
             />
           </List>
         </Box>
@@ -1160,4 +1175,5 @@ const ArchivedTasks = () => {
     </Container>
   )
 }
+
 export default ArchivedTasks

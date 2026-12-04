@@ -2,54 +2,169 @@ import { Capacitor } from '@capacitor/core'
 import {
   Archive,
   ArrowBack,
+  Checklist,
   FilterAlt,
   FolderOpen,
   History,
-  Inbox,
   ListAlt,
   Logout,
+  MenuOpenRounded,
   MenuRounded,
+  ReportProblem,
+  SearchRounded,
   SettingsOutlined,
+  SpaceDashboard,
   Toll,
   Widgets,
 } from '@mui/icons-material'
 import {
   Box,
+  Divider,
   Drawer,
   IconButton,
   List,
   ListItemButton,
-  ListItemContent,
   ListItemDecorator,
+  Sheet,
+  Tooltip,
   Typography,
 } from '@mui/joy'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+
 import { version } from '../../../package.json'
-import { parseReleaseVersion } from '../../utils/ReleaseVersion'
+import DoneTickLogo from '../../assets/logo.svg'
 import UserProfileAvatar from '../../components/UserProfileAvatar'
-import { useLocalization } from '../../contexts/LocalizationContext'
-import NavBarLink from './NavBarLink'
-import SyncStatusIndicator from './SyncStatusIndicator'
-import { SafeArea } from 'capacitor-plugin-safe-area'
-import Z_INDEX from '../../constants/zIndex'
-import { useResource } from '../../queries/ResourceQueries'
+import { viewportMedia } from '../../constants/responsive'
+import { useNavBarTitleContext } from '../../contexts/NavBarTitleContext'
+import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
+import { useScrollDirection } from '../../hooks/useScrollDirection'
+import { useGlobalSearch } from '../../search/GlobalSearchContext'
 import { apiClient } from '../../utils/ApiClient'
-const publicPages = ['/landing', '/privacy', '/terms']
+import { parseReleaseVersion } from '../../utils/ReleaseVersion'
+import ErrorReportModal from '../Modals/ErrorReportModal'
+import NavBarLink from './NavBarLink'
+import NavBarResourceSwitcher from './NavBarResourceSwitcher'
+import { OPEN_NAVIGATION_DRAWER_EVENT } from './navigationEvents'
+import SyncStatusIndicator from './SyncStatusIndicator'
+
 const { forkVersion, upstreamVersion } = parseReleaseVersion(version)
+const COMPACT_NAV_WIDTH = 60
+const EXPANDED_NAV_WIDTH = 232
+const PUBLIC_PAGES = ['/landing', '/privacy', '/terms']
+// Entry points of the app: there is no parent to go back to from here.
+const ROOT_PAGES = ['/', '/home', '/chores']
+const NAVBAR_TITLE_KEYS = {
+  '/activities': 'navigation.activities',
+  '/archived': 'navigation.archived',
+  '/chores': 'navigation.allTasks',
+  '/filters': 'navigation.filters',
+  '/labels': 'navigation.labels',
+  '/points': 'navigation.points',
+  '/projects': 'navigation.projects',
+  '/things': 'navigation.things',
+}
+const SHELL_FREE_PAGES = [
+  '/signup',
+  '/login',
+  '/auth/oauth2',
+  '/forgot-password',
+  '/password/update',
+  '/login/settings',
+  '/welcome',
+  '/onboarding',
+  '/get-started',
+  '/ready',
+  '/circle/join',
+]
 
 const NavBar = () => {
   const { t } = useTranslation('common')
-  const { isRTL } = useLocalization()
-  const { data: resource } = useResource()
+  const { navBarConfig } = useNavBarTitleContext()
+  const { openSearch } = useGlobalSearch()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [bugReportOpen, setBugReportOpen] = useState(false)
+  const [desktopExpanded, setDesktopExpanded] = useState(
+    () => window.localStorage.getItem('desktopNavExpanded') === 'true',
+  )
+  const isMobile = useResponsiveQuery('mobile')
+  const isDesktop = useResponsiveQuery('desktopNav')
+  const headerHidden = useScrollDirection({ enabled: !isDesktop })
+  const mobileHeaderRef = useRef(null)
+  const normalizedPath =
+    location.pathname.length > 1
+      ? location.pathname.replace(/\/$/, '')
+      : location.pathname
+  const navbarTitleKey = NAVBAR_TITLE_KEYS[normalizedPath]
+  const supportsDynamicNavBar =
+    normalizedPath === '/chores' || /^\/labels\/[^/]+$/.test(normalizedPath)
+  const dynamicNavBarConfig = supportsDynamicNavBar ? navBarConfig : null
+  const navbarTitle =
+    dynamicNavBarConfig?.title || (navbarTitleKey ? t(navbarTitleKey) : null)
+
+  useEffect(() => {
+    const handleOpenDrawer = () => setDrawerOpen(true)
+    window.addEventListener(OPEN_NAVIGATION_DRAWER_EVENT, handleOpenDrawer)
+    return () =>
+      window.removeEventListener(OPEN_NAVIGATION_DRAWER_EVENT, handleOpenDrawer)
+  }, [])
+
+  // Share the visible header height with sticky content below the navigation.
+  useEffect(() => {
+    const header = mobileHeaderRef.current
+    const style = document.documentElement.style
+    const update = () => {
+      style.setProperty(
+        '--app-header-offset',
+        header && !isDesktop && !headerHidden
+          ? `${header.getBoundingClientRect().height}px`
+          : '0px',
+      )
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    if (header) observer.observe(header)
+    return () => {
+      observer.disconnect()
+      style.removeProperty('--app-header-offset')
+    }
+  }, [headerHidden, isDesktop, location.pathname])
+
+  // Keep page content and overlays clear of the navigation's current width.
+  useEffect(() => {
+    const style = document.documentElement.style
+    const live = desktopExpanded ? EXPANDED_NAV_WIDTH : COMPACT_NAV_WIDTH
+    style.setProperty('--app-navigation-width', isDesktop ? `${live}px` : '0px')
+    style.setProperty(
+      '--app-navigation-offset',
+      isDesktop ? `${live}px` : '0px',
+    )
+    return () => {
+      style.removeProperty('--app-navigation-width')
+      style.removeProperty('--app-navigation-offset')
+    }
+  }, [isDesktop, desktopExpanded])
+
   const links = [
+    {
+      label: t('navigation.search'),
+      icon: <SearchRounded />,
+      onClick: () => openSearch(),
+    },
+    {
+      to: '/home',
+      label: t('navigation.home'),
+      icon: <SpaceDashboard />,
+      exact: true,
+    },
     {
       to: '/chores',
       label: t('navigation.allTasks'),
-      icon: <Inbox />,
+      icon: <Checklist />,
     },
     {
       to: '/archived',
@@ -62,27 +177,27 @@ const NavBar = () => {
       icon: <Widgets />,
     },
     {
-      to: 'labels',
+      to: '/labels',
       label: t('navigation.labels'),
       icon: <ListAlt />,
     },
     {
-      to: 'projects',
+      to: '/projects',
       label: t('navigation.projects'),
       icon: <FolderOpen />,
     },
     {
-      to: 'filters',
+      to: '/filters',
       label: t('navigation.filters'),
       icon: <FilterAlt />,
     },
     {
-      to: 'activities',
+      to: '/activities',
       label: t('navigation.activities'),
       icon: <History />,
     },
     {
-      to: 'points',
+      to: '/points',
       label: t('navigation.points'),
       icon: <Toll />,
     },
@@ -92,244 +207,486 @@ const NavBar = () => {
       icon: <SettingsOutlined />,
     },
   ]
-  const [openDrawer, closeDrawer] = [
-    () => setDrawerOpen(true),
-    () => setDrawerOpen(false),
-  ]
-  const location = useLocation()
-  const [searchParams] = useSearchParams()
-  useEffect(() => {
-    SafeArea.getSafeAreaInsets().then(data => {
-      const { insets } = data
-      const drawerContent = document.querySelector('.drawer-content')
-      if (drawerContent) {
-        drawerContent.style.paddingTop = `${insets.top}px`
-        drawerContent.style.paddingRight = `${insets.right}px`
-        drawerContent.style.paddingBottom = `${insets.bottom}px`
-        drawerContent.style.paddingLeft = `${insets.left}px`
-      }
-    })
-  }, [])
-  const getMenuIcon = () => {
-    const menuRounded = (
-      <IconButton
-        aria-label={t('openMenu')}
-        size='md'
-        variant='plain'
-        onClick={() => setDrawerOpen(true)}
-      >
-        <MenuRounded />
-      </IconButton>
-    )
-    if (!Capacitor.isNativePlatform()) {
-      return menuRounded
+
+  const isNative = Capacitor.isNativePlatform()
+  // A filtered /chores view is reached from somewhere else, so it is a child
+  // page even though its path is a root one.
+  const isRootPage =
+    ROOT_PAGES.includes(location.pathname) && !searchParams.get('filterId')
+  const showBack = !isRootPage
+  // Back replaces the menu rather than joining it. A root page has nothing to
+  // go back to, so it shows the menu instead -- except on a native phone,
+  // where the bottom nav's "More" already opens the same drawer.
+  const showMenu = !showBack && !(isNative && isMobile)
+
+  const navigateBack = () => {
+    // Keep the native shortcut out of a filtered task list back to home.
+    if (location.pathname === '/chores') {
+      navigate('/')
+      return
     }
-    if (
-      ['/chores', '/'].includes(location.pathname) &&
-      !searchParams.get('filterId')
-    ) {
-      return menuRounded
-    }
-    return (
-      <IconButton
-        size='md'
-        variant='plain'
-        onClick={() => {
-          if (location.pathname === '/chores') {
-            // Navigate back to calendar view
-            navigate('/')
-          } else {
-            // Default back navigation
-            navigate(-1)
-          }
-        }}
-        title={
-          searchParams.get('from') === 'calendar'
-            ? t('backToCalendar')
-            : t('back')
-        }
-      >
-        <ArrowBack />
-      </IconButton>
-    )
+    // react-router tracks the entry index; 0 means this is the first entry of
+    // the session (deep link, PWA cold start), where going back would leave
+    // the app, so fall back to the task list instead.
+    if (window.history.state?.idx > 0) navigate(-1)
+    else navigate('/chores', { replace: true })
   }
-  if (
-    [
-      '/signup',
-      '/login',
-      '/auth/oauth2',
-      '/forgot-password',
-      '/password/update',
-      '/login/settings',
-      '/welcome',
-    ].includes(location.pathname)
-  ) {
-    return (
-      // no navbar but show the safe area padding
-      <div
-        style={{
-          paddingTop: `calc(var(--safe-area-inset-top, 0px))`,
-          top: 0,
-        }}
-      />
-    )
-  }
-  // if url has /landing then remove the navbar:
-  if (publicPages.includes(location.pathname)) {
-    return null
-  }
-  if (
-    window.location.hostname === 'www.donetick.com' ||
-    window.location.hostname === 'donetick.com'
-  ) {
-    return null
-  }
-  return (
-    <nav
-      className='flex gap-2 p-3'
-      style={{
-        paddingTop:
-          Capacitor.getPlatform() === 'android'
-            ? `calc(var(--safe-area-inset-top, 0px))`
-            : '',
-        position: 'sticky',
-        zIndex: Z_INDEX.NAVBAR,
-        top: 0,
-        minHeight: '35px',
-        backgroundColor: 'var(--joy-palette-background-body)',
+
+  const backLabel =
+    location.pathname === '/search'
+      ? t('backFromSearch')
+      : searchParams.get('from') === 'calendar'
+        ? t('backToCalendar')
+        : t('back')
+
+  const renderLeadingAction = () => (
+    <>
+      {showBack && (
+        <IconButton
+          size='md'
+          variant='plain'
+          onClick={navigateBack}
+          aria-label={backLabel}
+          title={backLabel}
+          sx={{ borderRadius: 'md', minHeight: 44, minWidth: 44 }}
+        >
+          <ArrowBack className='rtl-flip' />
+        </IconButton>
+      )}
+      {showMenu && (
+        <IconButton
+          aria-label={t('navigation.openMenu', { defaultValue: 'Open menu' })}
+          title={t('navigation.openMenu', { defaultValue: 'Open menu' })}
+          size='md'
+          variant='plain'
+          onClick={() => setDrawerOpen(true)}
+          sx={{ borderRadius: 'md', minHeight: 44, minWidth: 44 }}
+        >
+          <MenuRounded />
+        </IconButton>
+      )}
+    </>
+  )
+
+  const navigation = (closeOnSelect, compact = false) => (
+    <List
+      aria-label={t('navigation.primaryNavigation', {
+        defaultValue: 'Primary navigation',
+      })}
+      size='md'
+      sx={{ gap: 0.25, p: compact ? 0.5 : 1 }}
+      onClick={closeOnSelect ? () => setDrawerOpen(false) : undefined}
+    >
+      {links.map((link, index) => (
+        <Box key={link.to || link.label} sx={{ width: '100%' }}>
+          {index === 3 && <Divider sx={{ my: 1 }} />}
+          <NavBarLink compact={compact} link={link} />
+        </Box>
+      ))}
+    </List>
+  )
+
+  const footer = (compact = false, showAccountRow = true) => (
+    <Box
+      sx={{
+        borderTop: '1px solid',
+        borderColor: 'divider',
+        p: compact ? 0.5 : 1,
       }}
     >
-      {getMenuIcon()}
-      <Box className='flex-1' />
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-        }}
-      >
-        <SyncStatusIndicator />
-        <UserProfileAvatar />
-        {/* <ThemeToggleButton /> */}
-      </Box>
-      <Drawer
-        open={drawerOpen}
-        onClose={closeDrawer}
-        anchor={isRTL ? 'right' : 'left'}
-        size='sm'
-        onClick={closeDrawer}
-        sx={{
-          '& .MuiDrawer-content': {
-            position: 'fixed',
-            // pt: 'calc(var(--safe-area-inset-top, 0px))',
-            ...(isRTL
-              ? {
-                  right: 0,
-                }
-              : {
-                  left: 0,
-                }),
-            // pb: 'calc(var(--safe-area-inset-bottom, 0px))',
-            // height:
-            //   'calc(100vh - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px))',
-            overflow: 'auto',
-            zIndex: Z_INDEX.DRAWER,
-          },
-        }}
-      >
-        <div className='drawer-content'>
-          {/* <div className='align-center flex px-5 pt-4'>
-            <ModalClose size='sm' sx={{ top: 'unset', right: 20 }} />
-           </div> */}
-          <List
-            // sx={{ p: 2, height: 'min-content' }}
-            size='md'
-            onClick={openDrawer}
-            sx={{
-              borderRadius: 4,
-              width: '100%',
-              padding: 1,
-              paddingTop:
-                Capacitor.getPlatform() === 'android'
-                  ? `calc(var(--safe-area-inset-top, 0px))`
-                  : '',
-            }}
+      {showAccountRow && (
+        <Box
+          sx={{
+            alignItems: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: compact ? 0.5 : 0.25,
+            px: compact ? 0 : 0.5,
+            py: compact ? 0.5 : 0,
+          }}
+        >
+          <Tooltip
+            title={
+              compact
+                ? t('navigation.profile', { defaultValue: 'Profile' })
+                : ''
+            }
+            placement='right'
           >
-            {links.map((link, index) => (
-              <NavBarLink key={index} link={link} />
-            ))}
-          </List>
-        </div>
-        <div>
-          <List
-            sx={{
-              p: 2,
-              height: 'min-content',
-              position: 'absolute',
-              bottom: 0,
-              borderRadius: 4,
-              width: '100%',
-              padding: 2,
-            }}
-            size='md'
-            onClick={openDrawer}
-          >
-            {/*  Add List item to invite the user to upgrade to Plus: */}
-            {/* <ListItemButton
-              onClick={() => navigate('/settings#subscription')}
+            <Box
               sx={{
-                py: 1.2,
-              }}
-             >
-              <ListItemDecorator>
-                <SwitchAccessShortcutAdd />
-              </ListItemDecorator>
-              <ListItemContent>Upgrade to Plus</ListItemContent>
-             </ListItemButton> */}
-            <ListItemButton
-              onClick={() => {
-                apiClient.handleLogout()
-              }}
-              sx={{
-                py: 1.2,
+                alignItems: 'center',
+                display: 'flex',
+                height: compact ? 48 : 'auto',
+                justifyContent: 'center',
+                width: compact ? 48 : '100%',
               }}
             >
-              <ListItemDecorator>
-                <Logout />
-              </ListItemDecorator>
-              <ListItemContent>{t('logout')}</ListItemContent>
-            </ListItemButton>
-            <Typography
-              onClick={
-                // force service worker to update:
-                () => window.location.reload(true)
+              <UserProfileAvatar showDetails={!compact} />
+            </Box>
+          </Tooltip>
+          <Box
+            sx={{
+              alignItems: 'center',
+              display: 'flex',
+              height: compact ? 48 : 'auto',
+              justifyContent: 'center',
+              width: compact ? 48 : '100%',
+            }}
+          >
+            <SyncStatusIndicator showLabel={!compact} />
+          </Box>
+        </Box>
+      )}
+      <List size='sm' sx={{ gap: 0.25, p: 0 }}>
+        <Tooltip
+          title={compact ? t('navigation.reportBug') : ''}
+          placement='right'
+        >
+          <ListItemButton
+            aria-label={t('navigation.reportBug')}
+            onClick={() => {
+              setDrawerOpen(false)
+              setBugReportOpen(true)
+            }}
+            sx={{
+              borderRadius: 'md',
+              gap: compact ? 0 : undefined,
+              justifyContent: compact ? 'center' : 'flex-start',
+              minHeight: 48,
+              mx: compact ? 'auto' : 0,
+              px: compact ? 0 : 1.5,
+              width: compact ? 48 : '100%',
+            }}
+          >
+            <ListItemDecorator
+              sx={
+                compact
+                  ? { marginInlineEnd: '0 !important', minInlineSize: 0 }
+                  : undefined
               }
-              level='body-xs'
+            >
+              <ReportProblem />
+            </ListItemDecorator>
+            {!compact && (
+              <Typography level='body-sm' sx={{ fontWeight: 400 }}>
+                {t('navigation.reportBug')}
+              </Typography>
+            )}
+          </ListItemButton>
+        </Tooltip>
+        {!compact && (
+          <Typography level='body-xs' sx={{ px: 1.5, py: 1 }}>
+            自訂版 v{forkVersion}
+            <br />
+            官方基底 v{upstreamVersion}
+          </Typography>
+        )}
+        <Tooltip title={compact ? t('logout') : ''} placement='right'>
+          <ListItemButton
+            aria-label={t('logout')}
+            onClick={() => apiClient.handleLogout()}
+            sx={{
+              borderRadius: 'md',
+              gap: compact ? 0 : undefined,
+              justifyContent: compact ? 'center' : 'flex-start',
+              minHeight: 48,
+              mx: compact ? 'auto' : 0,
+              px: compact ? 0 : 1.5,
+              width: compact ? 48 : '100%',
+            }}
+          >
+            <ListItemDecorator
+              sx={
+                compact
+                  ? { marginInlineEnd: '0 !important', minInlineSize: 0 }
+                  : undefined
+              }
+            >
+              <Logout />
+            </ListItemDecorator>
+            {!compact && (
+              <Typography level='body-sm' sx={{ fontWeight: 400 }}>
+                {t('logout')}
+              </Typography>
+            )}
+          </ListItemButton>
+        </Tooltip>
+      </List>
+    </Box>
+  )
+
+  if (SHELL_FREE_PAGES.includes(location.pathname)) {
+    return (
+      <Box aria-hidden='true' sx={{ pt: 'var(--safe-area-inset-top, 0px)' }} />
+    )
+  }
+  if (PUBLIC_PAGES.includes(location.pathname)) return null
+  if (isMobile && location.pathname === '/search') return null
+  if (['www.donetick.com', 'donetick.com'].includes(window.location.hostname)) {
+    return null
+  }
+
+  return (
+    <>
+      {isDesktop ? (
+        <>
+          <Box
+            aria-hidden='true'
+            sx={{
+              flexShrink: 0,
+              transition: 'width 200ms ease',
+              width: desktopExpanded ? EXPANDED_NAV_WIDTH : COMPACT_NAV_WIDTH,
+              '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+            }}
+          />
+          <Sheet
+            component='aside'
+            variant='plain'
+            sx={{
+              bgcolor: 'background.body',
+              borderInlineEnd: '1px solid',
+              borderColor: 'divider',
+              boxShadow: desktopExpanded ? 'lg' : 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              flexShrink: 0,
+              fontFamily: 'var(--joy-fontFamily-body)',
+              height: '100dvh',
+              insetInlineStart: 0,
+              overflow: 'hidden',
+              position: 'fixed',
+              top: 0,
+              transition: 'width 200ms ease',
+              width: desktopExpanded ? EXPANDED_NAV_WIDTH : COMPACT_NAV_WIDTH,
+              zIndex: 'var(--joy-zIndex-popup)',
+              '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+            }}
+          >
+            <Box
               sx={{
-                // p: 2,
-                p: 1,
-                color: 'text.tertiary',
-                textAlign: 'center',
-                mb: 'calc(var(--safe-area-inset-bottom, 0px) )',
-                // mb: -2,
+                alignItems: 'center',
+                display: 'flex',
+                gap: 1,
+                justifyContent: desktopExpanded ? 'flex-start' : 'center',
+                minHeight: 56,
+                overflow: 'hidden',
+                px: desktopExpanded ? 1.5 : 0,
+                pt: 'var(--safe-area-inset-top, 0px)',
+                whiteSpace: 'nowrap',
               }}
             >
-              <Box component='span' sx={{ display: 'block' }}>
-                {t('release.customVersion', { version: forkVersion })}
-              </Box>
-              <Box component='span' sx={{ display: 'block' }}>
-                {t('release.upstreamVersion', { version: upstreamVersion })}
-              </Box>
-              <Box component='span' sx={{ display: 'block' }}>
-                {t('release.apiVersion', {
-                  version: resource?.api_version || t('unavailable'),
-                })}
-              </Box>
-            </Typography>
-          </List>
-        </div>
-      </Drawer>
-    </nav>
+              <Tooltip
+                title={
+                  desktopExpanded
+                    ? t('navigation.collapseMenu', {
+                        defaultValue: 'Collapse menu',
+                      })
+                    : t('navigation.expandMenu', {
+                        defaultValue: 'Expand menu',
+                      })
+                }
+                placement='right'
+              >
+                <IconButton
+                  aria-label={
+                    desktopExpanded
+                      ? t('navigation.collapseMenu', {
+                          defaultValue: 'Collapse menu',
+                        })
+                      : t('navigation.expandMenu', {
+                          defaultValue: 'Expand menu',
+                        })
+                  }
+                  onClick={() => {
+                    const expanded = !desktopExpanded
+                    setDesktopExpanded(expanded)
+                    window.localStorage.setItem(
+                      'desktopNavExpanded',
+                      String(expanded),
+                    )
+                  }}
+                  sx={{ flexShrink: 0 }}
+                >
+                  {desktopExpanded ? (
+                    <MenuOpenRounded className='rtl-flip' />
+                  ) : (
+                    <MenuRounded />
+                  )}
+                </IconButton>
+              </Tooltip>
+              {desktopExpanded && (
+                <Box
+                  sx={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    gap: 1,
+                    minWidth: 0,
+                  }}
+                >
+                  <Box
+                    aria-hidden='true'
+                    component='img'
+                    src={DoneTickLogo}
+                    sx={{
+                      display: 'block',
+                      flexShrink: 0,
+                      height: 28,
+                      width: 28,
+                    }}
+                  />
+                  <Typography
+                    component='div'
+                    level='title-md'
+                    dir='ltr'
+                    sx={{
+                      alignItems: 'center',
+                      color: 'text.primary',
+                      display: 'flex',
+                      fontFamily: 'var(--joy-fontFamily-body)',
+                      fontWeight: 700,
+                      letterSpacing: '-0.015em',
+                      lineHeight: 1,
+                      minHeight: 28,
+                      userSelect: 'none',
+                    }}
+                  >
+                    Done
+                    <Box component='span' sx={{ color: 'primary.plainColor' }}>
+                      tick
+                    </Box>
+                  </Typography>
+                </Box>
+              )}
+            </Box>
+            <Box
+              sx={{
+                flex: 1,
+                minHeight: 0,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                ...(!desktopExpanded && {
+                  scrollbarWidth: 'none',
+                  msOverflowStyle: 'none',
+                  '&::-webkit-scrollbar': { display: 'none' },
+                }),
+              }}
+            >
+              {navigation(false, !desktopExpanded)}
+            </Box>
+            <Box sx={{ pb: 'var(--safe-area-inset-bottom, 0px)' }}>
+              {footer(!desktopExpanded)}
+            </Box>
+          </Sheet>
+        </>
+      ) : (
+        <>
+          <Sheet
+            ref={mobileHeaderRef}
+            component='header'
+            variant='plain'
+            sx={{
+              alignItems: 'center',
+              // Use the opaque page canvas: unsupported channel variables made
+              // this transparent, letting scrolling content bleed through.
+              bgcolor: 'background.body',
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+              display: 'flex',
+              gap: 1,
+              minHeight: 56,
+              px: { xs: 1, sm: 2 },
+              pb: 0.375,
+              pt:
+                Capacitor.getPlatform() === 'android'
+                  ? 'calc(var(--safe-area-inset-top, 0px) + 3px)'
+                  : 0.375,
+              position: 'sticky',
+              top: 0,
+              transform: headerHidden ? 'translateY(-100%)' : 'translateY(0)',
+              transition: 'transform 220ms ease',
+              zIndex: 'var(--joy-zIndex-popup)',
+              [viewportMedia.desktopNav]: { display: 'none' },
+              '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+            }}
+          >
+            {renderLeadingAction()}
+            {dynamicNavBarConfig?.selector ? (
+              <NavBarResourceSwitcher
+                selector={dynamicNavBarConfig.selector}
+                title={navbarTitle}
+              />
+            ) : navbarTitle ? (
+              <Typography
+                component='h1'
+                level='title-md'
+                sx={{
+                  flex: 1,
+                  fontWeight: 'lg',
+                  minWidth: 0,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {navbarTitle}
+              </Typography>
+            ) : (
+              <Box sx={{ flex: 1 }} />
+            )}
+            <SyncStatusIndicator />
+            <UserProfileAvatar />
+          </Sheet>
+
+          <Drawer
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            anchor='left'
+            size='sm'
+            sx={{
+              '--Drawer-horizontalSize': 'min(72vw, 248px)',
+              [viewportMedia.desktopNav]: { display: 'none' },
+              // iOS WebKit hides the panel on the next open if the blurred
+              // backdrop is still fading out when the route view transition
+              // snapshots the page, so drop the blur as soon as it closes.
+              '@supports (-webkit-touch-callout: none)': {
+                '&.MuiDrawer-hidden .MuiDrawer-backdrop': {
+                  backdropFilter: 'none',
+                },
+              },
+              '& .MuiDrawer-content': {
+                bgcolor: 'background.body',
+                display: 'flex',
+                flexDirection: 'column',
+                fontFamily: 'var(--joy-fontFamily-body)',
+                overflow: 'hidden',
+              },
+            }}
+          >
+            <Box
+              className='safe-area-x'
+              sx={{
+                flex: 1,
+                minHeight: 0,
+                overflowY: 'auto',
+                pt: 'calc(var(--safe-area-inset-top, 0px) + 4px)',
+              }}
+            >
+              {navigation(true)}
+            </Box>
+            <Box className='safe-area-x safe-area-bottom'>
+              {footer(false, false)}
+            </Box>
+          </Drawer>
+        </>
+      )}
+
+      <ErrorReportModal
+        open={bugReportOpen}
+        onClose={() => setBugReportOpen(false)}
+      />
+    </>
   )
 }
+
 export default NavBar

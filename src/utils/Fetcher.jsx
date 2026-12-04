@@ -17,6 +17,24 @@ const Fetch = async (endpoint, options = {}) => {
   }
 }
 
+// Action callers must not mistake an HTTP rejection for a successful mutation.
+const ActionFetch = async (endpoint, options) => {
+  const response = await Fetch(endpoint, options)
+  if (!response?.ok) {
+    let message = 'Unable to perform this action. Please try again.'
+    try {
+      const data = await response.clone().json()
+      message = data.error || data.message || message
+    } catch {
+      /* Some endpoints return an empty error body. */
+    }
+    const error = new Error(message)
+    error.status = response?.status
+    throw error
+  }
+  return response
+}
+
 const HEADERS = () => {
   return apiClient.getHeaders()
 }
@@ -43,7 +61,13 @@ const signUp = async (username, password, displayName, email) => {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ username, password, displayName, email }),
+    body: JSON.stringify({
+      username,
+      password,
+      displayName,
+      email,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }),
   })
 }
 
@@ -119,13 +143,13 @@ const GetArchivedChores = () => {
   })
 }
 const ArchiveChore = id => {
-  return Fetch(`/chores/${id}/archive`, {
+  return ActionFetch(`/chores/${id}/archive`, {
     method: 'PUT',
     headers: HEADERS(),
   })
 }
 const UnArchiveChore = id => {
-  return Fetch(`/chores/${id}/unarchive`, {
+  return ActionFetch(`/chores/${id}/unarchive`, {
     method: 'PUT',
     headers: HEADERS(),
   })
@@ -133,12 +157,6 @@ const UnArchiveChore = id => {
 
 const GetChoreByID = id => {
   return Fetch(`/chores/${id}`, {
-    method: 'GET',
-    headers: HEADERS(),
-  })
-}
-const GetChoreDetailById = id => {
-  return Fetch(`/chores/${id}/details`, {
     method: 'GET',
     headers: HEADERS(),
   })
@@ -162,22 +180,31 @@ const MarkChoreComplete = (id, body, completedDate, performer) => {
     }
   }
 
-  return Fetch(markChoreURL, {
+  return ActionFetch(markChoreURL, {
     method: 'POST',
     headers: HEADERS(),
     body: JSON.stringify(body),
+  }).then(response => {
+    if (response?.ok) {
+      // Single choke point for completions, so queued offline completions are
+      // counted once, when they sync.
+      import('../service/FeedbackService')
+        .then(({ recordTaskCompleted }) => recordTaskCompleted())
+        .catch(() => {})
+    }
+    return response
   })
 }
 
 const StartChore = id => {
-  return Fetch(`/chores/${id}/start`, {
+  return ActionFetch(`/chores/${id}/start`, {
     method: 'PUT',
     headers: HEADERS(),
   })
 }
 
 const PauseChore = id => {
-  return Fetch(`/chores/${id}/pause`, {
+  return ActionFetch(`/chores/${id}/pause`, {
     method: 'PUT',
     headers: HEADERS(),
   })
@@ -185,7 +212,7 @@ const PauseChore = id => {
 
 const CompleteSubTask = (id, choreId, completedAt) => {
   var markChoreURL = `/chores/${choreId}/subtask`
-  return Fetch(markChoreURL, {
+  return ActionFetch(markChoreURL, {
     method: 'PUT',
     headers: HEADERS(),
     body: JSON.stringify({ completedAt, id, choreId }),
@@ -193,7 +220,7 @@ const CompleteSubTask = (id, choreId, completedAt) => {
 }
 
 const SkipChore = id => {
-  return Fetch(`/chores/${id}/skip`, {
+  return ActionFetch(`/chores/${id}/skip`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -203,7 +230,7 @@ const SkipChore = id => {
 }
 
 const ApproveChore = id => {
-  return Fetch(`/chores/${id}/approve`, {
+  return ActionFetch(`/chores/${id}/approve`, {
     method: 'POST',
     headers: HEADERS(),
     body: JSON.stringify({}),
@@ -211,7 +238,7 @@ const ApproveChore = id => {
 }
 
 const RejectChore = id => {
-  return Fetch(`/chores/${id}/reject`, {
+  return ActionFetch(`/chores/${id}/reject`, {
     method: 'POST',
     headers: HEADERS(),
     body: JSON.stringify({}),
@@ -219,14 +246,14 @@ const RejectChore = id => {
 }
 
 const UndoChoreAction = id => {
-  return Fetch(`/chores/${id}/undo`, {
+  return ActionFetch(`/chores/${id}/undo`, {
     method: 'POST',
     headers: HEADERS(),
     body: JSON.stringify({}),
   })
 }
 
-const NudgeChore = (id, { message, notifyAllAssignees, delivery = 'push' }) => {
+const NudgeChore = (id, { delivery = 'push', message, notifyAllAssignees }) => {
   return Fetch(`/chores/${id}/nudge`, {
     method: 'POST',
     headers: HEADERS(),
@@ -351,6 +378,13 @@ const AcceptCircleMemberRequest = id => {
   })
 }
 
+const DeclineCircleMemberRequest = id => {
+  return Fetch(`/circles/members/requests/decline?requestId=${id}`, {
+    method: 'DELETE',
+    headers: HEADERS(),
+  })
+}
+
 const LeaveCircle = id => {
   return Fetch(`/circles/leave?circle_id=${id}`, {
     method: 'DELETE',
@@ -378,6 +412,21 @@ const UpdateNotificationTarget = notificationTarget => {
     method: 'PUT',
     headers: HEADERS(),
     body: JSON.stringify(notificationTarget),
+  })
+}
+
+const GetNotificationPreferences = () => {
+  return Fetch(`/users/notifications/preferences`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
+}
+
+const UpdateNotificationPreferences = preference => {
+  return Fetch(`/users/notifications/preferences`, {
+    method: 'PUT',
+    headers: HEADERS(),
+    body: JSON.stringify(preference),
   })
 }
 
@@ -464,6 +513,39 @@ const PutNotificationTarget = (platform, deviceToken) => {
     body: JSON.stringify({ platform, deviceToken }),
   })
 }
+// Donetick Bridge (hosted push-notification relay for self-hosted instances).
+// These call Core's own /api/v1/bridge/* endpoints; the browser never talks
+// to Bridge directly and never persists the instance token.
+const GetBridgeStatus = () => {
+  return Fetch(`/bridge/status`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
+}
+
+const ConnectBridge = ({ baseUrl, instanceId, instanceToken }) => {
+  return Fetch(`/bridge/connect`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify({ baseUrl, instanceId, instanceToken }),
+  })
+}
+
+const RotateBridgeCredential = ({ baseUrl, instanceId, instanceToken }) => {
+  return Fetch(`/bridge/rotate`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify({ baseUrl, instanceId, instanceToken }),
+  })
+}
+
+const DisconnectBridge = () => {
+  return Fetch(`/bridge/disconnect`, {
+    method: 'POST',
+    headers: HEADERS(),
+  })
+}
+
 const CreateLabel = label => {
   return Fetch(`/labels`, {
     method: 'POST',
@@ -604,6 +686,70 @@ const RedeemPoints = (userId, points, circleID) => {
     body: JSON.stringify({ points, userId }),
   })
 }
+
+const GetRewards = async () => {
+  const resp = await Fetch(`/rewards`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
+  return resp.json()
+}
+
+const CreateReward = reward => {
+  return Fetch(`/rewards`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify(reward),
+  }).then(response => response.json())
+}
+
+const UpdateReward = (id, reward) => {
+  return Fetch(`/rewards/${id}`, {
+    method: 'PUT',
+    headers: HEADERS(),
+    body: JSON.stringify(reward),
+  }).then(response => response.json())
+}
+
+const DeleteReward = id => {
+  return Fetch(`/rewards/${id}`, {
+    method: 'DELETE',
+    headers: HEADERS(),
+  })
+}
+
+const RedeemReward = (id, note) => {
+  return Fetch(`/rewards/${id}/redeem`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify({ note: note || null }),
+  }).then(response => response.json())
+}
+
+const GetRedemptions = async (status = null) => {
+  const query = status ? `?status=${status}` : ''
+  const resp = await Fetch(`/rewards/redemptions${query}`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
+  return resp.json()
+}
+
+const ApproveRedemption = id => {
+  return Fetch(`/rewards/redemptions/${id}/approve`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify({}),
+  })
+}
+
+const RejectRedemption = (id, note) => {
+  return Fetch(`/rewards/redemptions/${id}/reject`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify({ note: note || null }),
+  })
+}
 const RefreshToken = async () => {
   const basedURL = apiManager.getApiURL()
 
@@ -670,6 +816,34 @@ const GetStorageUsage = () => {
   })
 }
 
+const GetCalendarURL = () => {
+  return Fetch(`/chores/calendar/url`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
+}
+
+const CreateCalendarURL = () => {
+  return Fetch(`/chores/calendar/url`, {
+    method: 'POST',
+    headers: HEADERS(),
+  })
+}
+
+const RotateCalendarURL = () => {
+  return Fetch(`/chores/calendar/url/rotate`, {
+    method: 'POST',
+    headers: HEADERS(),
+  })
+}
+
+const RevokeCalendarURL = () => {
+  return Fetch(`/chores/calendar/url`, {
+    method: 'DELETE',
+    headers: HEADERS(),
+  })
+}
+
 // Timer/TimeSession API functions
 const GetChoreTimer = choreId => {
   return Fetch(`/chores/${choreId}/timer`, {
@@ -679,7 +853,7 @@ const GetChoreTimer = choreId => {
 }
 
 const UpdateTimeSession = (choreId, sessionId, sessionData) => {
-  return Fetch(`/chores/${choreId}/timer/${sessionId}`, {
+  return ActionFetch(`/chores/${choreId}/timer/${sessionId}`, {
     method: 'PUT',
     headers: HEADERS(),
     body: JSON.stringify(sessionData),
@@ -687,21 +861,21 @@ const UpdateTimeSession = (choreId, sessionId, sessionData) => {
 }
 
 const DeleteTimeSession = (choreId, sessionId) => {
-  return Fetch(`/chores/${choreId}/timer/${sessionId}`, {
+  return ActionFetch(`/chores/${choreId}/timer/${sessionId}`, {
     method: 'DELETE',
     headers: HEADERS(),
   })
 }
 
 const ResetChoreTimer = choreId => {
-  return Fetch(`/chores/${choreId}/timer/reset`, {
+  return ActionFetch(`/chores/${choreId}/timer/reset`, {
     method: 'PUT',
     headers: HEADERS(),
   })
 }
 
 const ClearChoreTimer = choreId => {
-  return Fetch(`/chores/${choreId}/timer`, {
+  return ActionFetch(`/chores/${choreId}/timer`, {
     method: 'DELETE',
     headers: HEADERS(),
   })
@@ -732,7 +906,7 @@ const DeleteUser = (password, confirmation, transferOptions = []) => {
 const UploadChoreAttachment = (
   file,
   entityType,
-  { entityId, draftId } = {},
+  { draftId, entityId } = {},
 ) => {
   const formData = new FormData()
   formData.append('file', file)
@@ -805,6 +979,7 @@ const RegisterDeviceToken = (
 ) => {
   return Fetch(`/devices/tokens`, {
     method: 'POST',
+    skipAuthRecovery: true,
     headers: HEADERS(),
     body: JSON.stringify({
       token,
@@ -819,11 +994,23 @@ const RegisterDeviceToken = (
 const UnregisterDeviceToken = (deviceId, token) => {
   return Fetch(`/devices/tokens`, {
     method: 'DELETE',
+    skipAuthRecovery: true,
     headers: HEADERS(),
     body: JSON.stringify({
       deviceId,
       token,
     }),
+  })
+}
+
+// Launch-time heartbeat that keeps this device's registration from being
+// reaped as inactive, without re-sending an unchanged token. A 404 means the
+// server has no active row for this device and the caller must re-register.
+const UpdateDeviceActivity = deviceId => {
+  return Fetch(`/devices/tokens/${encodeURIComponent(deviceId)}/activity`, {
+    method: 'PUT',
+    skipAuthRecovery: true,
+    headers: HEADERS(),
   })
 }
 
@@ -904,9 +1091,70 @@ const UpdateProject = (id, project) => {
 }
 
 const DeleteProject = id => {
-  return Fetch(`/projects/${id}`, {
+  return ActionFetch(`/projects/${id}`, {
     method: 'DELETE',
     headers: HEADERS(),
+  })
+}
+
+// Server-side dry run of a change of who can see a project: which tasks change
+// assignees and who gains or loses access. Nothing is written.
+const PreviewProjectAccess = (id, access) => {
+  return Fetch(`/projects/${id}/access-preview`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify(access),
+  })
+}
+
+// Project board: sections (columns) are shared by everyone who can see the
+// project; the view preference (board vs list) is private to each user.
+const GetProjectSections = projectId => {
+  return Fetch(`/projects/${projectId}/sections`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
+}
+
+const CreateProjectSection = (projectId, name) => {
+  return Fetch(`/projects/${projectId}/sections`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify({ name }),
+  })
+}
+
+const RenameProjectSection = (projectId, sectionId, name) => {
+  return Fetch(`/projects/${projectId}/sections/${sectionId}`, {
+    method: 'PUT',
+    headers: HEADERS(),
+    body: JSON.stringify({ name }),
+  })
+}
+
+const DeleteProjectSection = (projectId, sectionId) => {
+  return Fetch(`/projects/${projectId}/sections/${sectionId}`, {
+    method: 'DELETE',
+    headers: HEADERS(),
+  })
+}
+
+const MoveProjectSection = (projectId, sectionId, afterSectionId) => {
+  return Fetch(`/projects/${projectId}/sections/${sectionId}/move`, {
+    method: 'PUT',
+    headers: HEADERS(),
+    body: JSON.stringify({ afterSectionId: afterSectionId ?? null }),
+  })
+}
+
+const MoveProjectChore = (projectId, choreId, sectionId, afterChoreId) => {
+  return Fetch(`/projects/${projectId}/board/chores/${choreId}/move`, {
+    method: 'PUT',
+    headers: HEADERS(),
+    body: JSON.stringify({
+      sectionId,
+      afterChoreId: afterChoreId ?? null,
+    }),
   })
 }
 
@@ -978,12 +1226,8 @@ const TrackFilterUsage = id => {
 
 export {
   AcceptCircleMemberRequest,
-  DeleteChoreAttachment,
-  DeleteDraftAttachment,
-  GetChoreAttachments,
-  SignAssetURL,
-  UploadChoreAttachment,
   ApproveChore,
+  ApproveRedemption,
   ArchiveChore,
   CancelSubscription,
   ChangePassword,
@@ -991,7 +1235,9 @@ export {
   ClearChoreTimer,
   CompleteSubTask,
   ConfirmMFA,
+  ConnectBridge,
   CreateBackup,
+  CreateCalendarURL,
   CreateChildUser,
   CreateChore,
   createChore,
@@ -999,25 +1245,35 @@ export {
   CreateLabel,
   CreateLongLiveToken,
   CreateProject,
+  CreateProjectSection,
+  CreateReward,
   CreateThing,
+  DeclineCircleMemberRequest,
   DeleteChildUser,
   DeleteChore,
+  DeleteChoreAttachment,
   DeleteChoreHistory,
   DeleteCircleMember,
+  DeleteDraftAttachment,
   DeleteFilter,
   DeleteLabel,
   DeleteLongLiveToken,
   DeleteProject,
+  DeleteProjectSection,
+  DeleteReward,
   DeleteThing,
   DeleteTimeSession,
   DeleteUser,
   DisableMFA,
+  DisconnectBridge,
   GetAllCircleMembers,
   GetAllUsers,
   GetArchivedChores,
+  GetBridgeStatus,
+  GetCalendarURL,
   GetChildUsers,
+  GetChoreAttachments,
   GetChoreByID,
-  GetChoreDetailById,
   GetChoreHistory,
   GetChores,
   GetChoresHistory,
@@ -1031,10 +1287,14 @@ export {
   GetLabels,
   GetLongLiveTokens,
   GetMFAStatus,
+  GetNotificationPreferences,
   GetPinnedFilters,
   GetProjectById,
   GetProjects,
+  GetProjectSections,
+  GetRedemptions,
   GetResource,
+  GetRewards,
   GetStorageUsage,
   GetSubscriptionSession,
   GetThingHistory,
@@ -1046,21 +1306,31 @@ export {
   login,
   logout,
   MarkChoreComplete,
+  MoveProjectChore,
+  MoveProjectSection,
   NudgeChore,
   PauseChore,
+  PreviewProjectAccess,
   PutNotificationTarget,
   PutWebhookURL,
   RedeemPoints,
+  RedeemReward,
   RefreshToken,
   RegenerateBackupCodes,
   RegisterDeviceToken,
   RejectChore,
+  RejectRedemption,
+  RenameProjectSection,
   ResetChoreTimer,
   ResetPassword,
   RestoreBackup,
+  RevokeCalendarURL,
+  RotateBridgeCredential,
+  RotateCalendarURL,
   SaveChore,
   SaveThing,
   SetupMFA,
+  SignAssetURL,
   signUp,
   SkipChore,
   StartChore,
@@ -1073,15 +1343,19 @@ export {
   UpdateChoreAssignee,
   UpdateChoreHistory,
   UpdateChorePriority,
+  UpdateDeviceActivity,
   UpdateDueDate,
   UpdateFilter,
   UpdateLabel,
   UpdateMemberRole,
+  UpdateNotificationPreferences,
   UpdateNotificationTarget,
   UpdatePassword,
   UpdateProject,
+  UpdateReward,
   UpdateThingState,
   UpdateTimeSession,
   UpdateUserDetails,
+  UploadChoreAttachment,
   VerifyMFA,
 }

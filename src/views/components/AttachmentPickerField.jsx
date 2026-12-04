@@ -1,6 +1,12 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
-import { AttachFile, Close, DeleteOutline, Image } from '@mui/icons-material'
+import {
+  AttachFile,
+  Close,
+  DeleteOutline,
+  DocumentScanner,
+  Image,
+  InsertDriveFile,
+  PhotoCamera,
+} from '@mui/icons-material'
 import {
   Box,
   Button,
@@ -11,27 +17,47 @@ import {
 } from '@mui/joy'
 import { ClickAwayListener, Popper } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
-import { Z_INDEX } from '../../constants/zIndex'
+import { useTranslation } from 'react-i18next'
+
+import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
+import { useDocumentScanner } from '../../hooks/useDocumentScanner'
 import { useFileUpload } from '../../hooks/useFileUpload'
+import { useNotification } from '../../service/NotificationProvider'
 import { DeleteDraftAttachment } from '../../utils/Fetcher'
+import { imageSourceToFile } from '../../utils/FileConvert'
+
+const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg']
+
+const isImageAttachment = attachment => {
+  const ext = (attachment?.name || '').split('.').pop()?.toLowerCase()
+  return IMAGE_EXTENSIONS.includes(ext)
+}
+
 const AttachmentPickerField = ({
   attachments = [],
+  draftId,
+  emptyDisplay = 'icon-text',
+  entityId,
+  entityType = 'chore_attachment',
   onChange,
   onClear,
-  emptyDisplay = 'icon-text',
-  entityType = 'chore_attachment',
-  entityId,
-  draftId,
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
   const [isOpen, setIsOpen] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const buttonRef = useRef(null)
-  const { uploadFile } = useFileUpload({
-    entityType,
-    entityId,
-    draftId,
-  })
+  const { uploadFile } = useFileUpload({ entityType, entityId, draftId })
+  const { isNativeScanner, scanDocument } = useDocumentScanner()
+  const { showError } = useNotification()
+  // Read the plan from the paywall rather than the profile directly, so the
+  // marketing app (no provider) keeps the picker unlocked.
+  const { isPlus, showPaywall } = usePaywall()
+
+  // Without a native scanner, `capture` asks a phone for its camera directly.
+  // Desktop browsers ignore it and fall back to the file picker, which would
+  // duplicate "Image", so the button only appears on touch devices.
+  const canTakePhoto = isNativeScanner || navigator.maxTouchPoints > 0
+
   useEffect(() => {
     if (!isOpen) return
     const handleEscape = e => {
@@ -40,32 +66,63 @@ const AttachmentPickerField = ({
     document.addEventListener('keydown', handleEscape)
     return () => document.removeEventListener('keydown', handleEscape)
   }, [isOpen])
-  const handleAddFile = () => {
-    const input = document.createElement('input')
-    input.setAttribute('type', 'file')
-    input.setAttribute('accept', 'image/*')
-    input.click()
-    input.onchange = async () => {
-      const file = input.files?.[0]
-      if (!file) return
-      setIsUploading(true)
-      try {
-        const uploaded = await uploadFile(file)
-        if (uploaded) {
-          onChange([
-            ...attachments,
-            {
-              url: uploaded.url,
-              path: uploaded.path,
-              name: uploaded.fileName,
-            },
-          ])
-        }
-      } finally {
-        setIsUploading(false)
+
+  const upload = async file => {
+    setIsUploading(true)
+    try {
+      const uploaded = await uploadFile(file)
+      if (uploaded) {
+        onChange([
+          ...attachments,
+          { url: uploaded.url, path: uploaded.path, name: uploaded.fileName },
+        ])
       }
+    } finally {
+      setIsUploading(false)
     }
   }
+
+  const handlePickFile = ({ accept, capture } = {}) => {
+    const input = document.createElement('input')
+    input.setAttribute('type', 'file')
+    if (accept) input.setAttribute('accept', accept)
+    if (capture) input.setAttribute('capture', capture)
+    input.onchange = () => {
+      const file = input.files?.[0]
+      if (file) upload(file)
+    }
+    input.click()
+  }
+
+  // Native builds get the OS document scanner (edge detection + perspective
+  // correction); everywhere else "take photo" is the camera roll shortcut.
+  const handleScan = async () => {
+    if (!isNativeScanner) {
+      handlePickFile({ accept: 'image/*', capture: 'environment' })
+      return
+    }
+    const { cancelled, error, image } = await scanDocument()
+    if (cancelled) return
+    if (error || !image) {
+      showError({
+        title: t('attachmentPicker.scanFailedTitle'),
+        message: error || t('attachmentPicker.couldNotScanDocument'),
+      })
+      return
+    }
+    setIsUploading(true)
+    const file = await imageSourceToFile(image, `scan-${Date.now()}.jpg`)
+    setIsUploading(false)
+    if (!file) {
+      showError({
+        title: t('attachmentPicker.scanFailedTitle'),
+        message: t('attachmentPicker.couldNotReadScannedImage'),
+      })
+      return
+    }
+    await upload(file)
+  }
+
   const handleRemove = async index => {
     const attachment = attachments[index]
     // Draft uploads exist server-side too — delete there so they are not
@@ -81,28 +138,36 @@ const AttachmentPickerField = ({
     onChange(updated)
     if (updated.length === 0) setIsOpen(false)
   }
+
   const handleClear = e => {
     e.stopPropagation()
     onClear?.()
     setIsOpen(false)
   }
+
   const isEmpty = attachments.length === 0
   const shouldShowLabel = !isEmpty || emptyDisplay === 'icon-text'
+  // With nothing attached, the popper holds only add-actions — all of them
+  // locked — so meet the paywall on the first click instead of opening a menu
+  // that cannot do anything. Once something is attached the popper still opens,
+  // because removing an existing file must stay possible after a downgrade.
+  const isLocked = !isPlus && isEmpty
+
   return (
     <>
-      <Box
-        sx={{
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-        }}
-      >
+      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
         <Button
           ref={buttonRef}
           size='sm'
           variant={isEmpty ? 'outlined' : 'soft'}
           color='neutral'
-          onClick={() => setIsOpen(prev => !prev)}
+          onClick={() => {
+            if (isLocked) {
+              showPaywall(PAYWALL_REASON.FILE_UPLOAD)
+              return
+            }
+            setIsOpen(prev => !prev)
+          }}
           sx={{
             borderRadius: '128px',
             minHeight: 40,
@@ -117,16 +182,10 @@ const AttachmentPickerField = ({
           {isUploading ? (
             <CircularProgress
               size='sm'
-              sx={{
-                '--CircularProgress-size': '16px',
-              }}
+              sx={{ '--CircularProgress-size': '16px' }}
             />
           ) : (
-            <AttachFile
-              sx={{
-                fontSize: '20px',
-              }}
-            />
+            <AttachFile sx={{ fontSize: '20px' }} />
           )}
           <Typography
             level='body-sm'
@@ -142,11 +201,8 @@ const AttachmentPickerField = ({
             }}
           >
             {isEmpty
-              ? translate('attachments')
-              : translate('file_1026b3', {
-                  value1: attachments.length,
-                  count: attachments.length,
-                })}
+              ? t('attachmentPicker.attachments')
+              : t('attachmentPicker.file', { count: attachments.length })}
           </Typography>
         </Button>
         {!isEmpty && onClear && (
@@ -163,16 +219,10 @@ const AttachmentPickerField = ({
               maxHeight: 18,
               maxWidth: 18,
               borderRadius: '50%',
-              '&:hover': {
-                bgcolor: 'danger.softBg',
-              },
+              '&:hover': { bgcolor: 'danger.softBg' },
             }}
           >
-            <Close
-              sx={{
-                fontSize: '18px',
-              }}
-            />
+            <Close sx={{ fontSize: '18px' }} />
           </IconButton>
         )}
       </Box>
@@ -183,22 +233,13 @@ const AttachmentPickerField = ({
           anchorEl={buttonRef.current}
           placement='top-start'
           modifiers={[
-            {
-              name: 'offset',
-              options: {
-                offset: [0, 8],
-              },
-            },
+            { name: 'offset', options: { offset: [0, 8] } },
             {
               name: 'flip',
-              options: {
-                fallbackPlacements: ['bottom-start', 'top-start'],
-              },
+              options: { fallbackPlacements: ['bottom-start', 'top-start'] },
             },
           ]}
-          sx={{
-            zIndex: Z_INDEX.MODAL_CLOSE_BUTTON + 1,
-          }}
+          sx={{ zIndex: 'calc(var(--joy-zIndex-modal) + 1)' }}
         >
           <ClickAwayListener onClickAway={() => setIsOpen(false)}>
             <Sheet
@@ -230,31 +271,33 @@ const AttachmentPickerField = ({
                         gap: 1,
                         p: 0.5,
                         borderRadius: 'sm',
-                        '&:hover': {
-                          bgcolor: 'background.level1',
-                        },
+                        '&:hover': { bgcolor: 'background.level1' },
                       }}
                     >
+                      {isImageAttachment(attachment) && (
+                        <Box
+                          component='img'
+                          src={attachment.url}
+                          alt={attachment.name}
+                          sx={{
+                            width: 36,
+                            height: 36,
+                            objectFit: 'cover',
+                            borderRadius: 'sm',
+                            flexShrink: 0,
+                            bgcolor: 'background.level2',
+                          }}
+                          onError={e => {
+                            e.target.style.display = 'none'
+                            e.target.nextSibling.style.display = 'flex'
+                          }}
+                        />
+                      )}
                       <Box
-                        component='img'
-                        src={attachment.url}
-                        alt={attachment.name}
                         sx={{
-                          width: 36,
-                          height: 36,
-                          objectFit: 'cover',
-                          borderRadius: 'sm',
-                          flexShrink: 0,
-                          bgcolor: 'background.level2',
-                        }}
-                        onError={e => {
-                          e.target.style.display = 'none'
-                          e.target.nextSibling.style.display = 'flex'
-                        }}
-                      />
-                      <Box
-                        sx={{
-                          display: 'none',
+                          display: isImageAttachment(attachment)
+                            ? 'none'
+                            : 'flex',
                           width: 36,
                           height: 36,
                           alignItems: 'center',
@@ -264,12 +307,15 @@ const AttachmentPickerField = ({
                           flexShrink: 0,
                         }}
                       >
-                        <Image
-                          sx={{
-                            fontSize: 20,
-                            color: 'text.tertiary',
-                          }}
-                        />
+                        {isImageAttachment(attachment) ? (
+                          <Image
+                            sx={{ fontSize: 20, color: 'text.tertiary' }}
+                          />
+                        ) : (
+                          <InsertDriveFile
+                            sx={{ fontSize: 20, color: 'text.tertiary' }}
+                          />
+                        )}
                       </Box>
                       <Typography
                         level='body-xs'
@@ -287,47 +333,75 @@ const AttachmentPickerField = ({
                         variant='plain'
                         color='danger'
                         onClick={() => handleRemove(index)}
-                        sx={{
-                          flexShrink: 0,
-                        }}
+                        sx={{ flexShrink: 0 }}
                       >
-                        <DeleteOutline
-                          sx={{
-                            fontSize: 16,
-                          }}
-                        />
+                        <DeleteOutline sx={{ fontSize: 16 }} />
                       </IconButton>
                     </Box>
                   ))}
                 </Box>
               )}
 
-              <Button
-                fullWidth
-                size='sm'
-                variant='outlined'
-                color='neutral'
-                startDecorator={
-                  isUploading ? (
+              {isUploading ? (
+                <Button
+                  fullWidth
+                  size='sm'
+                  variant='outlined'
+                  color='neutral'
+                  disabled
+                  startDecorator={
                     <CircularProgress
                       size='sm'
-                      sx={{
-                        '--CircularProgress-size': '14px',
-                      }}
+                      sx={{ '--CircularProgress-size': '14px' }}
                     />
-                  ) : (
-                    <AttachFile
-                      sx={{
-                        fontSize: 16,
-                      }}
-                    />
-                  )
-                }
-                onClick={handleAddFile}
-                disabled={isUploading}
-              >
-                {isUploading ? translate('uploading') : translate('addImage')}
-              </Button>
+                  }
+                >
+                  {t('attachmentPicker.uploading')}
+                </Button>
+              ) : (
+                <Box sx={{ display: 'flex', gap: 0.5 }}>
+                  {canTakePhoto && (
+                    <Button
+                      size='sm'
+                      variant='outlined'
+                      color='neutral'
+                      sx={{ flex: 1 }}
+                      startDecorator={
+                        isNativeScanner ? (
+                          <DocumentScanner sx={{ fontSize: 16 }} />
+                        ) : (
+                          <PhotoCamera sx={{ fontSize: 16 }} />
+                        )
+                      }
+                      onClick={handleScan}
+                    >
+                      {isNativeScanner
+                        ? t('attachmentPicker.scan')
+                        : t('attachmentPicker.photo')}
+                    </Button>
+                  )}
+                  <Button
+                    size='sm'
+                    variant='outlined'
+                    color='neutral'
+                    sx={{ flex: 1 }}
+                    startDecorator={<Image sx={{ fontSize: 16 }} />}
+                    onClick={() => handlePickFile({ accept: 'image/*' })}
+                  >
+                    {t('attachmentPicker.image')}
+                  </Button>
+                  <Button
+                    size='sm'
+                    variant='outlined'
+                    color='neutral'
+                    sx={{ flex: 1 }}
+                    startDecorator={<AttachFile sx={{ fontSize: 16 }} />}
+                    onClick={() => handlePickFile()}
+                  >
+                    {t('attachmentPicker.fileButton')}
+                  </Button>
+                </Box>
+              )}
             </Sheet>
           </ClickAwayListener>
         </Popper>
@@ -335,4 +409,5 @@ const AttachmentPickerField = ({
     </>
   )
 }
+
 export default AttachmentPickerField

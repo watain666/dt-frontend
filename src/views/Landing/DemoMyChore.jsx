@@ -1,17 +1,16 @@
-import { getLocale } from '../../i18n/translate'
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { Card, Grid, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useState } from 'react'
+
 import ChoreCard from '../Chores/ChoreCard'
+
 const DemoMyChore = () => {
-  useTranslation('app')
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(null)
+
   const cards = [
     {
       id: 12,
-      name: translate('takeOutRecycle'),
+      name: '♻️ Take out recycle ',
       frequencyType: 'days_of_the_week',
       frequency: 1,
       priority: 1,
@@ -24,7 +23,7 @@ const DemoMyChore = () => {
     },
     {
       id: 9,
-      name: translate('sprayPesticide'),
+      name: '🐜 Spray Pesticide',
       frequencyType: 'interval',
       frequency: 3,
       frequencyMetadata: '{"unit":"months"}',
@@ -35,7 +34,7 @@ const DemoMyChore = () => {
     },
     {
       id: 6,
-      name: translate('gutterCleaning'),
+      name: '🍂 Gutter Cleaning',
       frequencyType: 'day_of_the_month',
       frequency: 1,
       frequencyMetadata: '{"months":["may"]}',
@@ -100,25 +99,19 @@ const DemoMyChore = () => {
     //   assignedTo: 1,
     // },
   ]
-  const users = [
-    {
-      displayName: translate('me'),
-      id: 1,
-      userId: 1,
-    },
-  ]
+
+  const users = [{ displayName: 'Me', id: 1, userId: 1 }]
 
   // Helper function to get chores for a specific date
   const getChoresForDate = date => {
     return cards.filter(chore => {
       if (!chore.nextDueDate) return false
-      const choreDate = new Date(chore.nextDueDate).toLocaleDateString(
-        getLocale(),
-      )
-      const selectedDate = date.toLocaleDateString(getLocale())
+      const choreDate = new Date(chore.nextDueDate).toLocaleDateString()
+      const selectedDate = date.toLocaleDateString()
       return choreDate === selectedDate
     })
   }
+
   return (
     <>
       <Grid item xs={12} sm={5} data-aos-first-tasks-list>
@@ -129,7 +122,12 @@ const DemoMyChore = () => {
             data-aos-anchor='[data-aos-first-tasks-list]'
             data-aos='fade-up'
           >
-            <ChoreCard chore={card} performers={users} viewOnly={true} />
+            <ChoreCard
+              chore={card}
+              performers={users}
+              showActions={false}
+              viewOnly
+            />
           </div>
         ))}
       </Grid>
@@ -143,28 +141,21 @@ const DemoMyChore = () => {
           data-aos-anchor='[data-aos-my-chore-demo-section]'
           data-aos='fade-left'
         >
-          <Typography
-            level='h3'
-            textAlign='center'
-            sx={{
-              mt: 2,
-              mb: 4,
-            }}
-          >
-            {translate('glanceAtYourTaskAndChores')}
+          <Typography level='h3' textAlign='center' sx={{ mt: 2, mb: 4 }}>
+            Glance at Your Task and Chores
           </Typography>
-          <Typography
-            level='body-lg'
-            textAlign='center'
-            sx={{
-              mb: 4,
-            }}
-          >
-            {translate('mainViewPrioritizeTasksDueTodayFollowedByOverdue')}
+          <Typography level='body-lg' textAlign='center' sx={{ mb: 4 }}>
+            Main view prioritize tasks due today, followed by overdue ones, and
+            finally, future tasks or those without due dates. With Donetick, you
+            can view all the tasks you&apos;ve created (whether assigned to you
+            or not) as well as tasks assigned to you by others. Quickly mark
+            them as done with just one click, ensuring a smooth and efficient
+            task management experience.
           </Typography>
         </Card>
       </Grid>
     </>
   )
 }
+
 export default DemoMyChore

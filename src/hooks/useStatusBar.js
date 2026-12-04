@@ -1,6 +1,19 @@
 import { useColorScheme } from '@mui/joy'
 import { useEffect } from 'react'
+
+import { THEME_PRESETS } from '@/constants/themePresets'
+import { useThemeSkin } from '@/contexts/ThemeSkinContext'
+
 import statusBarManager from '../utils/StatusBarManager'
+
+// The Capacitor StatusBar plugin only runs on native builds. On the web/PWA the
+// OS reads <meta name="theme-color"> for the status bar, so sync it here —
+// otherwise it stays at the hardcoded light value even in dark mode.
+const setMetaThemeColor = color => {
+  const meta = document.querySelector('meta[name="theme-color"]')
+  if (!meta) return
+  meta.setAttribute('content', color)
+}
 
 /**
  * Custom hook to manage status bar integration with Joy UI themes
@@ -8,6 +21,7 @@ import statusBarManager from '../utils/StatusBarManager'
  */
 export const useStatusBar = () => {
   const { mode, systemMode } = useColorScheme()
+  const { skin } = useThemeSkin()
 
   useEffect(() => {
     // Initialize status bar on mount
@@ -33,18 +47,19 @@ export const useStatusBar = () => {
         resolvedTheme = systemMode || 'light'
       }
 
+      // Sync the web/PWA theme-color meta tag (browser equivalent of the
+      // native StatusBar update below).
+      setMetaThemeColor(THEME_PRESETS[skin][resolvedTheme || 'light'].body)
+
       // Update the status bar with the resolved theme
       await statusBarManager.updateResolvedTheme(resolvedTheme)
-      
-      // Also update the base theme for future reference
-      await statusBarManager.setTheme(mode)
-      
+
       // Notify any custom listeners
       statusBarManager.notifyThemeChange(resolvedTheme)
     }
 
     updateStatusBarTheme()
-  }, [mode, systemMode]) // Update when either mode or systemMode changes
+  }, [mode, systemMode, skin]) // Keep browser and native chrome in sync with the skin.
 
   return {
     statusBarManager,

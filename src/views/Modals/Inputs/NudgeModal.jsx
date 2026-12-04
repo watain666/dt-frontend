@@ -1,9 +1,6 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../../i18n/translate'
 import {
   Alert,
   Box,
-  Button,
   FormControl,
   FormLabel,
   Switch,
@@ -11,19 +8,24 @@ import {
   Typography,
 } from '@mui/joy'
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
 import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHint'
+import ModalActions from '../../../components/common/ModalActions'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
-import { isOfficialDonetickInstanceSync } from '../../../utils/FeatureToggle'
 import { useResource } from '../../../queries/ResourceQueries'
+import { isOfficialDonetickInstanceSync } from '../../../utils/FeatureToggle'
+
 function NudgeModal({ config }) {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
   const { ResponsiveModal } = useResponsiveModal()
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false)
+  const [isSending, setIsSending] = useState(false)
+  const { data: resource } = useResource()
   const [message, setMessage] = useState('')
   const [notifyAllAssignees, setNotifyAllAssignees] = useState(false)
   const [isOfficialInstance, setIsOfficialInstance] = useState(false)
-  const [isSending, setIsSending] = useState(false)
-  const { data: resource } = useResource()
+
   const canNudge =
     isOfficialInstance || Boolean(resource?.telegram_nudge_enabled)
   const delivery =
@@ -49,7 +51,7 @@ function NudgeModal({ config }) {
         setIsSending(false)
       }
     },
-    [config, message, notifyAllAssignees, canNudge, isSending, delivery],
+    [config, message, notifyAllAssignees, delivery, canNudge, isSending],
   )
 
   // Reset form when modal opens
@@ -99,20 +101,24 @@ function NudgeModal({ config }) {
         return
       }
     }
+
     const handleKeyUp = event => {
       if (!event.ctrlKey && !event.metaKey) {
         setShowKeyboardShortcuts(false)
       }
     }
+
     if (config?.isOpen) {
       document.addEventListener('keydown', handleKeyDown)
       document.addEventListener('keyup', handleKeyUp)
     }
+
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUp)
     }
   }, [config?.isOpen, handleAction])
+
   return (
     <ResponsiveModal
       open={config?.isOpen}
@@ -120,34 +126,49 @@ function NudgeModal({ config }) {
       size='lg'
       fullWidth={true}
       unmountDelay={250}
-      title={translate('sendNudge')}
-    >
-      <Typography level='body-md' mb={2}>
-        {translate(
-          delivery === 'telegram'
-            ? 'telegramNudge.description'
-            : 'sendAGentleReminderToTheAssigneeAboutThis',
-        )}
-      </Typography>
-
-      {!canNudge && (
-        <Alert
-          color='warning'
-          sx={{
-            mb: 2,
+      title={t('nudge.title')}
+      description={t('nudge.description')}
+      footer={
+        <ModalActions
+          secondary={{
+            label: t('choreView.cancel'),
+            onClick: () => handleAction(false),
+            endDecorator: showKeyboardShortcuts ? (
+              <KeyboardShortcutHint shortcut='X' />
+            ) : undefined,
           }}
-        >
+          primary={{
+            label: t('nudge.title'),
+            onClick: () => handleAction(true),
+            disabled: !canNudge || isSending,
+            loading: isSending,
+            endDecorator: showKeyboardShortcuts ? (
+              <KeyboardShortcutHint shortcut='Y' />
+            ) : undefined,
+          }}
+        />
+      }
+    >
+      {!canNudge && (
+        <Alert color='warning' sx={{ mb: 2 }}>
           <Typography level='body-sm'>
-            <strong>{translate('headsUp')}</strong>
-            {translate('telegramNudge.unavailable')}
+            <strong>{t('nudge.selfHostedHeading')}</strong>{' '}
+            {t('nudge.selfHostedNotice')}
+            <br />
+            {t('nudge.selfHostedFollowUp')}
           </Typography>
         </Alert>
       )}
 
+      {delivery === 'telegram' && (
+        <Alert color='primary' sx={{ mb: 2 }}>
+          {t('app:telegramNudge.description')}
+        </Alert>
+      )}
       <FormControl mb={2}>
-        <FormLabel>{translate('customMessageOptional')}</FormLabel>
+        <FormLabel>{t('nudge.customMessage')}</FormLabel>
         <Textarea
-          placeholder={translate('addAPersonalMessageWithYourNudge')}
+          placeholder={t('nudge.messagePlaceholder')}
           value={message}
           onChange={e => setMessage(e.target.value)}
           minRows={3}
@@ -155,24 +176,11 @@ function NudgeModal({ config }) {
         />
       </FormControl>
 
-      <FormControl
-        orientation='horizontal'
-        sx={{
-          mb: 3,
-        }}
-      >
-        <Box
-          sx={{
-            flex: 1,
-          }}
-        >
-          <FormLabel>{translate('notifyAllAssignees_840540')}</FormLabel>
+      <FormControl orientation='horizontal' sx={{ mb: 3 }}>
+        <Box sx={{ flex: 1 }}>
+          <FormLabel>{t('nudge.notifyAll')}</FormLabel>
           <Typography level='body-sm' color='text.secondary'>
-            {translate(
-              delivery === 'telegram'
-                ? 'telegramNudge.allAssigneesHelp'
-                : 'ifEnabledAllMembersWhoCanSeeThisTask',
-            )}
+            {t('nudge.notifyAllHint')}
           </Typography>
         </Box>
         <Switch
@@ -180,35 +188,8 @@ function NudgeModal({ config }) {
           onChange={e => setNotifyAllAssignees(e.target.checked)}
         />
       </FormControl>
-
-      <Box display={'flex'} justifyContent={'space-around'} gap={1}>
-        <Button
-          size='lg'
-          onClick={() => handleAction(true)}
-          loading={isSending}
-          disabled={!canNudge || isSending}
-          fullWidth
-          color='primary'
-          endDecorator={
-            <KeyboardShortcutHint shortcut='Y' show={showKeyboardShortcuts} />
-          }
-        >
-          {translate('sendNudge')}
-        </Button>
-
-        <Button
-          size='lg'
-          onClick={() => handleAction(false)}
-          variant='outlined'
-          fullWidth
-          endDecorator={
-            <KeyboardShortcutHint shortcut='X' show={showKeyboardShortcuts} />
-          }
-        >
-          {translate('cancel')}
-        </Button>
-      </Box>
     </ResponsiveModal>
   )
 }
+
 export default NudgeModal

@@ -1,12 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+
 import {
   GetAllCircleMembers,
   GetAllUsers,
   GetChildUsers,
   GetDeviceTokens,
+  GetNotificationPreferences,
   GetUserProfile,
 } from '../utils/Fetcher'
 import { offlineDB } from '../utils/OfflineDB'
+import { cacheEventPreferences } from '../views/Chores/LocalNotificationScheduler'
 
 // Helper to check if we have a valid token
 const isTokenValid = () => {
@@ -28,6 +31,7 @@ export const useAllUsers = () => {
 
 export const useCircleMembers = () => {
   const queryClient = useQueryClient()
+  const token = localStorage.getItem('token')
 
   const { data, error, isLoading } = useQuery({
     queryKey: ['allCircleMembers'],
@@ -45,21 +49,26 @@ export const useCircleMembers = () => {
         return { res: [] }
       }
     },
+    // NavBar's avatar mounts this on every route, including the signed-out
+    // ones. Without the gate the 401 tips ApiClient into a forced logout that
+    // hard-navigates to /login — which is what used to eat circle invites.
+    enabled: !!token,
   })
 
   const handleRefetch = () => {
-    queryClient.invalidateQueries(['allCircleMembers'])
+    queryClient.invalidateQueries({ queryKey: ['allCircleMembers'] })
   }
 
   return { data, error, isLoading, handleRefetch }
 }
 
-export const useUserProfile = () => {
+export const useUserProfile = ({ enabled = true } = {}) => {
   const queryClient = useQueryClient()
   const token = localStorage.getItem('token')
 
   const { data, error, isLoading } = useQuery({
     queryKey: ['userProfile', token],
+    networkMode: 'always',
     queryFn: async () => {
       if (!token) {
         return null
@@ -74,19 +83,22 @@ export const useUserProfile = () => {
         }
         return result.res || null
       } catch {
-        // API unreachable — only serve cached profile for authenticated sessions
-        return await offlineDB.getKV('user_profile')
+        // API unreachable — only serve cached profile for authenticated sessions.
+        const cached = await offlineDB.getKV('user_profile')
+        if (cached) return cached
+        throw new Error(
+          'Unable to load your profile. Connect to the server and retry.',
+        )
       }
     },
     staleTime: 30 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-    enabled: !!token,
+    enabled: enabled && !!token,
   })
   return {
     data,
     error,
     isLoading,
-    refetch: () => queryClient.invalidateQueries(['userProfile']),
+    refetch: () => queryClient.invalidateQueries({ queryKey: ['userProfile'] }),
   }
 }
 
@@ -111,7 +123,36 @@ export const useDeviceTokens = () => {
     data,
     error,
     isLoading,
-    refetch: () => queryClient.invalidateQueries(['deviceTokens']),
+    refetch: () =>
+      queryClient.invalidateQueries({ queryKey: ['deviceTokens'] }),
+  }
+}
+
+export const useNotificationPreferences = ({ enabled = true } = {}) => {
+  const queryClient = useQueryClient()
+
+  const { data, error, isLoading } = useQuery({
+    queryKey: ['notificationPreferences'],
+    enabled,
+    queryFn: async () => {
+      if (!isTokenValid()) {
+        return null
+      }
+      const resp = await GetNotificationPreferences()
+      const preference = await resp.json()
+      // Mirror the resolved event map for the local notification scheduler,
+      // which runs outside React and has to work on a cold, offline launch.
+      await cacheEventPreferences(preference?.effective)
+      return preference
+    },
+  })
+
+  return {
+    data,
+    error,
+    isLoading,
+    refetch: () =>
+      queryClient.invalidateQueries({ queryKey: ['notificationPreferences'] }),
   }
 }
 
@@ -136,6 +177,6 @@ export const useChildUsers = () => {
     data,
     error,
     isLoading,
-    refetch: () => queryClient.invalidateQueries(['childUsers']),
+    refetch: () => queryClient.invalidateQueries({ queryKey: ['childUsers'] }),
   }
 }

@@ -3,10 +3,11 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { after, test } from 'node:test'
 import React, { useState } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { act, create } from 'react-test-renderer'
 import ShallowRenderer from 'react-test-renderer/shallow.js'
 import { build, createServer } from 'vite'
-import productionConfig from '../vite.config.js'
+import productionConfig from '../vite.config.mjs'
 import react from '@vitejs/plugin-react-swc'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -52,7 +53,21 @@ globalThis.fetch = async path => {
 const server = await createServer({
   configFile: false,
   root,
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'responsive-query-fixture',
+      enforce: 'pre',
+      resolveId(source) {
+        if (source.endsWith('/useResponsiveQuery'))
+          return '\0responsive-query-fixture'
+      },
+      load(id) {
+        if (id === '\0responsive-query-fixture')
+          return 'export const useResponsiveQuery = () => false'
+      },
+    },
+  ],
   logLevel: 'silent',
   resolve: { alias: { '@': `${root}src` } },
   define: { 'import.meta.env.DEV': false },
@@ -128,7 +143,7 @@ test('production bundle localizes task group weekdays and relative due times', a
     configFile: false,
     root,
     logLevel: 'silent',
-    resolve: productionConfig.resolve,
+    resolve: productionConfig({ command: 'build', mode: 'selfhosted' }).resolve,
     define: { 'import.meta.env.DEV': false },
     build: {
       write: false,
@@ -172,7 +187,7 @@ test('production bundle localizes task group weekdays and relative due times', a
         .map(group => group.name),
       ['12/2（星期三）', '12/3（星期四）'],
     )
-    assert.equal(due, '截止時間：2 天前')
+    assert.equal(due, '2 天前')
     assert.ok(bundled.moment.locales().includes('zh-tw'))
 
     // Cached global Moment settings must not override the selected UI language.
@@ -181,10 +196,7 @@ test('production bundle localizes task group weekdays and relative due times', a
       bundled.ChoresGrouper('due_date', [chore])[0].name,
       '12/2（星期三）',
     )
-    assert.equal(
-      bundled.getDueDateChipText(chore.nextDueDate, chore),
-      '截止時間：2 天前',
-    )
+    assert.equal(bundled.getDueDateChipText(chore.nextDueDate, chore), '2 天前')
 
     await bundledI18n.changeLanguage('en')
     assert.equal(
@@ -287,7 +299,9 @@ test('language changes update mounted memoized options without resetting entered
   }
   let view
   await act(async () => {
-    view = create(React.createElement(Probe))
+    view = create(
+      React.createElement(MemoryRouter, null, React.createElement(Probe)),
+    )
   })
   assert.equal(view.toJSON().children[0], 'Default Project')
   await act(async () => latest.setDraft('台灣的自訂任務'))
@@ -331,7 +345,7 @@ test('boolean thing controls keep API values while rendering translated labels',
   const types = elements(renderer.getRenderOutput()).filter(
     node =>
       ['text', 'number', 'boolean'].includes(node.props.value) &&
-      node.props.onClick,
+      typeof node.props.children === 'string',
   )
   assert.deepEqual(
     types.map(node => [node.props.value, node.props.children]),
@@ -349,12 +363,11 @@ test('boolean thing controls keep API values while rendering translated labels',
       node => node.props.value === 'true' && node.props.children === '是',
     ),
   )
-  const yes = options.find(node => node.props.value === 'true')
-  yes.props.onClick()
-  const save = elements(renderer.getRenderOutput()).find(
-    node => node.props.children === translate('update'),
+  const selector = elements(renderer.getRenderOutput()).find(
+    node => node.props.value === 'false' && node.props.onChange,
   )
-  save.props.onClick()
+  selector.props.onChange(null, 'true')
+  renderer.getRenderOutput().props.footer.props.primary.onClick()
   assert.deepEqual(saved, {
     id: 7,
     name: 'Test switch',

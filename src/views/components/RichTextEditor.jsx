@@ -1,10 +1,7 @@
-import { useLocale } from '../../i18n/useLocale'
-import { localizeEditor } from '../../i18n/editor'
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
+import 'quill/dist/quill.snow.css'
+
 import imageCompression from 'browser-image-compression'
 import Quill from 'quill'
-import 'quill/dist/quill.snow.css'
 import QuillMarkdown from 'quilljs-markdown'
 
 // Extend the built-in Image blot to preserve dt-data-path
@@ -22,9 +19,7 @@ class DtImageBlot extends ImageBlot {
     }
   }
   static formats(node) {
-    return {
-      'dt-data-path': node.getAttribute('dt-data-path'),
-    }
+    return { 'dt-data-path': node.getAttribute('dt-data-path') }
   }
   format(name, value) {
     if (name === 'dt-data-path') {
@@ -38,6 +33,8 @@ class DtImageBlot extends ImageBlot {
 DtImageBlot.blotName = 'image'
 DtImageBlot.tagName = 'img'
 Quill.register(DtImageBlot, true)
+import './RichTextEditor.css'
+
 import {
   forwardRef,
   useCallback,
@@ -45,31 +42,34 @@ import {
   useImperativeHandle,
   useRef,
 } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useDescriptionHtml } from '../../hooks/useDescriptionHtml'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { apiClient } from '../../utils/ApiClient'
 import { isPlusAccount, resolvePhotoURL } from '../../utils/Helpers'
 import { patchDescriptionHtml } from '../../utils/ImageCache'
-import './RichTextEditor.css'
+
 const RichTextEditor = forwardRef(
   (
     {
-      value = '',
-      onChange,
-      isEditable = true,
-      placeholder = translate('enterDescription'),
-      variant = 'outlined',
+      draftId,
       entityId,
       entityType,
-      draftId,
+      isEditable = true,
+      onChange,
+      placeholder = null,
+      value = '',
+      variant = 'outlined',
     },
     ref,
   ) => {
-    useTranslation('app')
-    const locale = useLocale()
+    const { t } = useTranslation('chores')
     const { showError } = useNotification()
     const { data: userProfile } = useUserProfile()
+    const { showPaywall } = usePaywall()
     // Display-only HTML with expired image srcs swapped for cached/re-signed ones
     const displayHtml = useDescriptionHtml(value)
     const quillRef = useRef(null)
@@ -96,14 +96,13 @@ const RichTextEditor = forwardRef(
 
     // Image upload handler - wrapped in useCallback to avoid recreating on every render
     const handleImageUpload = useCallback(() => {
-      // Check if user has plus account
+      // Image uploads are a Plus feature — meet the paywall on the attempt,
+      // before the file picker opens.
       if (!isPlusAccount(userProfile)) {
-        showError({
-          title: translate('plusFeature'),
-          message: translate('imageUploadsAreNotAvailableInTheBasicPlan'),
-        })
+        showPaywall(PAYWALL_REASON.FILE_UPLOAD)
         return
       }
+
       const input = document.createElement('input')
       input.setAttribute('type', 'file')
       input.setAttribute('accept', 'image/*')
@@ -111,13 +110,12 @@ const RichTextEditor = forwardRef(
       input.onchange = async () => {
         const file = input.files[0]
         if (!file) return
+
         try {
           // Define compression options based on entity type ( this need a revist later)
           const compressionOptions = {
-            maxSizeMB: entityType === 'profile' ? 0.5 : 1,
-            // Smaller size for profile images
-            maxWidthOrHeight: entityType === 'profile' ? 320 : 1200,
-            // Smaller dimensions for profile images
+            maxSizeMB: entityType === 'profile' ? 0.5 : 1, // Smaller size for profile images
+            maxWidthOrHeight: entityType === 'profile' ? 320 : 1200, // Smaller dimensions for profile images
             useWebWorker: true,
             fileType: 'image/jpeg',
           }
@@ -132,10 +130,9 @@ const RichTextEditor = forwardRef(
           const compressedJpegFile = new File(
             [compressedFile],
             `${file.name.split('.')[0]}.jpg`,
-            {
-              type: 'image/jpeg',
-            },
+            { type: 'image/jpeg' },
           )
+
           console.log(
             `Original size: ${(file.size / 1024 / 1024).toFixed(2)} MB`,
           )
@@ -157,37 +154,34 @@ const RichTextEditor = forwardRef(
           } else {
             formData.append('entityType', entityType)
           }
+
           const response = await apiClient.upload('/assets/chore', formData)
+
           if (response.status === 507) {
             showError({
-              title: translate('storageQuotaExceeded'),
-              message: translate('youHaveExceededYourQuotaForUploadingFiles'),
+              title: t('common:upload.quotaTitle'),
+              message: t('common:upload.quotaMessage'),
             })
             return
           } else if (response.status === 413) {
             showError({
-              title: translate('fileTooLarge'),
-              message: translate('theFileYouAreTryingToUploadIsToo'),
+              title: t('common:upload.tooLargeTitle'),
+              message: t('common:upload.tooLargeMessage'),
             })
             return
           } else if (response.status === 403 && !isPlusAccount(userProfile)) {
-            showError({
-              title: translate('upgradeRequired'),
-              message: translate(
-                'imageUploadsAreOnlyAvailableForPlusAccountsPlease',
-              ),
-            })
+            showPaywall(PAYWALL_REASON.FILE_UPLOAD)
             return
           } else if (response.status === 403) {
             showError({
-              title: translate('permissionDenied'),
-              message: translate('youDoNotHavePermissionToUploadFiles'),
+              title: t('common:upload.deniedTitle'),
+              message: t('common:upload.deniedMessage'),
             })
             return
           } else if (!response.ok) {
             showError({
-              title: translate('uploadFailed'),
-              message: translate('failedToUploadImage'),
+              title: t('common:upload.failedTitle'),
+              message: t('common:upload.failedMessage'),
             })
             return
           }
@@ -201,19 +195,16 @@ const RichTextEditor = forwardRef(
           const quill = editorRef.current
           const range = quill.getSelection()
           const insertIndex = range ? range.index : 0
-          quill.insertEmbed(insertIndex, 'image', {
-            src: url,
-            path,
-          })
+          quill.insertEmbed(insertIndex, 'image', { src: url, path })
         } catch (error) {
           console.error('Error during image processing or upload:', error)
           showError({
-            title: translate('uploadFailed'),
-            message: translate('anErrorOccurredWhileProcessingTheImage'),
+            title: t('common:upload.failedTitle'),
+            message: t('common:upload.processingMessage'),
           })
         }
       }
-    }, [entityId, entityType, draftId, showError, userProfile]) // Dependencies for useCallback
+    }, [entityId, entityType, draftId, showError, showPaywall, userProfile]) // Dependencies for useCallback
 
     useEffect(() => {
       if (!quillRef.current) return
@@ -223,21 +214,10 @@ const RichTextEditor = forwardRef(
           modules: {
             toolbar: {
               container: [
-                [
-                  {
-                    header: [1, 2, 3, 4, false],
-                  },
-                ],
+                [{ header: [1, 2, 3, 4, false] }],
                 ['bold', 'italic', 'underline', 'strike'],
                 ['blockquote', 'code-block'],
-                [
-                  {
-                    list: 'ordered',
-                  },
-                  {
-                    list: 'bullet',
-                  },
-                ],
+                [{ list: 'ordered' }, { list: 'bullet' }],
                 ['link', 'image'],
                 ['clean'],
               ],
@@ -246,7 +226,7 @@ const RichTextEditor = forwardRef(
               },
             },
           },
-          placeholder: placeholder,
+          placeholder: placeholder ?? t('descriptionPlaceholder'),
         })
         new QuillMarkdown(editorRef.current, {})
         editorRef.current.root.innerHTML = value
@@ -261,10 +241,6 @@ const RichTextEditor = forwardRef(
         editorRef.current.enable(isEditable)
       }
     }, [onChange, value, isEditable, variant, handleImageUpload, userProfile]) // Added handleImageUpload and userProfile to dependency array
-
-    useEffect(() => {
-      localizeEditor(editorRef.current, placeholder)
-    }, [locale, placeholder, isEditable])
 
     useEffect(() => {
       if (editorRef.current && isEditable) {
@@ -282,6 +258,7 @@ const RichTextEditor = forwardRef(
         }
       }
     }, [value, isEditable])
+
     if (!isEditable) {
       // Display-only mode: render HTML
       return (
@@ -302,24 +279,25 @@ const RichTextEditor = forwardRef(
             boxShadow:
               'var(--joy-shadow-xs, 0px 1px 2px 0px rgba(16, 24, 40, 0.05))',
           }}
-          dangerouslySetInnerHTML={{
-            __html: displayHtml,
-          }}
+          dangerouslySetInnerHTML={{ __html: displayHtml }}
         />
       )
     }
+
     return (
       <div className={`quill-root quill-variant-${variant}`}>
         <div
           ref={quillRef}
           style={{
             minHeight: 120,
-            background: 'var(--joy-palette-background-surface, #fff)',
+            background: 'var(--joy-palette-background-level1, #f0f4f8)',
           }}
         />
       </div>
     )
   },
 )
+
 RichTextEditor.displayName = 'RichTextEditor'
+
 export default RichTextEditor

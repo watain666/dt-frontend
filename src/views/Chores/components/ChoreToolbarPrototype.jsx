@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next'
 /**
  * PROTOTYPE – Unified Chore Toolbar
  *
@@ -7,11 +6,12 @@ import { useTranslation } from 'react-i18next'
  *        + FilterBar (Due Date / Priority / Labels chips row)
  *        + FilterSection (saved/pinned filter chips row)
  *
- *   NEW: [Search] [Filter(n)] [Group ▾] [View] [Multiselect]
- *        + active filter chips appear inline next to Filter button
+ *   NEW: [Search] [Project] [Filter(n)] [Sort + Group] [Display] [Multiselect]
+ *        + active filter chips appear below the toolbar
  *        + Filter button opens ONE unified bottom sheet containing:
  *            Assignee · Created By · Status · Priority · Due Date · Labels · Projects · Points
  *            + Saved Filters section
+ *        + Sort and Group share a focused menu; Display handles presentation
  *
  * How to try it: in MyChores.jsx, replace the <Box sx={{display:'flex'...}}> toolbar block
  * and the two rows below it (FilterBar + FilterSection) with:
@@ -24,13 +24,15 @@ import {
   Check,
   CheckBox,
   CheckBoxOutlineBlank,
+  DisplaySettings,
   FilterList,
+  FormatListBulleted,
   Save,
   Sort,
   Tune,
   ViewAgenda,
   ViewComfy,
-  ViewModule,
+  ViewKanban,
 } from '@mui/icons-material'
 import {
   Badge,
@@ -39,31 +41,43 @@ import {
   ButtonGroup,
   Chip,
   Divider,
+  Dropdown,
   IconButton,
   Input,
   Menu,
+  MenuButton,
   MenuItem,
   Typography,
 } from '@mui/joy'
-import { useEffect, useRef, useState } from 'react'
-import BottomSheetModal from '../../../components/common/BottomSheetModal'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import AppModal from '../../../components/common/AppModal'
 import ActiveFilterChips from '../../../components/common/filter/ActiveFilterChips'
-import { Z_INDEX } from '../../../constants/zIndex'
+import ItemPrivacyField from '../../../components/common/ItemPrivacyField'
 import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHint'
+import SortAndFilterMenu from '../../../components/common/SortAndFilterMenu'
+import { viewportMedia } from '../../../constants/responsive'
+import { PAYWALL_REASON, usePaywall } from '../../../contexts/PaywallContext'
+import { useUserProfile } from '../../../queries/UserQueries'
 import { FILTER_COLORS } from '../../../utils/Colors'
+import { canCreateQuickFilter } from '../../../utils/entitlements'
 import Priorities from '../../../utils/Priorities'
+import ProjectSelector from '../../components/ProjectSelector'
+import CustomFilterChips from './CustomFilterChips'
 import FilterBuilderContent, {
-  POINTS_OPERATORS,
+  CHORE_STATUSES,
   conditionsToSelections,
   defaultSelections,
+  DUE_DATE_OPTIONS,
+  POINTS_OPERATORS,
   selectionsToConditions,
 } from './FilterBuilderContent'
 import SearchBar from './SearchBar'
-import ProjectSelector from '../../components/ProjectSelector'
 
 // ─── sub-components for the Display sheet ────────────────────────────────────
 
-const SectionHeader = ({ icon, label, badge }) => (
+const SectionHeader = ({ badge, icon, label }) => (
   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
     {icon && (
       <Box
@@ -93,7 +107,7 @@ const SectionHeader = ({ icon, label, badge }) => (
   </Box>
 )
 
-const OptionChips = ({ options, selected, multi, onToggle }) => (
+const OptionChips = ({ multi, onToggle, options, selected }) => (
   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
     {options.map(opt => {
       const isSelected = multi
@@ -166,6 +180,10 @@ const OptionChips = ({ options, selected, multi, onToggle }) => (
  *  onAssigneeFilterChange – (key) => void
  *  selectedGroupBy   – 'default' | 'due_date' | 'priority' | 'labels'
  *  onGroupBySelect   – (value) => void
+ *  selectedSort      – 'smart' | 'due_date' | 'priority' | 'created_date' | 'updated_date'
+ *  onSortChange      – (value) => void
+ *  sortDirection     – 'asc' | 'desc'
+ *  onSortDirectionChange – (value) => void
  *  viewMode          – 'default' | 'compact' | 'calendar'
  *  onToggleViewMode  – (value?) => void
  *
@@ -179,58 +197,65 @@ const OptionChips = ({ options, selected, multi, onToggle }) => (
  */
 const ChoreToolbar = ({
   // advanced filter
-  members = [],
-  labels = [],
-  projects = [],
-  tempFilter,
-  tempFilterMeta,
+  activeFilterId,
   applyTempFilter,
   clearTempFilter,
-  saveFilter,
-  updateFilter,
-  onFilterSaved,
-  // result counts
-  resultCount,
-  totalCount,
-  // clear all
-  onClearAllFilters,
-  // project (for Display sheet)
-  selectedProject,
-  onProjectSelect,
-  // assignee (for Display sheet)
-  selectedAssigneeFilter = 'anyone',
-  onAssigneeFilterChange,
-  // saved / custom
-  savedFilters = [],
-  activeFilterId,
-  onSavedFilterClick,
-  onSavedFilterEdit,
-  onSavedFilterDelete,
-  onSavedFilterPin,
-  // grouping
-  selectedGroupBy = 'default',
-  onGroupBySelect,
-  // view + multiselect
-  viewMode = 'default',
-  onToggleViewMode,
+  enableBoard = false,
   isMultiSelectMode,
-  onToggleMultiSelect,
-  // search
-  searchTerm,
+  labels = [],
+  members = [],
+  onAssigneeFilterChange,
+  onClearAllFilters,
+  onFilterSaved,
+  onGroupBySelect,
+  // result counts
+  onProjectSelect,
+  onSavedFilterClick,
+  // clear all
+  onSavedFilterDelete,
+  // project (for Display sheet)
+  onSavedFilterEdit,
+  onSavedFilterPin,
+  // assignee (for Display sheet)
   onSearchChange,
   onSearchClose,
+  onSortChange,
+  onSortDirectionChange,
+  // saved / custom
+  onToggleMultiSelect,
+  onToggleViewMode,
+  projects = [],
+  resultCount,
+  saveFilter,
+  savedFilters = [],
+  // grouping
   searchInputRef,
+  searchTerm,
+  // view + multiselect
+  selectedAssigneeFilter = 'anyone',
+  selectedGroupBy = 'default',
+  selectedProject,
+  selectedSort = 'smart',
   showKeyboardShortcuts,
+  sortDirection = 'asc',
+  // search
+  tempFilter,
+  tempFilterMeta,
+  totalCount,
+  updateFilter,
+  viewMode = 'default',
 }) => {
-  const [filterSheetOpen, setFilterSheetOpen] = useState(false)
   const { t } = useTranslation('chores')
+  const { isPlus, showPaywall } = usePaywall()
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false)
   const [displaySheetOpen, setDisplaySheetOpen] = useState(false)
   const [localSelections, setLocalSelections] = useState(defaultSelections())
+  const { data: userProfile } = useUserProfile()
+  const [saveFilterShared, setSaveFilterShared] = useState(false)
   const [savingFilter, setSavingFilter] = useState(false)
   const [saveFilterName, setSaveFilterName] = useState('')
-  const [saveMenuAnchorEl, setSaveMenuAnchorEl] = useState(null)
+  const [saveMenuOpen, setSaveMenuOpen] = useState(false)
   const [editingSavedFilter, setEditingSavedFilter] = useState(null)
-  const saveMenuRef = useRef(null)
   const activeConditions = selectionsToConditions(localSelections)
 
   // ── badge counts ─────────────────────────────────────────────────────────────
@@ -245,26 +270,35 @@ const ChoreToolbar = ({
   const inlineChips = []
 
   const getConditionChipLabel = condition => {
-    if (!condition?.type) return t('toolbar.filters')
+    if (!condition?.type) return 'Filter'
 
     const typeLabels = {
-      assignee: t('filter.assignee'),
-      createdBy: t('filter.createdBy'),
-      status: t('filter.status'),
-      priority: t('filter.priority'),
-      label: t('toolbar.labels'),
-      project: t('filter.project'),
-      dueDate: t('filter.dueDate'),
-      points: t('filter.points'),
+      assignee: t('filterBuilder.assignee'),
+      createdBy: t('filterBuilder.createdBy'),
+      status: t('filterBuilder.statusHeading'),
+      priority: t('filterBuilder.priority'),
+      label: t('labels.label'),
+      project: t('filterBuilder.project'),
+      dueDate: t('filterBuilder.dueDate'),
+      points: t('filterBuilder.points'),
     }
 
-    const typeLabel = typeLabels[condition.type] || t('toolbar.filters')
-    const prefix = condition.operator === 'isNot' ? t('filter.not') : ''
+    const typeLabel =
+      typeLabels[condition.type] || t('filterBuilder.filterFallback')
+    const prefix =
+      condition.operator === 'isNot' ? t('filterBuilder.notPrefix') : ''
 
     if (condition.type === 'dueDate') {
-      const dueDateLabel = t(`filter.due.${condition.operator}`, {
-        defaultValue: t('filter.custom'),
-      })
+      const describeDueDate = op =>
+        DUE_DATE_OPTIONS.some(o => o.value === op)
+          ? t(`filterBuilder.dueDateOption.${op}`)
+          : t('filterBuilder.customDueDate.label')
+      const dueDateLabel =
+        condition.operator === 'anyOf'
+          ? (Array.isArray(condition.value) ? condition.value : [])
+              .map(describeDueDate)
+              .join(' / ')
+          : describeDueDate(condition.operator)
       return `${typeLabel}: ${dueDateLabel}`
     }
 
@@ -284,11 +318,25 @@ const ChoreToolbar = ({
 
     const resolveLabel = value => {
       if (condition.type === 'assignee' || condition.type === 'createdBy') {
+        // Sentinel scope values (not real member ids) FilterEngine's
+        // evaluateAssignee special-cases — must be translated here rather
+        // than falling through to the raw member lookup below.
+        const assigneeSentinelLabels = {
+          me: t('toolbar.mine'),
+          others: t('toolbar.others'),
+          anyone: t('toolbar.everyone'),
+          available_for_me: t('toolbar.availableToMe'),
+        }
+        if (condition.type === 'assignee' && value in assigneeSentinelLabels) {
+          return assigneeSentinelLabels[value]
+        }
         const member = members.find(m => m.userId === value)
         return member?.displayName || member?.username || String(value)
       }
       if (condition.type === 'status') {
-        return t(`filter.statuses.${value}`, { defaultValue: String(value) })
+        return CHORE_STATUSES.some(s => s.value === value)
+          ? t(`filterBuilder.status.${value}`)
+          : String(value)
       }
       if (condition.type === 'priority') {
         return Priorities.find(p => p.value === value)?.name || String(value)
@@ -297,8 +345,10 @@ const ChoreToolbar = ({
         return labels.find(l => l.id === value)?.name || String(value)
       }
       if (condition.type === 'project') {
-        if (value === 'default') return t('toolbar.defaultProject')
-        return projects.find(p => p.id === value)?.name || String(value)
+        if (value === 'default') return 'Default Project'
+        const project = projects.find(p => p.id === value)
+        if (!project) return String(value)
+        return project.isPrivate ? `🔒 ${project.name}` : project.name
       }
       return String(value)
     }
@@ -314,27 +364,6 @@ const ChoreToolbar = ({
     return `${prefix}${typeLabel} (${rawValues.length})`
   }
 
-  const clearConditionAtIndex = index => {
-    const nextConditions = (tempFilter?.conditions || []).filter(
-      (_condition, conditionIndex) => conditionIndex !== index,
-    )
-
-    if (nextConditions.length === 0) {
-      setLocalSelections(defaultSelections())
-      clearTempFilter?.()
-      return
-    }
-
-    const nextFilter = {
-      ...tempFilter,
-      operator: tempFilter?.operator || 'AND',
-      conditions: nextConditions,
-    }
-
-    setLocalSelections(conditionsToSelections(nextConditions))
-    applyTempFilter?.(nextFilter)
-  }
-
   const activeSavedFilter = savedFilterActive
     ? savedFilters.find(f => f.id === activeFilterId)
     : null
@@ -343,17 +372,61 @@ const ChoreToolbar = ({
     ? activeSavedFilter?.conditions || []
     : tempFilter?.conditions || []
 
+  const savedFilterEditMeta = activeSavedFilter
+    ? {
+        name: activeSavedFilter.name,
+        description: activeSavedFilter.description,
+        sourceFilterId: activeSavedFilter.id,
+        sourceFilterName: activeSavedFilter.name,
+        sourceFilterDescription: activeSavedFilter.description,
+        sourceFilterColor: activeSavedFilter.color,
+        isEditingSavedFilter: true,
+      }
+    : null
+
+  const clearConditionAtIndex = index => {
+    const nextConditions = activeChipConditions.filter(
+      (_condition, conditionIndex) => conditionIndex !== index,
+    )
+
+    if (nextConditions.length === 0) {
+      setLocalSelections(defaultSelections())
+      clearTempFilter?.()
+      // A saved filter still owns the view until it's toggled back off.
+      if (savedFilterActive) onSavedFilterClick?.(activeFilterId)
+      return
+    }
+
+    setLocalSelections(conditionsToSelections(nextConditions))
+
+    // Dropping a condition from a saved filter detaches it into a temp filter
+    // that remembers its source, rather than editing the saved filter itself.
+    if (savedFilterActive) {
+      applyTempFilter?.(
+        {
+          conditions: nextConditions,
+          operator: activeSavedFilter?.operator || 'AND',
+        },
+        savedFilterEditMeta,
+      )
+      return
+    }
+
+    applyTempFilter?.(
+      {
+        ...tempFilter,
+        operator: tempFilter?.operator || 'AND',
+        conditions: nextConditions,
+      },
+      tempFilterMeta,
+    )
+  }
+
   activeChipConditions.forEach((condition, index) => {
     inlineChips.push({
       key: `${savedFilterActive ? '__saved' : '__temp'}_${index}`,
       label: getConditionChipLabel(condition),
-      onClear: () => {
-        if (savedFilterActive) {
-          onSavedFilterClick?.(activeFilterId)
-          return
-        }
-        clearConditionAtIndex(index)
-      },
+      onClear: () => clearConditionAtIndex(index),
     })
   })
 
@@ -393,13 +466,13 @@ const ChoreToolbar = ({
     }
     setSavingFilter(false)
     setSaveFilterName('')
-    setSaveMenuAnchorEl(null)
+    setSaveMenuOpen(false)
     setFilterSheetOpen(true)
   }
 
   useEffect(() => {
     if (!filterSheetOpen || savingFilter || activeConditions.length === 0) {
-      setSaveMenuAnchorEl(null)
+      setSaveMenuOpen(false)
     }
   }, [filterSheetOpen, savingFilter, activeConditions.length])
 
@@ -433,9 +506,31 @@ const ChoreToolbar = ({
 
   // ── save filter ───────────────────────────────────────────────────────────────
 
+  // Saving the current selections as a new named filter counts against the
+  // free allowance; updating one that already exists doesn't.
+  const canSaveNewFilter = canCreateQuickFilter(savedFilters.length, isPlus)
+
+  const startSavingNewFilter = () => {
+    setSaveMenuOpen(false)
+    if (!canSaveNewFilter) {
+      showPaywall(PAYWALL_REASON.QUICK_FILTER_LIMIT)
+      return
+    }
+    setSaveFilterName(
+      editingSavedFilter ? `${editingSavedFilter.name} Copy` : '',
+    )
+    setSaveFilterShared(editingSavedFilter?.isShared ?? false)
+    setSavingFilter(true)
+  }
+
   const handleSaveFilter = () => {
     const name = saveFilterName.trim()
     if (!name) return
+    if (!canSaveNewFilter) {
+      showPaywall(PAYWALL_REASON.QUICK_FILTER_LIMIT)
+      setSavingFilter(false)
+      return
+    }
     const conditions = selectionsToConditions(localSelections)
     if (conditions.length === 0) return
 
@@ -446,14 +541,17 @@ const ChoreToolbar = ({
 
     saveFilter?.({
       name,
+      isShared: saveFilterShared,
       description: '',
       color,
       conditions,
       operator: 'AND',
-    })?.then?.(() => {
-      applyTempFilter?.({ conditions, operator: 'AND' }, { name })
-      onFilterSaved?.(name)
     })
+      ?.then?.(() => {
+        applyTempFilter?.({ conditions, operator: 'AND' }, { name })
+        onFilterSaved?.(name)
+      })
+      ?.catch?.(() => {})
 
     setSavingFilter(false)
     setSaveFilterName('')
@@ -461,7 +559,12 @@ const ChoreToolbar = ({
   }
 
   const handleUpdateFilter = () => {
-    if (!editingSavedFilter?.id || !updateFilter) return
+    if (
+      !editingSavedFilter?.id ||
+      !updateFilter ||
+      editingSavedFilter.createdBy !== userProfile?.id
+    )
+      return
 
     const conditions = selectionsToConditions(localSelections)
     if (conditions.length === 0) return
@@ -470,6 +573,8 @@ const ChoreToolbar = ({
       name: editingSavedFilter.name,
       description: editingSavedFilter.description || '',
       color: editingSavedFilter.color,
+      isShared: editingSavedFilter.isShared ?? false,
+      isPinned: editingSavedFilter.isPinned ?? false,
       conditions,
       operator: 'AND',
     })?.then?.(() => {
@@ -478,27 +583,29 @@ const ChoreToolbar = ({
       onFilterSaved?.(editingSavedFilter.name)
     })
 
-    setSaveMenuAnchorEl(null)
+    setSaveMenuOpen(false)
     setFilterSheetOpen(false)
   }
 
   // ── display sheet helpers ────────────────────────────────────────────────────
 
   const filterActive = activeFilterId != null || tempConditionCount > 0
-  const projectActive =
-    selectedProject && selectedProject.id !== 'default' ? 1 : 0
-  const assigneeActive = selectedAssigneeFilter !== 'anyone' ? 1 : 0
-  const displayActive =
-    selectedGroupBy !== 'default' ||
-    viewMode !== 'default' ||
-    projectActive > 0 ||
-    assigneeActive > 0
+
+  const sortOptions = [
+    { value: 'smart', name: t('sort.smart') },
+    { value: 'due_date', name: t('dueDate') },
+    { value: 'priority', name: t('priority') },
+    { value: 'created_date', name: t('sort.createdDate') },
+    { value: 'updated_date', name: t('sort.updatedDate') },
+  ]
 
   const groupByOptions = [
-    { value: 'default', label: t('toolbar.smart') },
-    { value: 'due_date', label: t('toolbar.dueDate') },
-    { value: 'priority', label: t('toolbar.priority') },
-    { value: 'labels', label: t('toolbar.labels') },
+    { value: 'default', name: t('sort.smart') },
+    { value: 'due_date', name: t('dueDate') },
+    { value: 'priority', name: t('priority') },
+    { value: 'labels', name: t('labels.label') },
+    { value: 'created_date', name: t('sort.createdDate') },
+    { value: 'updated_date', name: t('sort.updatedDate') },
   ]
 
   const assigneeOptions = [
@@ -524,6 +631,20 @@ const ChoreToolbar = ({
       label: t('toolbar.calendar'),
       icon: <CalendarMonth sx={{ fontSize: 16 }} />,
     },
+    ...(enableBoard
+      ? [
+          {
+            value: 'project-list',
+            label: t('toolbar.list'),
+            icon: <FormatListBulleted sx={{ fontSize: 16 }} />,
+          },
+          {
+            value: 'board',
+            label: t('toolbar.board'),
+            icon: <ViewKanban sx={{ fontSize: 16 }} />,
+          },
+        ]
+      : []),
   ]
 
   return (
@@ -546,7 +667,24 @@ const ChoreToolbar = ({
           inputRef={searchInputRef}
         />
 
-        {/* Filter button */}
+        {/* Project selector */}
+        {!filterActive &&
+          projects.filter(p => p.id !== 'default').length > 0 && (
+            <Box
+              sx={{
+                display: 'none',
+                [viewportMedia.desktopNav]: { display: 'inline-flex' },
+              }}
+            >
+              <ProjectSelector
+                selectedProject={selectedProject?.name || 'Default Project'}
+                onProjectSelect={onProjectSelect}
+                showKeyboardShortcuts={showKeyboardShortcuts}
+              />
+            </Box>
+          )}
+
+        {/* Filter */}
         <Badge
           badgeContent={totalActiveCount || null}
           color='primary'
@@ -559,40 +697,45 @@ const ChoreToolbar = ({
             size='sm'
             sx={{ height: 32, width: 32, borderRadius: '50%' }}
             onClick={openFilterSheet}
+            aria-label={t('toolbar.filters')}
             title={t('toolbar.filters')}
           >
-            <FilterList />
+            <Tune />
           </IconButton>
         </Badge>
 
-        {/* Project selector */}
-        {!filterActive &&
-          projects.filter(p => p.id !== 'default').length > 0 && (
-            <ProjectSelector
-              selectedProject={
-                selectedProject?.name || t('toolbar.defaultProject')
-              }
-              onProjectSelect={onProjectSelect}
-              showKeyboardShortcuts={showKeyboardShortcuts}
-            />
-          )}
+        {/* Sorting and grouping are list-organization controls, so they live
+            together in a dedicated menu rather than under Display. */}
+        <SortAndFilterMenu
+          title={t('sort.sortAndGroup')}
+          icon={<Sort />}
+          sortOptions={sortOptions}
+          selectedSort={selectedSort}
+          onSortChange={onSortChange}
+          sortDirection={sortDirection}
+          onSortDirectionChange={onSortDirectionChange}
+          filterTitle={t('toolbar.groupBy')}
+          filterOptions={groupByOptions}
+          selectedFilter={selectedGroupBy}
+          onFilterChange={onGroupBySelect}
+          isActive={
+            selectedSort !== 'smart' ||
+            sortDirection !== 'asc' ||
+            selectedGroupBy !== 'default'
+          }
+        />
 
-        {/* Display button — View + Group combined */}
+        {/* Display */}
         <IconButton
-          variant={displayActive ? 'solid' : 'outlined'}
-          color={displayActive ? 'primary' : 'neutral'}
+          variant='outlined'
+          color='neutral'
           size='sm'
           sx={{ height: 32, width: 32, borderRadius: '50%' }}
           onClick={() => setDisplaySheetOpen(true)}
-          title={t('toolbar.viewAndGroup')}
+          aria-label={t('toolbar.displayOptions')}
+          title={t('toolbar.display')}
         >
-          {viewMode === 'calendar' ? (
-            <CalendarMonth />
-          ) : viewMode === 'compact' ? (
-            <ViewModule />
-          ) : (
-            <ViewAgenda />
-          )}
+          <DisplaySettings />
         </IconButton>
 
         {/* Multiselect */}
@@ -603,10 +746,13 @@ const ChoreToolbar = ({
             size='sm'
             sx={{ height: 32, width: 32, borderRadius: '50%' }}
             onClick={onToggleMultiSelect}
+            aria-label={
+              isMultiSelectMode ? 'Exit multi-select' : 'Enter multi-select'
+            }
             title={
               isMultiSelectMode
-                ? t('toolbar.exitMultiSelect')
-                : t('toolbar.multiSelect')
+                ? 'Exit multi-select (Ctrl+S)'
+                : 'Multi-select (Ctrl+S)'
             }
           >
             {isMultiSelectMode ? <CheckBox /> : <CheckBoxOutlineBlank />}
@@ -619,11 +765,29 @@ const ChoreToolbar = ({
         </Box>
       </Box>
 
-      {/* ── Row 2: active filter chips ──────────────────────────────────────── */}
-      {hasAnyActive && (
+      {/* ── Row 2: pinned filters quick access ──────────────────────────────── */}
+      {/* Stays visible even while a saved filter is active (it self-highlights)
+          so switching between pinned filters never requires clearing first.
+          Only steps aside for an ad-hoc/temp condition set, which has no
+          matching pinned identity to show. */}
+      {tempConditionCount === 0 && (
+        <CustomFilterChips
+          filters={savedFilters}
+          activeFilterId={activeFilterId}
+          onFilterClick={onSavedFilterClick}
+          onFilterDelete={onSavedFilterDelete}
+          onFilterPin={onSavedFilterPin}
+          onFilterEdit={onSavedFilterEdit}
+        />
+      )}
+
+      {/* ── Row 3: active (temp/ad-hoc) filter chips ──────────────────────────── */}
+      {tempConditionCount > 0 && (
         <ActiveFilterChips
           chips={inlineChips}
           onOpen={openFilterSheet}
+          showAddChip
+          onAdd={openFilterSheet}
           onClearAll={() => {
             setLocalSelections(defaultSelections())
             onClearAllFilters?.()
@@ -638,10 +802,11 @@ const ChoreToolbar = ({
       )}
 
       {/* ── Unified Filter bottom sheet ─────────────────────────────────────── */}
-      <BottomSheetModal
+      <AppModal
         open={filterSheetOpen}
+        isMobile
         onClose={() => {
-          setSaveMenuAnchorEl(null)
+          setSaveMenuOpen(false)
           setFilterSheetOpen(false)
         }}
         maxHeight='92vh'
@@ -649,7 +814,6 @@ const ChoreToolbar = ({
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Tune sx={{ fontSize: 20 }} />
             {t('toolbar.filters')}
-
             {hasAnyActive && (
               <Chip size='sm' variant='solid' color='primary' sx={{ ml: 0.5 }}>
                 {totalActiveCount}
@@ -659,38 +823,44 @@ const ChoreToolbar = ({
         }
         footer={
           savingFilter ? (
-            <Box
-              sx={{
-                display: 'flex',
-                gap: 1,
-                width: '100%',
-                alignItems: 'center',
-              }}
-            >
-              <Input
-                size='sm'
-                placeholder={t('toolbar.filterName')}
-                value={saveFilterName}
-                onChange={e => setSaveFilterName(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && handleSaveFilter()}
-                autoFocus
-                sx={{ flex: 1 }}
+            <Box sx={{ width: '100%' }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  gap: 1,
+                  width: '100%',
+                  alignItems: 'center',
+                }}
+              >
+                <Input
+                  size='sm'
+                  placeholder={t('toolbar.filterNamePlaceholder')}
+                  value={saveFilterName}
+                  onChange={e => setSaveFilterName(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && handleSaveFilter()}
+                  autoFocus
+                  sx={{ flex: 1 }}
+                />
+                <Button
+                  size='sm'
+                  onClick={handleSaveFilter}
+                  disabled={!saveFilterName.trim()}
+                >
+                  {t('common:save')}
+                </Button>
+                <Button
+                  size='sm'
+                  variant='plain'
+                  color='neutral'
+                  onClick={() => setSavingFilter(false)}
+                >
+                  {t('choreView.cancel')}
+                </Button>
+              </Box>
+              <ItemPrivacyField
+                isShared={saveFilterShared}
+                onChange={setSaveFilterShared}
               />
-              <Button
-                size='sm'
-                onClick={handleSaveFilter}
-                disabled={!saveFilterName.trim()}
-              >
-                {t('toolbar.save')}
-              </Button>
-              <Button
-                size='sm'
-                variant='plain'
-                color='neutral'
-                onClick={() => setSavingFilter(false)}
-              >
-                {t('toolbar.cancel')}
-              </Button>
             </Box>
           ) : (
             <Box
@@ -708,7 +878,7 @@ const ChoreToolbar = ({
                 disabled={!hasAnyActive && activeConditions.length === 0}
                 onClick={() => {
                   setLocalSelections(defaultSelections())
-                  setSaveMenuAnchorEl(null)
+                  setSaveMenuOpen(false)
                   onClearAllFilters?.()
                   setFilterSheetOpen(false)
                 }}
@@ -717,11 +887,14 @@ const ChoreToolbar = ({
               </Button>
 
               {activeConditions.length > 0 ? (
-                <>
+                <Dropdown
+                  open={saveMenuOpen}
+                  onOpenChange={(_event, isOpen) => setSaveMenuOpen(isOpen)}
+                >
                   <ButtonGroup variant='solid' color='primary'>
                     <Button
                       onClick={() => {
-                        setSaveMenuAnchorEl(null)
+                        setSaveMenuOpen(false)
                         setFilterSheetOpen(false)
                       }}
                       sx={{ minWidth: 140 }}
@@ -730,57 +903,42 @@ const ChoreToolbar = ({
                         ? t('toolbar.showCount', { count: resultCount })
                         : t('toolbar.done')}
                     </Button>
-                    <IconButton
-                      ref={saveMenuRef}
-                      onClick={e => setSaveMenuAnchorEl(e.currentTarget)}
+                    <MenuButton
+                      slots={{ root: IconButton }}
+                      aria-label={t('toolbar.moreSaveOptions')}
                     >
                       <ArrowDropDown />
-                    </IconButton>
+                    </MenuButton>
                   </ButtonGroup>
 
-                  <Menu
-                    anchorEl={saveMenuAnchorEl}
-                    open={Boolean(saveMenuAnchorEl)}
-                    onClose={() => setSaveMenuAnchorEl(null)}
-                    placement='top-end'
-                    sx={{ zIndex: Z_INDEX.MODAL_CONTENT + 10 }}
-                  >
+                  <Menu placement='top-end'>
                     <MenuItem
                       onClick={handleUpdateFilter}
-                      disabled={!editingSavedFilter}
+                      disabled={
+                        !editingSavedFilter ||
+                        editingSavedFilter.createdBy !== userProfile?.id
+                      }
                     >
                       <Save sx={{ fontSize: 16, mr: 1 }} />
                       {t('toolbar.saveFilter')}
                     </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        setSaveMenuAnchorEl(null)
-                        setSaveFilterName(
-                          editingSavedFilter
-                            ? t('toolbar.copyName', {
-                                name: editingSavedFilter.name,
-                              })
-                            : '',
-                        )
-                        setSavingFilter(true)
-                      }}
-                    >
+                    <MenuItem onClick={startSavingNewFilter}>
                       <Save sx={{ fontSize: 16, mr: 1 }} />
-                      {t('toolbar.saveNewFilter')}
+                      {t('toolbar.saveAsNew')}
                     </MenuItem>
                   </Menu>
-                </>
+                </Dropdown>
               ) : (
                 <Button
                   variant='solid'
                   color='primary'
                   onClick={() => {
-                    setSaveMenuAnchorEl(null)
+                    setSaveMenuOpen(false)
                     setFilterSheetOpen(false)
                   }}
                   sx={{ minWidth: 140 }}
                 >
-                  {t('toolbar.done')}
+                  {t('activity.status.done')}
                 </Button>
               )}
             </Box>
@@ -843,15 +1001,16 @@ const ChoreToolbar = ({
             </>
           )}
         </Box>
-      </BottomSheetModal>
+      </AppModal>
 
-      {/* ── Display bottom sheet (View + Group + Assignee + Project) ──────────── */}
-      <BottomSheetModal
+      {/* ── Display bottom sheet (View + Assignee) ───────────────────────────── */}
+      <AppModal
         open={displaySheetOpen}
+        isMobile
         onClose={() => setDisplaySheetOpen(false)}
         title={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <ViewAgenda sx={{ fontSize: 20 }} />
+            <DisplaySettings sx={{ fontSize: 20 }} />
             {t('toolbar.display')}
           </Box>
         }
@@ -860,13 +1019,13 @@ const ChoreToolbar = ({
             onClick={() => setDisplaySheetOpen(false)}
             sx={{ minWidth: 140 }}
           >
-            {t('toolbar.done')}
+            {t('activity.status.done')}
           </Button>
         }
       >
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           {/* View section */}
-          <SectionHeader label={t('toolbar.view')} />
+          <SectionHeader label={t('actionMenu.view')} />
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {viewOptions.map(opt => (
               <Chip
@@ -881,38 +1040,6 @@ const ChoreToolbar = ({
                   )
                 }
                 onClick={() => onToggleViewMode?.(opt.value)}
-                sx={{
-                  py: 0.64,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  userSelect: 'none',
-                  '&:hover': { opacity: 0.85 },
-                }}
-              >
-                {opt.label}
-              </Chip>
-            ))}
-          </Box>
-
-          <Divider sx={{ my: 2.5 }} />
-
-          {/* Group by section */}
-          <SectionHeader
-            icon={<Sort />}
-            label={t('toolbar.groupBy')}
-            badge={
-              selectedGroupBy !== 'default'
-                ? groupByOptions.find(o => o.value === selectedGroupBy)?.label
-                : null
-            }
-          />
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            {groupByOptions.map(opt => (
-              <Chip
-                key={opt.value}
-                variant={selectedGroupBy === opt.value ? 'solid' : 'soft'}
-                color={selectedGroupBy === opt.value ? 'primary' : 'neutral'}
-                onClick={() => onGroupBySelect?.(opt.value)}
                 sx={{
                   py: 0.64,
                   cursor: 'pointer',
@@ -945,7 +1072,7 @@ const ChoreToolbar = ({
             onToggle={v => onAssigneeFilterChange?.(v)}
           />
         </Box>
-      </BottomSheetModal>
+      </AppModal>
     </>
   )
 }

@@ -1,10 +1,8 @@
-import { formatNumber, formatUnit } from '../../i18n/formatters'
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import {
   Analytics,
   BarChart,
   CallReceived,
+  CloudOff,
   EventBusy,
   Schedule,
   Speed,
@@ -28,8 +26,8 @@ import {
 } from '@mui/joy'
 import { useTheme } from '@mui/joy/styles'
 import moment from 'moment'
-import { Link, useParams } from 'react-router-dom'
-import { useLocalization } from '../../contexts/LocalizationContext'
+import { useTranslation } from 'react-i18next'
+import { useParams } from 'react-router-dom'
 import {
   Line,
   LineChart,
@@ -38,20 +36,25 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+
+import EmptyState from '../../components/common/EmptyState'
+import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThingHistory } from '../../queries/ThingQueries'
 import LoadingComponent from '../components/Loading'
+
 const ThingsHistory = () => {
-  useTranslation('app')
+  const { t } = useTranslation('things')
   const { id } = useParams()
   const theme = useTheme()
   const { fmt } = useLocalization()
   const {
     data,
     error,
-    isLoading,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isLoading,
+    refetch,
   } = useThingHistory(id)
 
   // Flatten all pages of history data
@@ -72,11 +75,12 @@ const ThingsHistory = () => {
       const frequency = totalDuration / (thingsHistory.length - 1)
       avgUpdateFrequency =
         frequency < 1
-          ? `${Math.round(frequency * 60)} ${formatUnit('minutes', Math.round(frequency * 60))}`
+          ? `${Math.round(frequency * 60)} minutes`
           : frequency < 24
-            ? `${Math.round(frequency)} ${formatUnit('hours', Math.round(frequency))}`
-            : `${Math.round(frequency / 24)} ${formatUnit('days', Math.round(frequency / 24))}`
+            ? `${Math.round(frequency)} hours`
+            : `${Math.round(frequency / 24)} days`
     }
+
     const lastUpdated = thingsHistory[0]
       ? moment(thingsHistory[0].updatedAt).fromNow()
       : '--'
@@ -93,138 +97,104 @@ const ThingsHistory = () => {
         .filter(d => d !== null)
       const last = diffs[0]
       const prev = diffs[1]
-      if (last > prev) updateTrend = translate('intervalIncreasing')
-      else if (last < prev) updateTrend = translate('intervalDecreasing')
-      else updateTrend = translate('intervalStable')
+      if (last > prev) updateTrend = 'Interval increasing'
+      else if (last < prev) updateTrend = 'Interval decreasing'
+      else updateTrend = 'Interval stable'
     }
+
     return [
       {
         icon: <Speed />,
-        text: translate('updateFrequency'),
-        subtext: translate('every_736b8e', {
-          value1: avgUpdateFrequency,
-        }),
+        text: 'Update Frequency',
+        subtext: `Every ${avgUpdateFrequency}`,
       },
       {
         icon: <Update />,
-        text: translate('lastUpdated_66f3e1'),
+        text: 'Last Updated',
         subtext: lastUpdated,
       },
       {
         icon: <CallReceived />,
-        text: translate('lastValue'),
+        text: 'Last Value',
         subtext: thingsHistory[0]?.state ?? '--',
       },
       {
         icon: <TrendingUp />,
-        text: translate('updateTrend'),
+        text: 'Update Trend',
         subtext: updateTrend,
       },
     ]
   }
+
   const analyticsData = calculateAnalytics()
+
   const handleLoadMore = () => {
     fetchNextPage()
   }
+
   const formatTimeDifference = (startDate, endDate) => {
     const diffInMinutes = moment(startDate).diff(endDate, 'minutes')
     let timeValue = diffInMinutes
     let unit = 'minute'
+
     if (diffInMinutes >= 60) {
       const diffInHours = moment(startDate).diff(endDate, 'hours')
       timeValue = diffInHours
       unit = 'hour'
+
       if (diffInHours >= 24) {
         const diffInDays = moment(startDate).diff(endDate, 'days')
         timeValue = diffInDays
         unit = 'day'
       }
     }
-    return `${formatNumber(timeValue)} ${formatUnit(unit, timeValue)}`
+
+    return `${timeValue} ${unit}${timeValue !== 1 ? 's' : ''}`
   }
   // if loading show loading spinner:
   if (isLoading) {
     return <LoadingComponent />
   }
+
   if (error || !thingsHistory || thingsHistory.length === 0) {
     return (
-      <Container
-        maxWidth='md'
-        sx={{
-          textAlign: 'center',
-          display: 'flex',
-          // make sure the content is centered vertically:
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexDirection: 'column',
-          height: '50vh',
-        }}
-      >
-        <EventBusy
-          sx={{
-            fontSize: '6rem',
-            // color: 'text.disabled',
-            mb: 1,
-          }}
+      <Container maxWidth='md'>
+        <EmptyState
+          variant={error ? 'error' : 'empty'}
+          fullHeight
+          icon={error ? <CloudOff /> : <EventBusy />}
+          title={error ? "Couldn't load this history" : 'No history yet'}
+          description={
+            error
+              ? 'We could not reach the server. Check your connection and try again.'
+              : "Each time this thing's value changes, the change is recorded here."
+          }
+          primaryAction={
+            error
+              ? { label: 'Try again', onClick: () => refetch() }
+              : { label: 'Back to things', to: '/things' }
+          }
         />
-
-        <Typography level='h3' gutterBottom>
-          {translate('noHistoryFound')}
-        </Typography>
-        <Typography level='body1'>
-          {translate('itLooksLikeThereIsNoHistoryForThis')}
-        </Typography>
-        <Button
-          variant='soft'
-          sx={{
-            mt: 2,
-          }}
-        >
-          <Link to='/things'>{translate('goBackToThings')}</Link>
-        </Button>
       </Container>
     )
   }
+
   return (
     <Container maxWidth='md'>
       {/* Enhanced Analytics Header Section */}
-      <Box
-        sx={{
-          mb: 2,
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2,
-            mb: 3,
-          }}
-        >
-          <BarChart
-            sx={{
-              fontSize: '1.5rem',
-            }}
-          />
+      <Box sx={{ mb: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+          <BarChart sx={{ fontSize: '1.5rem' }} />
           <Typography
             level='title-md'
-            sx={{
-              fontWeight: 'lg',
-              color: 'text.primary',
-            }}
+            sx={{ fontWeight: 'lg', color: 'text.primary' }}
           >
-            {translate('thingsOverview')}
+            {t('history.overview')}
           </Typography>
         </Box>
 
         {/* Statistics Cards Grid - Compact Design */}
-        <Grid
-          container
-          spacing={0.5}
-          sx={{
-            mb: 2,
-          }}
-        >
+        <Grid container spacing={0.5} sx={{ mb: 2 }}>
           {analyticsData.map((info, index) => (
             <Grid xs={6} sm={3} key={index}>
               <Card
@@ -241,14 +211,7 @@ const ThingsHistory = () => {
                   overflow: 'hidden',
                 }}
               >
-                <Box
-                  sx={{
-                    opacity: 0.8,
-                    flexShrink: 0,
-                  }}
-                >
-                  {info.icon}
-                </Box>
+                <Box sx={{ opacity: 0.8, flexShrink: 0 }}>{info.icon}</Box>
                 <Box
                   sx={{
                     display: 'flex',
@@ -300,41 +263,20 @@ const ThingsHistory = () => {
       {/* Chart Section Header */}
       {thingsHistory.every(history => !isNaN(history.state)) &&
         thingsHistory.length > 1 && (
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 2,
-              mb: 2,
-            }}
-          >
-            <Analytics
-              sx={{
-                fontSize: '1.5rem',
-              }}
-            />
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+            <Analytics sx={{ fontSize: '1.5rem' }} />
             <Typography
               level='title-md'
-              sx={{
-                fontWeight: 'lg',
-                color: 'text.primary',
-              }}
+              sx={{ fontWeight: 'lg', color: 'text.primary' }}
             >
-              {translate('dataVisualization')}
+              {t('history.visualization')}
             </Typography>
           </Box>
         )}
       {/* check if all the states are number the show it: */}
       {thingsHistory.every(history => !isNaN(history.state)) &&
         thingsHistory.length > 1 && (
-          <Box
-            sx={{
-              borderRadius: 'sm',
-              p: 2,
-              boxShadow: 'md',
-              mb: 4,
-            }}
-          >
+          <Box sx={{ borderRadius: 'sm', p: 2, boxShadow: 'md', mb: 4 }}>
             <ResponsiveContainer width='100%' height={200}>
               <LineChart
                 width={500}
@@ -381,41 +323,17 @@ const ThingsHistory = () => {
 
       {/* History Section Header */}
 
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2,
-          mb: 2,
-        }}
-      >
-        <Timeline
-          sx={{
-            fontSize: '1.5rem',
-          }}
-        />
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+        <Timeline sx={{ fontSize: '1.5rem' }} />
         <Typography
           level='title-md'
-          sx={{
-            fontWeight: 'lg',
-            color: 'text.primary',
-          }}
+          sx={{ fontWeight: 'lg', color: 'text.primary' }}
         >
-          {translate('changeHistory')}
+          {t('history.changeHistory')}
         </Typography>
       </Box>
-      <Box
-        sx={{
-          borderRadius: 'sm',
-          p: 1,
-          boxShadow: 'md',
-        }}
-      >
-        <List
-          sx={{
-            p: 0,
-          }}
-        >
+      <Box sx={{ borderRadius: 'sm', p: 1, boxShadow: 'md' }}>
+        <List sx={{ p: 0 }}>
           {thingsHistory.map((history, index) => (
             <Box key={index}>
               <ListItem
@@ -448,9 +366,7 @@ const ThingsHistory = () => {
                           sx={{
                             width: 24,
                             height: 24,
-                            '& svg': {
-                              fontSize: '14px',
-                            },
+                            '& svg': { fontSize: '14px' },
                           }}
                         >
                           <TrendingUp />
@@ -461,13 +377,10 @@ const ThingsHistory = () => {
                           sx={{
                             color: 'text.secondary',
                             fontWeight: 'md',
-                            display: {
-                              xs: 'none',
-                              sm: 'block',
-                            },
+                            display: { xs: 'none', sm: 'block' },
                           }}
                         >
-                          {translate('updated')}
+                          {t('history.updated')}
                         </Typography>
 
                         <Chip
@@ -486,10 +399,7 @@ const ThingsHistory = () => {
                       <Box
                         sx={{
                           display: 'flex',
-                          justifyContent: {
-                            xs: 'flex-start',
-                            sm: 'flex-end',
-                          },
+                          justifyContent: { xs: 'flex-start', sm: 'flex-end' },
                           alignItems: 'center',
                           gap: 1,
                         }}
@@ -498,9 +408,7 @@ const ThingsHistory = () => {
                           size='md'
                           variant='solid'
                           color='success'
-                          sx={{
-                            fontWeight: 'bold',
-                          }}
+                          sx={{ fontWeight: 'bold' }}
                         >
                           {history.state}
                         </Chip>
@@ -527,8 +435,8 @@ const ThingsHistory = () => {
                       fontSize: '0.75rem',
                     }}
                   >
-                    {translate('formatting.timeBefore', {
-                      duration: formatTimeDifference(
+                    {t('history.timeBefore', {
+                      time: formatTimeDifference(
                         history.createdAt,
                         thingsHistory[index + 1].createdAt,
                       ),
@@ -556,13 +464,14 @@ const ThingsHistory = () => {
           disabled={!hasNextPage || isFetchingNextPage}
         >
           {isFetchingNextPage
-            ? translate('loading')
+            ? t('history.loading')
             : !hasNextPage
-              ? translate('noMoreHistory')
-              : translate('loadMore')}
+              ? t('history.noMoreHistory')
+              : t('history.loadMore')}
         </Button>
       </Box>
     </Container>
   )
 }
+
 export default ThingsHistory

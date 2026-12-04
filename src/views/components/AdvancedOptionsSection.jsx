@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import {
   Add,
   Approval,
@@ -14,97 +12,66 @@ import {
   Box,
   Button,
   IconButton,
-  Input,
   Option,
   Select,
   Switch,
   Typography,
 } from '@mui/joy'
-const STRATEGY_OPTIONS = [
-  {
-    value: 'keep_last_assigned',
-    get label() {
-      return translate('keepSameAssignee')
-    },
-  },
-  {
-    value: 'random',
-    get label() {
-      return translate('random')
-    },
-  },
-  {
-    value: 'least_completed',
-    get label() {
-      return translate('leastCompleted')
-    },
-  },
-  {
-    value: 'round_robin',
-    get label() {
-      return translate('roundRobin')
-    },
-  },
+import { useTranslation } from 'react-i18next'
+
+import NumberInput from '../../components/common/NumberInput'
+
+const STRATEGY_VALUES = [
+  'keep_last_assigned',
+  'random',
+  'least_completed',
+  'round_robin',
 ]
-const FieldRow = ({ label, description, children, onLabelClick }) => {
-  useTranslation('app')
-  return (
+
+const FieldRow = ({ children, description, label, onLabelClick }) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 2,
+      py: 0.75,
+    }}
+  >
     <Box
       sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 2,
-        py: 0.75,
+        minWidth: 0,
+        flex: '1 1 auto',
+        cursor: onLabelClick ? 'pointer' : undefined,
+        userSelect: onLabelClick ? 'none' : undefined,
       }}
+      onClick={onLabelClick}
     >
-      <Box
-        sx={{
-          minWidth: 0,
-          flex: '1 1 auto',
-          cursor: onLabelClick ? 'pointer' : undefined,
-          userSelect: onLabelClick ? 'none' : undefined,
-        }}
-        onClick={onLabelClick}
-      >
-        <Typography level='body-sm' fontWeight='md'>
-          {label}
+      <Typography level='body-sm' fontWeight='md'>
+        {label}
+      </Typography>
+      {description && (
+        <Typography level='body-xs' textColor='text.tertiary' sx={{ mt: 0.25 }}>
+          {description}
         </Typography>
-        {description && (
-          <Typography
-            level='body-xs'
-            textColor='text.tertiary'
-            sx={{
-              mt: 0.25,
-            }}
-          >
-            {description}
-          </Typography>
-        )}
-      </Box>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-          flexShrink: 0,
-        }}
-      >
-        {children}
-      </Box>
+      )}
     </Box>
-  )
-}
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+      {children}
+    </Box>
+  </Box>
+)
 
 // Trigger button — place this inside the chip/action row
 export const AdvancedOptionsTrigger = ({
-  open,
-  onToggle,
   activeCount = 0,
   emptyDisplay = 'icon-text',
+  onToggle,
+  open,
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
   const showLabel = emptyDisplay === 'icon-text' || open || activeCount > 0
+
   return (
     <Box
       sx={{
@@ -126,15 +93,10 @@ export const AdvancedOptionsTrigger = ({
           transition: 'all 0.25s ease-in-out',
         }}
       >
-        <MoreHoriz
-          sx={{
-            fontSize: 20,
-          }}
-        />
+        <MoreHoriz sx={{ fontSize: 20 }} />
         <Typography
           level='body-sm'
           sx={{
-            color: 'inherit',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -145,7 +107,7 @@ export const AdvancedOptionsTrigger = ({
               'max-width 0.25s ease-in-out, opacity 0.2s ease-in-out, transform 0.25s ease-in-out',
           }}
         >
-          {translate('more_4bab2d')}
+          {t('advancedOptions.more')}
         </Typography>
       </Button>
 
@@ -177,40 +139,36 @@ export const AdvancedOptionsTrigger = ({
 
 // Panel — place this as a sibling below the description/subtask sections
 const AdvancedOptionsSection = ({
-  open,
-  points,
-  onPointsChange,
-  requireApproval,
-  onRequireApprovalChange,
-  completionWindow,
-  onCompletionWindowChange,
-  deadlineOffset,
-  onDeadlineOffsetChange,
   assignStrategy,
-  onAssignStrategyChange,
-  isPrivate,
-  onIsPrivateChange,
+  completionWindow,
+  deadlineOffset,
+  hasAssignees,
   hasDueDate,
   hasMultipleAssignees,
-  hasAssignees,
+  isPrivacyInherited,
+  isPrivate,
+  onAssignStrategyChange,
+  onCompletionWindowChange,
+  onDeadlineOffsetChange,
+  onIsPrivateChange,
+  onPointsChange,
+  onRequireApprovalChange,
+  open,
+  points,
+  requireApproval,
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
   const displayPoints = points <= 0 ? 0 : points
+
   const handleDecrement = () => {
     const next = Math.max(0, displayPoints - 1)
     onPointsChange(next === 0 ? -1 : next)
   }
+
   const handleIncrement = () => {
     onPointsChange(displayPoints + 1)
   }
-  const handlePointsInput = e => {
-    const v = parseInt(e.target.value)
-    if (isNaN(v) || v <= 0) {
-      onPointsChange(-1)
-    } else {
-      onPointsChange(Math.min(v, 9999))
-    }
-  }
+
   return (
     <Box
       sx={{
@@ -221,11 +179,7 @@ const AdvancedOptionsSection = ({
           'grid-template-rows 0.25s ease-in-out, opacity 0.2s ease-in-out',
       }}
     >
-      <Box
-        sx={{
-          overflow: 'hidden',
-        }}
-      >
+      <Box sx={{ overflow: 'hidden' }}>
         <Box
           sx={{
             mt: 2,
@@ -241,8 +195,8 @@ const AdvancedOptionsSection = ({
         >
           {/* Points */}
           <FieldRow
-            label={translate('points_4b2a6a')}
-            description={translate('awardPointsForCompletingThisTask')}
+            label={t('advancedOptions.points')}
+            description={t('advancedOptions.pointsDescription')}
           >
             <IconButton
               size='sm'
@@ -251,30 +205,19 @@ const AdvancedOptionsSection = ({
               onClick={handleDecrement}
               disabled={displayPoints === 0}
             >
-              <Remove
-                sx={{
-                  fontSize: 16,
-                }}
-              />
+              <Remove sx={{ fontSize: 16 }} />
             </IconButton>
-            <Input
-              type='number'
+            <NumberInput
               size='sm'
               value={displayPoints === 0 ? '' : displayPoints}
+              allowEmpty
+              emptyValue={0}
+              min={0}
+              max={9999}
               placeholder='0'
-              onChange={handlePointsInput}
-              sx={{
-                width: 64,
-              }}
-              slotProps={{
-                input: {
-                  min: 0,
-                  max: 9999,
-                  style: {
-                    textAlign: 'center',
-                  },
-                },
-              }}
+              onValueChange={next => onPointsChange(next > 0 ? next : -1)}
+              sx={{ width: 64 }}
+              slotProps={{ input: { style: { textAlign: 'center' } } }}
             />
             <IconButton
               size='sm'
@@ -282,18 +225,14 @@ const AdvancedOptionsSection = ({
               color='neutral'
               onClick={handleIncrement}
             >
-              <Add
-                sx={{
-                  fontSize: 16,
-                }}
-              />
+              <Add sx={{ fontSize: 16 }} />
             </IconButton>
           </FieldRow>
 
           {/* Require approval */}
           <FieldRow
-            label={translate('requireApproval')}
-            description={translate('taskNeedsAdminSignOffBeforeItCanBe')}
+            label={t('advancedOptions.requireApproval')}
+            description={t('advancedOptions.requireApprovalDescription')}
             onLabelClick={() => onRequireApprovalChange(!requireApproval)}
           >
             <Switch
@@ -305,20 +244,24 @@ const AdvancedOptionsSection = ({
 
           {/* Privacy */}
           <FieldRow
-            label={translate('limitedVisibility')}
+            label={t('advancedOptions.limitedVisibility')}
             description={
-              !hasAssignees
-                ? translate('assignSomeoneToEnableLimitedVisibility')
-                : translate('onlyYouAndAssigneesCanSeeThisTask')
+              isPrivacyInherited
+                ? t('advancedOptions.limitedVisibilityInherited')
+                : !hasAssignees
+                  ? t('advancedOptions.limitedVisibilityDisabled')
+                  : t('advancedOptions.limitedVisibilityDescription')
             }
             onLabelClick={
-              hasAssignees ? () => onIsPrivateChange(!isPrivate) : undefined
+              hasAssignees && !isPrivacyInherited
+                ? () => onIsPrivateChange(!isPrivate)
+                : undefined
             }
           >
             <Switch
               size='sm'
               checked={isPrivate}
-              disabled={!hasAssignees}
+              disabled={!hasAssignees || isPrivacyInherited}
               onChange={e => onIsPrivateChange(e.target.checked)}
             />
           </FieldRow>
@@ -326,20 +269,18 @@ const AdvancedOptionsSection = ({
           {/* Assignment strategy — only shown when there are multiple assignees */}
           {hasMultipleAssignees && (
             <FieldRow
-              label={translate('assignStrategy')}
-              description={translate('howToPickTheNextAssigneeEachRecurrence')}
+              label={t('advancedOptions.assignStrategy')}
+              description={t('advancedOptions.assignStrategyDescription')}
             >
               <Select
                 size='sm'
                 value={assignStrategy}
                 onChange={(_, v) => onAssignStrategyChange(v)}
-                sx={{
-                  minWidth: 190,
-                }}
+                sx={{ minWidth: 190 }}
               >
-                {STRATEGY_OPTIONS.map(opt => (
-                  <Option key={opt.value} value={opt.value}>
-                    {opt.label}
+                {STRATEGY_VALUES.map(opt => (
+                  <Option key={opt} value={opt}>
+                    {t(`advancedOptions.strategy.${opt}`)}
                   </Option>
                 ))}
               </Select>
@@ -350,62 +291,23 @@ const AdvancedOptionsSection = ({
           {hasDueDate ? (
             <>
               <FieldRow
-                label={translate('availableFrom')}
-                description={translate(
-                  'hoursBeforeTheDueDateTheTaskBecomesAvailable',
-                )}
+                label={t('advancedOptions.availableFrom')}
+                description={t('advancedOptions.availableFromDescription')}
               >
-                <Input
-                  type='number'
+                <NumberInput
                   size='sm'
                   placeholder='—'
                   value={completionWindow > -1 ? completionWindow : ''}
-                  onChange={e => {
-                    const v = parseInt(e.target.value)
-                    onCompletionWindowChange(isNaN(v) ? -1 : Math.max(0, v))
-                  }}
+                  allowEmpty
+                  emptyValue={-1}
+                  min={0}
+                  onValueChange={onCompletionWindowChange}
                   endDecorator={
                     <Typography level='body-xs' textColor='text.tertiary'>
-                      {translate('formatting.short.hour')}
+                      {t('advancedOptions.hrs')}
                     </Typography>
                   }
-                  sx={{
-                    width: 96,
-                  }}
-                  slotProps={{
-                    input: {
-                      min: 0,
-                    },
-                  }}
-                />
-              </FieldRow>
-
-              <FieldRow
-                label={translate('expiresAfter')}
-                description={translate('hoursAfterTheDueDateWhenTheTaskCan')}
-              >
-                <Input
-                  type='number'
-                  size='sm'
-                  placeholder='—'
-                  value={deadlineOffset > -1 ? deadlineOffset : ''}
-                  onChange={e => {
-                    const v = parseInt(e.target.value)
-                    onDeadlineOffsetChange(isNaN(v) ? -1 : Math.max(0, v))
-                  }}
-                  endDecorator={
-                    <Typography level='body-xs' textColor='text.tertiary'>
-                      {translate('formatting.short.hour')}
-                    </Typography>
-                  }
-                  sx={{
-                    width: 96,
-                  }}
-                  slotProps={{
-                    input: {
-                      min: 0,
-                    },
-                  }}
+                  sx={{ width: 96 }}
                 />
               </FieldRow>
             </>
@@ -413,12 +315,9 @@ const AdvancedOptionsSection = ({
             <Typography
               level='body-xs'
               textColor='text.tertiary'
-              sx={{
-                my: 0.5,
-                fontStyle: 'italic',
-              }}
+              sx={{ my: 0.5, fontStyle: 'italic' }}
             >
-              {translate('setADueDateToConfigureCompletionWindowAnd')}
+              {t('advancedOptions.setDueDateHint')}
             </Typography>
           )}
         </Box>
@@ -426,4 +325,5 @@ const AdvancedOptionsSection = ({
     </Box>
   )
 }
+
 export default AdvancedOptionsSection

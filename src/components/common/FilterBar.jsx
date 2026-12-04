@@ -1,6 +1,3 @@
-import { getLocale } from '../../i18n/translate'
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { Check, FilterList, Tune } from '@mui/icons-material'
 import {
   Avatar,
@@ -13,8 +10,11 @@ import {
   Typography,
 } from '@mui/joy'
 import { useState } from 'react'
-import BottomSheetModal from './BottomSheetModal'
+import { useTranslation } from 'react-i18next'
+
+import AppModal from './AppModal'
 import ActiveFilterChips from './filter/ActiveFilterChips'
+import ModalActions from './ModalActions'
 
 /**
  * Reusable filter bar component.
@@ -37,12 +37,11 @@ import ActiveFilterChips from './filter/ActiveFilterChips'
 
 const d = (date, h = 0, m = 0, s = 0, ms = 0) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m, s, ms)
+
 const DATE_RANGE_PRESETS = [
   {
     value: 'today',
-    get label() {
-      return translate('today')
-    },
+    labelKey: 'filterBar.presetToday',
     getRange: () => {
       const t = d(new Date())
       return {
@@ -53,9 +52,7 @@ const DATE_RANGE_PRESETS = [
   },
   {
     value: 'yesterday',
-    get label() {
-      return translate('yesterday')
-    },
+    labelKey: 'filterBar.presetYesterday',
     getRange: () => {
       const t = d(new Date())
       const y = new Date(t)
@@ -68,9 +65,7 @@ const DATE_RANGE_PRESETS = [
   },
   {
     value: 'this-week',
-    get label() {
-      return translate('thisWeek')
-    },
+    labelKey: 'filterBar.presetThisWeek',
     getRange: () => {
       const t = d(new Date())
       const start = new Date(t)
@@ -85,9 +80,7 @@ const DATE_RANGE_PRESETS = [
   },
   {
     value: 'last-7-days',
-    get label() {
-      return translate('last7Days')
-    },
+    labelKey: 'filterBar.presetLast7Days',
     getRange: () => {
       const t = d(new Date())
       const start = new Date(t)
@@ -100,9 +93,7 @@ const DATE_RANGE_PRESETS = [
   },
   {
     value: 'this-month',
-    get label() {
-      return translate('thisMonth')
-    },
+    labelKey: 'filterBar.presetThisMonth',
     getRange: () => {
       const n = new Date()
       const start = new Date(n.getFullYear(), n.getMonth(), 1)
@@ -115,9 +106,7 @@ const DATE_RANGE_PRESETS = [
   },
   {
     value: 'last-30-days',
-    get label() {
-      return translate('last30Days')
-    },
+    labelKey: 'filterBar.presetLast30Days',
     getRange: () => {
       const t = d(new Date())
       const start = new Date(t)
@@ -130,9 +119,7 @@ const DATE_RANGE_PRESETS = [
   },
   {
     value: 'last-3-months',
-    get label() {
-      return translate('last3Months')
-    },
+    labelKey: 'filterBar.presetLast3Months',
     getRange: () => {
       const t = d(new Date())
       const start = new Date(t)
@@ -144,28 +131,38 @@ const DATE_RANGE_PRESETS = [
     },
   },
 ]
+
 const toInputDate = iso => (iso ? iso.split('T')[0] : '')
+
 const fmtDisplayDate = iso => {
   if (!iso) return null
   const dt = new Date(iso)
-  return dt.toLocaleDateString(getLocale(), {
-    month: 'short',
-    day: 'numeric',
-  })
+  return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 }
 
 // ── Component ────────────────────────────────────────────────────────────────
 
 const FilterBar = ({
-  filterDefs,
   activeFilters,
-  onSetFilter,
+  filterDefs,
   onClearAll,
+  onOpenChange,
+  onSetFilter,
+  open,
+  // When the host renders its own trigger (e.g. an icon button in a toolbar
+  // row), it drives the sheet through `open`/`onOpenChange` and hides ours.
   resultCount,
+  showTrigger = true,
   totalCount,
 }) => {
-  useTranslation('app')
-  const [isOpen, setIsOpen] = useState(false)
+  const { t } = useTranslation('common')
+  const [internalOpen, setInternalOpen] = useState(false)
+  const isControlled = open !== undefined
+  const isOpen = isControlled ? open : internalOpen
+  const setIsOpen = next => {
+    if (!isControlled) setInternalOpen(next)
+    onOpenChange?.(next)
+  }
 
   // ── Active count ───────────────────────────────────────────────────────────
 
@@ -178,7 +175,9 @@ const FilterBar = ({
     if (def.type === 'date-range') return !!(value?.from || value?.to)
     return true
   }).length
+
   const hasActive = activeFilterCount > 0
+
   const selectableChipSx = {
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -192,10 +191,9 @@ const FilterBar = ({
     '& .MuiChip-label': {
       lineHeight: 1.2,
     },
-    '&:hover': {
-      opacity: 0.85,
-    },
+    '&:hover': { opacity: 0.85 },
   }
+
   const sectionBadgeChipSx = {
     ml: 'auto',
     fontSize: '0.7rem',
@@ -208,6 +206,7 @@ const FilterBar = ({
       px: 0,
     },
   }
+
   const modalCountChipSx = {
     ml: 0.5,
     minHeight: 22,
@@ -225,12 +224,15 @@ const FilterBar = ({
   const getActiveChipLabel = def => {
     const value = activeFilters[def.id]
     if (value === undefined || value === null) return null
+
     if (def.type === 'single-select') {
       if (def.defaultValue !== undefined && value === def.defaultValue)
         return null
       return def.options?.find(o => o.value === value)?.label ?? def.label
     }
+
     if (def.type === 'boolean') return def.label
+
     if (
       def.type === 'multi-select' &&
       Array.isArray(value) &&
@@ -241,27 +243,25 @@ const FilterBar = ({
       }
       return `${def.label} (${value.length})`
     }
+
     if (def.type === 'date-range') {
       if (!value?.from && !value?.to) return null
       if (value.preset) {
-        return (
-          DATE_RANGE_PRESETS.find(p => p.value === value.preset)?.label ??
-          translate('dateRange')
-        )
+        const presetLabelKey = DATE_RANGE_PRESETS.find(
+          p => p.value === value.preset,
+        )?.labelKey
+        return presetLabelKey
+          ? t(presetLabelKey)
+          : t('filterBar.dateRangeFallback')
       }
       const from = fmtDisplayDate(value.from)
       const to = fmtDisplayDate(value.to)
       if (from && to) return `${from} – ${to}`
-      if (from)
-        return translate('from', {
-          value1: from,
-        })
-      if (to)
-        return translate('until', {
-          value1: to,
-        })
+      if (from) return t('filterBar.fromDate', { date: from })
+      if (to) return t('filterBar.untilDate', { date: to })
       return null
     }
+
     return null
   }
 
@@ -274,12 +274,15 @@ const FilterBar = ({
       : [...current, optValue]
     onSetFilter(defId, next.length > 0 ? next : null)
   }
+
   const handleSingleToggle = (defId, optValue) => {
     onSetFilter(defId, activeFilters[defId] === optValue ? null : optValue)
   }
+
   const handleBoolToggle = defId => {
     onSetFilter(defId, activeFilters[defId] ? null : true)
   }
+
   const handleDateRangePreset = (defId, presetValue) => {
     const current = activeFilters[defId] || {}
     if (current.preset === presetValue) {
@@ -287,128 +290,104 @@ const FilterBar = ({
       return
     }
     const preset = DATE_RANGE_PRESETS.find(p => p.value === presetValue)
-    onSetFilter(defId, {
-      preset: presetValue,
-      ...preset.getRange(),
-    })
+    onSetFilter(defId, { preset: presetValue, ...preset.getRange() })
   }
+
   const handleDateRangeInput = (defId, field, dateStr) => {
     const current = activeFilters[defId] || {}
     if (!dateStr) {
-      const next = {
-        ...current,
-        preset: null,
-        [field]: null,
-      }
+      const next = { ...current, preset: null, [field]: null }
       onSetFilter(defId, next.from || next.to ? next : null)
     } else {
       const iso =
         field === 'to'
           ? new Date(dateStr + 'T23:59:59').toISOString()
           : new Date(dateStr + 'T00:00:00').toISOString()
-      onSetFilter(defId, {
-        ...current,
-        preset: null,
-        [field]: iso,
-      })
+      onSetFilter(defId, { ...current, preset: null, [field]: iso })
     }
   }
 
   // ── Render ─────────────────────────────────────────────────────────────────
 
+  const activeChips = filterDefs
+    .map(def => ({ def, label: getActiveChipLabel(def) }))
+    .filter(({ label }) => !!label)
+    .map(({ def, label }) => ({
+      key: def.id,
+      label,
+      onClear: () => onSetFilter(def.id, null),
+    }))
+
+  // With the trigger hoisted into a toolbar, the inline row has nothing to show
+  // until a filter is on — rendering it anyway would leave a phantom gap.
+  const showInlineBar = showTrigger || activeChips.length > 0
+
   return (
     <>
       {/* ── Inline bar ─────────────────────────────────────── */}
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-          flexWrap: 'wrap',
-          mb: 2,
-        }}
-      >
-        <Badge
-          badgeContent={activeFilterCount || null}
-          color='primary'
-          size='sm'
-          anchorOrigin={{
-            vertical: 'top',
-            horizontal: 'right',
-          }}
+      {showInlineBar && (
+        <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
+            gap: 1,
+            flexWrap: 'wrap',
+            mb: 2,
           }}
         >
-          <Button
-            size='md'
-            variant={hasActive ? 'solid' : 'outlined'}
-            color={hasActive ? 'primary' : 'neutral'}
-            startDecorator={
-              <FilterList
+          {showTrigger && (
+            <Badge
+              badgeContent={activeFilterCount || null}
+              color='primary'
+              size='sm'
+              anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+              sx={{ display: 'flex', alignItems: 'center' }}
+            >
+              <Button
+                size='md'
+                variant={hasActive ? 'solid' : 'outlined'}
+                color={hasActive ? 'primary' : 'neutral'}
+                startDecorator={<FilterList sx={{ fontSize: 16 }} />}
+                onClick={() => setIsOpen(true)}
                 sx={{
-                  fontSize: 16,
+                  borderRadius: 'xl',
+                  py: 0.5,
+                  px: 1,
+                  gap: 0.5,
+                  alignItems: 'center',
+                  '& .MuiButton-startDecorator': {
+                    display: 'flex',
+                    alignItems: 'center',
+                    mr: 0.5,
+                  },
                 }}
-              />
-            }
-            onClick={() => setIsOpen(true)}
-            sx={{
-              borderRadius: 'xl',
-              py: 0.5,
-              px: 1,
-              gap: 0.5,
-              alignItems: 'center',
-              '& .MuiButton-startDecorator': {
-                display: 'flex',
-                alignItems: 'center',
-                mr: 0.5,
-              },
-            }}
-          >
-            {translate('filters')}
-          </Button>
-        </Badge>
+              >
+                {t('filterBar.filtersButton')}
+              </Button>
+            </Badge>
+          )}
 
-        <ActiveFilterChips
-          chips={filterDefs
-            .map(def => ({
-              def,
-              label: getActiveChipLabel(def),
-            }))
-            .filter(({ label }) => !!label)
-            .map(({ def, label }) => ({
-              key: def.id,
-              label,
-              onClear: () => onSetFilter(def.id, null),
-            }))}
-          onOpen={() => setIsOpen(true)}
-          onClearAll={hasActive ? onClearAll : undefined}
-          resultCount={hasActive ? resultCount : undefined}
-          totalCount={hasActive ? totalCount : undefined}
-          maxVisible={2}
-          chipSize='md'
-        />
-      </Box>
+          <ActiveFilterChips
+            chips={activeChips}
+            onOpen={() => setIsOpen(true)}
+            onClearAll={hasActive ? onClearAll : undefined}
+            resultCount={hasActive ? resultCount : undefined}
+            totalCount={hasActive ? totalCount : undefined}
+            maxVisible={2}
+            chipSize='md'
+          />
+        </Box>
+      )}
 
       {/* ── Bottom sheet ────────────────────────────────────── */}
-      <BottomSheetModal
+      <AppModal
         open={isOpen}
+        isMobile
         onClose={() => setIsOpen(false)}
         title={
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1,
-            }}
-          >
-            <Tune
-              sx={{
-                fontSize: 20,
-              }}
-            />
-            {translate('filters')}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Tune sx={{ fontSize: 20 }} />
+            {t('filterBar.filtersButton')}
             {hasActive && (
               <Chip
                 size='sm'
@@ -422,64 +401,31 @@ const FilterBar = ({
           </Box>
         }
         footer={
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 1,
+          <ModalActions
+            tertiary={{
+              label: t('filterBar.clearAllButton'),
+              color: 'danger',
+              disabled: !hasActive,
+              onClick: onClearAll,
             }}
-          >
-            <Button
-              variant='plain'
-              color='danger'
-              size='sm'
-              disabled={!hasActive}
-              onClick={onClearAll}
-            >
-              {translate('clearAll')}
-            </Button>
-            <Button
-              onClick={() => setIsOpen(false)}
-              sx={{
-                minWidth: 140,
-              }}
-            >
-              {resultCount !== undefined
-                ? translate('showResult', {
-                    value1: resultCount,
-                    count: resultCount,
-                  })
-                : translate('done')}
-            </Button>
-          </Box>
+            primary={{
+              label:
+                resultCount !== undefined
+                  ? t('filterBar.showResults', { count: resultCount })
+                  : t('filterBar.doneButton'),
+              onClick: () => setIsOpen(false),
+            }}
+          />
         }
       >
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 0,
-          }}
-        >
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           {filterDefs.map((def, idx) => (
             <Box key={def.id}>
-              {idx > 0 && (
-                <Divider
-                  sx={{
-                    my: 2.5,
-                  }}
-                />
-              )}
+              {idx > 0 && <Divider sx={{ my: 2.5 }} />}
 
               {/* Section header */}
               <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  mb: 1.5,
-                }}
+                sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}
               >
                 {def.icon && (
                   <Box
@@ -487,20 +433,13 @@ const FilterBar = ({
                       color: 'text.secondary',
                       display: 'flex',
                       alignItems: 'center',
-                      '& svg': {
-                        fontSize: 18,
-                      },
+                      '& svg': { fontSize: 18 },
                     }}
                   >
                     {def.icon}
                   </Box>
                 )}
-                <Typography
-                  level='title-sm'
-                  sx={{
-                    fontWeight: 600,
-                  }}
-                >
+                <Typography level='title-sm' sx={{ fontWeight: 600 }}>
                   {def.label}
                 </Typography>
 
@@ -513,7 +452,9 @@ const FilterBar = ({
                       color='primary'
                       sx={sectionBadgeChipSx}
                     >
-                      {activeFilters[def.id].length} {translate('selected')}
+                      {t('filterBar.selectedCount', {
+                        count: activeFilters[def.id].length,
+                      })}
                     </Chip>
                   )}
                 {def.type === 'single-select' &&
@@ -547,13 +488,7 @@ const FilterBar = ({
 
               {/* multi-select */}
               {def.type === 'multi-select' && (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: 1,
-                  }}
-                >
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                   {def.options?.map(opt => {
                     const isSelected = (activeFilters[def.id] || []).includes(
                       opt.value,
@@ -570,16 +505,10 @@ const FilterBar = ({
                             <Avatar
                               src={opt.avatar}
                               alt={opt.label}
-                              sx={{
-                                '--Avatar-size': '20px',
-                              }}
+                              sx={{ '--Avatar-size': '20px' }}
                             />
                           ) : isSelected ? (
-                            <Check
-                              sx={{
-                                fontSize: 14,
-                              }}
-                            />
+                            <Check sx={{ fontSize: 14 }} />
                           ) : (
                             (opt.icon ?? null)
                           )
@@ -596,13 +525,7 @@ const FilterBar = ({
 
               {/* single-select */}
               {def.type === 'single-select' && (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: 1,
-                  }}
-                >
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                   {def.options?.map(opt => {
                     const isSelected = activeFilters[def.id] === opt.value
                     return (
@@ -617,16 +540,10 @@ const FilterBar = ({
                             <Avatar
                               src={opt.avatar}
                               alt={opt.label}
-                              sx={{
-                                '--Avatar-size': '20px',
-                              }}
+                              sx={{ '--Avatar-size': '20px' }}
                             />
                           ) : isSelected ? (
-                            <Check
-                              sx={{
-                                fontSize: 14,
-                              }}
-                            />
+                            <Check sx={{ fontSize: 14 }} />
                           ) : (
                             (opt.icon ?? null)
                           )
@@ -648,11 +565,7 @@ const FilterBar = ({
                   color={activeFilters[def.id] ? 'primary' : 'neutral'}
                   startDecorator={
                     activeFilters[def.id] ? (
-                      <Check
-                        sx={{
-                          fontSize: 14,
-                        }}
-                      />
+                      <Check sx={{ fontSize: 14 }} />
                     ) : null
                   }
                   onClick={() => handleBoolToggle(def.id)}
@@ -675,13 +588,7 @@ const FilterBar = ({
                       }}
                     >
                       {/* Preset chips */}
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          gap: 1,
-                        }}
-                      >
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                         {DATE_RANGE_PRESETS.map(preset => {
                           const isSelected = val.preset === preset.value
                           return (
@@ -691,11 +598,7 @@ const FilterBar = ({
                               color={isSelected ? 'primary' : 'neutral'}
                               startDecorator={
                                 isSelected ? (
-                                  <Check
-                                    sx={{
-                                      fontSize: 14,
-                                    }}
-                                  />
+                                  <Check sx={{ fontSize: 14 }} />
                                 ) : null
                               }
                               onClick={() =>
@@ -703,7 +606,7 @@ const FilterBar = ({
                               }
                               sx={selectableChipSx}
                             >
-                              {preset.label}
+                              {t(preset.labelKey)}
                             </Chip>
                           )
                         })}
@@ -711,11 +614,7 @@ const FilterBar = ({
 
                       {/* Custom date inputs */}
                       <Box
-                        sx={{
-                          display: 'flex',
-                          gap: 1,
-                          alignItems: 'center',
-                        }}
+                        sx={{ display: 'flex', gap: 1, alignItems: 'center' }}
                       >
                         <Input
                           type='date'
@@ -725,21 +624,13 @@ const FilterBar = ({
                             handleDateRangeInput(def.id, 'from', e.target.value)
                           }
                           slotProps={{
-                            input: {
-                              max: toInputDate(val.to) || undefined,
-                            },
+                            input: { max: toInputDate(val.to) || undefined },
                           }}
-                          sx={{
-                            flex: 1,
-                            fontSize: '0.8rem',
-                          }}
+                          sx={{ flex: 1, fontSize: '0.8rem' }}
                         />
                         <Typography
                           level='body-xs'
-                          sx={{
-                            color: 'text.tertiary',
-                            flexShrink: 0,
-                          }}
+                          sx={{ color: 'text.tertiary', flexShrink: 0 }}
                         >
                           –
                         </Typography>
@@ -751,14 +642,9 @@ const FilterBar = ({
                             handleDateRangeInput(def.id, 'to', e.target.value)
                           }
                           slotProps={{
-                            input: {
-                              min: toInputDate(val.from) || undefined,
-                            },
+                            input: { min: toInputDate(val.from) || undefined },
                           }}
-                          sx={{
-                            flex: 1,
-                            fontSize: '0.8rem',
-                          }}
+                          sx={{ flex: 1, fontSize: '0.8rem' }}
                         />
                       </Box>
                     </Box>
@@ -767,8 +653,9 @@ const FilterBar = ({
             </Box>
           ))}
         </Box>
-      </BottomSheetModal>
+      </AppModal>
     </>
   )
 }
+
 export default FilterBar

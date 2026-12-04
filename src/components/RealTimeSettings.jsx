@@ -1,36 +1,40 @@
+import { Circle } from '@mui/icons-material'
+import { Box, Chip, Divider, Sheet, Switch, Typography } from '@mui/joy'
+import PropTypes from 'prop-types'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { translate } from '../i18n/translate'
-import { Sync, SyncDisabled } from '@mui/icons-material'
-import { Box, Card, Chip, FormHelperText, Switch, Typography } from '@mui/joy'
-import { useState } from 'react'
+
+import { PAYWALL_REASON, usePaywall } from '../contexts/PaywallContext'
 import { useSSEContext } from '../hooks/useSSEContext'
 import { useUserProfile } from '../queries/UserQueries'
 import { isPlusAccount } from '../utils/Helpers'
-import SSEConnectionStatus from './SSEConnectionStatus'
+
 const REALTIME_TYPES = {
   DISABLED: 'disabled',
   SSE: 'sse',
 }
-const RealTimeSettings = () => {
-  useTranslation('app')
+
+const RealTimeSettings = ({ embedded = false }) => {
+  const { t } = useTranslation('settings')
   const { data: userProfile } = useUserProfile()
-
-  // SSE context
+  const { showPaywall } = usePaywall()
   const sseContext = useSSEContext()
+  const toggleId = useId()
+  const descriptionId = useId()
 
-  // Get current realtime type from localStorage
   const getCurrentRealtimeType = () => {
     const sseEnabled = localStorage.getItem('sse_enabled') === 'true'
     return sseEnabled ? REALTIME_TYPES.SSE : REALTIME_TYPES.DISABLED
   }
-  const [realtimeType, setRealtimeType] = useState(getCurrentRealtimeType())
-  const handleRealtimeTypeChange = (event, newValue) => {
-    if (!isPlusAccount(userProfile)) {
-      return // Don't allow changes for non-Plus users
-    }
-    setRealtimeType(newValue)
+  const [realtimeType, setRealtimeType] = useState(getCurrentRealtimeType)
 
-    // Update localStorage and toggle connections
+  const handleRealtimeTypeChange = newValue => {
+    if (!isPlusAccount(userProfile)) {
+      showPaywall(PAYWALL_REASON.REALTIME_SYNC)
+      return
+    }
+
+    setRealtimeType(newValue)
     switch (newValue) {
       case REALTIME_TYPES.DISABLED:
         localStorage.setItem('sse_enabled', 'false')
@@ -42,181 +46,125 @@ const RealTimeSettings = () => {
         break
     }
   }
-  const getCurrentContext = () => {
-    switch (realtimeType) {
-      case REALTIME_TYPES.SSE:
-        return sseContext
-      default:
-        return {
-          isConnected: false,
-          isConnecting: false,
-          error: null,
-          getConnectionStatus: () => 'disabled',
-        }
-    }
-  }
-  const context = getCurrentContext()
-  const getStatusDescription = () => {
-    if (!isPlusAccount(userProfile)) {
-      return translate('realTimeUpdatesAreNotAvailableInTheBasic')
-    }
-    if (realtimeType === REALTIME_TYPES.DISABLED) {
-      return translate('realTimeUpdatesAreDisabledEnableThemToSee')
-    }
-    if (context.isConnected) {
-      return translate('realTimeUpdatesAreWorkingYouLlSeeLive')
-    }
-    if (context.isConnecting) {
-      return translate('connectingToRealTimeUpdates')
-    }
-    if (context.error) {
-      return translate('realTimeUpdatesAreEnabledButNotWorking', {
-        value1: context.error,
-      })
-    }
-    return translate('realTimeUpdatesAreEnabledButNotCurrentlyConnected')
-  }
-  const getConnectionStatusComponent = () => {
-    switch (realtimeType) {
-      case REALTIME_TYPES.SSE:
-        return <SSEConnectionStatus variant='chip' />
-      default:
-        return null
-    }
-  }
-  return (
-    <Card
-      sx={{
-        mt: 2,
-        p: 3,
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          gap: 2,
-          mb: 2,
-        }}
-      >
-        <Switch
-          checked={realtimeType !== REALTIME_TYPES.DISABLED}
-          onChange={e => {
-            handleRealtimeTypeChange(
-              null,
-              e.target.checked ? REALTIME_TYPES.SSE : REALTIME_TYPES.DISABLED,
-            )
-          }}
-          color={
-            realtimeType !== REALTIME_TYPES.DISABLED ? 'success' : 'neutral'
-          }
-          disabled={!isPlusAccount(userProfile)}
-          inputProps={{
-            'aria-label': translate('enableRealTimeUpdates'),
-          }}
-        />
-        <Box
-          sx={{
-            flex: 1,
-          }}
-        >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              mb: 0.5,
-            }}
-          >
-            <Typography level='title-md'>
-              {translate('realTimeUpdates')}
-              {!isPlusAccount(userProfile) && (
-                <Chip
-                  variant='soft'
-                  color='warning'
-                  sx={{
-                    ml: 1,
-                  }}
-                >
-                  {translate('plusFeature')}
-                </Chip>
-              )}
-            </Typography>
 
-            {realtimeType !== REALTIME_TYPES.DISABLED &&
-            isPlusAccount(userProfile) ? (
-              <Sync color={context.isConnected ? 'success' : 'disabled'} />
-            ) : (
-              <SyncDisabled color='disabled' />
-            )}
-          </Box>
-          <Typography level='body-sm' color='neutral'>
-            {translate('getInstantNotificationsWhenTasksAreUpdated')}
+  const enabled = realtimeType !== REALTIME_TYPES.DISABLED
+  const getStatus = () => {
+    if (!enabled) return 'off'
+    if (sseContext.isConnected) return 'connected'
+    if (sseContext.isConnecting) return 'connecting'
+    if (sseContext.error) return 'error'
+    return 'disconnected'
+  }
+  const status = getStatus()
+  const statusColor = {
+    off: 'neutral',
+    connected: 'success',
+    connecting: 'warning',
+    error: 'danger',
+    disconnected: 'warning',
+  }[status]
+  const getStatusDescription = () => {
+    if (!enabled) return t('advanced.realtime.disabled')
+    if (sseContext.isConnected) return t('advanced.realtime.connected')
+    if (sseContext.isConnecting) return t('advanced.realtime.connecting')
+    if (sseContext.error) {
+      return t('advanced.realtime.errored', { error: sseContext.error })
+    }
+    return t('advanced.realtime.notConnected')
+  }
+  const Container = embedded ? Box : Sheet
+
+  return (
+    <Container
+      sx={
+        embedded
+          ? { minWidth: 0 }
+          : {
+              bgcolor: 'background.surface',
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: 'xl',
+              p: { xs: 2, sm: 2.5 },
+              minWidth: 0,
+            }
+      }
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            component='label'
+            htmlFor={toggleId}
+            level='title-sm'
+            sx={{ cursor: 'pointer' }}
+          >
+            {t('advanced.realtime.toggleLabel')}
+          </Typography>
+          <Typography
+            id={descriptionId}
+            level='body-sm'
+            textColor='text.secondary'
+            sx={{ mt: 0.5 }}
+          >
+            {t('advanced.realtime.subtitle')}
           </Typography>
         </Box>
+        <Switch
+          checked={enabled}
+          onChange={event =>
+            handleRealtimeTypeChange(
+              event.target.checked
+                ? REALTIME_TYPES.SSE
+                : REALTIME_TYPES.DISABLED,
+            )
+          }
+          color={enabled ? 'primary' : 'neutral'}
+          slotProps={{
+            input: { id: toggleId, 'aria-describedby': descriptionId },
+          }}
+          sx={{ flexShrink: 0, minHeight: 44 }}
+        />
       </Box>
-
-      {/* <FormControl orientation='horizontal' sx={{ mb: 2 }}>
-        <Box sx={{ flex: 1 }}>
-          <FormLabel>Real-time Connection Type</FormLabel>
-          <FormHelperText sx={{ mt: 0 }}>
-            Choose how to receive real-time updates
-          </FormHelperText>
-        </Box>
-        <Select
-          value={realtimeType}
-          onChange={handleRealtimeTypeChange}
-          disabled={!isPlusAccount(userProfile)}
-          sx={{ minWidth: 140 }}
-        >
-          <Option value={REALTIME_TYPES.DISABLED}>Disabled</Option>
-          <Option value={REALTIME_TYPES.WEBSOCKET}>WebSocket</Option>
-          <Option value={REALTIME_TYPES.SSE}>SSE</Option>
-        </Select>
-       </FormControl> */}
-
-      <FormHelperText
-        sx={{
-          mb: 2,
-        }}
-      >
-        {getStatusDescription()}
-      </FormHelperText>
-
-      {realtimeType !== REALTIME_TYPES.DISABLED &&
-        isPlusAccount(userProfile) && (
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1,
-              mt: 1,
-            }}
-          >
-            <Typography level='body-xs' color='neutral'>
-              {translate('status')}
-            </Typography>
-            {getConnectionStatusComponent()}
-            {context.error && (
-              <Typography level='body-xs' color='danger'>
-                {context.error}
-              </Typography>
-            )}
-          </Box>
-        )}
-
-      {!isPlusAccount(userProfile) && (
-        <Typography
-          level='body-sm'
-          color='warning'
+      <Divider sx={{ my: 2 }} />
+      <Box role='status' aria-atomic='true'>
+        <Box
           sx={{
-            mt: 1,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            flexWrap: 'wrap',
           }}
         >
-          {translate('realTimeUpdatesAreNotAvailableInTheBasic_135d8d')}
+          <Typography level='body-xs' textColor='text.secondary'>
+            {t('advanced.realtime.statusLabel')}
+          </Typography>
+          <Chip
+            size='sm'
+            variant='soft'
+            color={statusColor}
+            startDecorator={<Circle sx={{ fontSize: 8 }} />}
+          >
+            {t(`advanced.realtime.status.${status}`)}
+          </Chip>
+        </Box>
+        <Typography
+          level='body-sm'
+          textColor='text.secondary'
+          sx={{ mt: 1, overflowWrap: 'anywhere' }}
+        >
+          {getStatusDescription()}
+        </Typography>
+      </Box>
+      {!isPlusAccount(userProfile) && (
+        <Typography level='body-xs' textColor='text.tertiary' sx={{ mt: 1.5 }}>
+          {t('advanced.realtime.basicPlanNotice')}
         </Typography>
       )}
-    </Card>
+    </Container>
   )
 }
+
+RealTimeSettings.propTypes = {
+  embedded: PropTypes.bool,
+}
+
 export default RealTimeSettings

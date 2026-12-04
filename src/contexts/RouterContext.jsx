@@ -1,8 +1,11 @@
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+
 import App from '@/App'
 import ChoreEdit from '@/views/ChoreEdit/ChoreEdit'
 import Error from '@/views/Error'
 import AccountSettings from '@/views/Settings/AccountSettings'
 import AdvancedSettings from '@/views/Settings/AdvancedSettings'
+import BridgeSettings from '@/views/Settings/BridgeSettings'
 import ChildUserSettings from '@/views/Settings/ChildUserSettings'
 import CircleSettings from '@/views/Settings/CircleSettings'
 import DeveloperSettings from '@/views/Settings/DeveloperSettings'
@@ -10,7 +13,8 @@ import Settings from '@/views/Settings/Settings'
 import SettingsOverview from '@/views/Settings/SettingsOverview'
 import SettingsRoutes from '@/views/Settings/SettingsRoutes'
 import ThemeSettings from '@/views/Settings/ThemeSettings'
-import { RouterProvider, createBrowserRouter } from 'react-router-dom'
+
+import GlobalSearchPage from '../search/GlobalSearchPage'
 import AuthenticationLoading from '../views/Authorization/Authenticating'
 import ForgotPasswordView from '../views/Authorization/ForgotPasswordView'
 import LoginSettings from '../views/Authorization/LoginSettings'
@@ -24,19 +28,38 @@ import JoinCircleView from '../views/Circles/JoinCircle'
 import NotFound from '../views/components/NotFound'
 import FilterView from '../views/Filters/FilterView'
 import ChoreHistory from '../views/History/ChoreHistory'
+import DefaultViewRoute from '../views/Home/DefaultViewRoute'
+import HomeView from '../views/Home/HomeView'
+import LabelDetailView from '../views/Labels/LabelDetailView'
 import LabelView from '../views/Labels/LabelView'
 import Landing from '../views/Landing/Landing'
+import CircleSetupView from '../views/Onboarding/CircleSetupView'
+import GetStartedView from '../views/Onboarding/GetStartedView'
+import HeardAboutView from '../views/Onboarding/HeardAboutView'
+import OnboardingView from '../views/Onboarding/OnboardingView'
+import WorkspaceReadyView from '../views/Onboarding/WorkspaceReadyView'
 import PaymentCancelledView from '../views/Payments/PaymentFailView'
 import PaymentSuccessView from '../views/Payments/PaymentSuccessView'
 import PrivacyPolicyView from '../views/PrivacyPolicy/PrivacyPolicyView'
 import ProjectView from '../views/Projects/ProjectView'
 import APITokenSettings from '../views/Settings/APITokenSettings'
+import CalendarSettings from '../views/Settings/CalendarSettings'
+import ConnectionSettings from '../views/Settings/ConnectionSettings'
+import HomeSectionsSettings from '../views/Settings/HomeSectionsSettings'
+import IntegrationsSettings from '../views/Settings/IntegrationsSettings'
+import LayoutSettings from '../views/Settings/LayoutSettings'
 import LocalizationSettings from '../views/Settings/LocalizationSettings'
+import MCPSettings from '../views/Settings/MCPSettings'
 import MFASettings from '../views/Settings/MFASettings'
+import NotificationIntegrationsSettings from '../views/Settings/NotificationIntegrationsSettings'
 import NotificationSetting from '../views/Settings/NotificationSetting'
+import PrivacyAnalyticsSettings from '../views/Settings/PrivacyAnalyticsSettings'
 import ProfileSettings from '../views/Settings/ProfileSettings'
-import SidepanelSettings from '../views/Settings/SidepanelSettings'
+import QuickAddSettings from '../views/Settings/QuickAddSettings'
 import StorageSettings from '../views/Settings/StorageSettings'
+import WebhookSettings from '../views/Settings/WebhookSettings'
+import WidgetSettings from '../views/Settings/WidgetSettings'
+import TemplatesView from '../views/Templates/TemplatesView'
 import TermsView from '../views/Terms/TermsView'
 import TestView from '../views/TestView/Test'
 import ThingsHistory from '../views/Things/ThingsHistory'
@@ -44,16 +67,6 @@ import ThingsView from '../views/Things/ThingsView'
 import TimerDetails from '../views/Timer/TimerDetails'
 import UserActivities from '../views/User/UserActivities'
 import UserPoints from '../views/User/UserPoints'
-const getMainRoute = () => {
-  if (
-    // if domain is www.donetick.com or donetick.com  then show landing page:
-    window.location.hostname === 'www.donetick.com' ||
-    window.location.hostname === 'donetick.com'
-  ) {
-    return <Landing />
-  }
-  return <MyChores />
-}
 const Router = createBrowserRouter([
   {
     path: '/',
@@ -62,7 +75,11 @@ const Router = createBrowserRouter([
     children: [
       {
         path: '/',
-        element: getMainRoute(),
+        element: <DefaultViewRoute />,
+      },
+      {
+        path: '/home',
+        element: <HomeView />,
       },
       {
         path: '/settings',
@@ -93,6 +110,18 @@ const Router = createBrowserRouter([
             element: <ChildUserSettings />,
           },
           {
+            path: 'webhooks',
+            element: <WebhookSettings />,
+          },
+          {
+            path: 'integrations',
+            element: <IntegrationsSettings />,
+          },
+          {
+            path: 'notification-integrations',
+            element: <NotificationIntegrationsSettings />,
+          },
+          {
             path: 'notifications',
             element: <NotificationSetting />,
           },
@@ -105,16 +134,44 @@ const Router = createBrowserRouter([
             element: <APITokenSettings />,
           },
           {
+            path: 'mcp',
+            element: <MCPSettings />,
+          },
+          {
+            path: 'bridge',
+            element: <BridgeSettings />,
+          },
+          {
+            path: 'calendar',
+            element: <CalendarSettings />,
+          },
+          {
             path: 'storage',
             element: <StorageSettings />,
           },
           {
-            path: 'sidepanel',
-            element: <SidepanelSettings />,
+            path: 'connection',
+            element: <ConnectionSettings />,
+          },
+          {
+            path: 'home-sections',
+            element: <HomeSectionsSettings />,
+          },
+          {
+            path: 'quick-add',
+            element: <QuickAddSettings />,
+          },
+          {
+            path: 'layout',
+            element: <LayoutSettings />,
           },
           {
             path: 'theme',
             element: <ThemeSettings />,
+          },
+          {
+            path: 'widgets',
+            element: <WidgetSettings />,
           },
           {
             path: 'localization',
@@ -125,6 +182,10 @@ const Router = createBrowserRouter([
             element: <AdvancedSettings />,
           },
           {
+            path: 'privacy',
+            element: <PrivacyAnalyticsSettings />,
+          },
+          {
             path: 'developer',
             element: <DeveloperSettings />,
           },
@@ -133,6 +194,14 @@ const Router = createBrowserRouter([
       {
         path: '/chores',
         element: <MyChores />,
+      },
+      {
+        path: '/search',
+        element: <GlobalSearchPage />,
+      },
+      {
+        path: '/templates',
+        element: <TemplatesView />,
       },
       {
         path: '/archived',
@@ -181,6 +250,26 @@ const Router = createBrowserRouter([
       {
         path: '/signup',
         element: <SignupView />,
+      },
+      {
+        path: '/onboarding',
+        element: <OnboardingView />,
+      },
+      {
+        path: '/get-started',
+        element: <GetStartedView />,
+      },
+      {
+        path: '/ready',
+        element: <WorkspaceReadyView />,
+      },
+      {
+        path: '/circle-setup',
+        element: <CircleSetupView />,
+      },
+      {
+        path: '/heard-about',
+        element: <HeardAboutView />,
       },
 
       {
@@ -234,6 +323,14 @@ const Router = createBrowserRouter([
       {
         path: 'labels/',
         element: <LabelView />,
+      },
+      {
+        path: 'labels/:labelId',
+        element: <LabelDetailView />,
+      },
+      {
+        path: 'rewards/',
+        element: <Navigate to='/points?tab=rewards' replace />,
       },
       {
         path: 'projects/',

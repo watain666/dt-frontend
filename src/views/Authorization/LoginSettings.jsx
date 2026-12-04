@@ -1,44 +1,40 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { Preferences } from '@capacitor/preferences'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import WifiIcon from '@mui/icons-material/Wifi'
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Container,
-  Input,
-  Sheet,
-  Typography,
-} from '@mui/joy'
+import { Alert, Box, Button, CircularProgress, Typography } from '@mui/joy'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+
 import { API_URL } from '../../Config'
-import Logo from '../../Logo'
 import { useResource } from '../../queries/ResourceQueries'
 import { apiClient } from '../../utils/ApiClient'
 import { offlineDB } from '../../utils/OfflineDB'
+import { AuthSubmitButton, AuthTextField } from './AuthFields'
+import AuthShell from './AuthShell'
+import { authButtonSx } from './authStyles'
+
 const CONNECTION_TIMEOUT_MS = 8000
+
 const LoginSettings = () => {
-  useTranslation('app')
+  const { t } = useTranslation('auth')
   const Navigate = useNavigate()
   const { refetch: refetchResource } = useResource()
   const [serverURL, setServerURL] = React.useState('')
   const [status, setStatus] = React.useState('idle') // 'idle' | 'testing' | 'success' | 'error'
   const [errorMessage, setErrorMessage] = React.useState('')
+
   React.useEffect(() => {
-    Preferences.get({
-      key: 'customServerUrl',
-    }).then(result => {
+    Preferences.get({ key: 'customServerUrl' }).then(result => {
       setServerURL(result.value || API_URL)
     })
   }, [])
+
   const isValidURL = url => {
     return /^(http|https):\/\/[^ "]+$/.test(url.trim())
   }
+
   const testConnection = async url => {
     const testURL = url.replace(/\/+$/, '') + '/api/v1/resource'
     const controller = new AbortController()
@@ -46,6 +42,7 @@ const LoginSettings = () => {
       () => controller.abort(),
       CONNECTION_TIMEOUT_MS,
     )
+
     try {
       const response = await fetch(testURL, {
         method: 'GET',
@@ -54,34 +51,26 @@ const LoginSettings = () => {
       clearTimeout(timeoutId)
       // Any HTTP response (even 401/404) means the server is reachable
       if (response.status < 500) {
-        return {
-          ok: true,
-        }
+        return { ok: true }
       }
       if (response.status === 503) {
         return {
           ok: false,
-          message: translate(
-            'serverIsStartingUpOrTemporarilyUnavailable503Try',
-          ),
+          message: t('server.unavailable503'),
         }
       }
       return {
         ok: false,
-        message: translate(
-          'serverRespondedWithErrorPleaseCheckYourDonetickServer',
-          {
-            value1: response.status,
-          },
-        ),
+        message: t('server.errorStatus', { status: response.status }),
       }
     } catch (err) {
       clearTimeout(timeoutId)
+
       if (err.name === 'AbortError') {
         return {
           ok: false,
-          message: translate('connectionTimedOutAfterSTheHostMayBe', {
-            value1: CONNECTION_TIMEOUT_MS / 1000,
+          message: t('server.timeout', {
+            seconds: CONNECTION_TIMEOUT_MS / 1000,
           }),
         }
       }
@@ -101,9 +90,7 @@ const LoginSettings = () => {
           // Server responded but CORS headers blocked the real request
           return {
             ok: false,
-            message: translate(
-              'serverIsReachableButBlockedTheRequestCORSEnsure',
-            ),
+            message: t('server.corsBlocked'),
           }
         }
         // Opaque is the only expected type for no-cors success; anything else is odd
@@ -120,57 +107,57 @@ const LoginSettings = () => {
           ) {
             return {
               ok: false,
-              message: translate('hostnameCouldNotBeResolvedCheckTheURLFor'),
+              message: t('server.dnsFailed'),
             }
           }
           return {
             ok: false,
-            message: translate('connectionRefusedThePortMayBeWrongOrNothing'),
+            message: t('server.connectionRefused'),
           }
         }
         // no-cors also timed out → server/host truly unreachable
         return {
           ok: false,
-          message: translate('unableToReachTheServerCheckTheURLPort'),
+          message: t('server.unreachable'),
         }
       }
 
       // Fallback (should rarely hit)
       return {
         ok: false,
-        message: translate('unableToReachTheServerCheckTheURLPort'),
+        message: t('server.unreachable'),
       }
     }
   }
-  const handleSave = async () => {
+
+  const handleSave = async e => {
+    e.preventDefault()
     const trimmedURL = serverURL.trim()
+
     if (trimmedURL === '') {
-      await Preferences.set({
-        key: 'customServerUrl',
-        value: API_URL,
-      })
+      await Preferences.set({ key: 'customServerUrl', value: API_URL })
       Navigate('/login')
       return
     }
+
     if (!isValidURL(trimmedURL)) {
       setStatus('error')
-      setErrorMessage(
-        translate('invalidURLFormatIncludeTheProtocolHttpOrHttps'),
-      )
+      setErrorMessage(t('server.invalidUrl'))
       return
     }
+
     setStatus('testing')
     setErrorMessage('')
+
     const result = await testConnection(trimmedURL)
+
     if (!result.ok) {
       setStatus('error')
       setErrorMessage(result.message)
       return
     }
-    await Preferences.set({
-      key: 'customServerUrl',
-      value: trimmedURL,
-    })
+
+    await Preferences.set({ key: 'customServerUrl', value: trimmedURL })
     try {
       await offlineDB.clearAll()
     } catch (e) {
@@ -179,10 +166,12 @@ const LoginSettings = () => {
     await apiClient.init(true)
     refetchResource()
     setStatus('success')
+
     setTimeout(() => {
       Navigate('/login')
     }, 1200)
   }
+
   const handleURLChange = e => {
     setServerURL(e.target.value)
     if (status !== 'idle') {
@@ -190,165 +179,120 @@ const LoginSettings = () => {
       setErrorMessage('')
     }
   }
+
   const isTesting = status === 'testing'
+
   return (
-    <Container component='main' maxWidth='xs'>
+    <AuthShell
+      title={t('serverSettings')}
+      subtitle={t('server.settingsSubtitle')}
+    >
       <Box
-        sx={{
-          marginTop: 4,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
+        component='form'
+        onSubmit={handleSave}
+        sx={{ display: 'flex', flexDirection: 'column' }}
       >
-        <Sheet
-          component='form'
-          sx={{
-            mt: 1,
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            padding: 2,
-            borderRadius: '8px',
-            boxShadow: 'md',
+        <AuthTextField
+          label={t('server.url')}
+          id='serverURL'
+          name='serverURL'
+          inputMode='url'
+          autoCapitalize='none'
+          autoCorrect='off'
+          spellCheck='false'
+          placeholder={t('server.urlPlaceholder')}
+          autoFocus
+          value={serverURL}
+          onChange={handleURLChange}
+          disabled={isTesting}
+          color={
+            status === 'success'
+              ? 'success'
+              : status === 'error'
+                ? 'danger'
+                : 'neutral'
+          }
+          endDecorator={
+            status === 'success' ? (
+              <CheckCircleOutlineIcon color='success' fontSize='small' />
+            ) : status === 'error' ? (
+              <ErrorOutlineIcon color='error' fontSize='small' />
+            ) : null
+          }
+          helper={t('server.urlHelper')}
+        />
+
+        {status === 'error' && (
+          <Alert
+            color='danger'
+            variant='soft'
+            startDecorator={<ErrorOutlineIcon />}
+            sx={{ mt: 2, borderRadius: '12px', alignItems: 'flex-start' }}
+          >
+            {errorMessage}
+          </Alert>
+        )}
+
+        {status === 'success' && (
+          <Alert
+            color='success'
+            variant='soft'
+            startDecorator={<CheckCircleOutlineIcon />}
+            sx={{ mt: 2, borderRadius: '12px' }}
+          >
+            {t('serverConnected')}
+          </Alert>
+        )}
+
+        {status === 'testing' && (
+          <Alert
+            color='neutral'
+            variant='soft'
+            startDecorator={<WifiIcon />}
+            sx={{ mt: 2, borderRadius: '12px' }}
+          >
+            {t('server.testingConnection')}
+          </Alert>
+        )}
+
+        <AuthSubmitButton
+          loading={isTesting}
+          disabled={status === 'success'}
+          startDecorator={isTesting ? <CircularProgress size='sm' /> : null}
+          sx={{ mt: 3 }}
+        >
+          {isTesting
+            ? t('server.testingConnectionButton')
+            : t('server.saveAndConnect')}
+        </AuthSubmitButton>
+
+        <Button
+          type='button'
+          fullWidth
+          size='lg'
+          variant='plain'
+          color='neutral'
+          disabled={isTesting}
+          sx={{ ...authButtonSx, mt: 1 }}
+          onClick={async () => {
+            await Preferences.set({ key: 'customServerUrl', value: API_URL })
+            await apiClient.init(true)
+            refetchResource()
+            Navigate('/login')
           }}
         >
-          <Logo />
-
-          <Typography level='h2'>
-            {translate('done')}
-            <span
-              style={{
-                color: '#06b6d4',
-              }}
-            >
-              tick
-            </span>
-          </Typography>
-
-          <Typography level='body2' alignSelf={'start'} mt={4}>
-            {translate('serverURL')}
-          </Typography>
-          <Input
-            margin='normal'
-            required
-            fullWidth
-            id='serverURL'
-            name='serverURL'
-            autoFocus
-            value={serverURL}
-            onChange={handleURLChange}
-            disabled={isTesting}
-            color={
-              status === 'success'
-                ? 'success'
-                : status === 'error'
-                  ? 'danger'
-                  : 'neutral'
-            }
-            endDecorator={
-              status === 'success' ? (
-                <CheckCircleOutlineIcon color='success' fontSize='small' />
-              ) : status === 'error' ? (
-                <ErrorOutlineIcon color='error' fontSize='small' />
-              ) : null
-            }
-          />
-
-          <Typography mt={1} level='body-xs'>
-            {translate('changeTheServerURLToConnectToADifferent')}
-          </Typography>
-          <Typography mt={1} level='body-xs'>
-            {translate('includeTheProtocolHttpOrHttpsAndPortIf')}
-          </Typography>
-
-          {status === 'error' && (
-            <Alert
-              color='danger'
-              variant='soft'
-              startDecorator={<ErrorOutlineIcon />}
-              sx={{
-                mt: 2,
-                width: '100%',
-              }}
-            >
-              {errorMessage}
-            </Alert>
-          )}
-
-          {status === 'success' && (
-            <Alert
-              color='success'
-              variant='soft'
-              startDecorator={<CheckCircleOutlineIcon />}
-              sx={{
-                mt: 2,
-                width: '100%',
-              }}
-            >
-              {translate('connectedRedirectingToLogin')}
-            </Alert>
-          )}
-
-          {status === 'testing' && (
-            <Alert
-              color='neutral'
-              variant='soft'
-              startDecorator={<WifiIcon />}
-              sx={{
-                mt: 2,
-                width: '100%',
-              }}
-            >
-              {translate('testingConnectionToServer')}
-            </Alert>
-          )}
-
-          <Button
-            fullWidth
-            size='lg'
-            variant='solid'
-            disabled={isTesting || status === 'success'}
-            sx={{
-              width: '100%',
-              mt: 2,
-              mb: 2,
-              borderRadius: '8px',
-            }}
-            onClick={handleSave}
-            startDecorator={
-              isTesting ? <CircularProgress size='sm' /> : undefined
-            }
-          >
-            {isTesting ? translate('testing') : translate('saveConnect')}
-          </Button>
-          <Button
-            fullWidth
-            size='lg'
-            variant='soft'
-            color='danger'
-            disabled={isTesting}
-            sx={{
-              width: '100%',
-              mb: 2,
-              borderRadius: '8px',
-            }}
-            onClick={async () => {
-              await Preferences.set({
-                key: 'customServerUrl',
-                value: API_URL,
-              })
-              await apiClient.init(true)
-              refetchResource()
-              Navigate('/login')
-            }}
-          >
-            {translate('cancelAndReset')}
-          </Button>
-        </Sheet>
+          {t('server.resetToDefault')}
+        </Button>
       </Box>
-    </Container>
+
+      <Typography
+        level='body-xs'
+        sx={{ mt: 2.5, textAlign: 'center', color: 'text.secondary' }}
+      >
+        {t('serverChangeWarning')}
+      </Typography>
+    </AuthShell>
   )
 }
+
 export default LoginSettings

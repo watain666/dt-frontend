@@ -1,6 +1,7 @@
-import { useTranslation } from 'react-i18next'
 import {
+  AllInclusive,
   Check,
+  DragIndicator,
   HourglassEmpty,
   Pause,
   PlayArrow,
@@ -10,11 +11,13 @@ import {
   Webhook,
 } from '@mui/icons-material'
 import { Box, Checkbox, Chip, IconButton, Typography } from '@mui/joy'
-import { useNavigate } from 'react-router-dom'
-import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
+import { useTranslation } from 'react-i18next'
+
+import ExternalLinkChip from '../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../contexts/LocalizationContext'
+import { useThemeSkin } from '../../contexts/ThemeSkinContext'
+import { useChorePermissions } from '../../hooks/useChorePermissions'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
-import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
 import {
   getDueDateChipColor,
   getDueDateChipText,
@@ -25,50 +28,62 @@ import {
   getPriorityColor,
   getTextColorFromBackgroundColor,
 } from '../../utils/Colors.jsx'
-import ChoreActionMenu from '../components/ChoreActionMenu'
+import {
+  getFirstLink,
+  splitTextAtFirstLink,
+} from '../../utils/ExternalLinks.js'
+import { visibleLabels as getVisibleLabels } from '../../utils/Labels'
+import ChoreActionMenu, {
+  ChoreActionMenuTrigger,
+} from '../components/ChoreActionMenu'
+import ChoreStatusChip from '../components/ChoreStatusChip'
 import PendingBadge from '../components/PendingBadge'
+
+// Hoisted so emotion isn't re-serializing an identical object for every row
+const ACTION_MENU_SX = {
+  width: 32,
+  height: 32,
+  color: 'text.tertiary',
+  flexShrink: 0,
+  '&:hover': {
+    color: 'text.secondary',
+    bgcolor: 'background.level1',
+  },
+}
 
 const CompactChoreCard = ({
   chore,
-  performers,
-  sx,
-  viewOnly,
-  showActions = true,
-  onChipClick,
-  onAction,
-  // Multi-select props
+  isDragging = false,
   isMultiSelectMode = false,
   isSelected = false,
+  onAction,
+  onChipClick,
+  // When given, the row renders only a trigger and the list owns one shared
+  // action menu; without it the card falls back to carrying its own.
+  onOpenActionMenu,
   onSelectionToggle,
   onlyClickable = false,
+  // Multi-select props
+  performers,
+  sections,
+  showActions = true,
+  // Undefined leaves the old `&:last-child` CSS rule in charge (the card is a
+  // direct sibling of its neighbours). Pass explicitly once a wrapper — like a
+  // swipeable list item — puts each card in its own single-child container,
+  // where `:last-child` always matches and would hide every divider.
+  showDivider,
+  sx,
+  viewOnly,
 }) => {
   const { t } = useTranslation('chores')
-  const navigate = useNavigate()
+  const permissions = useChorePermissions(chore)
+  const { skin } = useThemeSkin()
+  const completionColor = skin === 'default' ? 'success' : 'primary'
 
-  const { data: userProfile } = useUserProfile()
   const { timeFormat } = useLocalization()
-  const { data: circleMembersData } = useCircleMembers()
   const { data: pendingCmds } = usePendingCommands(chore.id)
 
-  const { impersonatedUser } = useImpersonateUser()
-
-  // Check if the current user can approve/reject (admin, manager, or task owner)
-  const canApproveReject = () => {
-    if (!circleMembersData?.res || !chore) return false
-
-    const currentUser = circleMembersData.res.find(
-      member => member.userId === (impersonatedUser?.userId || userProfile?.id),
-    )
-
-    // User can approve/reject if they are:
-    // 1. Admin or manager of the circle
-    // 2. Owner/creator of the task
-    return (
-      currentUser?.role === 'admin' ||
-      currentUser?.role === 'manager' ||
-      chore.createdBy === (impersonatedUser?.userId || userProfile?.id)
-    )
-  }
+  const canApproveReject = () => permissions.approve
 
   // Utility functions
 
@@ -77,6 +92,8 @@ const CompactChoreCard = ({
       return <TimesOneMobiledata sx={{ fontSize: 14 }} />
     } else if (chore.frequencyType === 'trigger') {
       return <Webhook sx={{ fontSize: 14 }} />
+    } else if (chore.frequencyType === 'always') {
+      return <AllInclusive sx={{ fontSize: 14 }} />
     } else {
       return <Repeat sx={{ fontSize: 14 }} />
     }
@@ -86,7 +103,9 @@ const CompactChoreCard = ({
     const parts = []
 
     // Frequency
-    parts.push(getRecurrentChipText(chore))
+    if (!['once', 'no_repeat'].includes(chore.frequencyType)) {
+      parts.push(getRecurrentChipText(chore))
+    }
 
     // Assignee
     if (chore.assignedTo) {
@@ -96,16 +115,32 @@ const CompactChoreCard = ({
       if (assignee) parts.push(assignee)
     }
     if (chore.assignedTo === null) {
-      parts.push(t('list.anyone'))
+      parts.push(t('assignee.anyone'))
     }
 
     // Points
     if (chore.points > 0) {
-      parts.push(t('list.points', { count: chore.points }))
+      parts.push(`${chore.points}pts`)
     }
 
     return parts.join(' • ')
   }
+  const {
+    after: titleAfterLink,
+    before: titleBeforeLink,
+    link: titleLink,
+  } = splitTextAtFirstLink(chore.name)
+  const descriptionLink = getFirstLink(chore.description)
+  const showDescriptionLink =
+    descriptionLink && descriptionLink.href !== titleLink?.href
+  const showLeadingSlot = showActions || isMultiSelectMode || isDragging
+  const showTrailingSlot = showActions && !isMultiSelectMode
+  const publicLabels = getVisibleLabels(chore.labelsV2)
+  const visibleLabels = publicLabels.slice(0, 2)
+  const extraLabelCount = Math.max(
+    0,
+    publicLabels.length - visibleLabels.length,
+  )
 
   return (
     <Box
@@ -118,13 +153,15 @@ const CompactChoreCard = ({
         minWidth: '100%',
         cursor: 'pointer',
         position: 'relative',
-        pl: '16px',
+        pl: showLeadingSlot ? '8px' : '14px',
+        // pr: '14px',
+        py: '4px',
         bgcolor: 'background.body',
-        borderBottom: '1px solid',
+        borderBottom: showDivider === false ? 'none' : '1px solid',
         borderColor: 'divider',
-        '&:last-child': {
-          borderBottom: 'none',
-        },
+        ...(showDivider === undefined && {
+          '&:last-child': { borderBottom: 'none' },
+        }),
         '&:hover': {
           bgcolor: 'background.level1',
           boxShadow: 'sm',
@@ -142,7 +179,7 @@ const CompactChoreCard = ({
       }}
     >
       {/* Priority bar clickable area */}
-      {chore.priority > 0 && (
+      {chore.priority > 0 && onChipClick && (
         <Box
           sx={{
             position: 'absolute',
@@ -167,14 +204,22 @@ const CompactChoreCard = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          width: 40,
+          width: showLeadingSlot ? 40 : 0,
           height: 40,
-          mr: 1.5,
+          mr: showLeadingSlot ? 1.5 : 0,
           flexShrink: 0,
+          overflow: 'hidden',
+          transition: 'width 0.3s ease-in-out, margin 0.3s ease-in-out',
         }}
       >
+        {isDragging && (
+          <DragIndicator
+            aria-label={t('board.dragTask')}
+            sx={{ color: 'text.secondary', fontSize: 24 }}
+          />
+        )}
         {/* Complete Button */}
-        {showActions && (
+        {showActions && !isDragging && (
           <Box
             sx={{
               position: 'absolute',
@@ -195,12 +240,14 @@ const CompactChoreCard = ({
             }}
           >
             {chore.status === 3 ? (
-              // Pending approval: Show approve/reject for admins/managers/owners, grayed out for others
+              // Reviewers get an action; everyone else sees a status, not a disabled button.
               canApproveReject() ? (
                 <Box sx={{ display: 'flex', gap: 0.25 }}>
                   <IconButton
+                    aria-label={`${t('choreView.approve')}: ${chore.name}`}
+                    title={t('choreView.approve')}
                     variant='soft'
-                    color='success'
+                    color={completionColor}
                     size='sm'
                     onClick={e => {
                       e.stopPropagation()
@@ -246,25 +293,16 @@ const CompactChoreCard = ({
                     </IconButton> */}
                 </Box>
               ) : (
-                <IconButton
-                  variant='soft'
-                  color='neutral'
-                  size='sm'
-                  disabled={true}
-                  sx={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: '50%',
-                    opacity: 0.5,
-                  }}
-                >
-                  <HourglassEmpty sx={{ fontSize: 16 }} />
-                </IconButton>
+                <HourglassEmpty
+                  aria-hidden='true'
+                  sx={{ fontSize: 18, color: 'text.tertiary' }}
+                />
               )
             ) : (
               <IconButton
+                aria-label={`${t(chore.status === 0 ? 'completeChore' : chore.status === 1 ? 'choreView.pauseTimer' : 'choreView.start')}: ${chore.name}`}
                 variant='soft'
-                color={chore.status === 0 ? 'success' : 'warning'}
+                color={chore.status === 0 ? completionColor : 'warning'}
                 size='sm'
                 onClick={e => {
                   e.stopPropagation()
@@ -276,7 +314,11 @@ const CompactChoreCard = ({
                     onAction('start', chore)
                   }
                 }}
-                disabled={notInCompletionWindow(chore)}
+                disabled={
+                  !permissions.complete ||
+                  chore.isActive === false ||
+                  notInCompletionWindow(chore)
+                }
                 sx={{
                   width: 32,
                   height: 32,
@@ -367,9 +409,10 @@ const CompactChoreCard = ({
         <Box
           sx={{
             display: 'flex',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             justifyContent: 'space-between',
             mb: 0.25,
+            gap: 1,
           }}
         >
           {/* Chore Name */}
@@ -378,72 +421,107 @@ const CompactChoreCard = ({
             sx={{
               fontWeight: 600,
               fontSize: 14,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
+              lineHeight: 1.4,
               mr: 1,
               flex: 1,
               minWidth: 0,
+              whiteSpace: 'normal',
+              overflowWrap: 'anywhere',
+              wordBreak: 'break-word',
             }}
           >
-            {chore.name}
+            {titleBeforeLink}
+            <ExternalLinkChip
+              link={titleLink}
+              component='span'
+              iconSize={12}
+              sx={{
+                mx: 0.35,
+                height: 20,
+                maxWidth: 140,
+                verticalAlign: 'middle',
+              }}
+            />
+            {titleAfterLink}
           </Typography>
           {(chore._pending || (pendingCmds && pendingCmds.length > 0)) && (
             <PendingBadge commands={pendingCmds} size='xs' sx={{ mr: -0.5 }} />
           )}
           {/* Due Date - Inline with name */}
-          <Chip
-            variant='soft'
-            size='sm'
-            color={getDueDateChipColor(chore.nextDueDate, chore)}
-            sx={{
-              fontSize: 10,
-              height: 18,
-              px: 0.75,
-              flexShrink: 0,
-              ml: 1,
-            }}
-          >
-            {getDueDateChipText(chore.nextDueDate, chore, timeFormat)}
-          </Chip>
+          {chore.nextDueDate && (
+            <Chip
+              variant='soft'
+              size='sm'
+              color={getDueDateChipColor(chore.nextDueDate, chore)}
+              sx={{
+                fontSize: 10,
+                height: 18,
+                px: 0.75,
+                flexShrink: 0,
+                ml: 1,
+              }}
+            >
+              {getDueDateChipText(chore.nextDueDate, chore, timeFormat, t)}
+            </Chip>
+          )}
         </Box>
 
+        <ChoreStatusChip chore={chore} />
         {/* Line 2: Metadata */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
-          {getFrequencyIcon(chore)}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 0.25,
+            rowGap: 0.5,
+          }}
+        >
+          {!['once', 'no_repeat'].includes(chore.frequencyType) &&
+            getFrequencyIcon(chore)}
           <Typography
             level='body-xs'
             color='text.secondary'
             sx={{
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
               fontSize: 11,
+              lineHeight: 1.4,
+              whiteSpace: 'normal',
+              overflowWrap: 'anywhere',
+              wordBreak: 'break-word',
             }}
           >
             {formatMetadata()}
           </Typography>
 
-          {/* Labels - Priority chip removed, now shown as vertical bar */}
-          {chore.labelsV2?.map(l => (
+          {showDescriptionLink && (
+            <ExternalLinkChip
+              link={descriptionLink}
+              iconSize={13}
+              sx={{ ml: 0.5, maxWidth: 140, flexShrink: 0 }}
+            />
+          )}
+
+          {/* Labels - show only a couple and summarize the rest with +N */}
+          {visibleLabels.map(l => (
             <div
               role='none'
               tabIndex={0}
               onClick={e => {
+                if (!onChipClick) return
                 e.stopPropagation()
                 onChipClick({ label: l })
               }}
               onKeyDown={e => {
-                if (e.key === 'Enter' || e.key === ' ') {
+                if (onChipClick && (e.key === 'Enter' || e.key === ' ')) {
                   e.stopPropagation()
                   onChipClick({ label: l })
                 }
               }}
               style={{
-                cursor: 'pointer',
+                cursor: onChipClick ? 'pointer' : 'inherit',
                 padding: 0,
                 margin: 0,
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
               }}
               key={`compact-chorecard-${chore.id}-label-${l.id}`}
@@ -454,17 +532,30 @@ const CompactChoreCard = ({
                 size='sm'
                 sx={{
                   ml: 0.5,
-                  // height: 16,
-                  // fontSize: 9,
-                  // px: 0.5,
                   backgroundColor: `${l?.color} !important`,
                   color: getTextColorFromBackgroundColor(l?.color),
+                  whiteSpace: 'nowrap',
+                  maxWidth: 'none',
                 }}
               >
                 {l?.name}
               </Chip>
             </div>
           ))}
+          {extraLabelCount > 0 && (
+            <Chip
+              variant='soft'
+              color='neutral'
+              size='sm'
+              sx={{
+                ml: 0.5,
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              +{extraLabelCount}
+            </Chip>
+          )}
         </Box>
       </Box>
 
@@ -473,42 +564,44 @@ const CompactChoreCard = ({
         sx={{
           transition:
             'opacity 0.3s ease-in-out, transform 0.3s ease-in-out, width 0.3s ease-in-out, margin 0.3s ease-in-out',
-          opacity: isMultiSelectMode ? 0 : 1,
-          transform: isMultiSelectMode
-            ? 'translateX(20px) scale(0.8)'
-            : 'translateX(0) scale(1)',
-          width: isMultiSelectMode ? 0 : 32,
-          marginRight: isMultiSelectMode ? 0 : undefined,
+          opacity: showTrailingSlot ? 1 : 0,
+          transform: showTrailingSlot
+            ? 'translateX(0) scale(1)'
+            : 'translateX(20px) scale(0.8)',
+          width: showTrailingSlot ? 32 : 0,
+          marginRight: showTrailingSlot ? undefined : 0,
           overflow: 'hidden',
-          pointerEvents: isMultiSelectMode ? 'none' : 'auto',
+          pointerEvents: showTrailingSlot ? 'auto' : 'none',
         }}
       >
-        {showActions && (
-          <ChoreActionMenu
-            variant='plain'
-            chore={chore}
-            onAction={onAction}
-            onCompleteWithNote={() => onAction('completeWithNote', chore)}
-            onCompleteWithPastDate={() =>
-              onAction('completeWithPastDate', chore)
-            }
-            onChangeAssignee={() => onAction('changeAssignee', chore)}
-            onChangeDueDate={() => onAction('changeDueDate', chore)}
-            onWriteNFC={() => onAction('writeNFC', chore)}
-            onNudge={() => onAction('nudge', chore)}
-            onDelete={() => onAction('delete', chore)}
-            sx={{
-              width: 32,
-              height: 32,
-              color: 'text.tertiary',
-              flexShrink: 0,
-              '&:hover': {
-                color: 'text.secondary',
-                bgcolor: 'background.level1',
-              },
-            }}
-          />
-        )}
+        {showActions &&
+          (onOpenActionMenu ? (
+            <ChoreActionMenuTrigger
+              variant='plain'
+              onClick={event => {
+                event.stopPropagation()
+                onOpenActionMenu(event.currentTarget, chore)
+              }}
+              sx={ACTION_MENU_SX}
+            />
+          ) : (
+            <ChoreActionMenu
+              variant='plain'
+              chore={chore}
+              sections={sections}
+              onAction={onAction}
+              onCompleteWithNote={() => onAction('completeWithNote', chore)}
+              onCompleteWithPastDate={() =>
+                onAction('completeWithPastDate', chore)
+              }
+              onChangeAssignee={() => onAction('changeAssignee', chore)}
+              onChangeDueDate={() => onAction('changeDueDate', chore)}
+              onWriteNFC={() => onAction('writeNFC', chore)}
+              onNudge={() => onAction('nudge', chore)}
+              onDelete={() => onAction('delete', chore)}
+              sx={ACTION_MENU_SX}
+            />
+          ))}
       </Box>
     </Box>
   )

@@ -1,59 +1,52 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../../i18n/translate'
-import { Box, Button, Textarea } from '@mui/joy'
+import { Textarea } from '@mui/joy'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import ModalActions from '../../../components/common/ModalActions'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+
 function TextModal({
+  cancelText,
+  closeOnSave = true,
+  current,
   isOpen,
+  okText,
   onClose,
   onSave,
-  current,
   title,
-  okText,
-  cancelText,
 }) {
-  useTranslation('app')
+  const { t } = useTranslation('common')
   const { ResponsiveModal } = useResponsiveModal()
   const [text, setText] = useState(current)
+
   const handleSave = () => {
     onSave(text)
-    onClose()
+    if (closeOnSave) onClose()
   }
+
   return (
     <ResponsiveModal
       open={isOpen}
       onClose={onClose}
-      size='lg'
-      fullWidth={true}
+      size='md'
       title={title}
+      footer={
+        <ModalActions
+          secondary={{ label: cancelText || 'Cancel', onClick: onClose }}
+          primary={{ label: okText || 'Save', onClick: handleSave }}
+        />
+      }
     >
       <Textarea
-        placeholder={translate('typeInHere')}
+        autoFocus
+        placeholder={t('typeHere')}
         value={text}
-        onChange={e => setText(e.target.value)}
-        minRows={2}
-        maxRows={4}
-        sx={{
-          minWidth: 300,
-        }}
+        onChange={event => setText(event.target.value)}
+        minRows={3}
+        maxRows={8}
       />
-
-      <Box display={'flex'} justifyContent={'space-around'} mt={1}>
-        <Button
-          size='lg'
-          onClick={handleSave}
-          fullWidth
-          sx={{
-            mr: 1,
-          }}
-        >
-          {okText ? okText : translate('save')}
-        </Button>
-        <Button size='lg' onClick={onClose} variant='outlined'>
-          {cancelText ? cancelText : translate('cancel')}
-        </Button>
-      </Box>
     </ResponsiveModal>
   )
 }
+
 export default TextModal

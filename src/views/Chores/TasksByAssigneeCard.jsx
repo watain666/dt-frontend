@@ -1,16 +1,19 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { BarChart, Person } from '@mui/icons-material'
 import { Avatar, Box, Sheet, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import EmptyState from '../../components/common/EmptyState'
 import { useCircleMembers } from '../../queries/UserQueries'
 import { TASK_COLOR } from '../../utils/Colors'
 import { resolvePhotoURL } from '../../utils/Helpers'
+
 const TasksByAssigneeCard = ({ chores = [] }) => {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
   const [assigneeData, setAssigneeData] = useState([])
   const { data: circleMembersData, isLoading: isCircleMembersLoading } =
     useCircleMembers()
+
   useEffect(() => {
     if (
       !isCircleMembersLoading &&
@@ -22,6 +25,7 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
       setAssigneeData(data)
     }
   }, [chores, circleMembersData, isCircleMembersLoading])
+
   const processTasksByAssignee = (chores, members) => {
     const assigneeStats = {}
 
@@ -70,6 +74,7 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
       .filter(assignee => assignee.total > 0)
       .sort((a, b) => b.total - a.total)
   }
+
   const getStatusColor = status => {
     switch (status) {
       case 'inProgress':
@@ -84,7 +89,9 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
         return TASK_COLOR.DEFAULT
     }
   }
+
   const maxTasks = Math.max(...assigneeData.map(a => a.total), 1)
+
   if (isCircleMembersLoading) {
     return (
       <Sheet
@@ -101,11 +108,12 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
         }}
       >
         <Typography level='body-sm' color='neutral'>
-          {translate('loadingTasksByAssignee')}
+          {t('assigneeCard.loading')}
         </Typography>
       </Sheet>
     )
   }
+
   if (assigneeData.length === 0) {
     return (
       <Sheet
@@ -123,19 +131,17 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
           mb: 1,
         }}
       >
-        <Person
-          sx={{
-            fontSize: 48,
-            opacity: 0.3,
-            mb: 1,
-          }}
+        <EmptyState
+          variant='no-results'
+          size='sm'
+          icon={<Person />}
+          title={t('assigneeCard.emptyTitle')}
+          description={t('assigneeCard.emptyDescription')}
         />
-        <Typography level='body-sm' color='neutral'>
-          {translate('noAssignedTasksFound')}
-        </Typography>
       </Sheet>
     )
   }
+
   return (
     <Sheet
       variant='plain'
@@ -151,11 +157,7 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
       }}
     >
       {/* Header */}
-      <Box
-        sx={{
-          mb: 2,
-        }}
-      >
+      <Box sx={{ mb: 2 }}>
         <Box
           sx={{
             display: 'flex',
@@ -165,9 +167,7 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
           }}
         >
           <BarChart color='' />
-          <Typography level='title-md'>
-            {translate('tasksByAssignee')}
-          </Typography>
+          <Typography level='title-md'>{t('assigneeCard.title')}</Typography>
         </Box>
       </Box>
 
@@ -184,22 +184,22 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
         {[
           {
             key: 'inProgress',
-            label: translate('inProgress'),
+            label: t('filter.status.inProgress'),
             color: getStatusColor('inProgress'),
           },
           {
             key: 'overdue',
-            label: translate('overdue'),
+            label: t('group.overdue'),
             color: getStatusColor('overdue'),
           },
           {
             key: 'scheduled',
-            label: translate('scheduled'),
+            label: t('assigneeCard.scheduled'),
             color: getStatusColor('scheduled'),
           },
           {
             key: 'pendingReview',
-            label: translate('pendingReview'),
+            label: t('assigneeCard.pendingReview'),
             color: getStatusColor('pendingReview'),
           },
         ].map(status => (
@@ -237,12 +237,7 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
       </Box>
 
       {/* Chart Container */}
-      <Box
-        sx={{
-          position: 'relative',
-          height: 200,
-        }}
-      >
+      <Box sx={{ position: 'relative', height: 200 }}>
         {/* Chart */}
         <Box
           sx={{
@@ -257,6 +252,7 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
         >
           {assigneeData.slice(0, 6).map((assignee, index) => {
             const barHeight = Math.max((assignee.total / maxTasks) * 140, 8)
+
             return (
               <Box
                 key={assignee.id}
@@ -277,7 +273,8 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
                     width: 28,
                     height: 28,
                     mb: 1,
-                    border: '2px solid white',
+                    border: '2px solid',
+                    borderColor: 'background.surface',
                     boxShadow: 'sm',
                     fontSize: '12px',
                   }}
@@ -296,8 +293,9 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
                     maxWidth: 28,
                     borderRadius: 4,
                     overflow: 'hidden',
-                    border: '1px solid #E5E7EB',
-                    backgroundColor: '#F9FAFB',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    backgroundColor: 'background.level1',
                   }}
                 >
                   {/* Pending Review - bottom */}
@@ -350,13 +348,7 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
                 </Box>
 
                 {/* Name */}
-                <Box
-                  sx={{
-                    mt: 1,
-                    textAlign: 'center',
-                    width: '100%',
-                  }}
-                >
+                <Box sx={{ mt: 1, textAlign: 'center', width: '100%' }}>
                   <Typography
                     level='body-xs'
                     sx={{
@@ -411,4 +403,5 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
     </Sheet>
   )
 }
+
 export default TasksByAssigneeCard

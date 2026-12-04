@@ -1,28 +1,32 @@
+import { Add, Close } from '@mui/icons-material'
+import { Box, Button, Chip, ChipDelete, Typography } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
-import { translate } from '../../../i18n/translate'
-import { Close } from '@mui/icons-material'
-import { Box, Button, Chip, Typography } from '@mui/joy'
+
 const ActiveFilterChips = ({
-  chips = [],
-  onOpen,
-  onClearAll,
-  resultCount,
-  totalCount,
-  maxVisible = 2,
   chipSize = 'md',
+  chipSx,
+  chips = [],
   clearButtonSize = 'sm',
   clearButtonSx,
   containerSx,
-  chipSx,
+  maxVisible = 2,
+  onAdd,
+  onClearAll,
+  onOpen,
   overflowChipSx,
+  resultCount,
   resultSx,
+  showAddChip = false,
+  totalCount,
 }) => {
-  useTranslation('app')
+  const { t } = useTranslation('common')
   if (!chips.length) {
     return null
   }
+
   const visible = chips.slice(0, maxVisible)
   const overflow = chips.length - maxVisible
+
   return (
     <Box
       sx={{
@@ -32,30 +36,36 @@ const ActiveFilterChips = ({
         flexWrap: 'nowrap',
         overflowX: 'auto',
         py: 0.5,
-        '&::-webkit-scrollbar': {
-          display: 'none',
-        },
+        '&::-webkit-scrollbar': { display: 'none' },
         scrollbarWidth: 'none',
         ...containerSx,
       }}
     >
-      {visible.map(({ key, label, onClear, color = 'primary' }) => (
+      {visible.map(({ color = 'primary', key, label, onClear }) => (
         <Chip
           key={key}
           size={chipSize}
           variant='soft'
           color={color}
           endDecorator={
-            <Close
-              sx={{
-                cursor: 'pointer',
-                fontSize: chipSize === 'sm' ? 12 : 16,
-              }}
-              onClick={e => {
-                e.stopPropagation()
+            // ChipDelete rather than a bare icon: Joy's chip end decorator is
+            // `pointer-events: none`, so anything else here is swallowed by the
+            // chip's own click surface and can never clear the condition.
+            <ChipDelete
+              variant='plain'
+              color={color}
+              onDelete={event => {
+                event.stopPropagation()
                 onClear?.()
               }}
-            />
+              aria-label={t('activeFilterChips.removeFilterAria', { label })}
+              sx={{
+                '--Chip-deleteSize': chipSize === 'sm' ? '1.1rem' : '1.4rem',
+                '--Icon-fontSize': chipSize === 'sm' ? '12px' : '16px',
+              }}
+            >
+              <Close />
+            </ChipDelete>
           }
           onClick={onOpen}
           sx={{
@@ -71,9 +81,7 @@ const ActiveFilterChips = ({
             '& .MuiChip-label': {
               lineHeight: 1.2,
             },
-            '&:hover': {
-              opacity: 0.85,
-            },
+            '&:hover': { opacity: 0.85 },
             ...chipSx,
           }}
         >
@@ -81,7 +89,10 @@ const ActiveFilterChips = ({
         </Chip>
       ))}
 
-      {overflow > 0 && (
+      {/* Everything already visible → spend that slot on a "+" for appending
+          another condition instead. With overflow, the count chip opens the
+          same sheet anyway. */}
+      {overflow > 0 ? (
         <Chip
           size={chipSize}
           variant='soft'
@@ -91,14 +102,36 @@ const ActiveFilterChips = ({
             cursor: 'pointer',
             flexShrink: 0,
             transition: 'all 0.15s ease',
-            '&:hover': {
-              opacity: 0.85,
-            },
+            '&:hover': { opacity: 0.85 },
             ...overflowChipSx,
           }}
         >
-          +{overflow} {translate('more')}
+          {t('activeFilterChips.moreCount', { count: overflow })}
         </Chip>
+      ) : (
+        showAddChip &&
+        (onAdd || onOpen) && (
+          <Chip
+            size={chipSize}
+            variant='outlined'
+            color='neutral'
+            onClick={onAdd || onOpen}
+            aria-label={t('activeFilterChips.addFilterCondition')}
+            title={t('activeFilterChips.addFilterCondition')}
+            sx={{
+              cursor: 'pointer',
+              flexShrink: 0,
+              px: 0.75,
+              transition: 'all 0.15s ease',
+              '&:hover': { opacity: 0.85 },
+              ...overflowChipSx,
+            }}
+          >
+            <Add
+              sx={{ fontSize: chipSize === 'sm' ? 12 : 16, display: 'block' }}
+            />
+          </Chip>
+        )
       )}
 
       {resultCount != null && totalCount != null && (
@@ -130,10 +163,11 @@ const ActiveFilterChips = ({
             ...clearButtonSx,
           }}
         >
-          {translate('clearAll')}
+          {t('clearAll')}
         </Button>
       )}
     </Box>
   )
 }
+
 export default ActiveFilterChips

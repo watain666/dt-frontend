@@ -1,131 +1,90 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../../i18n/translate'
-import { Box, Button, Typography } from '@mui/joy'
+import { Box, Typography } from '@mui/joy'
+import { Trans, useTranslation } from 'react-i18next'
+
+import ModalActions from '../../../components/common/ModalActions'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+
+// The store steps embed bolded UI names mid-sentence, so they go through
+// <Trans> rather than t() — translators keep the emphasis where their own
+// word order needs it.
+const Step = ({ i18nKey, ...props }) => (
+  <Typography level='body-sm' {...props}>
+    <Trans i18nKey={i18nKey} ns='settings' components={{ b: <strong /> }} />
+  </Typography>
+)
+
 const NativeCancelSubscriptionModal = ({ isOpen, onClose }) => {
-  useTranslation('app')
   const { ResponsiveModal } = useResponsiveModal()
+  const { t } = useTranslation('settings')
+
   return (
-    <ResponsiveModal open={isOpen} onClose={onClose} size='md' fullWidth>
-      <Typography
-        level='h4'
-        sx={{
-          mb: 2,
-        }}
-      >
-        {translate('cancelSubscription')}
-      </Typography>
-      <Box
-        sx={{
-          p: 2,
-        }}
-      >
+    <ResponsiveModal
+      open={isOpen}
+      onClose={onClose}
+      size='lg'
+      title={t('nativeCancel.title')}
+      footer={
+        <ModalActions
+          stackOnMobile
+          tertiary={{ label: t('nativeCancel.dismiss'), onClick: onClose }}
+          secondary={{
+            label: t('nativeCancel.cancelViaStore'),
+            onClick: onClose,
+          }}
+          primary={{
+            label: t('nativeCancel.cancelDesktop'),
+            color: 'danger',
+            onClick: () => onClose('desktop'),
+          }}
+        />
+      }
+    >
+      <Box>
         <Typography level='body-md' mb={3}>
-          {translate('toCancelYourSubscriptionPleaseFollowTheInstructionsFor')}
+          {t('nativeCancel.intro')}
         </Typography>
 
         <Box mb={3}>
           <Typography level='title-md' mb={2} color='primary'>
-            {translate('forIOSIPhoneIPad')}
+            {t('nativeCancel.iosHeading')}
           </Typography>
-          <Typography level='body-sm' mb={1}>
-            {translate('text1OpenThe')} <strong>{translate('settings')}</strong>{' '}
-            {translate('appOnYourDevice')}
-          </Typography>
-          <Typography level='body-sm' mb={1}>
-            {translate('text2TapYourNameAtTheTopOfThe')}
-          </Typography>
-          <Typography level='body-sm' mb={1}>
-            {translate('text3Tap')}{' '}
-            <strong>{translate('subscriptions')}</strong>
-          </Typography>
-          <Typography level='body-sm' mb={1}>
-            {translate('text4FindAndTap')} <strong>Donetick</strong>
-          </Typography>
-          <Typography level='body-sm' mb={2}>
-            {translate('text5Tap')}{' '}
-            <strong>{translate('cancelSubscription')}</strong>
-          </Typography>
-          <Typography level='body-sm' mb={2} color='warning'>
-            <strong>{translate('note_83423c')}</strong>{' '}
-            {translate('ifYouSubscribedThroughIOSAndAreUsingThe')}
-          </Typography>
+          <Step i18nKey='nativeCancel.iosStep1' mb={1} />
+          <Step i18nKey='nativeCancel.iosStep2' mb={1} />
+          <Step i18nKey='nativeCancel.iosStep3' mb={1} />
+          <Step i18nKey='nativeCancel.iosStep4' mb={1} />
+          <Step i18nKey='nativeCancel.iosStep5' mb={2} />
+          <Step i18nKey='nativeCancel.iosNote' mb={2} color='warning' />
         </Box>
 
         <Box mb={3}>
           <Typography level='title-md' mb={2} color='primary'>
-            {translate('forAndroid')}
+            {t('nativeCancel.androidHeading')}
           </Typography>
-          <Typography level='body-sm' mb={1}>
-            {translate('text1OpenThe')}{' '}
-            <strong>{translate('googlePlayStore')}</strong> {translate('app')}
-          </Typography>
-          <Typography level='body-sm' mb={1}>
-            {translate('text2TapTheProfileIconInTheTopRight')}
-          </Typography>
-          <Typography level='body-sm' mb={1}>
-            {translate('text3Tap')}{' '}
-            <strong>{translate('paymentsSubscriptions')}</strong>
-          </Typography>
-          <Typography level='body-sm' mb={1}>
-            {translate('text4Tap')}{' '}
-            <strong>{translate('subscriptions')}</strong>
-          </Typography>
-          <Typography level='body-sm' mb={1}>
-            {translate('text5FindAndTap')} <strong>Donetick</strong>
-          </Typography>
-          <Typography level='body-sm' mb={2}>
-            {translate('text6Tap')}{' '}
-            <strong>{translate('cancelSubscription_6d7f05')}</strong>
-          </Typography>
-          <Typography level='body-sm' mb={2} color='warning'>
-            <strong>{translate('note_83423c')}</strong>{' '}
-            {translate('ifYouSubscribedThroughGooglePlayAndAreUsing')}
-          </Typography>
+          <Step i18nKey='nativeCancel.androidStep1' mb={1} />
+          <Step i18nKey='nativeCancel.androidStep2' mb={1} />
+          <Step i18nKey='nativeCancel.androidStep3' mb={1} />
+          <Step i18nKey='nativeCancel.androidStep4' mb={1} />
+          <Step i18nKey='nativeCancel.androidStep5' mb={1} />
+          <Step i18nKey='nativeCancel.androidStep6' mb={2} />
+          <Step i18nKey='nativeCancel.androidNote' mb={2} color='warning' />
         </Box>
 
         <Box mb={3}>
           <Typography level='title-md' mb={2} color='primary'>
-            {translate('forWebDesktopSubscriptions')}
+            {t('nativeCancel.webHeading')}
           </Typography>
           <Typography level='body-sm' mb={2}>
-            {translate('ifYouOriginallySubscribedThroughOurWebsiteOrDesktop')}
+            {t('nativeCancel.webBody')}
           </Typography>
-          <Typography level='body-sm' mb={2} color='warning'>
-            <strong>{translate('important')}</strong>{' '}
-            {translate('youMustCancelYourSubscriptionThroughTheSamePlatform')}
-          </Typography>
+          <Step i18nKey='nativeCancel.webNote' mb={2} color='warning' />
         </Box>
 
         <Typography level='body-sm' mb={3} color='neutral'>
-          {translate('yourSubscriptionWillRemainActiveUntilTheEndOf')}
+          {t('nativeCancel.footer')}
         </Typography>
-
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 2,
-          }}
-        >
-          <Button size='lg' onClick={onClose} variant='outlined' fullWidth>
-            {translate('iLlCancelFromMyAppStore')}
-          </Button>
-          <Button
-            size='lg'
-            onClick={() => onClose('desktop')}
-            variant='solid'
-            color='danger'
-            fullWidth
-          >
-            {translate('iSubscribedViaDesktopCancelNow')}
-          </Button>
-          <Button size='lg' onClick={onClose} fullWidth>
-            {translate('dismiss')}
-          </Button>
-        </Box>
       </Box>
     </ResponsiveModal>
   )
 }
+
 export default NativeCancelSubscriptionModal

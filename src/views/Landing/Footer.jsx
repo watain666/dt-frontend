@@ -1,6 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
-import LogoSVG from '@/assets/logo.svg'
 import { Email, GitHub } from '@mui/icons-material'
 import {
   Box,
@@ -11,87 +8,68 @@ import {
   Link,
   Typography,
 } from '@mui/joy'
+
+import LogoSVG from '@/assets/logo.svg'
+
 import { version } from '../../../package.json'
 import DiscordIcon from '../../components/icons/DiscordIcon'
 import RedditIcon from '../../components/icons/RedditIcon'
+
 const Footer = () => {
-  useTranslation('app')
   const currentYear = new Date().getFullYear()
+
   const footerLinks = {
     product: [
-      {
-        label: translate('features'),
-        href: '#features',
-      },
-      {
-        label: translate('demo'),
-        href: '#demo',
-      },
-      {
-        label: translate('gettingStarted'),
-        href: '#getting-started',
-      },
+      { label: 'Features', href: '#features' },
+      { label: 'Demo', href: '#demo' },
+      { label: 'Getting Started', href: '#getting-started' },
     ],
     resources: [
+      { label: 'Documentation', href: 'https://docs.donetick.com/' },
       {
-        label: translate('documentation'),
-        href: 'https://docs.donetick.com/',
-      },
-      {
-        label: translate('apiReference'),
+        label: 'API Reference',
         href: 'https://docs.donetick.com/advance-settings/api',
       },
       {
-        label: translate('discussions'),
+        label: 'Discussions',
         href: 'https://github.com/donetick/donetick/discussions',
       },
-      {
-        label: translate('roadmap'),
-        href: 'https://github.com/orgs/donetick/projects/3',
-      },
+      { label: 'Roadmap', href: 'https://github.com/orgs/donetick/projects/3' },
     ],
     downloads: [
       {
-        label: translate('githubRelease'),
+        label: 'GitHub Release',
         href: 'https://github.com/donetick/donetick/releases',
       },
       {
-        label: translate('dockerHub'),
+        label: 'Docker Hub',
         href: 'https://hub.docker.com/r/donetick/donetick',
       },
       {
-        label: translate('homeAssistant'),
+        label: 'Home Assistant',
         href: 'https://github.com/donetick/hassio-addons',
       },
-      {
-        label: translate('sourceCode'),
-        href: 'https://github.com/donetick/donetick',
-      },
+      { label: 'Source Code', href: 'https://github.com/donetick/donetick' },
     ],
     legal: [
+      { label: 'Privacy Policy', href: '/privacy' },
+      { label: 'Terms of Service', href: '/terms' },
       {
-        label: translate('privacyPolicy'),
-        href: '/privacy',
-      },
-      {
-        label: translate('termsOfService'),
-        href: '/terms',
-      },
-      {
-        label: translate('license'),
+        label: 'License',
         href: 'https://github.com/donetick/donetick/blob/main/LICENSE',
       },
       {
-        label: translate('changelog'),
+        label: 'Changelog',
         href: 'https://github.com/donetick/donetick/releases',
       },
     ],
   }
+
   const socialLinks = [
     {
       icon: <GitHub />,
       href: 'https://github.com/donetick/donetick',
-      label: translate('github'),
+      label: 'GitHub',
     },
     {
       icon: <DiscordIcon />,
@@ -101,14 +79,11 @@ const Footer = () => {
     {
       icon: <RedditIcon />,
       href: 'https://reddit.com/r/donetick',
-      label: translate('reddit'),
+      label: 'Reddit',
     },
-    {
-      icon: <Email />,
-      href: 'mailto:support@donetick.com',
-      label: translate('email'),
-    },
+    { icon: <Email />, href: 'mailto:support@donetick.com', label: 'Email' },
   ]
+
   return (
     <Box
       component='footer'
@@ -116,10 +91,7 @@ const Footer = () => {
         background: 'background.surface',
         borderTop: '1px solid',
         borderColor: 'divider',
-        py: {
-          xs: 6,
-          md: 8,
-        },
+        py: { xs: 6, md: 8 },
         mt: 8,
       }}
     >
@@ -128,21 +100,11 @@ const Footer = () => {
         <Grid container spacing={4} mb={6}>
           {/* Brand Section */}
           <Grid item xs={12} md={4}>
-            <Box
-              sx={{
-                mb: 4,
-              }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  mb: 3,
-                }}
-              >
+            <Box sx={{ mb: 4 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
                 <img
                   src={LogoSVG}
-                  alt={translate('donetickLogo')}
+                  alt='Donetick Logo'
                   width='48px'
                   height='48px'
                 />
@@ -155,14 +117,7 @@ const Footer = () => {
                     color: 'text.primary',
                   }}
                 >
-                  {translate('done')}
-                  <span
-                    style={{
-                      color: '#06b6d4',
-                    }}
-                  >
-                    tick
-                  </span>
+                  Done<span style={{ color: '#06b6d4' }}>tick</span>
                 </Typography>
               </Box>
               <Typography
@@ -174,18 +129,13 @@ const Footer = () => {
                   maxWidth: 300,
                 }}
               >
-                {translate(
-                  'openSourceTaskManagementMadeSimpleOrganizeYourLife',
-                )}
+                Open-source task management made simple. Organize your life,
+                collaborate with your team, and stay on top of everything that
+                matters.
               </Typography>
 
               {/* Social Links */}
-              <Box
-                sx={{
-                  display: 'flex',
-                  gap: 1,
-                }}
-              >
+              <Box sx={{ display: 'flex', gap: 1 }}>
                 {socialLinks.map((social, index) => (
                   <IconButton
                     key={index}
@@ -225,15 +175,9 @@ const Footer = () => {
                     mb: 3,
                   }}
                 >
-                  {translate('product')}
+                  Product
                 </Typography>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 2,
-                  }}
-                >
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {footerLinks.product.map((link, index) => (
                     <Link
                       key={index}
@@ -263,15 +207,9 @@ const Footer = () => {
                     mb: 3,
                   }}
                 >
-                  {translate('resources')}
+                  Resources
                 </Typography>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 2,
-                  }}
-                >
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {footerLinks.resources.map((link, index) => (
                     <Link
                       key={index}
@@ -303,15 +241,9 @@ const Footer = () => {
                     mb: 3,
                   }}
                 >
-                  {translate('downloads')}
+                  Downloads
                 </Typography>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 2,
-                  }}
-                >
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {footerLinks.downloads.map((link, index) => (
                     <Link
                       key={index}
@@ -343,15 +275,9 @@ const Footer = () => {
                     mb: 3,
                   }}
                 >
-                  {translate('legal')}
+                  Legal
                 </Typography>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 2,
-                  }}
-                >
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {footerLinks.legal.map((link, index) => (
                     <Link
                       key={index}
@@ -381,21 +307,13 @@ const Footer = () => {
           </Grid>
         </Grid>
 
-        <Divider
-          sx={{
-            borderColor: 'divider',
-            mb: 4,
-          }}
-        />
+        <Divider sx={{ borderColor: 'divider', mb: 4 }} />
 
         {/* Bottom Section */}
         <Box
           sx={{
             display: 'flex',
-            flexDirection: {
-              xs: 'column',
-              md: 'row',
-            },
+            flexDirection: { xs: 'column', md: 'row' },
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: 2,
@@ -410,23 +328,12 @@ const Footer = () => {
               gap: 1,
             }}
           >
-            © {currentYear} {translate('donetickAllRightsReserved')}
+            © {currentYear} Donetick. All rights reserved.
           </Typography>
 
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 3,
-            }}
-          >
-            <Typography
-              level='body-sm'
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              {translate('version')} {version}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+            <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
+              Version {version}
             </Typography>
           </Box>
         </Box>
@@ -434,4 +341,5 @@ const Footer = () => {
     </Box>
   )
 }
+
 export default Footer

@@ -1,0 +1,190 @@
+{
+  "edit": {
+    "title": "編輯歷史紀錄",
+    "completedDate": "完成日期",
+    "note": "提醒：",
+    "additionalNotes": "補充備註：",
+    "deleteTitle": "刪除歷史紀錄",
+    "deleteMessage": "確定要刪除這筆歷史紀錄嗎？"
+  },
+  "status": {
+    "inProgress": "進行中",
+    "completed": "已完成",
+    "skipped": "已略過",
+    "pendingApproval": "待審核",
+    "rejected": "已退回",
+    "missed": "未完成",
+    "rescheduled": "已重新排程",
+    "scheduled": "已排程"
+  },
+  "badge": {
+    "onTime": "準時",
+    "onTimeLabel": "準時"
+  },
+  "card": {
+    "wasDue": "截止日期為 {{date}}",
+    "daysBeforeDue_one": "截止日期前 {{count}} 天",
+    "daysBeforeDue_other": "截止日期前 {{count}} 天",
+    "daysAfterDue_one": "截止日期後 {{count}}d",
+    "daysAfterDue_other": "截止日期後 {{count}}d",
+    "hoursBeforeDue_one": "截止日期前 {{count}} 小時",
+    "hoursBeforeDue_other": "截止日期前 {{count}} 小時",
+    "hoursAfterDue_one": "截止日期後 {{count}} 小時",
+    "hoursAfterDue_other": "截止日期後 {{count}} 小時",
+    "assignedTo": "分配給{{name}}",
+    "points_one": "{{count}} 點",
+    "points_other": "{{count}} 點"
+  },
+  "detail": {
+    "title": "活動詳細資訊",
+    "openTask": "開啟任務",
+    "editEntry": "編輯紀錄",
+    "performedBy": "執行人",
+    "assignedTo": "負責人",
+    "lastUpdated": "上次更新",
+    "duration": "執行時間",
+    "pointsEarned": "獲得的點數",
+    "points_one": "{{count}} 點",
+    "points_other": "{{count}} 點",
+    "note": "提醒：",
+    "reason": "原因",
+    "notes": "備註"
+  },
+  "charts": {
+    "noData": "沒有可用資料",
+    "noLabels": "沒有標籤",
+    "unassigned": "尚未指派",
+    "unknownTask": "未知任務",
+    "late": "逾期",
+    "status": {
+      "title": "狀態",
+      "description": "已完成任務的狀態"
+    },
+    "due": {
+      "title": "截止日期",
+      "description": "目前任務的截止日期"
+    },
+    "priority": {
+      "title": "優先順序",
+      "description": "依優先順序統計任務"
+    },
+    "labels": {
+      "title": "標籤",
+      "description": "依標籤統計任務"
+    },
+    "labelsDuration": {
+      "title": "標籤（時間）",
+      "description": "各標籤的執行時間（小時）"
+    },
+    "tasksTime": {
+      "title": "任務（時間）",
+      "description": "各任務的執行時間（小時）"
+    },
+    "assigneeBreakdown": {
+      "title": "依負責人",
+      "description": "依負責人分組的任務"
+    }
+  },
+  "filter": {
+    "status": "狀態",
+    "pending": "待處理",
+    "labels": "標籤",
+    "hasNotes": "有備註",
+    "hasPoints": "有點數",
+    "timePeriod": "期間：",
+    "user": "使用者",
+    "completedBy": "完成人",
+    "completedAt": "完成時間"
+  },
+  "period": {
+    "days_one": "{{count}}天",
+    "days_other": "{{count}} 天",
+    "allTime": "全部期間"
+  },
+  "search": {
+    "placeholder": "搜尋紀錄...",
+    "clear": "清除搜尋"
+  },
+  "sort": {
+    "date": "完成日期",
+    "updatedDate": "更新日期",
+    "performer": "完成人",
+    "status": "狀態",
+    "points": "點數"
+  },
+  "activities": {
+    "title": "活動紀錄",
+    "subtitle": "查看已完成、跳過或錯過的內容",
+    "emptyTitle": "在此範圍內無活動",
+    "emptyDescriptionEveryone": "您圈子中的任何人都沒有完成任何事情{{period}}。嘗試更廣泛的時間範圍或不同的成員。",
+    "emptyDescriptionMember": "截至 {{name}} {{period}} 尚未完成任何工作。嘗試更廣泛的時間範圍或不同的成員。",
+    "periodSoFar": "到目前為止",
+    "periodLastDays": "在過去 {{count}} 天",
+    "unknownMember": "該會員",
+    "searchPlaceholder": "搜尋活動...",
+    "sort": {
+      "date": "日期",
+      "name": "任務名稱…",
+      "status": "狀態",
+      "points": "點數"
+    }
+  },
+  "title": {
+    "summary": "任務摘要",
+    "activity": "任務活動紀錄"
+  },
+  "noResults": {
+    "clear": "清除篩選條件"
+  },
+  "toast": {
+    "updateQueued": {
+      "title": "歷史紀錄更新已排入佇列",
+      "message": "目前處於離線狀態，恢復連線後會同步歷史紀錄的更新。"
+    },
+    "updated": {
+      "title": "歷史紀錄已更新",
+      "message": "歷史紀錄已更新。"
+    },
+    "deleteQueued": {
+      "title": "歷史紀錄刪除已排入佇列",
+      "message": "目前處於離線狀態，恢復連線後會同步歷史紀錄的刪除。"
+    },
+    "deleted": {
+      "title": "歷史紀錄已刪除",
+      "message": "歷史紀錄已刪除。"
+    }
+  },
+  "delete": {
+    "title": "刪除歷史紀錄",
+    "message": "確定要刪除這筆歷史紀錄嗎？"
+  },
+  "empty": {
+    "title": "尚無歷史紀錄",
+    "description": "每次完成或跳過此任務時，都會顯示此任務的執行者和時間。還什麼都沒發生。",
+    "backToTasks": "返回任務",
+    "noResultsTitle": "沒有歷史記錄與這些過濾器匹配",
+    "noResultsDescription": "這裡有歷史，但沒有一個適合當前打開的過濾器。"
+  },
+  "info": {
+    "allCompleted": "完成總數",
+    "timesSuffix": "{{count}} 次",
+    "averageTiming": "平均完成時間",
+    "onTime": "準時",
+    "longestDelay": "最長延遲時間",
+    "neverLate": "從未逾期",
+    "completedMost": "完成最多次的成員",
+    "unknown": "未知",
+    "membersInvolved": "參與成員",
+    "membersSuffix": "{{count}} 名成員",
+    "lastCompleted": "上次完成時間"
+  },
+  "noteViewer": {
+    "updatedAt": "更新於 {{date}}"
+  },
+  "plan": {
+    "lockedTitle": "較舊的歷史記錄免費保留 {{days}} 天",
+    "allLockedTitle": "此任務的歷史記錄已超過 {{days}} 天",
+    "lockedDescription": "超過 {{days}} 天的條目可能會永久刪除。升級到 Plus 以保留您的完整歷史記錄。",
+    "unlock": "升級為 Plus"
+  }
+}

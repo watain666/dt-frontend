@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../i18n/translate'
 import {
   Adjust,
   CancelRounded,
@@ -26,7 +24,10 @@ import {
 } from '@mui/joy'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+
+import { useNotification } from '../service/NotificationProvider'
 import { GetAllUsers, GetChores, MarkChoreComplete } from '../utils/Fetcher'
 import DateModal from './Modals/Inputs/DateModal'
 // import moment from 'moment'
@@ -38,8 +39,10 @@ const CHORE_STATUS = {
   DUE_NOW: 'Due',
   OVER_DUE: 'Overdue',
 }
+
 const ChoresOverview = () => {
-  useTranslation('app')
+  const { t } = useTranslation('chores')
+  const { showError } = useNotification()
   const [chores, setChores] = useState([])
   const [filteredChores, setFilteredChores] = useState([])
   const [performers, setPerformers] = useState([])
@@ -48,6 +51,7 @@ const ChoresOverview = () => {
   const [choreId, setChoreId] = useState(null)
   const [search, setSearch] = useState('')
   const Navigate = useNavigate()
+
   const getChoreStatus = chore => {
     if (chore.nextDueDate === null) {
       return CHORE_STATUS.NO_DUE_DATE
@@ -115,10 +119,11 @@ const ChoresOverview = () => {
       setActiveUserId(user.id)
     }
   }, [])
+
   return (
     <Container>
       <Typography level='h4' mb={1.5}>
-        {translate('choresOverviews')}
+        {t('overview.title')}
       </Typography>
       {/* <SummaryCard /> */}
       <Grid container>
@@ -131,7 +136,7 @@ const ChoresOverview = () => {
           gap={2}
         >
           <Input
-            placeholder={translate('search')}
+            placeholder={t('overview.search')}
             value={search}
             onChange={e => {
               if (e.target.value === '') {
@@ -168,7 +173,7 @@ const ChoresOverview = () => {
               Navigate(`/chores/create`)
             }}
           >
-            {translate('newChore')}
+            {t('overview.newChore')}
           </Button>
         </Grid>
       </Grid>
@@ -177,17 +182,11 @@ const ChoresOverview = () => {
         <thead>
           <tr>
             {/* first column has minium size because its icon */}
-            <th
-              style={{
-                width: 100,
-              }}
-            >
-              {translate('due')}
-            </th>
-            <th>{translate('chore')}</th>
-            <th>{translate('assignee')}</th>
-            <th>{translate('due')}</th>
-            <th>{translate('action')}</th>
+            <th style={{ width: 100 }}>{t('overview.colDue')}</th>
+            <th>{t('overview.colChore')}</th>
+            <th>{t('overview.colAssignee')}</th>
+            <th>{t('overview.colDue')}</th>
+            <th>{t('overview.colAction')}</th>
           </tr>
         </thead>
         <tbody>
@@ -196,9 +195,7 @@ const ChoresOverview = () => {
               {/* cirular icon if the chore is due will be red else yellow: */}
               <td>
                 <Chip color={getChoreStatusColor(chore)}>
-                  {translate(
-                    `formatting.legacyStatus.${getChoreStatus(chore)}`,
-                  )}
+                  {getChoreStatus(chore)}
                 </Chip>
               </td>
               <td
@@ -235,7 +232,7 @@ const ChoresOverview = () => {
                     color='warning'
                     startDecorator={<Avatar color='primary'>?</Avatar>}
                   >
-                    {translate('unassigned')}
+                    {t('overview.unassigned')}
                   </Chip>
                 )}
               </td>
@@ -243,7 +240,7 @@ const ChoresOverview = () => {
                 <Tooltip
                   title={
                     chore.nextDueDate === null
-                      ? translate('noDueDate_5a0b8a')
+                      ? 'no due date'
                       : moment(chore.nextDueDate).format('YYYY-MM-DD')
                   }
                   size='sm'
@@ -268,8 +265,8 @@ const ChoresOverview = () => {
                     size='sm'
                     // sx={{ borderRadius: '50%' }}
                     onClick={() => {
-                      MarkChoreComplete(chore.id, null, null, null).then(
-                        response => {
+                      MarkChoreComplete(chore.id, null, null, null)
+                        .then(response => {
                           if (response.ok) {
                             response.json().then(data => {
                               const newChore = data.res
@@ -282,8 +279,8 @@ const ChoresOverview = () => {
                               setFilteredChores(newChores)
                             })
                           }
-                        },
-                      )
+                        })
+                        .catch(error => showError({ message: error.message }))
                     }}
                     aria-setsize={2}
                   >
@@ -322,32 +319,33 @@ const ChoresOverview = () => {
       <DateModal
         isOpen={isDateModalOpen}
         key={choreId}
-        title={translate('changeDueDate')}
+        title={t('overview.changeDueDate')}
         onClose={() => {
           setIsDateModalOpen(false)
         }}
         onSave={date => {
           if (activeUserId === null) {
-            alert(translate('pleaseSelectAPerformer'))
+            alert('Please select a performer')
             return
           }
-          MarkChoreComplete(choreId, null, date, activeUserId).then(
-            response => {
+          MarkChoreComplete(choreId, null, date, activeUserId)
+            .then(response => {
               if (response.ok) {
                 response.json().then(data => {
                   const newChore = data.res
                   const newChores = [...chores]
-                  const index = newChores.findIndex(c => c.id === chore.id)
+                  const index = newChores.findIndex(c => c.id === choreId)
                   newChores[index] = newChore
                   setChores(newChores)
                   setFilteredChores(newChores)
                 })
               }
-            },
-          )
+            })
+            .catch(error => showError({ message: error.message }))
         }}
       />
     </Container>
   )
 }
+
 export default ChoresOverview

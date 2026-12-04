@@ -1,10 +1,9 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { Card, Grid, Typography } from '@mui/joy'
 import moment from 'moment'
+
 import CalendarMonthly from '../components/CalendarMonthly'
+
 const DemoCalendar = () => {
-  useTranslation('app')
   // Generate sample chore data across different dates
   const generateSampleChores = () => {
     const today = moment()
@@ -13,7 +12,7 @@ const DemoCalendar = () => {
     // High priority tasks
     chores.push({
       id: 1,
-      name: translate('deepCleanLivingRoom'),
+      name: '🧹 Deep Clean Living Room',
       priority: 1,
       nextDueDate: today
         .clone()
@@ -23,9 +22,10 @@ const DemoCalendar = () => {
         .toISOString(),
       assignedTo: 1,
     })
+
     chores.push({
       id: 2,
-      name: translate('carMaintenanceCheck'),
+      name: '🚗 Car Maintenance Check',
       priority: 1,
       nextDueDate: today
         .clone()
@@ -39,14 +39,15 @@ const DemoCalendar = () => {
     // Medium priority tasks
     chores.push({
       id: 3,
-      name: translate('waterIndoorPlants'),
+      name: '🌱 Water Indoor Plants',
       priority: 2,
       nextDueDate: today.clone().add(1, 'days').hour(8).minute(0).toISOString(),
       assignedTo: 1,
     })
+
     chores.push({
       id: 4,
-      name: translate('weeklyGroceryShopping'),
+      name: '🛒 Weekly Grocery Shopping',
       priority: 2,
       nextDueDate: today
         .clone()
@@ -56,9 +57,10 @@ const DemoCalendar = () => {
         .toISOString(),
       assignedTo: 1,
     })
+
     chores.push({
       id: 5,
-      name: translate('organizeEmailInbox'),
+      name: '📧 Organize Email Inbox',
       priority: 2,
       nextDueDate: today
         .clone()
@@ -72,7 +74,7 @@ const DemoCalendar = () => {
     // Low priority tasks
     chores.push({
       id: 6,
-      name: translate('organizeBookshelf'),
+      name: '📚 Organize Bookshelf',
       priority: 3,
       nextDueDate: today
         .clone()
@@ -82,9 +84,10 @@ const DemoCalendar = () => {
         .toISOString(),
       assignedTo: 1,
     })
+
     chores.push({
       id: 7,
-      name: translate('paintBedroomWall'),
+      name: '🎨 Paint Bedroom Wall',
       priority: 3,
       nextDueDate: today
         .clone()
@@ -98,14 +101,15 @@ const DemoCalendar = () => {
     // Tasks for today
     chores.push({
       id: 8,
-      name: translate('doDishes'),
+      name: '🍽️ Do Dishes',
       priority: 2,
       nextDueDate: today.clone().hour(19).minute(0).toISOString(),
       assignedTo: 1,
     })
+
     chores.push({
       id: 9,
-      name: translate('takeOutTrash'),
+      name: '🗑️ Take Out Trash',
       priority: 1,
       nextDueDate: today.clone().hour(7).minute(30).toISOString(),
       assignedTo: 1,
@@ -114,7 +118,7 @@ const DemoCalendar = () => {
     // Tasks with no priority
     chores.push({
       id: 10,
-      name: translate('practiceGuitar'),
+      name: '🎵 Practice Guitar',
       priority: null,
       nextDueDate: today
         .clone()
@@ -128,7 +132,7 @@ const DemoCalendar = () => {
     // Multiple tasks on same day
     chores.push({
       id: 11,
-      name: translate('doLaundry'),
+      name: '🧺 Do Laundry',
       priority: 2,
       nextDueDate: today
         .clone()
@@ -138,9 +142,10 @@ const DemoCalendar = () => {
         .toISOString(),
       assignedTo: 1,
     })
+
     chores.push({
       id: 12,
-      name: translate('morningJog'),
+      name: '🏃 Morning Jog',
       priority: 3,
       nextDueDate: today
         .clone()
@@ -150,9 +155,12 @@ const DemoCalendar = () => {
         .toISOString(),
       assignedTo: 1,
     })
+
     return chores
   }
+
   const sampleChores = generateSampleChores()
+
   return (
     <>
       <Grid item xs={12} sm={7} data-aos-calendar-demo-section>
@@ -181,28 +189,20 @@ const DemoCalendar = () => {
           data-aos-anchor='[data-aos-calendar-description]'
           data-aos='fade-left'
         >
-          <Typography
-            level='h3'
-            textAlign='center'
-            sx={{
-              mt: 2,
-              mb: 4,
-            }}
-          >
-            {translate('visualTaskCalendar')}
+          <Typography level='h3' textAlign='center' sx={{ mt: 2, mb: 4 }}>
+            Visual Task Calendar
           </Typography>
-          <Typography
-            level='body-lg'
-            textAlign='center'
-            sx={{
-              mb: 4,
-            }}
-          >
-            {translate('getABirdSEyeViewOfAllYour')}
+          <Typography level='body-lg' textAlign='center' sx={{ mb: 4 }}>
+            Get a bird's-eye view of all your tasks with the interactive
+            calendar. See priority-coded dots for each day, click to view
+            detailed task lists, and easily track your upcoming
+            responsibilities. The color-coded priority system helps you focus on
+            what matters most.
           </Typography>
         </Card>
       </Grid>
     </>
   )
 }
+
 export default DemoCalendar

@@ -1,23 +1,27 @@
-import { translate } from '../i18n/translate'
 import { Capacitor } from '@capacitor/core'
 import { useQueryClient } from '@tanstack/react-query'
 import { EventSourcePolyfill } from 'event-source-polyfill'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
 import { useUserProfile } from '../queries/UserQueries'
 import { useAlerts } from '../service/AlertsProvider'
 import { useNotification } from '../service/NotificationProvider'
 import { apiClient } from '../utils/ApiClient'
 import { useAuth } from './useAuth.jsx'
+
 const SSE_STATES = {
   CONNECTING: 0,
   OPEN: 1,
   CLOSED: 2,
 }
+
 const RECONNECT_INTERVALS = [10000, 30000, 360000, 600000, 900000, 6000000] //  10s, 30s, 6m, 10m, 15m , 1h
 const MAX_RECONNECT_ATTEMPTS = 10 // Circuit breaker limit
 const CIRCUIT_BREAKER_RESET_TIME = 600000 // 10 minutes
 
 export const useSSE = () => {
+  const { t } = useTranslation('common')
   const { isAuthenticated, token } = useAuth()
   // Only fetch user profile if authenticated - prevents unnecessary API calls on landing page
   const { data: userProfile } = useUserProfile()
@@ -25,6 +29,7 @@ export const useSSE = () => {
   const [lastEvent, setLastEvent] = useState(null)
   const [error, setError] = useState(null)
   const [isCircuitBreakerOpen, setIsCircuitBreakerOpen] = useState(false)
+
   const eventSourceRef = useRef(null)
   const reconnectTimeoutRef = useRef(null)
   const reconnectAttemptsRef = useRef(0)
@@ -34,9 +39,11 @@ export const useSSE = () => {
   const nextReconnectTimeRef = useRef(null)
   // Track if reconnect is already scheduled to prevent duplicates
   const isReconnectScheduledRef = useRef(false)
+
   const queryClient = useQueryClient()
   const { showError, showNotification } = useNotification()
   const { showAlert } = useAlerts()
+
   const getSSEUrl = useCallback(() => {
     const authToken = token
     if (!authToken || !isAuthenticated) {
@@ -53,10 +60,8 @@ export const useSSE = () => {
 
     // Build SSE URL - let backend determine circle from authenticated user
     const sseUrl = `${apiUrl}/realtime/sse`
-    return {
-      url: sseUrl,
-      token,
-    }
+
+    return { url: sseUrl, token }
   }, [token, isAuthenticated]) // Fixed: Added missing dependencies
 
   // Exchange the JWT (sent via Authorization header by apiClient) for a
@@ -76,6 +81,7 @@ export const useSSE = () => {
       return null
     }
   }, [])
+
   const handleSSEMessage = useCallback(
     event => {
       try {
@@ -86,6 +92,7 @@ export const useSSE = () => {
         if (eventData.type === 'heartbeat') {
           lastHeartbeatRef.current = Date.now()
         }
+
         console.debug('SSE Message received:', eventData)
 
         // Handle different event types and update React Query cache accordingly
@@ -93,30 +100,23 @@ export const useSSE = () => {
           case 'chore.created':
             showNotification({
               type: 'info',
-              title: translate('newTaskCreated'),
-              message: translate('created', {
-                value1: eventData.data.user.displayName,
-                value2: eventData.data.chore.name,
-              }),
+              title: t('realtime.newTaskTitle'),
+              message: `${eventData.data.user.displayName} created "${eventData.data.chore.name}"`,
               duration: 5000,
             })
             const newChore = eventData.data.chore
 
             // Update individual chore cache
-            queryClient.setQueryData(['chore', newChore.id], {
+            queryClient.setQueryData(['chore', String(newChore.id)], {
               res: newChore,
             })
 
             // Update chores list cache
             queryClient.setQueryData(['chores', false], oldData => {
               if (!oldData || !oldData.res) {
-                return {
-                  res: [newChore],
-                }
+                return { res: [newChore] }
               }
-              return {
-                res: [newChore, ...oldData.res],
-              }
+              return { res: [newChore, ...oldData.res] }
             })
             break
           case 'chore.updated':
@@ -124,59 +124,41 @@ export const useSSE = () => {
           case 'chore.status':
           case 'chore.skipped': {
             console.log('userProfile: ', userProfile, eventData.data.user)
+
             if (eventData?.data?.user?.id !== userProfile?.id) {
               showNotification({
                 type: 'info',
-                title: translate(
-                  `formatting.events.${eventData.type.replace('chore.', '')}.title`,
-                ),
-                message: translate(
-                  `formatting.events.${eventData.type.replace('chore.', '')}.message`,
-                  {
-                    name: eventData.data.user.displayName,
-                    task: eventData.data.chore.name,
-                  },
-                ),
+                title: `Task ${eventData.type.replace('chore.', '')}`,
+                message: `${eventData.data.user.displayName}  ${eventData.type.replace('chore.', '')} "${eventData.data.chore.name}"`,
                 duration: 5000,
               })
             }
             const updatedChore = eventData.data.chore
 
-            // Update individual chore cache
-            queryClient.setQueryData(['chore', updatedChore.id], oldData => {
-              if (!oldData)
-                return {
-                  res: updatedChore,
-                }
-              return {
-                res: {
-                  ...oldData.res,
-                  ...updatedChore,
-                },
-              }
-            })
+            // Query keys always carry the id as a string (it comes from the
+            // route params), so normalize before touching the cache.
+            const choreKey = String(updatedChore.id)
 
-            // If chore update then also refetch chore details:
-            if (
-              eventData.type === 'chore.updated' ||
-              eventData.type === 'chore.status'
-            ) {
-              queryClient.invalidateQueries(['choreDetails', updatedChore.id])
-              queryClient.refetchQueries({
-                queryKey: ['choreDetails', updatedChore.id],
-              })
-            }
+            // Update individual chore cache so the open detail view reflects
+            // the change while the refetch below is in flight.
+            queryClient.setQueryData(['chore', choreKey], oldData =>
+              oldData ? { res: { ...oldData.res, ...updatedChore } } : oldData,
+            )
+            // Timer fields and history no longer come from a detail response.
+            queryClient.invalidateQueries({ queryKey: ['chore', choreKey] })
+            queryClient.invalidateQueries({
+              queryKey: ['choreTimer', choreKey],
+            })
+            queryClient.invalidateQueries({
+              queryKey: ['choreHistory', choreKey],
+            })
 
             // Update chores list cache - add debugging
             queryClient.setQueryData(['chores', false], oldData => {
-              if (!oldData)
-                return {
-                  res: [updatedChore],
-                }
+              if (!oldData) return { res: [updatedChore] }
+
               if (!oldData.res || !Array.isArray(oldData.res)) {
-                return {
-                  res: [updatedChore],
-                }
+                return { res: [updatedChore] }
               }
 
               // If it's a one-time chore that's completed, we might need to remove it
@@ -194,18 +176,17 @@ export const useSSE = () => {
               // Otherwise update the existing chore or add if it doesn't exist
               const newData = oldData.res.map(chore => {
                 if (chore.id === updatedChore.id) {
-                  return {
-                    ...updatedChore,
-                  }
+                  return { ...updatedChore }
                 }
                 return chore
               })
-              return {
-                res: newData,
-              }
+
+              return { res: newData }
             })
+
             break
           }
+
           case 'chore.deleted':
             // update chores list cache
             queryClient.setQueryData(['chores', false], oldData => {
@@ -225,40 +206,58 @@ export const useSSE = () => {
                 ),
               }
             })
+
             break
+
+          case 'project.updated':
+            // A project or who can see it changed. The event carries no project
+            // details on purpose: refetch what this user may see now, and let the
+            // task list resync (it drops tasks this user lost access to).
+            queryClient.invalidateQueries({ queryKey: ['projects'] })
+            queryClient.invalidateQueries({ queryKey: ['chores'] })
+            break
+
+          case 'project.board_updated':
+            // Another viewer changed the shared board (sections, or a task's
+            // section/position). Sections and chore placements live on
+            // separate caches; refetch both so this user's board matches.
+            queryClient.invalidateQueries({
+              queryKey: ['projectSections', eventData.data.projectId],
+            })
+            queryClient.invalidateQueries({ queryKey: ['chores'] })
+            break
+
           case 'subtask.updated':
           case 'subtask.completed':
             queryClient.setQueryData(
-              ['choreDetails', String(eventData.data.choreId)],
-              // this should be string to match the query key type which is param in the url in choreView
+              ['chore', String(eventData.data.choreId)],
               oldData => {
                 if (!oldData) return oldData
-                console.log('Old choreDetails data:', oldData)
 
                 // Update the specific subtask within the chore details
-                const newChoreData = {
-                  ...oldData.res,
-                }
-                newChoreData.subTasks = newChoreData.subTasks.map(subtask => {
-                  if (subtask.id === eventData.data.subtaskId) {
-                    return {
-                      ...subtask,
-                      completedAt: eventData.data.completedAt,
-                      completedBy: eventData.data.user.id,
+                const newChoreData = { ...oldData.res }
+                newChoreData.subTasks = (newChoreData.subTasks || []).map(
+                  subtask => {
+                    if (subtask.id === eventData.data.subtaskId) {
+                      return {
+                        ...subtask,
+                        completedAt: eventData.data.completedAt,
+                        completedBy: eventData.data.user.id,
+                      }
                     }
-                  }
-                  return subtask
-                })
-                return {
-                  res: newChoreData,
-                }
+                    return subtask
+                  },
+                )
+                return { res: newChoreData }
               },
             )
             break
+
           case 'heartbeat':
             // Heartbeat events don't need cache invalidation
             console.debug('SSE Heartbeat received at', new Date().toISOString())
             break
+
           case 'connection.established':
             console.log('SSE connection established')
             setError(null)
@@ -266,32 +265,35 @@ export const useSSE = () => {
             showAlert({
               type: 'success',
               color: 'success',
-              message: translate('youAreNowReceivingRealTimeAsTheyHappen'),
+              message: t('realtime.connected'),
             })
             break
+
           case 'error':
             console.error('SSE error event:', eventData.data)
             showError({
-              title: translate('realTimeError'),
+              title: t('realtime.errorTitle'),
               message:
                 eventData.data.message ||
-                translate('anErrorOccurredWithRealTimeUpdates'),
+                'An error occurred with real-time updates',
             })
             break
+
           default:
             console.log('Unknown SSE event type:', eventData.type)
         }
       } catch (err) {
         console.error('Failed to parse SSE message:', err)
         showError({
-          title: translate('messageError'),
-          message: translate('failedToParseServerMessage'),
+          title: t('realtime.parseTitle'),
+          message: t('realtime.parseMessage'),
         })
         return // Stop processing if JSON parsing fails
       }
     },
     [queryClient, showNotification, showError, userProfile, showAlert],
   )
+
   const stopHeartbeatMonitor = useCallback(() => {
     if (heartbeatMonitorRef.current) {
       clearInterval(heartbeatMonitorRef.current)
@@ -306,14 +308,18 @@ export const useSSE = () => {
       console.log('SSE: Reconnect already scheduled, skipping duplicate')
       return
     }
+
     if (reconnectTimeoutRef.current) {
       clearTimeout(reconnectTimeoutRef.current)
     }
+
     console.log(
       `SSE: Scheduling reconnect in ${delay}ms (attempt ${reconnectAttemptsRef.current + 1}, reason: ${reason})`,
     )
+
     isReconnectScheduledRef.current = true
     nextReconnectTimeRef.current = Date.now() + delay
+
     reconnectTimeoutRef.current = setTimeout(() => {
       isReconnectScheduledRef.current = false
       reconnectAttemptsRef.current++
@@ -328,26 +334,26 @@ export const useSSE = () => {
   const connect = useCallback(async () => {
     // Clear the scheduled flag when actually connecting
     isReconnectScheduledRef.current = false
+
     if (isCircuitBreakerOpen) {
       console.log('SSE: Circuit breaker is open, preventing connection attempt')
       showError({
-        title: translate('connectionTemporarilyDisabled'),
-        message: translate(
-          'connectionBlockedDueToRepeatedFailuresPleaseTryAgain',
-        ),
+        title: t('realtime.disabledTitle'),
+        message:
+          'Connection blocked due to repeated failures. Please try again later.',
       })
       return
     }
+
     if (reconnectAttemptsRef.current >= MAX_RECONNECT_ATTEMPTS) {
       console.error(
         'SSE: Maximum reconnection attempts reached, opening circuit breaker',
       )
       setIsCircuitBreakerOpen(true)
       showError({
-        title: translate('connectionFailed'),
-        message: translate(
-          'maximumConnectionAttemptsReachedSSEDisabledFor10Minutes',
-        ),
+        title: t('realtime.failedTitle'),
+        message:
+          'Maximum connection attempts reached. SSE disabled for 10 minutes.',
       })
 
       // Reset circuit breaker after timeout
@@ -364,12 +370,15 @@ export const useSSE = () => {
       console.log('SSE: Already connected')
       return // Already connected
     }
+
     if (eventSourceRef.current?.readyState === SSE_STATES.CONNECTING) {
       console.log('SSE: Connection already in progress')
       return // Already connecting
     }
+
     const sseConfig = getSSEUrl()
     console.log('SSE connect - Config:', sseConfig)
+
     if (!sseConfig) {
       console.log('Cannot connect to SSE: missing URL, token, or user profile')
       return
@@ -380,6 +389,7 @@ export const useSSE = () => {
       console.log('Connecting to SSE:', sseConfig.url)
       setConnectionState(SSE_STATES.CONNECTING)
       isManuallyClosedRef.current = false
+
       if (Capacitor.isNativePlatform()) {
         // Capacitor's native HTTP bridge does not support streaming responses,
         // which breaks EventSourcePolyfill (fetch/XHR based). Use the native
@@ -391,7 +401,7 @@ export const useSSE = () => {
         const ticket = await fetchSSETicket()
         if (!ticket) {
           console.error('SSE: Failed to obtain connection ticket')
-          setError(translate('connectionErrorOccurred'))
+          setError(t('realtime.stateConnectionError'))
           setConnectionState(SSE_STATES.CLOSED)
           scheduleReconnect(
             RECONNECT_INTERVALS[
@@ -404,8 +414,10 @@ export const useSSE = () => {
           )
           return
         }
+
         const nativeUrl = new URL(sseConfig.url)
         nativeUrl.searchParams.set('ticket', ticket)
+
         eventSourceRef.current = new EventSource(nativeUrl.toString(), {
           withCredentials: true,
         })
@@ -421,6 +433,7 @@ export const useSSE = () => {
           silentTimeoutRetry: true,
         })
       }
+
       eventSourceRef.current.onopen = () => {
         console.log('SSE connection opened')
         setConnectionState(SSE_STATES.OPEN)
@@ -439,6 +452,7 @@ export const useSSE = () => {
           console.debug(
             `SSE: Heartbeat check - ${Math.round(timeSinceLastHeartbeat / 1000)}s since last heartbeat`,
           )
+
           if (timeSinceLastHeartbeat > heartbeatTimeout) {
             console.warn(
               `SSE: No heartbeat received for ${Math.round(timeSinceLastHeartbeat / 1000)}s, connection may be stale. Reconnecting...`,
@@ -465,9 +479,11 @@ export const useSSE = () => {
               if (reconnectTimeoutRef.current) {
                 clearTimeout(reconnectTimeoutRef.current)
               }
+
               console.log(
                 `SSE: Scheduling heartbeat-triggered reconnect in ${delay}ms (attempt ${reconnectAttemptsRef.current + 1})`,
               )
+
               isReconnectScheduledRef.current = true
               nextReconnectTimeRef.current = Date.now() + delay
               reconnectTimeoutRef.current = setTimeout(() => {
@@ -480,7 +496,9 @@ export const useSSE = () => {
           }
         }, 60000) // Check every minute
       }
+
       eventSourceRef.current.onmessage = handleSSEMessage
+
       eventSourceRef.current.onerror = async error => {
         console.error('SSE error:', error)
         setConnectionState(SSE_STATES.CLOSED)
@@ -491,6 +509,7 @@ export const useSSE = () => {
           eventSourceRef.current.close()
           eventSourceRef.current = null
         }
+
         if (isManuallyClosedRef.current) {
           console.log('SSE: Manually closed, not reconnecting')
           return
@@ -512,16 +531,20 @@ export const useSSE = () => {
         const isTimeoutError =
           error.error?.message?.includes('No activity within') ||
           error.error?.message?.includes('timeout')
+
         if (is401Error) {
           console.log('SSE 401 error detected, attempting token refresh...')
-          setError(translate('authenticationExpiredRefreshingToken'))
+          setError(t('realtime.stateAuthExpired'))
+
           try {
             const refreshResult = await apiClient.refreshToken()
+
             if (refreshResult.success) {
               console.log(
                 'Token refreshed successfully, retrying SSE connection...',
               )
-              setError(translate('tokenRefreshedReconnecting'))
+              setError(t('realtime.stateTokenRefreshed'))
+
               if (apiClient.failedQueue && apiClient.failedQueue.length > 0) {
                 console.log(
                   `Processing ${apiClient.failedQueue.length} queued requests after SSE token refresh`,
@@ -536,6 +559,7 @@ export const useSSE = () => {
               if (reconnectTimeoutRef.current) {
                 clearTimeout(reconnectTimeoutRef.current)
               }
+
               isReconnectScheduledRef.current = true
               nextReconnectTimeRef.current = Date.now() + 1000
               reconnectTimeoutRef.current = setTimeout(() => {
@@ -543,6 +567,7 @@ export const useSSE = () => {
                 nextReconnectTimeRef.current = null
                 connect()
               }, 1000)
+
               return
             } else if (
               refreshResult.error === 'Already refreshing' ||
@@ -551,11 +576,14 @@ export const useSSE = () => {
               console.log(
                 'SSE: Token refresh in progress by another request, waiting...',
               )
-              setError(translate('tokenRefreshInProgressReconnectingSoon'))
+              setError(t('realtime.stateRefreshInProgress'))
+
               reconnectAttemptsRef.current = 0
+
               if (reconnectTimeoutRef.current) {
                 clearTimeout(reconnectTimeoutRef.current)
               }
+
               isReconnectScheduledRef.current = true
               nextReconnectTimeRef.current = Date.now() + 1500
               reconnectTimeoutRef.current = setTimeout(() => {
@@ -563,26 +591,27 @@ export const useSSE = () => {
                 nextReconnectTimeRef.current = null
                 connect()
               }, 1500)
+
               return
             } else if (refreshResult.error === 'Refresh token expired') {
               console.error('Refresh token expired, user must login again')
-              setError(translate('sessionExpiredPleaseLogInAgain'))
+              setError(t('realtime.stateSessionExpired'))
               return
             } else {
               console.error('Token refresh failed:', refreshResult.error)
-              setError(translate('authenticationFailedPleaseLogInAgain'))
+              setError(t('realtime.stateAuthFailed'))
               return
             }
           } catch (refreshError) {
             console.error('Token refresh error:', refreshError)
-            setError(translate('authenticationErrorPleaseLogInAgain'))
+            setError(t('realtime.stateAuthError'))
             return
           }
         } else if (isTimeoutError) {
           console.log('SSE timeout detected, attempting reconnection...')
-          setError(translate('connectionTimeoutReconnecting'))
+          setError(t('realtime.stateTimeout'))
         } else {
-          setError(translate('connectionErrorOccurred'))
+          setError(t('realtime.stateConnectionError'))
         }
 
         // Schedule reconnect for non-401 errors
@@ -591,12 +620,15 @@ export const useSSE = () => {
           RECONNECT_INTERVALS.length - 1,
         )
         const delay = RECONNECT_INTERVALS[attemptIndex]
+
         console.log(
           `SSE: Scheduling error-triggered reconnect in ${delay}ms (attempt ${reconnectAttemptsRef.current + 1})`,
         )
+
         if (reconnectTimeoutRef.current) {
           clearTimeout(reconnectTimeoutRef.current)
         }
+
         isReconnectScheduledRef.current = true
         nextReconnectTimeRef.current = Date.now() + delay
         reconnectTimeoutRef.current = setTimeout(() => {
@@ -609,8 +641,8 @@ export const useSSE = () => {
     } catch (err) {
       console.error('Failed to create SSE connection:', err)
       showError({
-        title: translate('connectionError'),
-        message: translate('failedToEstablishRealTimeConnectionPleaseTryAgain'),
+        title: t('realtime.connectErrorTitle'),
+        message: t('realtime.connectErrorMessage'),
       })
       setConnectionState(SSE_STATES.CLOSED)
     }
@@ -623,21 +655,27 @@ export const useSSE = () => {
     isCircuitBreakerOpen,
     showError,
   ])
+
   const disconnect = useCallback(() => {
     isManuallyClosedRef.current = true
     isReconnectScheduledRef.current = false
+
     if (reconnectTimeoutRef.current) {
       clearTimeout(reconnectTimeoutRef.current)
       reconnectTimeoutRef.current = null
     }
+
     nextReconnectTimeRef.current = null
     stopHeartbeatMonitor()
+
     if (eventSourceRef.current) {
       eventSourceRef.current.close()
       eventSourceRef.current = null
     }
+
     setConnectionState(SSE_STATES.CLOSED)
   }, [stopHeartbeatMonitor])
+
   const toggleSSEEnabled = useCallback(
     enabled => {
       console.log('SSE toggleSSEEnabled called:', {
@@ -655,6 +693,7 @@ export const useSSE = () => {
     },
     [connect, disconnect, isAuthenticated],
   )
+
   const isSSEEnabled = useCallback(() => {
     return localStorage.getItem('sse_enabled') === 'true'
   }, [])
@@ -663,8 +702,10 @@ export const useSSE = () => {
   useEffect(() => {
     console.log('SSE auto-connect effect triggered')
     console.log('Token valid:', isAuthenticated)
+
     const isSSEEnabledSetting = localStorage.getItem('sse_enabled') === 'true'
     console.log('SSE enabled in settings:', isSSEEnabledSetting)
+
     if (isAuthenticated && isSSEEnabledSetting) {
       console.log('SSE: Conditions met, attempting to connect')
       connect()
@@ -672,6 +713,7 @@ export const useSSE = () => {
       console.log('SSE: Conditions not met, disconnecting')
       disconnect()
     }
+
     return () => {
       disconnect()
     }
@@ -707,6 +749,7 @@ export const useSSE = () => {
         )
       } else {
         console.log('SSE: App foregrounded, ensuring connection is active')
+
         const isSSEEnabledSetting =
           localStorage.getItem('sse_enabled') === 'true'
 
@@ -715,6 +758,7 @@ export const useSSE = () => {
           eventSourceRef.current?.readyState === SSE_STATES.OPEN
         const isCurrentlyConnecting =
           eventSourceRef.current?.readyState === SSE_STATES.CONNECTING
+
         if (
           isAuthenticated &&
           isSSEEnabledSetting &&
@@ -727,11 +771,14 @@ export const useSSE = () => {
         }
       }
     }
+
     document.addEventListener('visibilitychange', handleVisibilityChange)
+
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [connect, isAuthenticated])
+
   return {
     connectionState,
     isConnected: connectionState === SSE_STATES.OPEN,

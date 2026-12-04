@@ -1,6 +1,3 @@
-import { formatTimeOffset } from '../../i18n/formatters'
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import {
   AccessTime,
   CalendarMonth,
@@ -17,146 +14,90 @@ import {
 } from '@mui/icons-material'
 import { Avatar, Box, Button, Chip, Divider, Stack, Typography } from '@mui/joy'
 import moment from 'moment'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+
+import ModalActions from '../../components/common/ModalActions'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
 import { TASK_COLOR } from '../../utils/Colors.jsx'
 import RichTextEditor from '../components/RichTextEditor.jsx'
+
 const STATUS_CONFIG = {
   0: {
-    get label() {
-      return translate('inProgress')
-    },
+    labelKey: 'status.inProgress',
     color: 'primary',
     icon: <AccessTime />,
   },
-  1: {
-    get label() {
-      return translate('completed')
-    },
-    color: 'success',
-    icon: <Check />,
-  },
-  2: {
-    get label() {
-      return translate('skipped')
-    },
-    color: 'warning',
-    icon: <Redo />,
-  },
+  1: { labelKey: 'status.completed', color: 'success', icon: <Check /> },
+  2: { labelKey: 'status.skipped', color: 'warning', icon: <Redo /> },
   3: {
-    get label() {
-      return translate('pendingApproval')
-    },
+    labelKey: 'status.pendingApproval',
     color: 'neutral',
     icon: <HourglassEmpty />,
   },
-  4: {
-    get label() {
-      return translate('rejected')
-    },
-    color: 'danger',
-    icon: <ThumbDown />,
-  },
+  4: { labelKey: 'status.rejected', color: 'danger', icon: <ThumbDown /> },
   5: {
-    get label() {
-      return translate('missed')
-    },
+    labelKey: 'status.missed',
     color: 'danger',
     icon: <RunningWithErrors />,
   },
-  6: {
-    get label() {
-      return translate('rescheduled')
-    },
-    color: 'warning',
-    icon: <Schedule />,
-  },
+  6: { labelKey: 'status.rescheduled', color: 'warning', icon: <Schedule /> },
 }
-const DetailRow = ({ icon, label, value, children }) => {
-  useTranslation('app')
-  return (
+
+const DetailRow = ({ children, icon, label, value }) => (
+  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, py: 0.75 }}>
     <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'flex-start',
-        gap: 1.5,
-        py: 0.75,
-      }}
+      sx={{ color: 'text.tertiary', mt: 0.25, flexShrink: 0, display: 'flex' }}
     >
-      <Box
-        sx={{
-          color: 'text.tertiary',
-          mt: 0.25,
-          flexShrink: 0,
-          display: 'flex',
-        }}
-      >
-        {icon}
-      </Box>
-      <Box
-        sx={{
-          flex: 1,
-          minWidth: 0,
-        }}
-      >
-        <Typography
-          level='body-xs'
-          sx={{
-            color: 'text.tertiary',
-            mb: 0.15,
-          }}
-        >
-          {label}
-        </Typography>
-        {children ?? (
-          <Typography
-            level='body-sm'
-            sx={{
-              color: 'text.primary',
-              fontWeight: 'md',
-            }}
-          >
-            {value}
-          </Typography>
-        )}
-      </Box>
+      {icon}
     </Box>
-  )
-}
+    <Box sx={{ flex: 1, minWidth: 0 }}>
+      <Typography level='body-xs' sx={{ color: 'text.tertiary', mb: 0.15 }}>
+        {label}
+      </Typography>
+      {children ?? (
+        <Typography
+          level='body-sm'
+          sx={{ color: 'text.primary', fontWeight: 'md' }}
+        >
+          {value}
+        </Typography>
+      )}
+    </Box>
+  </Box>
+)
+
 const TimingBadge = ({ historyEntry }) => {
-  useTranslation('app')
+  const { t } = useTranslation('history')
+
   if (!historyEntry.dueDate || !historyEntry.performedAt) return null
   if ([0, 5, 6].includes(historyEntry.status)) return null
+
   const performedAt = moment(historyEntry.performedAt)
   const dueDate = moment(historyEntry.dueDate)
   const diffHours = performedAt.diff(dueDate, 'hours')
   const gracePeriod = 6 * 60 * 60 * 1000
+
   if (Math.abs(performedAt - dueDate) <= gracePeriod) {
     return (
       <Chip
         size='sm'
         variant='solid'
-        sx={{
-          backgroundColor: TASK_COLOR.COMPLETED,
-          color: 'white',
-        }}
+        sx={{ backgroundColor: TASK_COLOR.COMPLETED, color: 'white' }}
         startDecorator={<Check />}
       >
-        {translate('onTime')}
+        {t('badge.onTime')}
       </Chip>
     )
   } else if (performedAt.isBefore(dueDate)) {
     const abs = Math.abs(diffHours)
-    const label = formatTimeOffset(abs, 'early')
+    const label = abs >= 48 ? `${Math.floor(abs / 24)}d early` : `${abs}h early`
     return (
       <Chip
         size='sm'
         variant='soft'
-        sx={{
-          backgroundColor: TASK_COLOR.SCHEDULED,
-          color: 'white',
-        }}
+        sx={{ backgroundColor: TASK_COLOR.SCHEDULED, color: 'white' }}
         startDecorator={<Check />}
       >
         {label}
@@ -164,32 +105,35 @@ const TimingBadge = ({ historyEntry }) => {
     )
   } else {
     const abs = Math.abs(diffHours)
-    const label = formatTimeOffset(abs, 'late')
+    const label = abs >= 48 ? `${Math.floor(abs / 24)}d late` : `${abs}h late`
     return (
       <Chip
         size='sm'
         variant='solid'
-        sx={{
-          backgroundColor: TASK_COLOR.LATE,
-          color: 'white',
-        }}
+        sx={{ backgroundColor: TASK_COLOR.LATE, color: 'white' }}
       >
         {label}
       </Chip>
     )
   }
 }
+
 function HistoryDetailModal({ config }) {
-  useTranslation('app')
+  const { t } = useTranslation('history')
   const { ResponsiveModal } = useResponsiveModal()
   const { fmt } = useLocalization()
   const navigate = useNavigate()
+
   const entry = config?.entry
   const performers = config?.performers ?? []
+
   if (!entry) return null
+
   const statusCfg = STATUS_CONFIG[entry.status] ?? STATUS_CONFIG[1]
   const isFirstSchedule = entry.status === 6 && !entry.dueDate
-  const statusLabel = isFirstSchedule ? translate('scheduled') : statusCfg.label
+  const statusLabel = isFirstSchedule
+    ? t('status.scheduled')
+    : t(statusCfg.labelKey)
   const performer = performers.find(p => p.userId === entry.completedBy)
   const assignedTo = performers.find(p => p.userId === entry.assignedTo)
   const isDifferentAssignee =
@@ -200,6 +144,7 @@ function HistoryDetailModal({ config }) {
     entry.updatedAt &&
     entry.performedAt &&
     Math.abs(moment(entry.updatedAt).diff(entry.performedAt, 'minutes')) > 1
+
   const formatDuration = seconds => {
     if (!seconds || seconds <= 0) return null
     const h = Math.floor(seconds / 3600)
@@ -207,11 +152,37 @@ function HistoryDetailModal({ config }) {
     const s = seconds % 60
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
   }
+
   return (
     <ResponsiveModal
       open={config?.isOpen}
       onClose={config?.onClose}
-      title={translate('activityDetail')}
+      title={t('detail.title')}
+      footer={
+        <ModalActions>
+          {entry.choreId && (
+            <Button
+              variant='outlined'
+              color='neutral'
+              startDecorator={<OpenInNew sx={{ fontSize: 16 }} />}
+              onClick={() => {
+                config?.onClose?.()
+                navigate(`/chores/${entry.choreId}`)
+              }}
+            >
+              {t('detail.openTask')}
+            </Button>
+          )}
+          {config?.onEdit && (
+            <Button
+              startDecorator={<Edit sx={{ fontSize: 16 }} />}
+              onClick={() => config.onEdit(entry)}
+            >
+              {t('detail.editEntry')}
+            </Button>
+          )}
+        </ModalActions>
+      }
     >
       {/* Status header */}
       <Box
@@ -222,22 +193,14 @@ function HistoryDetailModal({ config }) {
           mb: 1.5,
         }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-          }}
-        >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Avatar size='sm' color={statusCfg.color} variant='soft'>
             {statusCfg.icon}
           </Avatar>
           <Typography
             level='title-md'
             fontWeight='lg'
-            sx={{
-              color: `${statusCfg.color}.plainColor`,
-            }}
+            sx={{ color: `${statusCfg.color}.plainColor` }}
           >
             {statusLabel}
           </Typography>
@@ -245,40 +208,21 @@ function HistoryDetailModal({ config }) {
         <TimingBadge historyEntry={entry} />
       </Box>
 
-      <Divider
-        sx={{
-          mb: 1.5,
-        }}
-      />
+      <Divider sx={{ mb: 1.5 }} />
 
       <Stack spacing={0}>
         {/* Who performed it */}
         {performer && (
           <DetailRow
-            icon={
-              <Check
-                sx={{
-                  fontSize: 16,
-                }}
-              />
-            }
-            label={translate('performedBy')}
+            icon={<Check sx={{ fontSize: 16 }} />}
+            label={t('detail.performedBy')}
           >
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.75,
-              }}
-            >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
               <Avatar
                 src={performer.image}
                 alt={performer.displayName}
                 size='sm'
-                sx={{
-                  width: 20,
-                  height: 20,
-                }}
+                sx={{ width: 20, height: 20 }}
               />
               <Typography level='body-sm' fontWeight='md'>
                 {performer.displayName}
@@ -290,14 +234,8 @@ function HistoryDetailModal({ config }) {
         {/* Assigned to (only if different) */}
         {isDifferentAssignee && assignedTo && (
           <DetailRow
-            icon={
-              <Person
-                sx={{
-                  fontSize: 16,
-                }}
-              />
-            }
-            label={translate('assignedTo_bb2279')}
+            icon={<Person sx={{ fontSize: 16 }} />}
+            label={t('detail.assignedTo')}
             value={assignedTo.displayName}
           />
         )}
@@ -307,21 +245,15 @@ function HistoryDetailModal({ config }) {
         {/* Performed at */}
         {entry.performedAt && (
           <DetailRow
-            icon={
-              <AccessTime
-                sx={{
-                  fontSize: 16,
-                }}
-              />
-            }
+            icon={<AccessTime sx={{ fontSize: 16 }} />}
             label={
               isFirstSchedule
-                ? translate('scheduledOn')
+                ? 'Scheduled on'
                 : entry.status === 6
-                  ? translate('rescheduledOn')
+                  ? 'Rescheduled on'
                   : entry.status === 2
-                    ? translate('skippedOn')
-                    : translate('completedOn')
+                    ? 'Skipped on'
+                    : 'Completed on'
             }
             value={fmt.dateTime(entry.performedAt)}
           />
@@ -330,19 +262,13 @@ function HistoryDetailModal({ config }) {
         {/* Due date */}
         {entry.dueDate && (
           <DetailRow
-            icon={
-              <CalendarMonth
-                sx={{
-                  fontSize: 16,
-                }}
-              />
-            }
+            icon={<CalendarMonth sx={{ fontSize: 16 }} />}
             label={
               entry.status === 6
-                ? translate('previousDueDate')
+                ? 'Previous due date'
                 : entry.status === 5
-                  ? translate('wasDue_4ef34b')
-                  : translate('dueDate_4c1aee')
+                  ? 'Was due'
+                  : 'Due date'
             }
             value={fmt.dateTime(entry.dueDate)}
           />
@@ -351,14 +277,8 @@ function HistoryDetailModal({ config }) {
         {/* Last updated (only if meaningfully different from performedAt) */}
         {showUpdatedAt && (
           <DetailRow
-            icon={
-              <Update
-                sx={{
-                  fontSize: 16,
-                }}
-              />
-            }
-            label={translate('lastUpdated')}
+            icon={<Update sx={{ fontSize: 16 }} />}
+            label={t('detail.lastUpdated')}
             value={fmt.dateTime(entry.updatedAt)}
           />
         )}
@@ -366,14 +286,8 @@ function HistoryDetailModal({ config }) {
         {/* Duration */}
         {entry.duration > 0 && (
           <DetailRow
-            icon={
-              <Schedule
-                sx={{
-                  fontSize: 16,
-                }}
-              />
-            }
-            label={translate('duration')}
+            icon={<Schedule sx={{ fontSize: 16 }} />}
+            label={t('detail.duration')}
             value={formatDuration(entry.duration)}
           />
         )}
@@ -381,17 +295,9 @@ function HistoryDetailModal({ config }) {
         {/* Points */}
         {entry.points > 0 && (
           <DetailRow
-            icon={
-              <Typography
-                sx={{
-                  fontSize: 14,
-                }}
-              >
-                ★
-              </Typography>
-            }
-            label={translate('pointsEarned')}
-            value={translate('formatting.points', { count: entry.points })}
+            icon={<Typography sx={{ fontSize: 14 }}>★</Typography>}
+            label={t('detail.pointsEarned')}
+            value={t('detail.points', { count: entry.points })}
           />
         )}
 
@@ -399,83 +305,24 @@ function HistoryDetailModal({ config }) {
         {entry.notes && (
           <>
             <Divider />
-            <Box
-              sx={{
-                pt: 1,
-              }}
-            >
+            <Box sx={{ pt: 1 }}>
               <Typography
                 level='body-xs'
-                sx={{
-                  color: 'text.tertiary',
-                  mb: 0.5,
-                }}
+                sx={{ color: 'text.tertiary', mb: 0.5 }}
               >
                 {entry.status === 2 || entry.status === 4
-                  ? translate('reason')
-                  : translate('notes')}
+                  ? t('detail.reason')
+                  : t('detail.notes')}
               </Typography>
-              <Box
-                sx={{
-                  overflowY: 'auto',
-                  maxHeight: '60vh',
-                }}
-              >
+              <Box sx={{ overflowY: 'auto', maxHeight: '60vh' }}>
                 <RichTextEditor value={entry.notes || ''} isEditable={false} />
               </Box>
             </Box>
           </>
         )}
       </Stack>
-
-      {/* Action buttons */}
-      <Box
-        sx={{
-          display: 'flex',
-          gap: 1,
-          mt: 2,
-          justifyContent: 'flex-end',
-        }}
-      >
-        {entry.choreId && (
-          <Button
-            variant='soft'
-            color='neutral'
-            size='sm'
-            startDecorator={
-              <OpenInNew
-                sx={{
-                  fontSize: 16,
-                }}
-              />
-            }
-            onClick={() => {
-              config?.onClose?.()
-              navigate(`/chores/${entry.choreId}`)
-            }}
-          >
-            {translate('openTask')}
-          </Button>
-        )}
-        {config?.onEdit && (
-          <Button
-            variant='soft'
-            color='neutral'
-            size='md'
-            startDecorator={
-              <Edit
-                sx={{
-                  fontSize: 16,
-                }}
-              />
-            }
-            onClick={() => config.onEdit(entry)}
-          >
-            {translate('editEntry')}
-          </Button>
-        )}
-      </Box>
     </ResponsiveModal>
   )
 }
+
 export default HistoryDetailModal

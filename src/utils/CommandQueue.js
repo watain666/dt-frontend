@@ -4,6 +4,8 @@ import { isOfflineFeatureEnabled } from './OfflineFeatureToggle'
 // Domain command types
 export const CommandType = {
   CREATE_CHORE: 'create_chore',
+  MOVE_PROJECT_CHORE: 'move_project_chore',
+  MOVE_PROJECT_SECTION: 'move_project_section',
   UPDATE_CHORE: 'update_chore',
   UPDATE_CHORE_HISTORY: 'update_chore_history',
   COMPLETE_CHORE: 'complete_chore',
@@ -120,6 +122,29 @@ class CommandQueue {
       .filter(Boolean)
   }
 
+  // Same as getPendingForEntity, but for every entity at once, keyed by entity
+  // id. Lets a list of cards share a single read of the store instead of each
+  // card reading it for itself.
+  async getPendingGroupedByEntity() {
+    if (!isOfflineFeatureEnabled()) return {}
+    const allCommands = await offlineDB.getCommands()
+    const grouped = {}
+    allCommands
+      .filter(c => c.status === 'pending' || c.status === 'syncing')
+      .sort((a, b) => a.createdAt - b.createdAt)
+      .forEach(c => {
+        const command = parsePayload(c)
+        if (!command) return
+        // Commands can be scoped to a sub-entity ("<choreId>:<something>");
+        // those belong to the parent, matching getPendingForEntity.
+        const key = String(c.entityId ?? '').split(':')[0]
+        if (!key) return
+        grouped[key] = grouped[key] || []
+        grouped[key].push(command)
+      })
+    return grouped
+  }
+
   // Cancel/undo a pending command
   async cancel(commandId) {
     if (!isOfflineFeatureEnabled()) return
@@ -143,8 +168,6 @@ class CommandQueue {
     for (const cmd of commands) {
       const entityId = String(cmd.entityId)
       const matches = entityId === tempKey || entityId.startsWith(`${tempKey}:`)
-      if (!matches) continue
-
       const newEntityId =
         entityId === tempKey
           ? realKey
@@ -156,16 +179,21 @@ class CommandQueue {
         if (parsed && typeof parsed === 'object') {
           if (String(parsed.id) === tempKey) parsed.id = realId
           if (String(parsed.choreId) === tempKey) parsed.choreId = realId
+          // A different task can be dropped after this offline-created task.
+          if (String(parsed.afterChoreId) === tempKey)
+            parsed.afterChoreId = realId
           newPayload = JSON.stringify(parsed)
         }
       } catch {
         // unparseable payload — remap the entity id only
       }
 
-      await offlineDB.updateCommand(cmd.id, {
-        entityId: newEntityId,
-        payload: newPayload,
-      })
+      if (matches || newPayload !== cmd.payload) {
+        await offlineDB.updateCommand(cmd.id, {
+          entityId: matches ? newEntityId : entityId,
+          payload: newPayload,
+        })
+      }
     }
   }
 

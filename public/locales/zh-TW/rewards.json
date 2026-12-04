@@ -1,0 +1,59 @@
+{
+  "blurb": "將積分用於獎勵，或管理獎勵目錄（如果您是管理員）。可用：{{points}}點。",
+  "redeem": "兌換",
+  "notEnoughPoints": "積分不夠",
+  "approve": "核准",
+  "reject": "拒絕",
+  "actions": {
+    "menu": "{{name}} 的操作"
+  },
+  "pointsCost_one": "{{count}} 點",
+  "pointsCost_other": "{{count}} 點",
+  "tabs": {
+    "store": "商店",
+    "requests": "要求"
+  },
+  "status": {
+    "pending": "待處理",
+    "approved": "已批准",
+    "rejected": "已退回"
+  },
+  "delete": {
+    "title": "刪除獎勵",
+    "message": "您確定要刪除此獎勵嗎？它將不再可兌換。"
+  },
+  "redeemConfirm": {
+    "title": "兌換獎勵",
+    "message": "請求「{{name}}」取得 {{cost}} 積分？管理員需要批准它。",
+    "autoApproveMessage": "將「{{name}}」兌換為 {{cost}} 積分？將立即獲得批准並扣除積分。"
+  },
+  "requests": {
+    "emptyTitle": "没有赎回请求",
+    "emptyDescription": "一旦有人兌換獎勵，兌換請求就會顯示在此。"
+  },
+  "modal": {
+    "errorEmptyName": "名稱不能留空",
+    "errorInvalidCost": "積分成本必須是大於 0 的數字",
+    "saveFailedTitle": "保存獎勵失敗",
+    "saveFailedMessage": "無法保存獎勵。請再試一次。",
+    "name": "名稱：",
+    "description": "說明：",
+    "pointsCost": "積分成本",
+    "active": "尚未開始",
+    "autoApprove": "自動批准兌換",
+    "autoApproveDescription": "當會員積分足夠時，立即批准請求並扣除積分。",
+    "editTitle": "編輯獎勵",
+    "addTitle": "添加獎勵",
+    "saveChanges": "儲存變更",
+    "addReward": "添加獎勵"
+  },
+  "view": {
+    "subtitle": "使用您賺取的積分來選擇特別的東西。",
+    "availableBalance": "可用餘額",
+    "pointsLabel": "點數",
+    "rewardFallbackDescription": "有點值得期待。",
+    "emptyTitle": "还没有奖励",
+    "emptyDescription": "添加獎勵（例如電影之夜或款待），圈子成員可以兌換積分。",
+    "createReward": "建立獎勵"
+  }
+}

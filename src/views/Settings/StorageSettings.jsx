@@ -1,30 +1,29 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
 import { Button, Card, Chip, LinearProgress, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+
 import { useUserProfile } from '../../queries/UserQueries'
 import { GetStorageUsage } from '../../utils/Fetcher'
 import { isPlusAccount } from '../../utils/Helpers'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import SettingsLayout from './SettingsLayout'
+
 const StorageSettings = () => {
-  useTranslation('app')
+  const { t } = useTranslation('settings')
   const Navigate = useNavigate()
   const { data: userProfile } = useUserProfile()
-  const [usage, setUsage] = useState({
-    used: 0,
-    total: 0,
-  })
+  const [usage, setUsage] = useState({ used: 0, total: 0 })
   const [loading, setLoading] = useState(true)
   const [confirmModalConfig, setConfirmModalConfig] = useState({})
+
   const showConfirmation = (
     message,
     title,
     onConfirm,
-    confirmText = translate('confirm'),
-    cancelText = translate('cancel'),
+    confirmText = t('common.confirm'),
+    cancelText = t('common.cancel'),
     color = 'primary',
   ) => {
     setConfirmModalConfig({
@@ -42,6 +41,7 @@ const StorageSettings = () => {
       },
     })
   }
+
   useEffect(() => {
     if (isPlusAccount(userProfile)) {
       GetStorageUsage().then(resp => {
@@ -52,46 +52,21 @@ const StorageSettings = () => {
       })
     }
   }, [userProfile])
+
   const percent =
     usage.total > 0 ? Math.round((usage.used / usage.total) * 100) : 0
   const usedMB = (usage.used / (1024 * 1024)).toFixed(2)
   const totalMB = (usage.total / (1024 * 1024)).toFixed(2)
+
   return (
-    <SettingsLayout title={translate('storageSettings')}>
+    <SettingsLayout title={t('storage.title')}>
       <div className='grid gap-4 py-4' id='storage'>
-        <Card
-          className='p-4'
-          sx={{
-            maxWidth: 500,
-            mb: 2,
-          }}
-        >
-          <Typography
-            level='title-md'
-            sx={{
-              mb: 1,
-            }}
-          >
-            {translate('serverStorageUsage')}
-            {!isPlusAccount(userProfile) && (
-              <Chip
-                variant='soft'
-                color='warning'
-                sx={{
-                  ml: 1,
-                }}
-              >
-                {translate('plusFeature')}
-              </Chip>
-            )}
+        <Card className='p-4' sx={{ maxWidth: 500, mb: 2 }}>
+          <Typography level='title-md' sx={{ mb: 1 }}>
+            {t('storage.serverTitle')}
           </Typography>
-          <Typography
-            level='body-sm'
-            sx={{
-              mb: 1,
-            }}
-          >
-            {translate('thisIsTheStorageUsedByYourAccountOn')}
+          <Typography level='body-sm' sx={{ mb: 1 }}>
+            {t('storage.serverDescription')}
           </Typography>
           {!isPlusAccount(userProfile) ? (
             <>
@@ -106,150 +81,94 @@ const StorageSettings = () => {
                   },
                 }}
               />
-              <Typography
-                level='body-xs'
-                sx={{
-                  opacity: 0.6,
-                  mb: 1,
-                }}
-              >
-                {translate('mbUsedMBTotal')}
-              </Typography>
-              <Typography level='body-sm' color='warning'>
-                {translate('serverStorageIsNotAvailableInTheBasicPlan')}
+              <Typography level='body-xs' sx={{ opacity: 0.6, mb: 1 }}>
+                {t('storage.usagePlaceholder')}
               </Typography>
             </>
           ) : loading ? (
             <>
-              <LinearProgress
-                sx={{
-                  mb: 1,
-                }}
-              />
-              <Typography level='body-xs'>{translate('loading')}</Typography>
+              <LinearProgress sx={{ mb: 1 }} />
+              <Typography level='body-xs'>{t('common.loading')}</Typography>
             </>
           ) : (
             <>
-              <LinearProgress
-                determinate
-                value={percent}
-                sx={{
-                  mb: 1,
-                }}
-              />
+              <LinearProgress determinate value={percent} sx={{ mb: 1 }} />
               <Typography level='body-xs'>
-                {usedMB} {translate('mbUsed')} {totalMB} {translate('mbTotal')}
-                {percent}%)
+                {t('storage.usage', {
+                  used: usedMB,
+                  total: totalMB,
+                  percent,
+                })}
               </Typography>
             </>
           )}
         </Card>
 
-        <Card
-          className='p-4'
-          sx={{
-            maxWidth: 500,
-            mb: 2,
-          }}
-        >
-          <Typography
-            level='title-md'
-            sx={{
-              mb: 1,
-            }}
-          >
+        <Card className='p-4' sx={{ maxWidth: 500, mb: 2 }}>
+          <Typography level='title-md' sx={{ mb: 1 }}>
             {Capacitor.isNativePlatform()
-              ? translate('app_fc4a69')
-              : translate('browser')}{' '}
-            {translate('localStorageCache')}
+              ? t('storage.localTitleApp')
+              : t('storage.localTitleBrowser')}
           </Typography>
-          <Typography
-            level='body-sm'
-            sx={{
-              mb: 1,
-            }}
-          >
-            {translate('thisIsDataStoredLocallyInYourBrowserFor')}
+          <Typography level='body-sm' sx={{ mb: 1 }}>
+            {t('storage.localDescription')}
           </Typography>
           <Button
             variant='soft'
             color='danger'
             onClick={() => {
               showConfirmation(
-                translate('areYouSureYouWantToClearYourLocal'),
-                translate('clearAllLocalStorage'),
+                t('storage.clearLocalMessage'),
+                t('storage.clearLocalTitle'),
                 () => {
                   localStorage.clear()
                   Navigate('/login')
                 },
-                translate('clearAll_3a88a6'),
-                translate('cancel'),
+                t('storage.clearAll'),
+                t('common.cancel'),
                 'danger',
               )
             }}
           >
-            {translate('clearAllLocalStorageAndCache')}
+            {t('storage.clearLocal')}
           </Button>
         </Card>
 
         {Capacitor.isNativePlatform() && (
-          <Card
-            className='p-4'
-            sx={{
-              maxWidth: 500,
-              mb: 2,
-            }}
-          >
-            <Typography
-              level='title-md'
-              sx={{
-                mb: 1,
-              }}
-            >
-              {translate('appPreferences')}
-              <Chip
-                variant='soft'
-                color='info'
-                sx={{
-                  ml: 1,
-                }}
-              >
-                {translate('deviceOnly')}
+          <Card className='p-4' sx={{ maxWidth: 500, mb: 2 }}>
+            <Typography level='title-md' sx={{ mb: 1 }}>
+              {t('storage.appPreferences')}
+              <Chip variant='soft' color='info' sx={{ ml: 1 }}>
+                {t('storage.deviceOnly')}
               </Chip>
             </Typography>
-            <Typography
-              level='body-sm'
-              sx={{
-                mb: 1,
-              }}
-            >
-              {translate('theseArePreferencesAndSettingsStoredLocallyOnYour')}
+            <Typography level='body-sm' sx={{ mb: 1 }}>
+              {t('storage.appPreferencesDescription')}
             </Typography>
             <Button
               variant='soft'
               color='danger'
               onClick={() => {
                 showConfirmation(
-                  translate('areYouSureYouWantToClearAllApp'),
-                  translate('clearAppPreferences'),
+                  t('storage.clearPreferencesMessage'),
+                  t('storage.clearPreferencesTitle'),
                   async () => {
                     try {
-                      const { Preferences } = await import(
-                        '@capacitor/preferences'
-                      )
+                      const { Preferences } =
+                        await import('@capacitor/preferences')
                       await Preferences.clear()
                       Navigate('/login')
                     } catch (e) {
                       // Optionally show error feedback
                     }
                   },
-                  translate('clearPreferences'),
-                  translate('cancel'),
+                  t('storage.clearPreferences'),
+                  t('common.cancel'),
                   'danger',
                 )
               }}
             >
-              {translate('clearAppPreferences')}
+              {t('storage.clearPreferences')}
             </Button>
           </Card>
         )}
@@ -262,4 +181,5 @@ const StorageSettings = () => {
     </SettingsLayout>
   )
 }
+
 export default StorageSettings

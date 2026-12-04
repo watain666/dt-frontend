@@ -1,29 +1,28 @@
-import { getLocale } from '../../i18n/translate'
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { Box, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import Calendar from 'react-calendar'
 import { useNavigate } from 'react-router-dom'
+
+import { useLocalization } from '../../contexts/LocalizationContext'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { getPriorityColor, TASK_COLOR } from '../../utils/Colors'
-import { useLocalization } from '../../contexts/LocalizationContext'
 import styles from './CalendarDual.module.css'
+
 const getAssigneeColor = (assignee, userProfile) => {
   return assignee === userProfile.id
     ? TASK_COLOR.ASSIGNED_TO_ME
     : TASK_COLOR.ASSIGNED_TO_OTHER
 }
 const CalendarDual = ({ chores, onDateChange }) => {
-  useTranslation('app')
   const { data: userProfile } = useUserProfile()
-  const { firstDayOfWeek, fmt, language } = useLocalization()
+  const { firstDayOfWeek, fmt } = useLocalization()
   const calendarType =
     firstDayOfWeek === 1
       ? 'iso8601'
       : firstDayOfWeek === 6
         ? 'islamic'
         : 'gregory'
+
   const [selectedDate, setSeletedDate] = useState(null)
   const [currentDate, setCurrentDate] = useState(new Date())
   const [nextMonth, setNextMonth] = useState(() => {
@@ -50,15 +49,14 @@ const CalendarDual = ({ chores, onDateChange }) => {
       return userProfile.displayName
     }
     const assignee = circleMembers.find(member => member.userId === assignedTo)
-    return assignee ? `${assignee.displayName}` : translate('assignedToOther')
+    return assignee ? `${assignee.displayName}` : 'Assigned to other'
   }
+
   const tileContent = ({ date, view }) => {
     if (view === 'month') {
       const dayChores = chores.filter(chore => {
-        const choreDate = new Date(chore.nextDueDate).toLocaleDateString(
-          getLocale(),
-        )
-        const tileDate = date.toLocaleDateString(getLocale())
+        const choreDate = new Date(chore.nextDueDate).toLocaleDateString()
+        const tileDate = date.toLocaleDateString()
         return choreDate === tileDate
       })
       if (dayChores.length === 0) {
@@ -80,6 +78,7 @@ const CalendarDual = ({ chores, onDateChange }) => {
           </div>
         )
       }
+
       return (
         <div className={styles.dotContainer}>
           {dayChores.map((chore, index) => {
@@ -98,26 +97,19 @@ const CalendarDual = ({ chores, onDateChange }) => {
     }
     return null
   }
+
   const renderSingleCalendar = (date, isSecondary = false) => (
     <div
       className={`${styles.reactCalendar} ${isSecondary ? styles.secondaryCalendar : ''}`}
     >
       {isSecondary && (
         <div className={styles.secondaryCalendarHeader}>
-          <Typography
-            level='title-md'
-            sx={{
-              textAlign: 'center',
-              mb: 1,
-            }}
-          >
-            {fmt.date(date, language === 'zh-TW' ? 'YYYY年M月' : 'MMMM YYYY')}
+          <Typography level='title-md' sx={{ textAlign: 'center', mb: 1 }}>
+            {fmt.date(date, 'MMMM YYYY')}
           </Typography>
         </div>
       )}
       <Calendar
-        locale={language}
-        formatDay={(_, date) => String(date.getDate())}
         className={styles.reactCalendar}
         tileContent={tileContent}
         calendarType={calendarType}
@@ -132,9 +124,7 @@ const CalendarDual = ({ chores, onDateChange }) => {
         showNavigation={!isSecondary}
         // format the days from MON, TUE, WED, THU, FRI, SAT, SUN to first three letters:
         formatShortWeekday={(locale, date) =>
-          new Intl.DateTimeFormat(locale, {
-            weekday: 'narrow',
-          }).format(date)
+          ['S', 'M', 'T', 'W', 'T', 'F', 'S'][date.getDay()]
         }
         onActiveStartDateChange={({ activeStartDate }) => {
           if (!isSecondary) {
@@ -144,6 +134,7 @@ const CalendarDual = ({ chores, onDateChange }) => {
       />
     </div>
   )
+
   return (
     <div
       style={{
@@ -159,29 +150,14 @@ const CalendarDual = ({ chores, onDateChange }) => {
         sx={{
           width: '100%',
           display: 'flex',
-          flexDirection: {
-            xs: 'column',
-            md: 'row',
-          },
-          gap: {
-            xs: 2,
-            md: 4,
-          },
+          flexDirection: { xs: 'column', md: 'row' },
+          gap: { xs: 2, md: 4 },
           justifyContent: 'center',
-          alignItems: {
-            xs: 'center',
-            md: 'flex-start',
-          },
+          alignItems: { xs: 'center', md: 'flex-start' },
         }}
       >
         {/* Primary Calendar */}
-        <Box
-          sx={{
-            flex: 1,
-            display: 'flex',
-            justifyContent: 'center',
-          }}
-        >
+        <Box sx={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
           {renderSingleCalendar(currentDate)}
         </Box>
 
@@ -189,10 +165,7 @@ const CalendarDual = ({ chores, onDateChange }) => {
         <Box
           sx={{
             flex: 1,
-            display: {
-              xs: 'none',
-              md: 'flex',
-            },
+            display: { xs: 'none', md: 'flex' },
             justifyContent: 'center',
           }}
         >
@@ -202,4 +175,5 @@ const CalendarDual = ({ chores, onDateChange }) => {
     </div>
   )
 }
+
 export default CalendarDual

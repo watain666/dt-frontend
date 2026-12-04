@@ -1,27 +1,24 @@
-import { formatDuration } from '../../i18n/formatters'
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
 import { Pause, PlayArrow, Stop, WatchLater } from '@mui/icons-material'
 import { Box, Card, CardContent, IconButton, Typography } from '@mui/joy'
 import { useEffect, useMemo } from 'react'
+
 import useTimer from '../../hooks/useTimer'
+
 const TimerCard = ({
-  variant = 'standalone',
-  // 'standalone' | 'infoCard' | 'floating'
+  onTimeUpdate = () => {}, // 'standalone' | 'infoCard' | 'floating'
   sx = {},
-  onTimeUpdate = () => {},
-  title = translate('timer'),
+  title = 'Timer',
+  variant = 'standalone',
 }) => {
-  useTranslation('app')
   // Use the custom timer hook
   const {
-    time,
-    isRunning,
     isPaused,
-    startTimer,
+    isRunning,
     pauseTimer,
     resumeTimer,
+    startTimer,
     stopTimer,
+    time,
   } = useTimer(onTimeUpdate)
 
   // Memoize formatted time for better performance
@@ -42,6 +39,7 @@ const TimerCard = ({
       ) {
         return
       }
+
       switch (event.code) {
         case 'Space':
           event.preventDefault()
@@ -61,6 +59,7 @@ const TimerCard = ({
           break
       }
     }
+
     window.addEventListener('keydown', handleKeyPress)
     return () => window.removeEventListener('keydown', handleKeyPress)
   }, [isRunning, isPaused, startTimer, pauseTimer, resumeTimer, stopTimer])
@@ -101,13 +100,7 @@ const TimerCard = ({
               {title}
             </Typography>
           </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1,
-            }}
-          >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography
               level='title-sm'
               sx={{
@@ -124,58 +117,31 @@ const TimerCard = ({
                 color='success'
                 size='sm'
                 onClick={startTimer}
-                sx={{
-                  width: 24,
-                  height: 24,
-                }}
-                aria-label={translate('startTimer')}
-                title={translate('startTimerSpacebar')}
+                sx={{ width: 24, height: 24 }}
+                aria-label='Start timer'
+                title='Start timer (Spacebar)'
               >
-                <PlayArrow
-                  sx={{
-                    fontSize: '1rem',
-                  }}
-                />
+                <PlayArrow sx={{ fontSize: '1rem' }} />
               </IconButton>
             ) : (
-              <Box
-                sx={{
-                  display: 'flex',
-                  gap: 0.5,
-                }}
-              >
+              <Box sx={{ display: 'flex', gap: 0.5 }}>
                 <IconButton
                   variant='soft'
                   color={isPaused ? 'success' : 'warning'}
                   size='sm'
                   onClick={isPaused ? resumeTimer : pauseTimer}
-                  sx={{
-                    width: 24,
-                    height: 24,
-                  }}
-                  aria-label={
-                    isPaused
-                      ? translate('resumeTimer')
-                      : translate('pauseTimer')
-                  }
+                  sx={{ width: 24, height: 24 }}
+                  aria-label={isPaused ? 'Resume timer' : 'Pause timer'}
                   title={
                     isPaused
-                      ? translate('resumeTimerSpacebar')
-                      : translate('pauseTimerSpacebar')
+                      ? 'Resume timer (Spacebar)'
+                      : 'Pause timer (Spacebar)'
                   }
                 >
                   {isPaused ? (
-                    <PlayArrow
-                      sx={{
-                        fontSize: '1rem',
-                      }}
-                    />
+                    <PlayArrow sx={{ fontSize: '1rem' }} />
                   ) : (
-                    <Pause
-                      sx={{
-                        fontSize: '1rem',
-                      }}
-                    />
+                    <Pause sx={{ fontSize: '1rem' }} />
                   )}
                 </IconButton>
                 <IconButton
@@ -183,25 +149,18 @@ const TimerCard = ({
                   color='danger'
                   size='sm'
                   onClick={stopTimer}
-                  sx={{
-                    width: 24,
-                    height: 24,
-                  }}
-                  aria-label={translate('stopTimer')}
-                  title={translate('stopTimerEscape')}
+                  sx={{ width: 24, height: 24 }}
+                  aria-label='Stop timer'
+                  title='Stop timer (Escape)'
                 >
-                  <Stop
-                    sx={{
-                      fontSize: '1rem',
-                    }}
-                  />
+                  <Stop sx={{ fontSize: '1rem' }} />
                 </IconButton>
               </Box>
             )}
           </Box>
           {time > 0 && (
             <Typography level='body-xs' color='text.secondary'>
-              {formatDuration(time)}
+              {Math.floor(time / 60)}m {time % 60}s
             </Typography>
           )}
         </CardContent>
@@ -234,36 +193,14 @@ const TimerCard = ({
           ...sx,
         }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            mb: 1,
-          }}
-        >
-          <WatchLater
-            sx={{
-              color: 'primary.600',
-              fontSize: '1rem',
-            }}
-          />
-          <Typography
-            level='title-sm'
-            sx={{
-              fontWeight: 600,
-            }}
-          >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+          <WatchLater sx={{ color: 'primary.600', fontSize: '1rem' }} />
+          <Typography level='title-sm' sx={{ fontWeight: 600 }}>
             {title}
           </Typography>
         </Box>
 
-        <Box
-          sx={{
-            textAlign: 'center',
-            mb: 1,
-          }}
-        >
+        <Box sx={{ textAlign: 'center', mb: 1 }}>
           <Typography
             level='h4'
             sx={{
@@ -275,30 +212,18 @@ const TimerCard = ({
             {formattedTime}
           </Typography>
           <Typography level='body-xs' color='text.secondary'>
-            {isRunning && !isPaused
-              ? translate('running')
-              : isPaused
-                ? translate('paused')
-                : translate('ready')}
+            {isRunning && !isPaused ? 'Running' : isPaused ? 'Paused' : 'Ready'}
           </Typography>
         </Box>
 
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            gap: 1,
-          }}
-        >
+        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
           {!isRunning ? (
             <IconButton
               variant='solid'
               color='success'
               size='sm'
               onClick={startTimer}
-              sx={{
-                borderRadius: '50%',
-              }}
+              sx={{ borderRadius: '50%' }}
             >
               <PlayArrow />
             </IconButton>
@@ -309,9 +234,7 @@ const TimerCard = ({
                 color={isPaused ? 'success' : 'warning'}
                 size='sm'
                 onClick={isPaused ? resumeTimer : pauseTimer}
-                sx={{
-                  borderRadius: '50%',
-                }}
+                sx={{ borderRadius: '50%' }}
               >
                 {isPaused ? <PlayArrow /> : <Pause />}
               </IconButton>
@@ -320,9 +243,7 @@ const TimerCard = ({
                 color='danger'
                 size='sm'
                 onClick={stopTimer}
-                sx={{
-                  borderRadius: '50%',
-                }}
+                sx={{ borderRadius: '50%' }}
               >
                 <Stop />
               </IconButton>
@@ -364,13 +285,7 @@ const TimerCard = ({
           mb: 4,
         }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-          }}
-        >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Box
             sx={{
               width: 40,
@@ -382,19 +297,9 @@ const TimerCard = ({
               justifyContent: 'center',
             }}
           >
-            <WatchLater
-              sx={{
-                color: 'primary.600',
-                fontSize: '1.25rem',
-              }}
-            />
+            <WatchLater sx={{ color: 'primary.600', fontSize: '1.25rem' }} />
           </Box>
-          <Typography
-            level='title-lg'
-            sx={{
-              fontWeight: 600,
-            }}
-          >
+          <Typography level='title-lg' sx={{ fontWeight: 600 }}>
             {title}
           </Typography>
         </Box>
@@ -443,21 +348,13 @@ const TimerCard = ({
                   }
                 : {},
             '@keyframes rotate': {
-              '0%': {
-                transform: 'rotate(0deg)',
-              },
-              '100%': {
-                transform: 'rotate(360deg)',
-              },
+              '0%': { transform: 'rotate(0deg)' },
+              '100%': { transform: 'rotate(360deg)' },
             },
           }}
         >
           {/* Timer Text */}
-          <Box
-            sx={{
-              textAlign: 'center',
-            }}
-          >
+          <Box sx={{ textAlign: 'center' }}>
             <Typography
               level='h2'
               sx={{
@@ -481,10 +378,10 @@ const TimerCard = ({
               }}
             >
               {isRunning && !isPaused
-                ? translate('running')
+                ? 'Running'
                 : isPaused
-                  ? translate('paused')
-                  : translate('ready')}
+                  ? 'Paused'
+                  : 'Ready'}
             </Typography>
           </Box>
         </Box>
@@ -546,11 +443,7 @@ const TimerCard = ({
               },
             }}
           >
-            <PlayArrow
-              sx={{
-                fontSize: '2.25rem',
-              }}
-            />
+            <PlayArrow sx={{ fontSize: '2.25rem' }} />
           </IconButton>
         ) : (
           <>
@@ -570,17 +463,9 @@ const TimerCard = ({
               }}
             >
               {isPaused ? (
-                <PlayArrow
-                  sx={{
-                    fontSize: '1.5rem',
-                  }}
-                />
+                <PlayArrow sx={{ fontSize: '1.5rem' }} />
               ) : (
-                <Pause
-                  sx={{
-                    fontSize: '1.5rem',
-                  }}
-                />
+                <Pause sx={{ fontSize: '1.5rem' }} />
               )}
             </IconButton>
 
@@ -600,11 +485,7 @@ const TimerCard = ({
                 },
               }}
             >
-              <Stop
-                sx={{
-                  fontSize: '1.5rem',
-                }}
-              />
+              <Stop sx={{ fontSize: '1.5rem' }} />
             </IconButton>
           </>
         )}
@@ -612,18 +493,14 @@ const TimerCard = ({
 
       {/* Session Info */}
       {time > 0 && (
-        <Box
-          sx={{
-            mt: 3,
-            textAlign: 'center',
-          }}
-        >
+        <Box sx={{ mt: 3, textAlign: 'center' }}>
           <Typography level='body-sm' color='text.secondary'>
-            {translate('session_ae2e25')} {formatDuration(time)}
+            Session: {Math.floor(time / 60)}m {time % 60}s
           </Typography>
         </Box>
       )}
     </Card>
   )
 }
+
 export default TimerCard

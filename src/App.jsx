@@ -1,100 +1,199 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from './i18n/translate'
-import NavBar from '@/views/components/NavBar'
-import { Button, Typography, useColorScheme } from '@mui/joy'
-import { useCallback, useEffect } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
-import { useRegisterSW } from 'virtual:pwa-register/react'
-import { registerCapacitorListeners } from './CapacitorListener'
-import PageTransition from './components/animations/PageTransition'
-import { ImpersonateUserProvider } from './contexts/ImpersonateUserContext'
-import { AuthProvider } from './hooks/useAuth.jsx'
-import useStatusBar from './hooks/useStatusBar'
-import { useResource } from './queries/ResourceQueries'
 import './styles/safe-area.css'
+
+import { Capacitor } from '@capacitor/core'
+import { Box, Button, Snackbar, Typography, useColorScheme } from '@mui/joy'
+import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useRegisterSW } from 'virtual:pwa-register/react'
+
+import MobileBottomNav from '@/views/components/MobileBottomNav'
+import NavBar from '@/views/components/NavBar'
+
+import {
+  initialize as initializeAnalytics,
+  installGlobalErrorHandlers,
+} from './analytics'
+import useAnalyticsIdentity from './analytics/useAnalyticsIdentity'
+import { registerCapacitorListeners } from './CapacitorListener'
+import GlobalQuickAdd from './components/GlobalQuickAdd'
+import TaskRouteLayout from './components/TaskRouteLayout'
+import TimezonePrompt from './components/TimezonePrompt'
+import { viewportMedia } from './constants/responsive'
+import { ImpersonateUserProvider } from './contexts/ImpersonateUserContext'
+import { KeyboardShortcutScopeProvider } from './contexts/KeyboardShortcutScopeContext'
+import { NavBarTitleProvider } from './contexts/NavBarTitleContext'
+import { PaywallProvider } from './contexts/PaywallContext'
 import SSEProvider from './contexts/SSEContext'
-import { useNotification } from './service/NotificationProvider'
+import useAppBadgeSync from './hooks/useAppBadgeSync'
+import { AuthProvider } from './hooks/useAuth.jsx'
+import useLocalNotificationSync from './hooks/useLocalNotificationSync'
+import useOnboardingGate from './hooks/useOnboardingGate'
+import useStatusBar from './hooks/useStatusBar'
 import { useSyncOnReconnect } from './hooks/useSyncOnReconnect'
+import { useResource } from './queries/ResourceQueries'
+import { GlobalSearchProvider } from './search/GlobalSearchContext'
+import { recordRoute } from './service/DiagnosticsSession'
 import NetworkBanner from './views/components/NetworkBanner'
+
 const add = className => {
   document.getElementById('root').classList.add(className)
 }
+
 const remove = className => {
   document.getElementById('root').classList.remove(className)
 }
 
-// TODO: Update the interval to at 60 minutes
-const intervalMS = 5 * 60 * 1000 // 5 minutes
+const SERVICE_WORKER_UPDATE_INTERVAL_MS = 60 * 60 * 1000
+
+/**
+ * Registers and manages the PWA service worker. Keeping this in its own
+ * component prevents the registration code from running in Capacitor.
+ */
+const WebServiceWorkerManager = () => {
+  const { t } = useTranslation()
+  const [isUpdating, setIsUpdating] = useState(false)
+  const [registration, setRegistration] = useState(null)
+  const {
+    needRefresh: [needRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({
+    onRegisteredSW(_swUrl, registeredServiceWorker) {
+      setRegistration(registeredServiceWorker ?? null)
+    },
+    onRegisterError(error) {
+      console.error('Service worker registration failed', error)
+    },
+  })
+
+  useEffect(() => {
+    if (!registration) return undefined
+
+    const checkForUpdate = () => {
+      if (
+        !navigator.onLine ||
+        document.visibilityState !== 'visible' ||
+        registration.installing
+      ) {
+        return
+      }
+
+      registration.update().catch(error => {
+        console.error('Service worker update check failed', error)
+      })
+    }
+
+    const checkWhenVisible = () => {
+      if (document.visibilityState === 'visible') checkForUpdate()
+    }
+
+    const intervalId = window.setInterval(
+      checkForUpdate,
+      SERVICE_WORKER_UPDATE_INTERVAL_MS,
+    )
+    window.addEventListener('online', checkForUpdate)
+    document.addEventListener('visibilitychange', checkWhenVisible)
+
+    return () => {
+      window.clearInterval(intervalId)
+      window.removeEventListener('online', checkForUpdate)
+      document.removeEventListener('visibilitychange', checkWhenVisible)
+    }
+  }, [registration])
+
+  const applyUpdate = async () => {
+    if (isUpdating) return
+
+    setIsUpdating(true)
+    try {
+      // With registerType: 'prompt', this asks the waiting worker to activate.
+      // vite-plugin-pwa reloads the page once the new worker takes control.
+      await updateServiceWorker(true)
+    } catch (error) {
+      console.error('Service worker update failed', error)
+      setIsUpdating(false)
+    }
+  }
+
+  return (
+    <Snackbar
+      anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+      open={needRefresh}
+      variant='solid'
+    >
+      <Typography level='body-md'>{t('newVersionAvailable')}</Typography>
+      <Button
+        color='secondary'
+        loading={isUpdating}
+        onClick={applyUpdate}
+        size='small'
+        sx={{ ml: 2 }}
+      >
+        {t('refresh')}
+      </Button>
+    </Snackbar>
+  )
+}
 
 const AppContent = () => {
-  useTranslation('app')
-  const { showNotification } = useNotification()
+  const location = useLocation()
   useSyncOnReconnect()
+  useAnalyticsIdentity()
+  useAppBadgeSync()
+  useLocalNotificationSync()
+
+  // Every route renders through this Outlet, so one listener here gives crash
+  // reports the trail that led to the failure.
+  useEffect(() => {
+    recordRoute(location.pathname)
+  }, [location.pathname])
+
+  // First-launch native users see the onboarding flow before anything else.
+  const isRedirectingToOnboarding = useOnboardingGate()
 
   // Initialize status bar with theme-aware configuration
   useStatusBar()
-  const {
-    offlineReady: [offlineReady, setOfflineReady],
-    // eslint-disable-line no-unused-vars
-    needRefresh: [needRefresh, setNeedRefresh],
-    updateServiceWorker,
-  } = useRegisterSW({
-    onRegistered(r) {
-      console.log('SW Registered: ' + r)
-      r &&
-        setInterval(() => {
-          r.update()
-        }, intervalMS)
-    },
-    onRegisterError(error) {
-      console.log('SW registration error', error)
-    },
-  })
-  useEffect(() => {
-    if (needRefresh) {
-      showNotification({
-        type: 'custom',
-        component: (
-          <div>
-            <Typography level='body-md'>
-              {translate('aNewVersionIsNowAvailableClickOnReload')}
-            </Typography>
-            <Button
-              color='secondary'
-              size='small'
-              onClick={() => {
-                updateServiceWorker(true)
-                setNeedRefresh(false)
-              }}
-              sx={{
-                ml: 2,
-              }}
-            >
-              {translate('refresh')}
-            </Button>
-          </div>
-        ),
-        snackbarProps: {
-          autoHideDuration: null, // Persistent until user action
-        },
-      })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [needRefresh])
+
+  if (isRedirectingToOnboarding) return null
+
   return (
     <div>
+      {!Capacitor.isNativePlatform() && <WebServiceWorkerManager />}
       <ImpersonateUserProvider>
-        <NavBar />
-        <PageTransition>
-          <Outlet />
-        </PageTransition>
+        <TimezonePrompt />
+        <NavBarTitleProvider>
+          <GlobalQuickAdd>
+            <Box
+              sx={{
+                alignItems: 'stretch',
+                display: 'flex',
+                flexDirection: 'column',
+                width: '100%',
+                // Only force full viewport height on desktop, where the
+                // sidebar NavBar needs to span the full column height. On
+                // mobile the NavBar isn't a sidebar, so forcing 100dvh here
+                // just leaves blank space below short pages once you scroll.
+                [viewportMedia.desktopNav]: {
+                  flexDirection: 'row',
+                  minHeight: '100dvh',
+                },
+              }}
+            >
+              <NavBar />
+              <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
+                <TaskRouteLayout />
+                <MobileBottomNav />
+              </Box>
+            </Box>
+          </GlobalQuickAdd>
+        </NavBarTitleProvider>
       </ImpersonateUserProvider>
     </div>
   )
 }
+
 function App() {
-  useTranslation('app')
-  const resource = useResource() // eslint-disable-line no-unused-vars
+  const resource = useResource()
   const { mode, systemMode } = useColorScheme()
   const navigate = useNavigate()
 
@@ -102,33 +201,51 @@ function App() {
 
   const setThemeClass = useCallback(() => {
     const value = JSON.parse(localStorage.getItem('themeMode')) || mode
+
     if (value === 'system') {
       if (systemMode === 'dark') {
         return add('dark')
       }
       return remove('dark')
     }
+
     if (value === 'dark') {
       return add('dark')
     }
+
     return remove('dark')
   }, [mode, systemMode])
+
   useEffect(() => {
     setThemeClass()
   }, [setThemeClass])
+
   useEffect(() => {
     registerCapacitorListeners(navigate)
   }, [navigate])
+
+  useEffect(() => {
+    initializeAnalytics()
+    installGlobalErrorHandlers()
+  }, [])
+
   return (
     <div>
       <NetworkBanner />
 
       <AuthProvider>
         <SSEProvider>
-          <AppContent />
+          <GlobalSearchProvider>
+            <KeyboardShortcutScopeProvider>
+              <PaywallProvider>
+                <AppContent />
+              </PaywallProvider>
+            </KeyboardShortcutScopeProvider>
+          </GlobalSearchProvider>
         </SSEProvider>
       </AuthProvider>
     </div>
   )
 }
+
 export default App

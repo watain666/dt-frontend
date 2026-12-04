@@ -1,42 +1,73 @@
-import { useLocale } from '../../../i18n/useLocale'
-import { translate } from '../../../i18n/translate'
-import { useCallback, useMemo, useState } from 'react'
-export const useProjectFilter = projects => {
-  const locale = useLocale()
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
+
+export const useProjectFilter = (projects, projectsLoaded = false) => {
+  const { i18n, t } = useTranslation('app')
+  const [, setSearchParams] = useSearchParams()
   const [selectedProject, setSelectedProject] = useState(() => {
     const saved = localStorage.getItem('selectedProject')
     return saved ? JSON.parse(saved) : null
   })
+
   const projectsWithDefault = useMemo(() => {
     const defaultProject = {
       id: 'default',
-      name: translate('defaultProject'),
-      description: translate('yourDefaultProjectWorkspace'),
+      name: t('defaultProject'),
+      description: 'Your default project workspace',
       color: '#1976d2',
       icon: 'FolderOpen',
     }
+
     const hasDefault = projects.some(
       p => p.id === 'default' || p.name === 'Default Project',
     )
+
     return hasDefault ? projects : [defaultProject, ...projects]
-  }, [projects, locale])
-  const setSelectedProjectWithCache = useCallback(project => {
-    const finalProject = project || null
-    setSelectedProject(finalProject)
-    localStorage.setItem('selectedProject', JSON.stringify(finalProject))
-    const newUrl = new URL(window.location)
-    if (finalProject && finalProject.id !== 'default') {
-      newUrl.searchParams.set('project', encodeURIComponent(finalProject.id))
-    } else {
-      newUrl.searchParams.delete('project')
+  }, [projects, t, i18n.language])
+
+  const setSelectedProjectWithCache = useCallback(
+    project => {
+      const finalProject = project || null
+
+      setSelectedProject(finalProject)
+      localStorage.setItem('selectedProject', JSON.stringify(finalProject))
+
+      // Must go through the router, not window.history: a raw replaceState
+      // leaves useSearchParams() holding the old `?project=` value, and the
+      // consumer effect that syncs URL → selection then immediately reapplies
+      // the stale project, undoing the selection the user just made.
+      setSearchParams(
+        params => {
+          if (finalProject && finalProject.id !== 'default') {
+            params.set('project', String(finalProject.id))
+          } else {
+            params.delete('project')
+          }
+          return params
+        },
+        { replace: true },
+      )
+    },
+    [setSearchParams],
+  )
+
+  // The cached selection is a whole project object, so a stale one keeps
+  // rendering its old name/color even though the project no longer belongs to
+  // this account (deleted project, or a different user signing in on a device
+  // where logout didn't get to clear storage). Once the real list has loaded,
+  // drop any selection that isn't in it.
+  useEffect(() => {
+    if (!projectsLoaded) return
+    if (!selectedProject || selectedProject.id === 'default') return
+
+    if (!projects.some(p => p.id === selectedProject.id)) {
+      setSelectedProjectWithCache(null)
     }
-    window.history.replaceState({}, '', newUrl)
-  }, [])
+  }, [projectsLoaded, projects, selectedProject, setSelectedProjectWithCache])
+
   return {
-    selectedProject:
-      selectedProject?.id === 'default'
-        ? projectsWithDefault.find(p => p.id === 'default')
-        : selectedProject,
+    selectedProject,
     projectsWithDefault,
     setSelectedProjectWithCache,
   }

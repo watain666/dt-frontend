@@ -2,6 +2,8 @@ import { Capacitor } from '@capacitor/core'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import { SafeArea } from 'capacitor-plugin-safe-area'
 
+import { THEME_BACKGROUND } from '@/constants/theme'
+
 /**
  * StatusBarManager - A utility class to handle status bar configuration
  * following Capacitor best practices and theme-aware styling
@@ -52,17 +54,21 @@ class StatusBarManager {
     this.currentTheme = theme
 
     try {
-      let style = Style.Light // Default to light content (dark status bar)
-
-      if (theme === 'dark') {
-        style = Style.Dark // Dark content (light status bar)
-      } else if (theme === 'system') {
-        // For system theme, we need to detect the actual system preference
-        // Joy UI's useColorScheme will handle this, but we default to light
-        style = Style.Light
-      }
+      const resolvedTheme =
+        theme === 'system'
+          ? window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light'
+          : theme
+      const style = resolvedTheme === 'dark' ? Style.Dark : Style.Light
 
       await StatusBar.setStyle({ style })
+      await StatusBar.setBackgroundColor({
+        color:
+          getComputedStyle(document.documentElement)
+            .getPropertyValue('--joy-palette-background-body')
+            .trim() || THEME_BACKGROUND[resolvedTheme],
+      })
       console.log(`StatusBarManager: Theme set to ${theme}, style: ${style}`)
     } catch (error) {
       console.error('StatusBarManager: Failed to set theme:', error)
@@ -73,8 +79,8 @@ class StatusBarManager {
    * Apply safe area insets using CSS custom properties
    * Components should use env() variables or CSS custom properties for proper safe area handling
    */
-  async applySafeAreaInsets() {
-    if (!this.isNativePlatform || this.safeAreaApplied) return
+  async applySafeAreaInsets(force = false) {
+    if (!this.isNativePlatform || (this.safeAreaApplied && !force)) return
 
     try {
       // Get safe area insets
@@ -122,6 +128,41 @@ class StatusBarManager {
   }
 
   /**
+   * Restore the WebView frame after dismissing a full-screen native view
+   * controller on iOS (SFSafariViewController, the document scanner,
+   * ASWebAuthenticationSession-backed social login, the RevenueCat paywall,
+   * etc).
+   *
+   * Any of those can leave Capacitor's WebView at the full-screen frame.
+   * The StatusBar plugin remembers that overlay is already disabled, so
+   * setting it to false again is a no-op. Toggling the value forces the
+   * plugin to recalculate the WebView frame below the status bar.
+   */
+  async restoreAfterNativeOverlayDismissal() {
+    if (!this.isNativePlatform) return
+
+    try {
+      // The dismissal event/promise can resolve while the dismissal
+      // animation is still completing. Wait until UIKit has restored the
+      // app view hierarchy.
+      await new Promise(resolve => setTimeout(resolve, 250))
+
+      await StatusBar.show()
+      if (this.platform === 'ios') {
+        await StatusBar.setOverlaysWebView({ overlay: true })
+      }
+      await StatusBar.setOverlaysWebView({ overlay: false })
+      await this.setTheme(this.currentTheme)
+      await this.applySafeAreaInsets(true)
+    } catch (error) {
+      console.error(
+        'StatusBarManager: Failed to restore after native overlay dismissal:',
+        error,
+      )
+    }
+  }
+
+  /**
    * Add a listener for theme changes
    * @param {Function} callback - Function to call when theme changes
    * @returns {Function} - Cleanup function to remove the listener
@@ -162,15 +203,7 @@ class StatusBarManager {
   async updateResolvedTheme(resolvedTheme) {
     if (!this.isNativePlatform) return
 
-    try {
-      const style = resolvedTheme === 'dark' ? Style.Dark : Style.Light
-      await StatusBar.setStyle({ style })
-      console.log(
-        `StatusBarManager: Resolved theme updated to ${resolvedTheme}`,
-      )
-    } catch (error) {
-      console.error('StatusBarManager: Failed to update resolved theme:', error)
-    }
+    await this.setTheme(resolvedTheme)
   }
 
   /**

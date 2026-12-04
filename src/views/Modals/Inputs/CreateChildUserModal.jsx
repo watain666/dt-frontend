@@ -1,18 +1,14 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../../i18n/translate'
-import {
-  Box,
-  Button,
-  FormControl,
-  FormHelperText,
-  Input,
-  Typography,
-} from '@mui/joy'
+import { FormControl, FormHelperText, Input, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import ModalActions from '../../../components/common/ModalActions'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+
 function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
-  useTranslation('app')
+  const { t } = useTranslation('settings')
   const { ResponsiveModal } = useResponsiveModal()
+
   const [childName, setChildName] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [password, setPassword] = useState('')
@@ -20,44 +16,45 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+
   useEffect(() => {
     const newErrors = {}
+
     if (touched.childName) {
       if (!childName.trim()) {
-        newErrors.childName = translate('subAccountNameIsRequired')
+        newErrors.childName = t('childUsers.errNameRequired')
       } else if (childName.length < 2) {
-        newErrors.childName = translate(
-          'subAccountNameMustBeAtLeast2Characters',
-        )
+        newErrors.childName = t('childUsers.errNameMin')
       } else if (childName.length > 20) {
-        newErrors.childName = translate(
-          'subAccountNameMustBeLessThan20Characters',
-        )
+        newErrors.childName = t('childUsers.errNameMax')
       } else if (!/^[a-z.-]+$/.test(childName)) {
-        newErrors.childName = translate(
-          'subAccountNameCanOnlyContainLowercaseLettersDot',
-        )
+        newErrors.childName = t('childUsers.errNameChars')
       }
     }
+
     if (touched.password) {
       if (!password) {
-        newErrors.password = translate('passwordIsRequired')
+        newErrors.password = t('childUsers.errPasswordRequired')
       } else if (password.length < 8) {
-        newErrors.password = translate('passwordMustBeBetween8And64Characters')
+        newErrors.password = t('childUsers.errPasswordLength')
       } else if (password.length > 64) {
-        newErrors.password = translate('passwordMustBeBetween8And64Characters')
+        newErrors.password = t('childUsers.errPasswordLength')
       }
     }
+
     if (touched.confirmPassword) {
       if (password !== confirmPassword) {
-        newErrors.confirmPassword = translate('passwordsDoNotMatch')
+        newErrors.confirmPassword = t('childUsers.errPasswordMatch')
       }
     }
+
     if (touched.displayName && displayName.length > 50) {
-      newErrors.displayName = translate('displayNameMustBeLessThan50Characters')
+      newErrors.displayName = t('childUsers.errDisplayNameMax')
     }
+
     setErrors(newErrors)
-  }, [childName, displayName, password, confirmPassword, touched])
+  }, [childName, displayName, password, confirmPassword, touched, t])
+
   const handleSubmit = async () => {
     setTouched({
       childName: true,
@@ -65,9 +62,11 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
       confirmPassword: true,
       displayName: true,
     })
+
     if (Object.keys(errors).length > 0) {
       return
     }
+
     setIsSubmitting(true)
     try {
       await onSuccess({
@@ -82,6 +81,7 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
       setIsSubmitting(false)
     }
   }
+
   const handleClose = () => {
     setChildName('')
     setDisplayName('')
@@ -92,43 +92,52 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
     setIsSubmitting(false)
     onClose()
   }
+
   const isValid =
     Object.keys(errors).length === 0 &&
     childName.trim() &&
     password &&
     password === confirmPassword
+
   return (
-    <ResponsiveModal open={isOpen} onClose={handleClose}>
-      <Typography level='h4' mb={2}>
-        {translate('createSubAccount')}
-      </Typography>
-
-      <Typography level='body-md' mb={3}>
-        {translate('createANewSubAccountTheUserWillBe')}
-      </Typography>
-
-      <FormControl
-        error={!!errors.childName}
-        sx={{
-          mb: 2,
-        }}
-      >
+    <ResponsiveModal
+      open={isOpen}
+      onClose={handleClose}
+      title={t('childUsers.createTitle')}
+      description={t('childUsers.createDescription')}
+      size='md'
+      closeOnBackdrop={!isSubmitting}
+      closeOnEscape={!isSubmitting}
+      footer={
+        <ModalActions
+          secondary={{
+            label: t('accountSettings.cancel'),
+            onClick: handleClose,
+            disabled: isSubmitting,
+          }}
+          primary={{
+            label: t('childUsers.createButton'),
+            onClick: handleSubmit,
+            disabled: !isValid || isSubmitting,
+            loading: isSubmitting,
+          }}
+        />
+      }
+    >
+      <FormControl error={!!errors.childName} sx={{ mb: 2 }}>
         <Typography level='body2' mb={1}>
-          {translate('subAccountName')}
+          {t('childUsers.nameLabel')}
         </Typography>
         <Input
           required
           fullWidth
           id='childName'
           name='childName'
-          placeholder={translate('enterSubAccountNameEGSarah')}
+          placeholder={t('childUsers.namePlaceholder')}
           value={childName}
           onChange={e => {
             setChildName(e.target.value)
-            setTouched(prev => ({
-              ...prev,
-              childName: true,
-            }))
+            setTouched(prev => ({ ...prev, childName: true }))
           }}
         />
         {errors.childName && (
@@ -136,27 +145,19 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
         )}
       </FormControl>
 
-      <FormControl
-        error={!!errors.displayName}
-        sx={{
-          mb: 2,
-        }}
-      >
+      <FormControl error={!!errors.displayName} sx={{ mb: 2 }}>
         <Typography level='body2' mb={1}>
-          {translate('displayName_8d6b34')}
+          {t('childUsers.displayNameLabel')}
         </Typography>
         <Input
           fullWidth
           id='displayName'
           name='displayName'
-          placeholder={translate('displayNameOptionalDefaultsToSubAccountName')}
+          placeholder={t('childUsers.displayNamePlaceholder')}
           value={displayName}
           onChange={e => {
             setDisplayName(e.target.value)
-            setTouched(prev => ({
-              ...prev,
-              displayName: true,
-            }))
+            setTouched(prev => ({ ...prev, displayName: true }))
           }}
         />
         {errors.displayName && (
@@ -164,14 +165,9 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
         )}
       </FormControl>
 
-      <FormControl
-        error={!!errors.password}
-        sx={{
-          mb: 2,
-        }}
-      >
+      <FormControl error={!!errors.password} sx={{ mb: 2 }}>
         <Typography level='body2' mb={1}>
-          {translate('password_7cc239')}
+          {t('childUsers.passwordLabel')}
         </Typography>
         <Input
           required
@@ -179,27 +175,19 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
           name='password'
           type='password'
           id='password'
-          placeholder={translate('enterPassword864Characters')}
+          placeholder={t('childUsers.passwordPlaceholder')}
           value={password}
           onChange={e => {
             setPassword(e.target.value)
-            setTouched(prev => ({
-              ...prev,
-              password: true,
-            }))
+            setTouched(prev => ({ ...prev, password: true }))
           }}
         />
         {errors.password && <FormHelperText>{errors.password}</FormHelperText>}
       </FormControl>
 
-      <FormControl
-        error={!!errors.confirmPassword}
-        sx={{
-          mb: 3,
-        }}
-      >
+      <FormControl error={!!errors.confirmPassword} sx={{ mb: 3 }}>
         <Typography level='body2' mb={1}>
-          {translate('confirmPassword_0402b9')}
+          {t('childUsers.confirmPasswordLabel')}
         </Typography>
         <Input
           required
@@ -207,46 +195,19 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
           name='confirmPassword'
           type='password'
           id='confirmPassword'
-          placeholder={translate('confirmPassword_4a7c56')}
+          placeholder={t('childUsers.confirmPasswordPlaceholder')}
           value={confirmPassword}
           onChange={e => {
             setConfirmPassword(e.target.value)
-            setTouched(prev => ({
-              ...prev,
-              confirmPassword: true,
-            }))
+            setTouched(prev => ({ ...prev, confirmPassword: true }))
           }}
         />
         {errors.confirmPassword && (
           <FormHelperText>{errors.confirmPassword}</FormHelperText>
         )}
       </FormControl>
-
-      <Box display='flex' justifyContent='space-between' gap={2}>
-        <Button
-          size='lg'
-          variant='outlined'
-          onClick={handleClose}
-          disabled={isSubmitting}
-          sx={{
-            flex: 1,
-          }}
-        >
-          {translate('cancel')}
-        </Button>
-        <Button
-          size='lg'
-          onClick={handleSubmit}
-          disabled={!isValid || isSubmitting}
-          loading={isSubmitting}
-          sx={{
-            flex: 1,
-          }}
-        >
-          {translate('createAccount')}
-        </Button>
-      </Box>
     </ResponsiveModal>
   )
 }
+
 export default CreateChildUserModal

@@ -1,13 +1,27 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
-import { Box, Button, FormLabel, Input } from '@mui/joy'
+import { CircularProgress, FormLabel, Input } from '@mui/joy'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import ModalActions from '../../components/common/ModalActions'
+import PermissionDeniedModal from '../../components/common/PermissionDeniedModal'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
+import { canEditChoreHistory } from '../../utils/ChoreAccess'
 import ConfirmationModal from './Inputs/ConfirmationModal'
+
 function EditHistoryModal({ config, historyRecord }) {
-  useTranslation('app')
+  const { t } = useTranslation('history')
   const { ResponsiveModal } = useResponsiveModal()
+  const { data: userProfile, isLoading: isUserLoading } = useUserProfile()
+  const { data: membersData, isLoading: isMembersLoading } = useCircleMembers()
+  const canEdit = canEditChoreHistory(
+    historyRecord,
+    userProfile?.id,
+    membersData?.res || [],
+    userProfile?.circleID,
+  )
+
   const [completedDate, setCompletedDate] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [notes, setNotes] = useState('')
@@ -32,71 +46,79 @@ function EditHistoryModal({ config, historyRecord }) {
   if (!historyRecord?.performedAt) {
     return null
   }
+
+  if (!config?.isOpen) return null
+
+  if (isUserLoading || isMembersLoading) {
+    return (
+      <ResponsiveModal
+        open
+        onClose={config.onClose}
+        title={t('common:loading')}
+      >
+        <CircularProgress aria-label={t('common:loading')} />
+      </ResponsiveModal>
+    )
+  }
+
+  if (!canEdit) {
+    return (
+      <PermissionDeniedModal
+        open
+        onClose={config.onClose}
+        title={t('common:permissionDenied.historyTitle')}
+        description={t('common:permissionDenied.historyDescription')}
+      />
+    )
+  }
+
   return (
     <ResponsiveModal
       open={config?.isOpen}
       onClose={config?.onClose}
       size='lg'
       // fullWidth={true}
-      title={translate('editHistory')}
+      title={t('edit.title')}
       footer={
-        <Box display={'flex'} justifyContent={'space-around'} mt={1}>
-          <Button
-            size='lg'
-            onClick={() =>
+        <ModalActions
+          secondary={{ label: t('common:cancel'), onClick: config.onClose }}
+          primary={{
+            label: t('common:save'),
+            onClick: () =>
               config.onSave({
                 id: historyRecord.id,
                 performedAt: moment(completedDate).toISOString(),
                 dueDate: moment(dueDate).toISOString(),
                 notes,
-              })
-            }
-            fullWidth
-            sx={{
-              mr: 1,
-            }}
-          >
-            {translate('save')}
-          </Button>
-          <Button
-            fullWidth
-            size='lg'
-            onClick={config.onClose}
-            variant='outlined'
-          >
-            {translate('cancel')}
-          </Button>
-        </Box>
+              }),
+          }}
+        />
       }
     >
-      <FormLabel>{translate('dueDate')}</FormLabel>
+      <FormLabel>{t('chores:dueDate')}</FormLabel>
       <Input
         type='datetime-local'
         value={dueDate}
         onChange={e => {
           setDueDate(e.target.value)
         }}
-        sx={{
-          mb: 2,
-        }}
+        sx={{ mb: 2 }}
       />
-      <FormLabel>{translate('completedDate')}</FormLabel>
+      <FormLabel>{t('edit.completedDate')}</FormLabel>
       <Input
         type='datetime-local'
         value={completedDate}
         onChange={e => {
           setCompletedDate(e.target.value)
         }}
-        sx={{
-          mb: 2,
-        }}
+        sx={{ mb: 2 }}
       />
-      <FormLabel>{translate('note_2c924e')}</FormLabel>
+      <FormLabel>{t('edit.note')}</FormLabel>
       <Input
         fullWidth
         multiline
-        label={translate('additionalNotes')}
-        placeholder={translate('additionalNotes')}
+        label={t('edit.additionalNotes')}
+        placeholder={t('edit.additionalNotes')}
         value={notes}
         onChange={e => {
           if (e.target.value.trim() === '') {
@@ -120,10 +142,11 @@ function EditHistoryModal({ config, historyRecord }) {
             }
             setIsDeleteModalOpen(false)
           },
-          title: translate('deleteHistory'),
-          message: translate('areYouSureYouWantToDeleteThisHistory'),
-          confirmText: translate('delete'),
-          cancelText: translate('cancel'),
+          title: t('edit.deleteTitle'),
+          message: t('edit.deleteMessage'),
+          confirmText: t('common:delete'),
+          cancelText: t('common:cancel'),
+          color: 'danger',
         }}
       />
     </ResponsiveModal>

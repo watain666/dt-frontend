@@ -1,0 +1,80 @@
+{
+  "redeem": "扣分",
+  "sections": {
+    "overview": "概述"
+  },
+  "redeemModal": {
+    "redeemButton": "扣除",
+    "pointsAvailable": "可用積分為 {{count}}",
+    "pointsToRedeem": "扣分",
+    "placeholder": "輸入點數…",
+    "cannotExceed": "不能超過可用點數",
+    "quickAdd": "快速加入：",
+    "aboutToRedeem": "你即將扣除",
+    "amount": "{{count}} 點",
+    "remaining": "剩餘：{{count}} 點"
+  },
+  "leaderboard": {
+    "titlePoints": "積分排行榜",
+    "titleTasks": "任務排行榜",
+    "subtitlePoints": "根據所選時間內獲得的積分進行排名",
+    "subtitleTasks": "根據所選時間內完成的任務進行排名",
+    "modePoints": "點數",
+    "modeTasks": "項任務 •",
+    "you": "你",
+    "tasksAndAvg": "{{tasks}} 任務 • 每個任務的平均值 {{avg}}",
+    "available": "有 {{count}} 個可用",
+    "points_one": "{{count}} 點",
+    "points_other": "{{count}} 點"
+  },
+  "tabs": {
+    "short7d": "7D",
+    "short6m": "6M",
+    "shortAll": "全選",
+    "days7": "7 天",
+    "months6": "6 個月",
+    "allTime": "全部期間",
+    "short30d": "30D",
+    "days30": "30 天"
+  },
+  "filter": {
+    "analysisTitle": "篩選與分析",
+    "title": "篩選點數",
+    "showFor": "顯示誰的點數：",
+    "timePeriod": "期間："
+  },
+  "cards": {
+    "available": {
+      "title": "可用",
+      "subtext": "可供兌換"
+    },
+    "redeemed": {
+      "title": "已兌換",
+      "subtext": "已使用"
+    },
+    "total": {
+      "title": "總計",
+      "subtext": "累計獲得"
+    },
+    "period": {
+      "title": "期間內點數",
+      "allTime": "全部期間",
+      "last6Months": "最近 6 個月",
+      "lastDays_one": "最後 {{count}} 天",
+      "lastDays_other": "過去 {{count}} 天"
+    }
+  },
+  "summary": {
+    "showingFor": "顯示的點數對象為",
+    "selectUser": "選擇要查看積分的會員",
+    "unknownUser": "未知的使用者",
+    "overThe": "，統計期間為",
+    "allTime": "全部期間",
+    "last6Months": "最近 6 個月",
+    "lastDays_one": "最後 {{count}} 天",
+    "lastDays_other": "過去 {{count}} 天"
+  },
+  "trend": {
+    "title": "點數趨勢"
+  }
+}

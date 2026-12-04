@@ -1,6 +1,11 @@
-import { localizeDatePattern } from '../i18n/formatters'
 import moment from 'moment'
+
 import i18n from '../i18n/config'
+import { localizeDatePattern } from '../i18n/formatters'
+import { getLocale } from '../i18n/translate'
+
+const t = (key, options) => i18n.t(key, { ns: 'chores', ...options })
+const localizedMoment = date => moment(date).locale(getLocale())
 const allMonths = [
   'january',
   'february',
@@ -15,75 +20,93 @@ const allMonths = [
   'november',
   'december',
 ]
-const t = (key, options) =>
-  i18n.t(key, {
-    ns: 'chores',
-    ...options,
-  })
-const localizedMoment = date =>
-  moment(date).locale(i18n.resolvedLanguage || i18n.language || 'en')
+/**
+ * Get the text to display for a chore's due date
+ * @param {string|null} nextDueDate - The next due date of the chore
+ * @param {Object} chore - The chore object (needed for nextDueDate null check)
+ * @returns {string} The formatted due date text
+ */
 export const getDueDateChipText = (
   nextDueDate,
   chore,
   timeFormat = 'h:mm A',
 ) => {
-  if (chore?.nextDueDate === null || nextDueDate === null)
-    return t('due.noDate')
+  if (chore?.nextDueDate === null || nextDueDate === null) return 'No Due Date'
+
   const dueDate = localizedMoment(nextDueDate)
-  const diff = dueDate.diff(moment(), 'hours')
+  const diff = localizedMoment(nextDueDate).diff(localizedMoment(), 'hours')
+
   const calendarFormat = {
-    sameDay: `[${i18n.t('calendar.today')}]`,
-    nextDay: `[${i18n.t('calendar.tomorrow')}]`,
-    nextWeek: 'dddd',
-    lastDay: `[${i18n.t('calendar.yesterday')}]`,
-    lastWeek: `[${i18n.t('calendar.last')}] dddd`,
-    sameElse: i18n.resolvedLanguage === 'zh-TW' ? 'M月D日' : 'MMM D',
+    sameDay: `[Today] ${timeFormat}`,
+    nextDay: `[Tomorrow] ${timeFormat}`,
+    nextWeek: `dddd ${timeFormat}`,
+    lastDay: `[Yesterday] ${timeFormat}`,
+    lastWeek: `dddd ${timeFormat}`,
+    sameElse: `MMM D ${timeFormat}`,
   }
 
-  // End-of-day deadlines show a date without a clock time.
+  // if time is 23:59:59, treat as end-of-day (date only, no specific time)
   if (
     dueDate.hours() === 23 &&
     dueDate.minutes() === 59 &&
     dueDate.seconds() === 59
   ) {
     if (diff < 0) {
-      const time =
-        Math.abs(diff) <= 48
-          ? dueDate.calendar(null, calendarFormat)
-          : dueDate.fromNow()
-      return t('due.overdue', {
-        time,
-      })
+      // For overdue dates, show calendar format for recent dates (Today/Yesterday);
+      // beyond that, use a calendar-day count ("2 days") instead of a weekday name,
+      // since a weekday alone doesn't convey how overdue the chore is
+      const absDiff = Math.abs(diff)
+      if (absDiff <= 24) {
+        return localizedMoment(nextDueDate)
+          .calendar(null, calendarFormat)
+          .split(' ')[0]
+      }
+      if (absDiff <= 48) {
+        const daysAgo = localizedMoment()
+          .startOf('day')
+          .diff(dueDate.clone().startOf('day'), 'days')
+        return `${daysAgo} day${daysAgo === 1 ? '' : 's'}`
+      }
+      return dueDate.fromNow()
     }
-    if (diff < 48 && diff > 0) return dueDate.calendar(null, calendarFormat)
-    return t('due.due', {
-      time: dueDate.fromNow(),
-    })
+    // if due in next 48 hours, show calendar format without time (e.g., "Tomorrow")
+    if (diff < 48 && diff > 0) {
+      return localizedMoment(nextDueDate)
+        .calendar(null, calendarFormat)
+        .split(' ')[0]
+    }
+    // if due date is after 48 hours, show it in format: Due in 3 days
+    return dueDate.fromNow()
   }
+
+  // if due in next 48 hours, we should show it in this format: Tomorrow 11:00
   if (diff < 48 && diff > 0) {
-    const withTime = Object.fromEntries(
-      Object.entries(calendarFormat).map(([key, format]) => [
-        key,
-        `${format} ${timeFormat}`,
-      ]),
-    )
-    return dueDate.calendar(null, withTime)
+    return localizedMoment(nextDueDate).calendar(null, calendarFormat)
   }
-  return t('due.due', {
-    time: dueDate.fromNow(),
-  })
+  return localizedMoment(nextDueDate).fromNow()
 }
+
+/**
+ * Get the color to use for a chore's due date chip
+ * @param {string|null} nextDueDate - The next due date of the chore
+ * @param {Object} chore - The chore object (needed for nextDueDate null check)
+ * @returns {string} The color name for the chip
+ */
 export const getDueDateChipColor = (nextDueDate, chore) => {
   if (chore?.nextDueDate === null || nextDueDate === null) return 'neutral'
+
   const diff = moment(nextDueDate).diff(moment(), 'hours')
+
   if (diff < 48 && diff > 0) {
     return 'warning'
   }
   if (diff < 0) {
     return 'danger'
   }
+
   return 'neutral'
 }
+
 export const getRecurrentChipText = chore => {
   const simpleTypes = [
     'once',

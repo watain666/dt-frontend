@@ -1,179 +1,54 @@
-import { formatWeekday, formatMonth } from '../../i18n/formatters'
-import { getLocale } from '../../i18n/translate'
-import { localizeDatePattern } from '../../i18n/formatters'
-import { useLocale } from '../../i18n/useLocale'
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
-import {
-  Bedtime,
-  CalendarMonth,
-  Close,
-  EventNote,
-  LightMode,
-  NextWeek,
-  NightsStay,
-  Today,
-  WbSunny,
-  WbTwilight,
-  Weekend,
-} from '@mui/icons-material'
-import {
-  Box,
-  Button,
-  Checkbox,
-  IconButton,
-  Input,
-  List,
-  ListItem,
-  Typography,
-} from '@mui/joy'
+import { CalendarMonth, Close } from '@mui/icons-material'
+import { Box, Button, IconButton, Typography } from '@mui/joy'
 import moment from 'moment'
-import { useEffect, useMemo, useState } from 'react'
-import Calendar from 'react-calendar'
-import { useLocalization } from '../../contexts/LocalizationContext'
-import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import DueDatePickerModal from './DueDatePickerModal'
+
 const DueDatePickerField = ({
   dueDateOnly,
   dueTime,
-  useCustomTime,
-  onScheduleChange,
+  emptyDisplay = 'icon-text',
+  onClear,
   onDueDateChange,
   onDueTimeChange,
   onUseCustomTimeChange,
-  onClear,
-  emptyDisplay = 'icon-text',
   size = 'sm',
+  useCustomTime,
 }) => {
-  const locale = useLocale()
-  useTranslation('app')
+  const { t } = useTranslation('chores')
   const [isOpen, setIsOpen] = useState(false)
-  const { ResponsiveModal } = useResponsiveModal()
-  const { firstDayOfWeek } = useLocalization()
 
-  // Local buffered state — only committed on Apply
-  const [localDueDateOnly, setLocalDueDateOnly] = useState(dueDateOnly)
-  const [localDueTime, setLocalDueTime] = useState(dueTime)
-  const [localUseCustomTime, setLocalUseCustomTime] = useState(useCustomTime)
-
-  // Sync local state from props whenever the modal opens
-  useEffect(() => {
-    if (isOpen) {
-      setLocalDueDateOnly(dueDateOnly)
-      setLocalDueTime(dueTime)
-      setLocalUseCustomTime(useCustomTime)
-    }
-  }, [isOpen, dueDateOnly, dueTime, useCustomTime])
-  const calendarType =
-    firstDayOfWeek === 1
-      ? 'iso8601'
-      : firstDayOfWeek === 6
-        ? 'islamic'
-        : 'gregory'
-  const pillListSx = {
-    '--List-gap': '8px',
-    '--ListItem-radius': '20px',
-  }
-  const getQuickScheduleDate = option => {
-    const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    switch (option) {
-      case 'today':
-        return today
-      case 'tomorrow': {
-        const tomorrow = new Date(today)
-        tomorrow.setDate(today.getDate() + 1)
-        return tomorrow
-      }
-      case 'weekend': {
-        const weekend = new Date(today)
-        const daysUntilSaturday = (6 - today.getDay() + 7) % 7 || 7
-        weekend.setDate(today.getDate() + daysUntilSaturday)
-        return weekend
-      }
-      case 'next-week': {
-        const nextWeek = new Date(today)
-        const daysUntilMonday = (1 - today.getDay() + 7) % 7 || 7
-        nextWeek.setDate(today.getDate() + daysUntilMonday)
-        return nextWeek
-      }
-      case 'next-month': {
-        const nextMonth = new Date(today)
-        nextMonth.setMonth(today.getMonth() + 1)
-        return nextMonth
-      }
-      default:
-        return today
-    }
-  }
-  const handleQuickSchedule = option => {
-    const date = getQuickScheduleDate(option)
-    setLocalDueDateOnly(moment(date).format('YYYY-MM-DD'))
-  }
-  const handleQuickTime = timeStr => {
-    // Tap the active chip again to deselect it
-    if (localUseCustomTime && localDueTime === timeStr) {
-      setLocalUseCustomTime(false)
-      setLocalDueTime(null)
-      return
-    }
-    if (!localDueDateOnly) {
-      setLocalDueDateOnly(moment().format('YYYY-MM-DD'))
-    }
-    setLocalUseCustomTime(true)
-    setLocalDueTime(timeStr)
-  }
-  const handleCalendarChange = selected => {
-    if (!selected || Array.isArray(selected)) return
-    setLocalDueDateOnly(moment(selected).format('YYYY-MM-DD'))
-  }
-  const handleLocalTimeInputChange = e => {
-    setLocalUseCustomTime(true)
-    setLocalDueTime(e.target.value)
-  }
-  const handleSave = () => {
-    if (onScheduleChange) {
-      onScheduleChange({
-        date: localDueDateOnly || '',
-        time: localUseCustomTime ? localDueTime || '18:00' : '',
-      })
-      setIsOpen(false)
-      return
-    }
-    onDueDateChange?.({
-      target: {
-        value: localDueDateOnly || '',
-      },
+  const handleSave = ({
+    dueDateOnly: nextDate,
+    dueTime: nextTime,
+    useCustomTime: nextUseCustomTime,
+  }) => {
+    onDueDateChange?.({ target: { value: nextDate || '' } })
+    onUseCustomTimeChange?.(nextUseCustomTime)
+    onDueTimeChange?.({
+      target: { value: nextUseCustomTime && nextTime ? nextTime : '' },
     })
-    onUseCustomTimeChange?.(localUseCustomTime)
-    if (localUseCustomTime && localDueTime) {
-      onDueTimeChange?.({
-        target: {
-          value: localDueTime,
-        },
-      })
-    } else {
-      onDueTimeChange?.({
-        target: {
-          value: '',
-        },
-      })
-    }
     setIsOpen(false)
   }
+
   const hasDueDate = Boolean(dueDateOnly)
   const shouldShowLabel = hasDueDate || emptyDisplay === 'icon-text'
+
   const dueDateLabel = useMemo(() => {
     if (!dueDateOnly) {
-      return translate('due')
+      return t('duePicker.due')
     }
-    const formattedDate = moment(dueDateOnly).format(
-      localizeDatePattern('MMM D'),
-    )
+
+    const formattedDate = moment(dueDateOnly).format('MMM D')
     if (useCustomTime && dueTime) {
       return `${formattedDate}, ${dueTime}`
     }
+
     return formattedDate
-  }, [dueDateOnly, dueTime, useCustomTime, locale])
+  }, [dueDateOnly, dueTime, useCustomTime, t])
+
   return (
     <>
       <Box
@@ -199,11 +74,7 @@ const DueDatePickerField = ({
             transition: 'all 0.25s ease-in-out',
           }}
         >
-          <CalendarMonth
-            sx={{
-              fontSize: '20px',
-            }}
-          />
+          <CalendarMonth sx={{ fontSize: '20px' }} />
           <Typography
             level='body-sm'
             sx={{
@@ -222,6 +93,7 @@ const DueDatePickerField = ({
         </Button>
         {hasDueDate && onClear && (
           <IconButton
+            aria-label={t('duePicker.clearAria')}
             size='sm'
             variant='soft'
             color='danger'
@@ -231,517 +103,38 @@ const DueDatePickerField = ({
             }}
             sx={{
               position: 'absolute',
-              top: -12,
-              right: -16,
+              top: -18,
+              right: -18,
               zIndex: 10,
-              maxHeight: 18,
-              maxWidth: 18,
               borderRadius: '50%',
               '&:hover': {
                 bgcolor: 'danger.softBg',
               },
             }}
           >
-            <Close
-              sx={{
-                fontSize: '18px',
-              }}
-            />
+            <Close sx={{ fontSize: '18px' }} />
           </IconButton>
         )}
       </Box>
 
-      <ResponsiveModal
+      <DueDatePickerModal
         open={isOpen}
         onClose={() => setIsOpen(false)}
-        title={translate('dueDate')}
-        fullWidth={false}
-        footer={
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              gap: 1,
-            }}
-          >
-            {hasDueDate && (
-              <Button
-                variant='plain'
-                color='danger'
-                size='lg'
-                onClick={() => {
-                  onClear?.()
-                  setIsOpen(false)
-                }}
-                sx={{
-                  mr: 'auto',
-                }}
-              >
-                {translate('remove')}
-              </Button>
-            )}
-            <Button
-              variant='outlined'
-              color='neutral'
-              size='lg'
-              onClick={() => setIsOpen(false)}
-            >
-              {translate('cancel')}
-            </Button>
-            <Button
-              variant='solid'
-              color='primary'
-              size='lg'
-              onClick={handleSave}
-            >
-              {translate('apply')}
-            </Button>
-          </Box>
+        dueDateOnly={dueDateOnly}
+        dueTime={dueTime}
+        useCustomTime={useCustomTime}
+        onApply={handleSave}
+        onRemove={
+          onClear
+            ? () => {
+                onClear()
+                setIsOpen(false)
+              }
+            : undefined
         }
-      >
-        <Box
-          sx={{
-            fontFamily: 'var(--joy-fontFamily-body)',
-            maxWidth: 360,
-          }}
-        >
-          {/* Date shortcuts */}
-          <Typography
-            level='body-xs'
-            sx={{
-              mb: 0.75,
-              color: 'text.tertiary',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-            }}
-          >
-            {translate('quickDate')}
-          </Typography>
-          <List
-            orientation='horizontal'
-            wrap
-            sx={{
-              ...pillListSx,
-              mb: 1.5,
-            }}
-          >
-            {[
-              {
-                key: 'today',
-                label: translate('today'),
-                icon: (
-                  <Today
-                    sx={{
-                      fontSize: 14,
-                    }}
-                  />
-                ),
-              },
-              {
-                key: 'tomorrow',
-                label: translate('tomorrow'),
-                icon: (
-                  <WbSunny
-                    sx={{
-                      fontSize: 14,
-                    }}
-                  />
-                ),
-              },
-              {
-                key: 'weekend',
-                label: translate('weekend'),
-                icon: (
-                  <Weekend
-                    sx={{
-                      fontSize: 14,
-                    }}
-                  />
-                ),
-              },
-              {
-                key: 'next-week',
-                label: translate('nextWeek_5a2076'),
-                icon: (
-                  <NextWeek
-                    sx={{
-                      fontSize: 14,
-                    }}
-                  />
-                ),
-              },
-              {
-                key: 'next-month',
-                label: translate('nextMonth'),
-                icon: (
-                  <EventNote
-                    sx={{
-                      fontSize: 14,
-                    }}
-                  />
-                ),
-              },
-            ].map(opt => {
-              const dateStr = moment(getQuickScheduleDate(opt.key)).format(
-                'YYYY-MM-DD',
-              )
-              return (
-                <ListItem key={opt.key}>
-                  <Checkbox
-                    checked={localDueDateOnly === dateStr}
-                    onClick={() => handleQuickSchedule(opt.key)}
-                    overlay
-                    disableIcon
-                    variant='soft'
-                    label={
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 0.5,
-                        }}
-                      >
-                        {opt.icon}
-                        {opt.label}
-                      </Box>
-                    }
-                  />
-                </ListItem>
-              )
-            })}
-          </List>
-
-          {/* Time shortcuts */}
-          <Typography
-            level='body-xs'
-            sx={{
-              mb: 0.75,
-              color: 'text.tertiary',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-            }}
-          >
-            {translate('quickTime')}
-          </Typography>
-          <List
-            orientation='horizontal'
-            wrap
-            sx={{
-              ...pillListSx,
-              mb: 1.5,
-            }}
-          >
-            {[
-              {
-                time: '09:00',
-                label: translate('morning'),
-                icon: (
-                  <LightMode
-                    sx={{
-                      fontSize: 14,
-                    }}
-                  />
-                ),
-              },
-              {
-                time: '12:00',
-                label: translate('noon'),
-                icon: (
-                  <WbSunny
-                    sx={{
-                      fontSize: 14,
-                    }}
-                  />
-                ),
-              },
-              {
-                time: '15:00',
-                label: translate('afternoon'),
-                icon: (
-                  <WbTwilight
-                    sx={{
-                      fontSize: 14,
-                    }}
-                  />
-                ),
-              },
-              {
-                time: '18:00',
-                label: translate('evening'),
-                icon: (
-                  <NightsStay
-                    sx={{
-                      fontSize: 14,
-                    }}
-                  />
-                ),
-              },
-              {
-                time: '22:00',
-                label: translate('night'),
-                icon: (
-                  <Bedtime
-                    sx={{
-                      fontSize: 14,
-                    }}
-                  />
-                ),
-              },
-            ].map(opt => (
-              <ListItem key={opt.time}>
-                <Checkbox
-                  checked={localUseCustomTime && localDueTime === opt.time}
-                  onClick={() => handleQuickTime(opt.time)}
-                  overlay
-                  disableIcon
-                  variant='soft'
-                  label={
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                      }}
-                    >
-                      {opt.icon}
-                      {opt.label}
-                    </Box>
-                  }
-                />
-              </ListItem>
-            ))}
-          </List>
-
-          <Box
-            sx={{
-              mb: 1.5,
-              borderRadius: 'md',
-              border: '1px solid',
-              borderColor: 'neutral.outlinedBorder',
-              bgcolor: 'background.surface',
-              p: 1,
-              // Fix the height so switching views (month/year/decade) doesn't
-              // cause layout shift — month view with 6 rows is the tallest.
-              minHeight: 300,
-              display: 'flex',
-              flexDirection: 'column',
-              '& .react-calendar': {
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-              },
-              '& .react-calendar__viewContainer': {
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-              },
-              '& .react-calendar__month-view, & .react-calendar__year-view, & .react-calendar__decade-view, & .react-calendar__century-view':
-                {
-                  flex: 1,
-                },
-              // Navigation row
-              '& .react-calendar__navigation': {
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                mb: 1,
-              },
-              // All nav buttons — large tap targets
-              '& .react-calendar__navigation button': {
-                background: 'none',
-                border: 'none',
-                borderRadius: '8px',
-                color: 'var(--joy-palette-text-primary)',
-                fontFamily: 'var(--joy-fontFamily-body)',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                minHeight: '40px',
-                minWidth: '40px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '0 8px',
-                transition: 'background 0.15s',
-                '&:hover': {
-                  backgroundColor: 'var(--joy-palette-neutral-softBg)',
-                },
-                '&:disabled': {
-                  opacity: 0.35,
-                  cursor: 'default',
-                },
-              },
-              // Label button (month/year text) takes remaining space
-              '& .react-calendar__navigation__label': {
-                flex: 1,
-                fontSize: '0.9rem',
-                fontWeight: 700,
-                letterSpacing: '0.01em',
-              },
-              // Prev/next arrow buttons — slightly larger icon feel
-              '& .react-calendar__navigation__prev-button, & .react-calendar__navigation__next-button':
-                {
-                  fontSize: '1.75rem',
-                },
-              '& .react-calendar__navigation__prev2-button, & .react-calendar__navigation__next2-button':
-                {
-                  fontSize: '1.4rem',
-                },
-              // Weekday headers
-              '& .react-calendar__month-view__weekdays__weekday': {
-                fontSize: '0.7rem',
-                fontWeight: 600,
-                color: 'var(--joy-palette-text-tertiary)',
-                textAlign: 'center',
-                padding: '4px 0',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-              },
-              '& .react-calendar__month-view__weekdays__weekday abbr': {
-                textDecoration: 'none',
-              },
-              // All tiles — shared base
-              '& .react-calendar__tile': {
-                border: 'none',
-                background: 'none',
-                color: 'var(--joy-palette-text-primary)',
-                fontFamily: 'var(--joy-fontFamily-body)',
-                fontSize: '0.8rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'background 0.15s',
-                '&:hover': {
-                  background: 'var(--joy-palette-neutral-softBg)',
-                },
-              },
-              // Day tiles only — circular
-              '& .react-calendar__month-view__days .react-calendar__tile': {
-                aspectRatio: '1',
-                borderRadius: '50%',
-              },
-              // Month tiles (year view) — pill shape, no huge circle
-              '& .react-calendar__year-view .react-calendar__tile': {
-                borderRadius: '8px',
-                padding: '10px 4px',
-                fontSize: '0.875rem',
-              },
-              // Year tiles (decade view) — pill shape
-              '& .react-calendar__decade-view .react-calendar__tile': {
-                borderRadius: '8px',
-                padding: '10px 4px',
-                fontSize: '0.875rem',
-              },
-              // Century tiles — pill shape
-              '& .react-calendar__century-view .react-calendar__tile': {
-                borderRadius: '8px',
-                padding: '10px 4px',
-                fontSize: '0.875rem',
-              },
-              '& .react-calendar__tile--now': {
-                border:
-                  '1.5px solid var(--joy-palette-primary-solidBg) !important',
-                color: 'var(--joy-palette-primary-solidBg) !important',
-                fontWeight: 700,
-                background: 'none !important',
-              },
-              '& .react-calendar__tile--active, & .react-calendar__tile--active:hover':
-                {
-                  background: 'var(--joy-palette-primary-solidBg) !important',
-                  color: 'var(--joy-palette-primary-solidColor) !important',
-                  fontWeight: 700,
-                },
-              '& .react-calendar__month-view__days__day--neighboringMonth': {
-                color: 'var(--joy-palette-text-tertiary)',
-              },
-              '& .react-calendar__month-view__days': {
-                display: 'grid !important',
-                gridTemplateColumns: 'repeat(7, 1fr) !important',
-              },
-              '& .react-calendar__month-view__weekdays': {
-                display: 'grid !important',
-                gridTemplateColumns: 'repeat(7, 1fr) !important',
-              },
-            }}
-          >
-            <Calendar
-              locale={getLocale()}
-              formatDay={(_, date) => String(date.getDate())}
-              value={
-                localDueDateOnly
-                  ? new Date(`${localDueDateOnly}T00:00:00`)
-                  : null
-              }
-              calendarType={calendarType}
-              onChange={handleCalendarChange}
-              formatShortWeekday={(locale, date) =>
-                formatWeekday(date.getDay(), 'narrow')
-              }
-              formatMonth={(locale, date) =>
-                formatMonth(date.getMonth(), 'short')
-              }
-            />
-          </Box>
-          <Typography
-            level='body-xs'
-            sx={{
-              mb: 0.5,
-              mt: 0.5,
-              color: 'text.tertiary',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-            }}
-          >
-            {translate('customTime')}
-          </Typography>
-          <Input
-            type='time'
-            size='sm'
-            value={localUseCustomTime ? localDueTime || '' : ''}
-            disabled={!localDueDateOnly}
-            onChange={handleLocalTimeInputChange}
-            sx={{
-              maxWidth: 200,
-              mb: 1,
-            }}
-            slotProps={{
-              input: {
-                style: {
-                  fontFamily: 'inherit',
-                },
-              },
-            }}
-          />
-          <Box
-            sx={{
-              display: 'flex',
-              gap: 0.75,
-              mb: 0.5,
-            }}
-          >
-            <Button
-              size='sm'
-              variant={!localUseCustomTime ? 'soft' : 'plain'}
-              color='neutral'
-              disabled={!localDueDateOnly}
-              onClick={() => setLocalUseCustomTime(false)}
-            >
-              {translate('anytime')}
-            </Button>
-            <Button
-              size='sm'
-              variant={localUseCustomTime ? 'soft' : 'plain'}
-              color='neutral'
-              disabled={!localDueDateOnly}
-              onClick={() => setLocalUseCustomTime(true)}
-            >
-              {translate('specificTime')}
-            </Button>
-          </Box>
-        </Box>
-      </ResponsiveModal>
+      />
     </>
   )
 }
+
 export default DueDatePickerField

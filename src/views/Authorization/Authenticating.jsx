@@ -1,24 +1,27 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
-import { Box, Button, CircularProgress, Container, Typography } from '@mui/joy'
-import { useEffect, useState } from 'react'
-import Logo from '../../Logo'
 import { Capacitor } from '@capacitor/core'
+import { Box, Button, LinearProgress } from '@mui/joy'
 import Cookies from 'js-cookie'
+import { useEffect, useState } from 'react'
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+
 import { useUserProfile } from '../../queries/UserQueries'
 import { apiClient } from '../../utils/ApiClient'
+import { SessionStorageError, startSession } from '../../utils/AuthSession'
 import { GetUserProfile } from '../../utils/Fetcher'
-import { saveTokens } from '../../utils/TokenStorage'
+import { endOAuthExchange } from '../../utils/OAuthExchangeState'
+import AuthShell from './AuthShell'
+import { authButtonSx } from './authStyles'
 import MFAVerificationModal from './MFAVerificationModal'
+
 const AuthenticationLoading = () => {
-  useTranslation('app')
-  const { data: userProfile, refetch: refetchUserProfile } = useUserProfile()
+  const { t } = useTranslation('auth')
+  const { refetch: refetchUserProfile } = useUserProfile()
   const Navigate = useNavigate()
   const hasCalledHandleOAuth2 = useRef(false)
-  const [message, setMessage] = useState(translate('authenticating'))
-  const [subMessage, setSubMessage] = useState(translate('pleaseWait'))
+  const [message, setMessage] = useState(t('authenticating.signingIn'))
+  const [subMessage, setSubMessage] = useState(t('authenticating.signingInSub'))
   const [status, setStatus] = useState('pending')
   const [mfaModalOpen, setMfaModalOpen] = useState(false)
   const [mfaSessionToken, setMfaSessionToken] = useState('')
@@ -26,15 +29,19 @@ const AuthenticationLoading = () => {
   useEffect(() => {
     if (provider === 'oauth2' && !hasCalledHandleOAuth2.current) {
       hasCalledHandleOAuth2.current = true
-      handleOAuth2()
+      // Release the guard once the exchange settles, so a stuck flag can never
+      // suppress a genuine session expiry later on.
+      handleOAuth2().finally(endOAuthExchange)
     } else if (provider !== 'oauth2') {
-      setMessage(translate('unknownAuthenticationProvider'))
-      setSubMessage(translate('pleaseContactSupport'))
+      setMessage(t('authenticating.unknownProvider'))
+      setSubMessage(t('authenticating.contactSupport'))
+      setStatus('error')
     }
+    return endOAuthExchange
   }, [provider])
   const getUserProfileAndNavigateToHome = () => {
-    GetUserProfile().then(data => {
-      data.json().then(data => {
+    GetUserProfile().then(response => {
+      response.json().then(() => {
         refetchUserProfile().then(() => {
           // check if redirect url is set in cookie:
           const redirectUrl = Cookies.get('ca_redirect')
@@ -42,42 +49,52 @@ const AuthenticationLoading = () => {
             Cookies.remove('ca_redirect')
             Navigate(redirectUrl)
           } else {
-            Navigate('/chores')
+            Navigate('/')
           }
         })
       })
     })
   }
+
   const handleMFASuccess = async data => {
-    await saveTokens({
+    await startSession({
       accessToken: data.token,
       accessTokenExpiry: data.expire,
       refreshToken: data.refresh_token,
       refreshTokenExpiry: data.refresh_token_expiry,
     })
+
     setMfaModalOpen(false)
     setMfaSessionToken('')
+
     getUserProfileAndNavigateToHome()
   }
+
   const handleMFAClose = () => {
     setMfaModalOpen(false)
     setMfaSessionToken('')
-    setMessage(translate('authenticationFailed'))
-    setSubMessage(translate('twoFactorAuthenticationWasCancelled'))
+    setMessage(t('authenticating.signInFailed'))
+    setSubMessage(t('authenticating.mfaCancelled'))
     setStatus('error')
   }
+
   const handleOAuth2 = async () => {
     // get provider from params:
     const urlParams = new URLSearchParams(window.location.search)
     const code = urlParams.get('code')
     const returnedState = urlParams.get('state')
+
     const storedState = localStorage.getItem('authState')
+
     if (returnedState !== storedState) {
-      setMessage(translate('authenticationFailed'))
-      setSubMessage(translate('stateDoesNotMatch'))
+      setMessage(t('authenticating.signInFailed'))
+      setSubMessage(t('authenticating.requestNotVerified'))
       setStatus('error')
       return
     }
+
+    const verifier = localStorage.getItem('authVerifier') ?? ''
+
     if (code) {
       await apiClient.init()
       const baseURL = apiClient.getApiURL()
@@ -92,43 +109,51 @@ const AuthenticationLoading = () => {
           },
           body: JSON.stringify({
             code,
+            verifier,
             state: returnedState,
             redirect_uri: redirectURI,
           }),
         })
+
         if (!response.ok) {
           console.error('Authentication failed')
-          setMessage(translate('authenticationFailed'))
-          setSubMessage(translate('pleaseTryAgain'))
+          setMessage(t('authenticating.signInFailed'))
+          setSubMessage(t('authenticating.tryAgain'))
           setStatus('error')
           return
         }
+
         const data = await response.json()
+
         if (data.mfaRequired) {
           if (!data.sessionToken) {
-            setMessage(translate('authenticationFailed'))
-            setSubMessage(translate('mfaSessionIsMissingPleaseTryAgain'))
+            setMessage(t('authenticating.signInFailed'))
+            setSubMessage(t('authenticating.mfaSessionMissing'))
             setStatus('error')
             return
           }
+
           setMfaSessionToken(data.sessionToken)
           setMfaModalOpen(true)
-          setMessage(translate('twoFactorAuthenticationRequired'))
-          setSubMessage(translate('pleaseVerifyYourLoginToContinue'))
+          setMessage(t('authenticating.twoFactor'))
+          setSubMessage(t('authenticating.verifyToContinue'))
           return
         }
+
         if (!data.token && !data.access_token) {
-          setMessage(translate('authenticationFailed'))
-          setSubMessage(translate('noValidAuthenticationTokenReturned'))
+          setMessage(t('authenticating.signInFailed'))
+          setSubMessage(t('authenticating.noToken'))
           setStatus('error')
           return
         }
-        await saveTokens({
+
+        await startSession({
           accessToken: data.token || data.access_token,
           accessTokenExpiry: data.expire || data.access_token_expiry,
           refreshToken: data.refresh_token,
           refreshTokenExpiry: data.refresh_token_expiry,
         })
+
         const redirectUrl = Cookies.get('ca_redirect')
         if (redirectUrl) {
           Cookies.remove('ca_redirect')
@@ -138,69 +163,57 @@ const AuthenticationLoading = () => {
         }
       } catch (error) {
         console.error('Authentication request failed', error)
-        setMessage(translate('authenticationFailed'))
-        setSubMessage(translate('pleaseTryAgain'))
+        setMessage(t('authenticating.signInFailed'))
+        setSubMessage(
+          error instanceof SessionStorageError
+            ? error.message
+            : t('authenticating.tryAgain'),
+        )
         setStatus('error')
       }
     }
   }
+
   return (
-    <Container className='flex h-full items-center justify-center'>
+    <AuthShell title={message} subtitle={subMessage}>
       <Box
-        className='flex flex-col items-center justify-center'
-        sx={{
-          minHeight: '80vh',
-        }}
+        role='status'
+        aria-live='polite'
+        sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
       >
-        <CircularProgress
-          determinate={status === 'error'}
-          color={status === 'pending' ? 'primary' : 'danger'}
-          sx={{
-            '--CircularProgress-size': '200px',
-          }}
-        >
-          <Logo />
-        </CircularProgress>
-        <Box
-          className='flex items-center gap-2'
-          sx={{
-            fontWeight: 700,
-            fontSize: 24,
-            mt: 2,
-          }}
-        >
-          {message}
-        </Box>
-        <Typography level='body-md' fontWeight={500} textAlign={'center'}>
-          {subMessage}
-        </Typography>
+        {status === 'pending' && (
+          <LinearProgress
+            sx={{ width: '60%', '--LinearProgress-radius': '999px' }}
+          />
+        )}
 
         {status === 'error' && (
           <Button
+            component={Link}
+            to='/login'
             size='lg'
-            variant='outlined'
-            sx={{
-              mt: 4,
-            }}
+            variant='soft'
+            color='neutral'
+            fullWidth
+            sx={authButtonSx}
           >
-            <Link to='/login'>{translate('goBackLogin')}</Link>
+            {t('authenticating.backToSignIn')}
           </Button>
         )}
-
-        <MFAVerificationModal
-          open={mfaModalOpen}
-          onClose={handleMFAClose}
-          sessionToken={mfaSessionToken}
-          onSuccess={handleMFASuccess}
-          onError={() => {
-            setMessage(translate('authenticationFailed'))
-            setSubMessage(
-              translate('twoFactorAuthenticationFailedPleaseTryAgain'),
-            )
-          }}
-        />
       </Box>
-    </Container>
+
+      <MFAVerificationModal
+        open={mfaModalOpen}
+        onClose={handleMFAClose}
+        sessionToken={mfaSessionToken}
+        onSuccess={handleMFASuccess}
+        onError={message => {
+          setMessage(t('authenticating.signInFailed'))
+          setSubMessage(message || t('authenticating.mfaFailed'))
+        }}
+      />
+    </AuthShell>
   )
 }
+
 export default AuthenticationLoading

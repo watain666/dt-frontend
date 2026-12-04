@@ -1,20 +1,21 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../../i18n/translate'
+import '@meauxt/react-swipeable-list/dist/styles.css'
+
 import {
-  Type as ListType,
   SwipeableList,
-  SwipeableListItem,
   SwipeAction,
   TrailingActions,
+  Type as ListType,
 } from '@meauxt/react-swipeable-list'
-import '@meauxt/react-swipeable-list/dist/styles.css'
 import {
   Add,
+  Close,
   Delete,
   Edit,
   Flip,
   MoreVert,
   PlusOne,
+  Search,
+  SearchOff,
   ToggleOff,
   ToggleOn,
   Widgets,
@@ -25,11 +26,21 @@ import {
   Chip,
   Container,
   IconButton,
-  Stack,
+  Input,
   Typography,
 } from '@mui/joy'
-import { useEffect, useState } from 'react'
+import Fuse from 'fuse.js'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+
+import { track } from '../../analytics'
+import EmptyState from '../../components/common/EmptyState'
+import SortAndFilterMenu from '../../components/common/SortAndFilterMenu'
+import SwipeListItem, {
+  SWIPE_COMMIT_THRESHOLD,
+} from '../../components/common/SwipeListItem'
+import { viewportMedia } from '../../constants/responsive'
 import { useNotification } from '../../service/NotificationProvider'
 import {
   CreateThing,
@@ -38,12 +49,14 @@ import {
   SaveThing,
   UpdateThingState,
 } from '../../utils/Fetcher'
-import { getSafeBottomStyles } from '../../utils/SafeAreaUtils'
+import { getSafeBottom, getSafeBottomStyles } from '../../utils/SafeAreaUtils'
+import ScrollHideFab from '../components/ScrollHideFab'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import CreateThingModal from '../Modals/Inputs/CreateThingModal'
 import EditThingStateModal from '../Modals/Inputs/EditThingState'
-const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
-  useTranslation('app')
+
+const ThingCardContent = ({ onCardClick, onToggleActions, thing }) => {
+  const { t } = useTranslation('things')
   const getThingIcon = type => {
     if (type === 'text') {
       return <Flip />
@@ -59,21 +72,17 @@ const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
       return <ToggleOff />
     }
   }
+
   const getThingAvatar = () => {
     const typeConfig = {
-      text: {
-        color: 'primary',
-        icon: <Flip />,
-      },
-      number: {
-        color: 'success',
-        icon: <PlusOne />,
-      },
+      text: { color: 'primary', icon: <Flip /> },
+      number: { color: 'success', icon: <PlusOne /> },
       boolean: {
         color: thing.state === 'true' ? 'success' : 'neutral',
         icon: thing.state === 'true' ? <ToggleOn /> : <ToggleOff />,
       },
     }
+
     const config = typeConfig[thing?.type] || typeConfig.boolean
     return (
       <Avatar
@@ -83,15 +92,14 @@ const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
         sx={{
           width: 32,
           height: 32,
-          '& svg': {
-            fontSize: '16px',
-          },
+          '& svg': { fontSize: '16px' },
         }}
       >
         {config.icon}
       </Avatar>
     )
   }
+
   return (
     <Box
       sx={{
@@ -176,13 +184,7 @@ const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
         </Box>
 
         {/* Line 2: Type */}
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.5,
-          }}
-        >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <Chip
             size='sm'
             variant='soft'
@@ -193,7 +195,7 @@ const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
               px: 0.75,
             }}
           >
-            {translate(`formatting.types.${thing?.type}`)}
+            {t(`types.${thing?.type}`, thing?.type)}
           </Chip>
         </Box>
       </Box>
@@ -208,19 +210,16 @@ const ThingCardContent = ({ thing, onCardClick, onToggleActions }) => {
               onToggleActions()
             }}
           >
-            <MoreVert
-              sx={{
-                fontSize: 18,
-              }}
-            />
+            <MoreVert sx={{ fontSize: 18 }} />
           </IconButton>
         )}
       </Box>
     </Box>
   )
 }
+
 const ThingsView = () => {
-  useTranslation('app')
+  const { t } = useTranslation('things')
   const navigate = useNavigate()
   const [things, setThings] = useState([])
   const [isShowCreateThingModal, setIsShowCreateThingModal] = useState(false)
@@ -228,7 +227,78 @@ const ThingsView = () => {
   const [createModalThing, setCreateModalThing] = useState(null)
   const [confirmModelConfig, setConfirmModelConfig] = useState({})
   const [showMoreInfoId, setShowMoreInfoId] = useState(null)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [sortBy, setSortBy] = useState(
+    () => localStorage.getItem('thingsSortBy') || 'name',
+  )
+  const [sortDirection, setSortDirection] = useState(
+    () => localStorage.getItem('thingsSortDirection') || 'asc',
+  )
+  const [typeFilter, setTypeFilter] = useState('all')
+  const searchInputRef = useRef(null)
   const { showError, showNotification } = useNotification()
+
+  useEffect(() => {
+    localStorage.setItem('thingsSortBy', sortBy)
+    localStorage.setItem('thingsSortDirection', sortDirection)
+  }, [sortBy, sortDirection])
+
+  const visibleThings = useMemo(
+    () =>
+      typeFilter === 'all'
+        ? things
+        : things.filter(thing => thing?.type === typeFilter),
+    [things, typeFilter],
+  )
+
+  const fuse = useMemo(
+    () =>
+      new Fuse(visibleThings, {
+        keys: ['name', 'state'],
+        includeScore: true,
+        isCaseSensitive: false,
+        findAllMatches: true,
+      }),
+    [visibleThings],
+  )
+
+  const filteredThings = useMemo(() => {
+    const matched = searchTerm
+      ? fuse.search(searchTerm).map(result => result.item)
+      : visibleThings
+
+    const direction = sortDirection === 'desc' ? -1 : 1
+    return [...matched].sort((a, b) => {
+      switch (sortBy) {
+        case 'type':
+          return direction * (a.type || '').localeCompare(b.type || '')
+        case 'state':
+          return (
+            direction *
+            String(a.state ?? '').localeCompare(String(b.state ?? ''))
+          )
+        case 'updated': {
+          const aDate = new Date(a.updatedAt || a.updated_at || 0).getTime()
+          const bDate = new Date(b.updatedAt || b.updated_at || 0).getTime()
+          return direction * (aDate - bDate)
+        }
+        case 'name':
+        default:
+          return direction * (a.name || '').localeCompare(b.name || '')
+      }
+    })
+  }, [fuse, searchTerm, visibleThings, sortBy, sortDirection])
+
+  const handleSearchChange = e => {
+    setSearchTerm(e.target.value)
+    setShowMoreInfoId(null)
+  }
+
+  const handleSearchClose = () => {
+    setSearchTerm('')
+    searchInputRef.current?.blur()
+  }
+
   useEffect(() => {
     // fetch things
     GetThings().then(result => {
@@ -237,6 +307,7 @@ const ThingsView = () => {
       })
     })
   }, [])
+
   const handleSaveThing = thing => {
     let saveFunc = CreateThing
     if (thing?.id) {
@@ -245,6 +316,13 @@ const ThingsView = () => {
     saveFunc(thing)
       .then(result => {
         result.json().then(data => {
+          if (!result.ok || !data?.res) {
+            showError({
+              title: t('notify.saveFailTitle'),
+              message: t('notify.saveFailMessage'),
+            })
+            return
+          }
           if (thing?.id) {
             const currentThings = [...things]
             const thingIndex = currentThings.findIndex(
@@ -256,24 +334,25 @@ const ThingsView = () => {
             const currentThings = [...things]
             currentThings.push(data.res)
             setThings(currentThings)
+            track('thing_created', {})
           }
           showNotification({
             type: 'success',
-            title: translate('saved'),
-            message: translate('thingSavedSuccessfully'),
+            title: t('notify.savedTitle'),
+            message: t('notify.savedMessage'),
           })
         })
       })
       .catch(error => {
         if (error?.queued) {
           showError({
-            title: translate('unableToSaveThing'),
-            message: translate('youAreOfflineAndTheRequestHasBeenQueued'),
+            title: t('notify.saveFailTitle'),
+            message: t('notify.queuedMessage'),
           })
         } else {
           showError({
-            title: translate('unableToSaveThing'),
-            message: translate('anErrorOccurredWhileSavingTheThing'),
+            title: t('notify.saveFailTitle'),
+            message: t('notify.saveFailMessage'),
           })
         }
       })
@@ -285,10 +364,10 @@ const ThingsView = () => {
   const handleDeleteClick = thing => {
     setConfirmModelConfig({
       isOpen: true,
-      title: translate('deleteThings'),
-      confirmText: translate('delete'),
-      cancelText: translate('cancel'),
-      message: translate('areYouSureYouWantToDeleteThisThing'),
+      title: t('notify.deleteTitle'),
+      confirmText: t('common:delete'),
+      cancelText: t('common:cancel'),
+      message: t('notify.deleteMessage'),
       onClose: isConfirmed => {
         if (isConfirmed === true) {
           DeleteThing(thing.id)
@@ -302,8 +381,8 @@ const ThingsView = () => {
                 setThings(currentThings)
               } else if (response.status === 405) {
                 showError({
-                  title: translate('unableToDeleteThing'),
-                  message: translate('unableToDeleteThingWithAssociatedTasks'),
+                  title: t('notify.deleteBlockedTitle'),
+                  message: t('notify.deleteBlockedMessage'),
                 })
               }
               // if method not allwo show snackbar:
@@ -311,13 +390,13 @@ const ThingsView = () => {
             .catch(error => {
               if (error?.queued) {
                 showError({
-                  title: translate('unableToDeleteThing_fdaa00'),
-                  message: translate('youAreOfflineAndTheRequestHasBeenQueued'),
+                  title: t('notify.deleteFailTitle'),
+                  message: t('notify.queuedMessage'),
                 })
               } else {
                 showError({
-                  title: translate('unableToDeleteThing_fdaa00'),
-                  message: translate('anErrorOccurredWhileDeletingTheThing'),
+                  title: t('notify.deleteFailTitle'),
+                  message: t('notify.deleteFailMessage'),
                 })
               }
             })
@@ -326,10 +405,9 @@ const ThingsView = () => {
       },
     })
   }
+
   const handleStateChangeRequest = thing => {
-    const updatedThing = {
-      ...thing,
-    }
+    const updatedThing = { ...thing }
     if (updatedThing?.type === 'number') {
       updatedThing.state = Number(updatedThing.state) + 1
     } else if (updatedThing?.type === 'boolean') {
@@ -339,9 +417,17 @@ const ThingsView = () => {
         updatedThing.state = 'true'
       }
     }
+
     UpdateThingState(updatedThing)
       .then(result => {
         result.json().then(data => {
+          if (!result.ok || !data?.res) {
+            showError({
+              title: t('notify.updateFailTitle'),
+              message: t('notify.updateFailMessage'),
+            })
+            return
+          }
           const currentThings = [...things]
           const thingIndex = currentThings.findIndex(
             currentThing => currentThing.id === updatedThing.id,
@@ -350,29 +436,37 @@ const ThingsView = () => {
           setThings(currentThings)
           showNotification({
             type: 'success',
-            title: translate('updated'),
-            message: translate('thingStateUpdatedSuccessfully'),
+            title: t('notify.updatedTitle'),
+            message: t('notify.updatedMessage'),
           })
         })
       })
       .catch(error => {
         if (error?.queued) {
           showError({
-            title: translate('unableToUpdateThingState'),
-            message: translate('youAreOfflineAndTheRequestHasBeenQueued'),
+            title: t('notify.updateFailTitle'),
+            message: t('notify.queuedMessage'),
           })
         } else {
           showError({
-            title: translate('unableToUpdateThingState'),
-            message: translate('anErrorOccurredWhileUpdatingTheThingState'),
+            title: t('notify.updateFailTitle'),
+            message: t('notify.updateFailMessage'),
           })
         }
       })
   }
+
   const handleSetThingState = thing => {
     UpdateThingState(thing)
       .then(result => {
         result.json().then(data => {
+          if (!result.ok || !data?.res) {
+            showError({
+              title: t('notify.updateFailTitle'),
+              message: t('notify.updateFailMessage'),
+            })
+            return
+          }
           const currentThings = [...things]
           const thingIndex = currentThings.findIndex(
             currentThing => currentThing.id === thing.id,
@@ -381,88 +475,130 @@ const ThingsView = () => {
           setThings(currentThings)
           showNotification({
             type: 'success',
-            title: translate('updated'),
-            message: translate('thingStateUpdatedSuccessfully'),
+            title: t('notify.updatedTitle'),
+            message: t('notify.updatedMessage'),
           })
         })
       })
       .catch(error => {
         showError({
-          title: translate('unableToUpdateThingState'),
-          message: translate('anErrorOccurredWhileUpdatingTheThingState'),
+          title: t('notify.updateFailTitle'),
+          message: t('notify.updateFailMessage'),
         })
       })
   }
+
   return (
-    <Container
-      maxWidth='md'
-      sx={{
-        px: 0,
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2,
-          mb: 2,
-          p: 2,
-        }}
-      >
-        {/* <EmojiEvents sx={{ fontSize: '2rem', color: '#FFD700' }} /> */}
-        <Stack
-          sx={{
-            flex: 1,
-          }}
+    <Container maxWidth='md' sx={{ px: 0, pt: { xs: 0, md: 3 } }}>
+      {things.length > 0 && (
+        <Box
+          sx={{ px: 2, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}
         >
-          <Typography
-            level='h3'
+          <Input
+            slotProps={{ input: { ref: searchInputRef } }}
+            placeholder={t('view.searchPlaceholder')}
+            value={searchTerm}
+            fullWidth
             sx={{
-              fontWeight: 'lg',
-              color: 'text.primary',
+              borderRadius: 24,
+              height: 24,
+              borderColor: 'text.disabled',
+              padding: 1,
             }}
-          >
-            {translate('things')}
-          </Typography>
-          <Typography
-            level='body-sm'
-            sx={{
-              color: 'text.secondary',
+            onChange={handleSearchChange}
+            startDecorator={<Search />}
+            endDecorator={
+              searchTerm && (
+                <IconButton
+                  variant='plain'
+                  size='sm'
+                  onClick={handleSearchClose}
+                  sx={{ borderRadius: '50%' }}
+                >
+                  <Close />
+                </IconButton>
+              )
+            }
+          />
+          <SortAndFilterMenu
+            sortOptions={[
+              { name: t('view.sortName'), value: 'name' },
+              { name: t('view.sortType'), value: 'type' },
+              { name: t('view.sortState'), value: 'state' },
+              { name: t('view.sortUpdated'), value: 'updated' },
+            ]}
+            selectedSort={sortBy}
+            onSortChange={setSortBy}
+            sortDirection={sortDirection}
+            onSortDirectionChange={setSortDirection}
+            filterTitle={t('view.filterTitle')}
+            filterOptions={[
+              { name: t('view.filterAll'), value: 'all' },
+              { name: t('types.text'), value: 'text' },
+              { name: t('types.number'), value: 'number' },
+              { name: t('types.boolean'), value: 'boolean' },
+            ]}
+            selectedFilter={typeFilter}
+            onFilterChange={value => {
+              setTypeFilter(value)
+              setShowMoreInfoId(null)
             }}
-          >
-            {translate('thingsAreCustomFieldsThatCanBeAttachedTo')}
-          </Typography>
-        </Stack>
-      </Box>
+            isActive={
+              typeFilter !== 'all' ||
+              sortBy !== 'name' ||
+              sortDirection !== 'asc'
+            }
+          />
+        </Box>
+      )}
       <Box
         sx={{
           overflow: 'hidden',
         }}
       >
         {things.length === 0 && (
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              flexDirection: 'column',
-              height: '50vh',
+          <EmptyState
+            fullHeight
+            icon={<Widgets />}
+            title={t('view.emptyTitle')}
+            description={t('view.emptyDescription')}
+            primaryAction={{
+              label: t('view.emptyAction'),
+              startDecorator: <Add />,
+              onClick: () => {
+                setCreateModalThing(null)
+                setIsShowCreateThingModal(true)
+              },
             }}
-          >
-            <Widgets
-              sx={{
-                fontSize: '4rem',
-                mb: 1,
-              }}
-            />
-            <Typography level='title-md' gutterBottom>
-              {translate('noThingsHasBeenCreatedFound')}
-            </Typography>
-          </Box>
+          />
         )}
-        <SwipeableList type={ListType.IOS} fullSwipe={false}>
-          {things.map(thing => (
-            <SwipeableListItem
+        {things.length > 0 && filteredThings.length === 0 && (
+          <EmptyState
+            variant='no-results'
+            fullHeight
+            icon={<SearchOff />}
+            title={t('view.noResultsTitle')}
+            description={
+              searchTerm
+                ? t('view.noResultsSearch', { term: searchTerm })
+                : t('view.noResultsFilter')
+            }
+            primaryAction={{
+              label: searchTerm ? t('view.clearSearch') : t('view.showAll'),
+              onClick: () => {
+                handleSearchClose()
+                setTypeFilter('all')
+              },
+            }}
+          />
+        )}
+        <SwipeableList
+          type={ListType.IOS}
+          fullSwipe
+          threshold={SWIPE_COMMIT_THRESHOLD}
+        >
+          {filteredThings.map(thing => (
+            <SwipeListItem
               onClick={() => navigate(`/things/${thing?.id}`)}
               key={thing.id}
               swipeActionOpen={showMoreInfoId === thing.id ? 'trailing' : null}
@@ -490,46 +626,28 @@ const ThingsView = () => {
                           flexDirection: 'column',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          bgcolor: 'success.softBg',
-                          color: 'success.700',
+                          bgcolor: 'success.500',
+                          color: '#fff',
                           px: 3,
                           height: '100%',
                         }}
                       >
                         {thing?.type === 'text' ? (
-                          <Flip
-                            sx={{
-                              fontSize: 20,
-                            }}
-                          />
+                          <Flip sx={{ fontSize: 20, color: 'white' }} />
                         ) : thing?.type === 'number' ? (
-                          <PlusOne
-                            sx={{
-                              fontSize: 20,
-                            }}
-                          />
+                          <PlusOne sx={{ fontSize: 20, color: 'white' }} />
                         ) : thing.state === 'true' ? (
-                          <ToggleOn
-                            sx={{
-                              fontSize: 20,
-                            }}
-                          />
+                          <ToggleOn sx={{ fontSize: 20, color: 'white' }} />
                         ) : (
-                          <ToggleOff
-                            sx={{
-                              fontSize: 20,
-                            }}
-                          />
+                          <ToggleOff sx={{ fontSize: 20, color: 'white' }} />
                         )}
                         <Typography
                           level='body-xs'
-                          sx={{
-                            mt: 0.5,
-                          }}
+                          sx={{ mt: 0.5, color: 'inherit' }}
                         >
                           {thing?.type === 'text'
-                            ? translate('edit')
-                            : translate('toggle')}
+                            ? t('common:edit')
+                            : t('view.toggle')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -540,24 +658,18 @@ const ThingsView = () => {
                           flexDirection: 'column',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          bgcolor: 'neutral.softBg',
-                          color: 'neutral.700',
+                          bgcolor: 'primary.500',
+                          color: '#fff',
                           px: 3,
                           height: '100%',
                         }}
                       >
-                        <Edit
-                          sx={{
-                            fontSize: 20,
-                          }}
-                        />
+                        <Edit sx={{ fontSize: 20, color: 'white' }} />
                         <Typography
                           level='body-xs'
-                          sx={{
-                            mt: 0.5,
-                          }}
+                          sx={{ mt: 0.5, color: 'inherit' }}
                         >
-                          {translate('edit')}
+                          {t('common:edit')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -568,24 +680,18 @@ const ThingsView = () => {
                           flexDirection: 'column',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          bgcolor: 'danger.softBg',
-                          color: 'danger.700',
+                          bgcolor: 'danger.500',
+                          color: '#fff',
                           px: 3,
                           height: '100%',
                         }}
                       >
-                        <Delete
-                          sx={{
-                            fontSize: 20,
-                          }}
-                        />
+                        <Delete sx={{ fontSize: 20, color: 'white' }} />
                         <Typography
                           level='body-xs'
-                          sx={{
-                            mt: 0.5,
-                          }}
+                          sx={{ mt: 0.5, color: 'inherit' }}
                         >
-                          {translate('delete')}
+                          {t('common:delete')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -603,22 +709,16 @@ const ThingsView = () => {
                   }
                 }}
               />
-            </SwipeableListItem>
+            </SwipeListItem>
           ))}
         </SwipeableList>
       </Box>
-      <Box
-        // variant='outlined'
+      <ScrollHideFab
         sx={{
-          ...getSafeBottomStyles({
-            bottom: 0,
-            padding: 16,
-          }),
-          left: 10,
-          display: 'flex',
-          justifyContent: 'flex-end',
-          gap: 2,
-          'z-index': 1000,
+          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
+          [viewportMedia.mobile]: {
+            bottom: getSafeBottom(56, 16),
+          },
         }}
       >
         <IconButton
@@ -636,32 +736,33 @@ const ThingsView = () => {
         >
           <Add />
         </IconButton>
-        {isShowCreateThingModal && (
-          <CreateThingModal
-            isOpen={isShowCreateThingModal}
-            onClose={() => {
-              setIsShowCreateThingModal(false)
-              setCreateModalThing(null)
-            }}
-            onSave={handleSaveThing}
-            currentThing={createModalThing}
-          />
-        )}
-        {isShowEditThingStateModal && (
-          <EditThingStateModal
-            isOpen={isShowEditThingStateModal}
-            onClose={() => {
-              setIsShowEditStateModal(false)
-              setCreateModalThing(null)
-            }}
-            onSave={handleSetThingState}
-            currentThing={createModalThing}
-          />
-        )}
+      </ScrollHideFab>
+      {isShowCreateThingModal && (
+        <CreateThingModal
+          isOpen={isShowCreateThingModal}
+          onClose={() => {
+            setIsShowCreateThingModal(false)
+            setCreateModalThing(null)
+          }}
+          onSave={handleSaveThing}
+          currentThing={createModalThing}
+        />
+      )}
+      {isShowEditThingStateModal && (
+        <EditThingStateModal
+          isOpen={isShowEditThingStateModal}
+          onClose={() => {
+            setIsShowEditStateModal(false)
+            setCreateModalThing(null)
+          }}
+          onSave={handleSetThingState}
+          currentThing={createModalThing}
+        />
+      )}
 
-        <ConfirmationModal config={confirmModelConfig} />
-      </Box>
+      <ConfirmationModal config={confirmModelConfig} />
     </Container>
   )
 }
+
 export default ThingsView

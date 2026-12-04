@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { translate } from '../i18n/translate'
 import {
   BugReportRounded,
   CloudOffRounded,
@@ -12,89 +10,82 @@ import {
   SearchOffRounded,
 } from '@mui/icons-material'
 import { Box, Button, IconButton, Snackbar, Typography } from '@mui/joy'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useRouteError } from 'react-router-dom'
+
+import {
+  collectErrorReport,
+  formatErrorReport,
+} from '../service/ErrorReportService'
+import { copyText } from '../utils/Clipboard'
+import ErrorReportModal from './Modals/ErrorReportModal'
+
 const getErrorKind = error => {
   if (!error)
-    return {
-      label: translate('unknownError'),
-      color: 'danger',
-      Icon: ErrorRounded,
-    }
+    return { label: 'Unknown Error', color: 'danger', Icon: ErrorRounded }
   const status = error?.status ?? error?.response?.status
   if (status === 404)
     return {
-      label: translate('text404NotFound'),
+      label: '404 · Not Found',
       color: 'warning',
       Icon: SearchOffRounded,
     }
   if (status === 401 || status === 403)
     return {
-      label: translate('unauthorized', {
-        value1: status,
-      }),
+      label: `${status} · Unauthorized`,
       color: 'warning',
       Icon: LockRounded,
     }
   if (status >= 500)
     return {
-      label: translate('serverError', {
-        value1: status,
-      }),
+      label: `${status} · Server Error`,
       color: 'danger',
       Icon: CloudOffRounded,
     }
   if (error?.name === 'TypeError')
-    return {
-      label: translate('runtimeError'),
-      color: 'danger',
-      Icon: BugReportRounded,
-    }
+    return { label: 'Runtime Error', color: 'danger', Icon: BugReportRounded }
   if (error?.name === 'SyntaxError')
-    return {
-      label: translate('syntaxError'),
-      color: 'danger',
-      Icon: BugReportRounded,
-    }
-  return {
-    label: translate('unexpectedError'),
-    color: 'danger',
-    Icon: ErrorRounded,
-  }
+    return { label: 'Syntax Error', color: 'danger', Icon: BugReportRounded }
+  return { label: 'Unexpected Error', color: 'danger', Icon: ErrorRounded }
 }
+
 const safeMessage = error => {
   const msg = error?.message ?? error?.statusText
   if (!msg || msg === '[object Object]') return null
   return msg
 }
-const buildErrorText = (error, url) => {
-  const lines = [
-    translate('url', {
-      value1: url,
-    }),
-    translate('time_af807f', {
-      value1: new Date().toISOString(),
-    }),
-    translate('error', {
-      value1: safeMessage(error) ?? String(error),
-    }),
-  ]
-  if (error?.stack) lines.push(`\nStack:\n${error.stack}`)
-  return lines.join('\n')
-}
+
 const Error = () => {
-  useTranslation('app')
+  const { t } = useTranslation('common')
   const error = useRouteError()
   const [showDetails, setShowDetails] = useState(false)
   const [copied, setCopied] = useState(false)
-  const { color, Icon } = getErrorKind(error)
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportText, setReportText] = useState('')
+
+  const { Icon, color } = getErrorKind(error)
   const message = safeMessage(error)
-  const url = window.location.href
+
+  // The same bundle the report modal sends, so what the user copies and what
+  // we receive can never disagree.
+  useEffect(() => {
+    let active = true
+    collectErrorReport({ error }).then(report => {
+      if (active) setReportText(formatErrorReport(report))
+    })
+    return () => {
+      active = false
+    }
+  }, [error])
+
   const handleCopy = () => {
-    navigator.clipboard.writeText(buildErrorText(error, url)).then(() => {
+    copyText(reportText).then(copied => {
+      if (!copied) return
       setCopied(true)
     })
   }
+
   return (
     <Box
       sx={{
@@ -192,12 +183,7 @@ const Error = () => {
                 justifyContent: 'center',
               }}
             >
-              <Icon
-                sx={{
-                  fontSize: 42,
-                  color: `${color}.500`,
-                }}
-              />
+              <Icon sx={{ fontSize: 42, color: `${color}.500` }} />
             </Box>
           </Box>
         </Box>
@@ -208,11 +194,9 @@ const Error = () => {
         level='h3'
         fontWeight={700}
         textAlign='center'
-        sx={{
-          mb: 1.5,
-        }}
+        sx={{ mb: 1.5 }}
       >
-        {translate('somethingWentWrong')}
+        {t('errorScreen.title')}
       </Typography>
 
       {/* Error message */}
@@ -227,8 +211,7 @@ const Error = () => {
           wordBreak: 'break-word',
         }}
       >
-        {message ??
-          translate('anUnexpectedErrorOccurredTryReloadingItUsuallyFixes')}
+        {message ?? t('errorScreen.fallback')}
       </Typography>
 
       {/* Primary CTA */}
@@ -238,22 +221,26 @@ const Error = () => {
         size='lg'
         startDecorator={<RefreshRounded />}
         onClick={() => window.location.reload()}
-        sx={{
-          width: '100%',
-          mb: 2,
-        }}
+        sx={{ width: '100%', mb: 1.5 }}
       >
-        {translate('tryAgain')}
+        {t('errorScreen.tryAgain')}
+      </Button>
+
+      {/* Reporting is one tap from the failure, where the context is still
+          fresh — asking people to find it in Settings afterwards never works. */}
+      <Button
+        variant='outlined'
+        color='neutral'
+        size='lg'
+        startDecorator={<BugReportRounded />}
+        onClick={() => setReportOpen(true)}
+        sx={{ width: '100%', mb: 2 }}
+      >
+        {t('errorScreen.reportProblem')}
       </Button>
 
       {/* Secondary actions */}
-      <Box
-        sx={{
-          display: 'flex',
-          gap: 3,
-          mb: 5,
-        }}
-      >
+      <Box sx={{ display: 'flex', gap: 3, mb: 5 }}>
         <Button
           component={Link}
           to='/chores'
@@ -262,7 +249,7 @@ const Error = () => {
           size='lg'
           startDecorator={<HomeRounded />}
         >
-          {translate('home')}
+          {t('errorScreen.home')}
         </Button>
         <Button
           component={Link}
@@ -271,7 +258,7 @@ const Error = () => {
           color='neutral'
           size='lg'
         >
-          {translate('login')}
+          {t('errorScreen.login')}
         </Button>
       </Box>
 
@@ -287,23 +274,9 @@ const Error = () => {
         <Typography
           level='body-xs'
           textAlign='center'
-          sx={{
-            color: 'text.tertiary',
-            mb: 1.5,
-          }}
+          sx={{ color: 'text.tertiary', mb: 1.5 }}
         >
-          {translate('ifThisKeepsHappening')}{' '}
-          <a
-            href='https://github.com/donetick/donetick/issues/new'
-            target='_blank'
-            rel='noopener noreferrer'
-            style={{
-              textDecoration: 'underline',
-            }}
-          >
-            {translate('openAnIssue')}
-          </a>{' '}
-          {translate('andIncludeTheErrorDetailsBelow')}
+          {t('errorScreen.reportHint')}
         </Typography>
 
         {(error?.stack || message) && (
@@ -321,12 +294,11 @@ const Error = () => {
                   }}
                 />
               }
-              sx={{
-                mb: 1,
-              }}
+              sx={{ mb: 1 }}
             >
-              {showDetails ? translate('hide') : translate('show')}{' '}
-              {translate('errorDetails')}
+              {showDetails
+                ? t('errorScreen.hideDetails')
+                : t('errorScreen.showDetails')}
             </Button>
 
             {showDetails && (
@@ -344,12 +316,8 @@ const Error = () => {
                   variant='plain'
                   color='neutral'
                   onClick={handleCopy}
-                  sx={{
-                    position: 'absolute',
-                    top: 8,
-                    right: 8,
-                  }}
-                  title={translate('copyToClipboard')}
+                  sx={{ position: 'absolute', top: 8, right: 8 }}
+                  title={t('errorScreen.copyToClipboard')}
                 >
                   <ContentCopyRounded fontSize='small' />
                 </IconButton>
@@ -363,7 +331,7 @@ const Error = () => {
                     color: 'text.secondary',
                   }}
                 >
-                  {buildErrorText(error, url)}
+                  {reportText || t('errorScreen.collectingDetails')}
                 </Typography>
               </Box>
             )}
@@ -371,19 +339,23 @@ const Error = () => {
         )}
       </Box>
 
+      <ErrorReportModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        error={error}
+      />
+
       <Snackbar
         open={copied}
         autoHideDuration={2500}
         onClose={() => setCopied(false)}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'center',
-        }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         size='sm'
       >
-        {translate('errorDetailsCopiedToClipboard')}
+        {t('errorScreen.copied')}
       </Snackbar>
     </Box>
   )
 }
+
 export default Error
