@@ -68,6 +68,8 @@ const DueDatePickerField = ({
             borderRadius: '128px',
             minWidth: 'min-content',
             px: shouldShowLabel ? 1.25 : 0.75,
+            // Reserve space for the separate clear control inside the pill.
+            paddingInlineEnd: hasDueDate && onClear ? 5.5 : undefined,
             gap: shouldShowLabel ? 1 : 0,
             justifyContent: 'flex-start',
             whiteSpace: 'nowrap',
@@ -95,20 +97,21 @@ const DueDatePickerField = ({
           <IconButton
             aria-label={t('duePicker.clearAria')}
             size='sm'
-            variant='soft'
-            color='danger'
+            variant='plain'
+            color='neutral'
             onClick={e => {
               e.stopPropagation()
               onClear?.()
             }}
             sx={{
               position: 'absolute',
-              top: -18,
-              right: -18,
-              zIndex: 10,
+              top: '50%',
+              insetInlineEnd: 4,
+              transform: 'translateY(-50%)',
               borderRadius: '50%',
               '&:hover': {
                 bgcolor: 'danger.softBg',
+                color: 'danger.softColor',
               },
             }}
           >

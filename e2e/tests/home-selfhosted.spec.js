@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+
+import { expect, test } from '@playwright/test'
 const releaseVersion = JSON.parse(
   readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
 ).version.split('+')[0]
@@ -248,5 +249,55 @@ for (const viewport of [
       path: `/tmp/donetick-reminder-${viewport.name.replaceAll(' ', '-')}.png`,
       fullPage: true,
     })
+
+    await preset.click()
+    const dateTrigger = dialog
+      .locator('button:has([data-testid="CalendarMonthIcon"])')
+      .first()
+    const clear = dateTrigger.locator('..').getByRole('button').last()
+    await expect(clear).toBeVisible()
+    await expect(clear).toHaveAccessibleName('清除截止時間')
+    // The label expands from icon-only on mobile. Measure the settled layout
+    // so separate bounding-box reads cannot land on different animation frames.
+    await dateTrigger.evaluate(async element => {
+      await Promise.all(
+        element
+          .getAnimations({ subtree: true })
+          .map(animation => animation.finished),
+      )
+    })
+    const dateBox = await dateTrigger.boundingBox()
+    const clearBox = await clear.boundingBox()
+    const repeatBox = await dialog
+      .getByRole('button', { name: '重複', exact: true })
+      .boundingBox()
+    expect(clearBox.y).toBeGreaterThanOrEqual(dateBox.y)
+    expect(clearBox.y + clearBox.height).toBeLessThanOrEqual(
+      dateBox.y + dateBox.height,
+    )
+    expect(clearBox.x + clearBox.width).toBeLessThanOrEqual(
+      dateBox.x + dateBox.width,
+    )
+    expect(repeatBox.x - clearBox.x - clearBox.width).toBeGreaterThanOrEqual(8)
+    const labelBox = await dateTrigger
+      .locator('.MuiTypography-root')
+      .boundingBox()
+    expect(clearBox.x - labelBox.x - labelBox.width).toBeGreaterThanOrEqual(4)
+    await page.screenshot({
+      path: `/tmp/donetick-selected-due-${viewport.name.replaceAll(' ', '-')}.png`,
+      fullPage: true,
+    })
+    if (viewport.name === 'desktop') {
+      await dateTrigger.focus()
+      await page.keyboard.press('Tab')
+      await expect(clear).toBeFocused()
+      await page.keyboard.press('Enter')
+    } else {
+      await clear.click()
+    }
+    await expect(
+      dialog.getByRole('button', { name: '截止時間', exact: true }),
+    ).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(1)
   })
 }
