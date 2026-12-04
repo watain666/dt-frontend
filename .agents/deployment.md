@@ -4,7 +4,7 @@
 
 ## 1. 確定來源與部署範圍
 
-從專案根目錄操作。確認使用者要求的 commit、工作區差異，以及本次是否為新版本發行；新版本先依 [CHANGELOG 指引](changelog.md)完成發行準備。
+從專案根目錄操作。依 [分支流程](git-workflow.md)將工作整合至本 fork 的 `main`；執行 `git fetch origin main`，確認部署 commit 已包含於 `origin/main`。確認使用者要求的 commit、工作區差異，以及本次是否為新版本發行；新版本先依 [CHANGELOG 指引](changelog.md)完成發行準備。
 
 部署乾淨、已提交的來源。若工作區有其他修改，使用隔離 checkout 建置指定 commit，並保留原工作區。完成條件：能明確列出來源 SHA 與本次部署包含的變更。
 
@@ -38,6 +38,7 @@ if (execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim())
   throw new Error('請先在乾淨的來源 checkout 建置部署產物')
 }
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+execFileSync('git', ['merge-base', '--is-ancestor', sha, 'origin/main'])
 execFileSync('npx', [
   '--offline', '--yes', 'wrangler@4',
   'pages', 'deploy', 'dist',
@@ -59,7 +60,7 @@ JS
 
 先用 `npx --offline --yes wrangler@4 --version` 確認 CLI 可用；尚未快取時，使用 `npx --yes wrangler@4 --version` 取得官方套件，再重試。若 npm 查詢卡住，可從 `~/.npm/_npx/*/node_modules/wrangler/package.json` 找到已安裝的 v4，以 `node` 執行該套件的 `bin/wrangler.js`，其餘參數相同。
 
-`--branch main` 選擇 Pages 正式環境；Git 來源維持本次核准的分支與 SHA。完成條件：上傳成功，取得部署 URL，且 Pages 回報本次部署成功。
+`--branch main` 選擇 Pages 正式環境；Git 來源使用已整合至 `origin/main` 的本次核准 SHA。完成條件：上傳成功，取得部署 URL，且 Pages 回報本次部署成功。
 
 ## 4. 驗證正式站
 

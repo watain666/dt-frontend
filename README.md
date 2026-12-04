@@ -28,13 +28,10 @@ Follow the full instructions here: https://github.com/donetick/donetick?tab=read
 
 ## Contributing
 
-Contributions are welcome! If you would like to contribute to Donetick, please follow these steps:
-
-1. Fork the repository
-2. Create a new branch: `git checkout -b feature/your-feature-name`
-3. Make your changes and commit them: `git commit -m 'Add some feature'`
-4. Push to the branch: `git push origin feature/your-feature-name`
-5. Submit a pull request
+This fork maintains its custom frontend on `main`. Start each change on a new
+`feat/*` branch from the latest `main`, then open a pull request targeting
+`watain666/dt-frontend:main`. See the [branch workflow](.agents/git-workflow.md)
+for validation, merging, and upstream updates.
 
 ## Need Help:
 

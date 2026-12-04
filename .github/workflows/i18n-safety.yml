@@ -1,7 +1,7 @@
 name: Translation safety
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # pull_request_target intentionally checks out trusted code from the base
-      # branch. The PR itself is only read as Git data and is never executed.
+      # Run trusted code from the base branch with a read-only PR token.
+      # The PR itself is only read as Git data and is never executed.
       - name: Check out trusted base branch
         uses: actions/checkout@v7
         with:
