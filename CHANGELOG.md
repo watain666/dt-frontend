@@ -3,6 +3,13 @@
 本檔案依 Git 歷史整理，使用發行 commit 作為每一段的邊界，最新版本列在最上方。
 自訂版使用獨立的 Semantic Versioning，`+upstream.X.Y.Z` 保留官方基底版本，完整規則見 [VERSIONING.md](VERSIONING.md)。
 
+## **v1.4.1+upstream.1.2.78** — 2026-12-04
+
+### 修正
+
+- 補回 PWA 的英文與台灣繁中離線快取，涵蓋新版所有翻譯命名空間；避免重新整理或離線啟動時遺失介面文字。
+- 發行流程加入建置產物檢查，確認每個英文／繁中詞庫都已列入 Service Worker 快取且內容與來源一致。
+
 ## [**v1.4.0+upstream.1.2.78**](https://github.com/watain666/dt-frontend/commit/7b08b97d57f447fd4a39bf292e8ef1e8c26b391c) — 2026-12-04
 
 ### 新增

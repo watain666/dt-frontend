@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+const releaseVersion = JSON.parse(
+  readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
+).version.split('+')[0]
 
 const profile = {
   id: 1,
@@ -81,7 +85,7 @@ test('self-hosted overview renders in Taiwan Chinese and links to tasks and sear
     page.getByRole('link', { name: '總覽', exact: true }),
   ).toBeVisible()
   await page.getByRole('button', { name: '展開選單', exact: true }).click()
-  await expect(page.getByText('自訂版 v1.4.0')).toBeVisible()
+  await expect(page.getByText(`自訂版 v${releaseVersion}`)).toBeVisible()
   await page.screenshot({
     path: '/tmp/donetick-overview-zh-TW.png',
     fullPage: true,

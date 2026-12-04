@@ -84,6 +84,11 @@ export default ({ command, mode }) => {
         ),
         registerType: 'prompt',
         workbox: {
+          globPatterns: [
+            '**/*.{js,css,html,ico,png,svg}',
+            'locales/en/*.json',
+            'locales/zh-TW/*.json',
+          ],
           // The PWA plugin runs after PostHog's upload/cleanup stage, so prevent
           // it from leaving separate service-worker source maps in dist.
           sourcemap: false,
