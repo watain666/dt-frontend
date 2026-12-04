@@ -4,6 +4,8 @@
 
 The Donetick Frontend is Frontend piece for Donetick written in javascript with React
 
+此 fork 的更新紀錄見 [CHANGELOG.md](CHANGELOG.md)，自訂 SemVer 與官方基底版號的維護方式見 [VERSIONING.md](VERSIONING.md)。
+
 ## What is Donetick?
 
 An open-source, user-friendly app for managing tasks and chores, featuring customizable options to help you and others stay organized.

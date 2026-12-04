@@ -53,7 +53,7 @@ fi
 
 if [ "$SKIP_BUMP" = false ]; then
   echo "→ Bumping version ($BUMP)"
-  node bump-version.js "$BUMP"
+  node bump-version.js "$BUMP" --native
 fi
 
 echo "→ Building web assets"

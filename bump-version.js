@@ -1,84 +1,77 @@
 #!/usr/bin/env node
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import {
+  bumpReleaseVersion,
+  formatReleaseVersion,
+  parseReleaseVersion,
+} from './src/utils/ReleaseVersion.js'
 
-import { execSync } from 'child_process'
-import fs from 'fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
+const repoRoot = path.dirname(fileURLToPath(import.meta.url))
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
+export const updateVersion = (type = 'patch', options = {}) => {
+  const root = options.root ?? repoRoot
+  const packagePath = path.join(root, 'package.json')
+  const lockPath = path.join(root, 'package-lock.json')
+  const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'))
+  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
+  const nextVersion = options.set
+    ? formatReleaseVersion(
+        options.set,
+        options.upstream ?? parseReleaseVersion(pkg.version).upstreamVersion,
+      )
+    : bumpReleaseVersion(pkg.version, type, options.upstream)
 
-// Read package.json
-const packageJsonPath = path.join(__dirname, 'package.json')
-const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'))
-
-// Get current version
-const currentVersion = packageJson.version
-console.log(`Current version: ${currentVersion}`)
-
-// Parse version (assuming semver format: major.minor.patch)
-const versionParts = currentVersion.split('.').map(Number)
-const [major, minor, patch] = versionParts
-
-// Bump patch version by default (can be modified to accept arguments for major/minor)
-const bumpType = process.argv[2] || 'patch'
-let newVersion
-
-switch (bumpType) {
-  case 'major':
-    newVersion = `${major + 1}.0.0`
-    break
-  case 'minor':
-    newVersion = `${major}.${minor + 1}.0`
-    break
-  case 'patch':
-  default:
-    newVersion = `${major}.${minor}.${patch + 1}`
-    break
+  // Native marketing versions accept the numeric core, not SemVer build metadata.
+  if (options.native) {
+    const gradle = fs.readFileSync(
+      path.join(root, 'android/app/build.gradle'),
+      'utf8',
+    )
+    const build = Number(gradle.match(/versionCode\s+(\d+)/)?.[1] ?? 1) + 1
+    const { forkVersion } = parseReleaseVersion(nextVersion)
+    const cli = path.join(root, 'node_modules/.bin/capacitor-set-version')
+    execFileSync(cli, ['set', '-v', forkVersion, '-b', String(build)], {
+      cwd: root,
+      stdio: 'inherit',
+    })
+  }
+  pkg.version = nextVersion
+  lock.version = nextVersion
+  lock.packages[''].version = nextVersion
+  fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2) + '\n')
+  fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n')
+  return nextVersion
 }
 
-console.log(`New version: ${newVersion}`)
+export const parseOptions = args => {
+  let type = 'patch'
+  const options = {}
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index]
+    if (['patch', 'minor', 'major'].includes(arg)) type = arg
+    else if (arg === '--native') options.native = true
+    else if (arg === '--set' || arg === '--upstream') {
+      const value = args[++index]
+      if (!value || value.startsWith('--'))
+        throw new Error(`Missing value for ${arg}`)
+      options[arg.slice(2)] = value
+    } else throw new Error(`Unknown option: ${arg}`)
+  }
+  return { type, options }
+}
 
-// Update package.json
-packageJson.version = newVersion
-fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2) + '\n')
-console.log('✓ Updated package.json')
-
-// Read Android build.gradle to get current versionCode
-const buildGradlePath = path.join(__dirname, 'android', 'app', 'build.gradle')
-let buildGradle = fs.readFileSync(buildGradlePath, 'utf8')
-
-// Extract current versionCode
-const versionCodeMatch = buildGradle.match(/versionCode\s+(\d+)/)
-const currentVersionCode = versionCodeMatch ? parseInt(versionCodeMatch[1]) : 1
-const newVersionCode = currentVersionCode + 1
-
-console.log(`Android versionCode: ${currentVersionCode} → ${newVersionCode}`)
-
-// Use capacitor-set-version to update both iOS and Android
-try {
-  console.log('\nUpdating iOS and Android versions...')
-
-  // Set version and build number for both platforms
-  execSync(
-    `npx capacitor-set-version set -v ${newVersion} -b ${newVersionCode}`,
-    {
-      stdio: 'inherit',
-    },
-  )
-
-  console.log('\n✓ Successfully bumped version to', newVersion)
-  console.log(`✓ Build number: ${newVersionCode}`)
-  console.log('\nNext steps:')
-  console.log('1. Review the changes')
-  console.log(
-    '2. Commit: git add . && git commit -m "Bump version to ' +
-      newVersion +
-      '"',
-  )
-  console.log('3. Tag: git tag v' + newVersion)
-  console.log('4. Push: git push origin develop --tags')
-} catch (error) {
-  console.error('Error updating versions:', error.message)
-  process.exit(1)
+if (
+  process.argv[1] &&
+  pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url
+) {
+  try {
+    const { type, options } = parseOptions(process.argv.slice(2))
+    console.log(`Version: ${updateVersion(type, options)}`)
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
 }

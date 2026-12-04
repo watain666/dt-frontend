@@ -1,4 +1,3 @@
-import { translate } from '../../i18n/translate'
 import { Capacitor } from '@capacitor/core'
 import {
   Archive,
@@ -28,6 +27,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { version } from '../../../package.json'
+import { parseReleaseVersion } from '../../utils/ReleaseVersion'
 import UserProfileAvatar from '../../components/UserProfileAvatar'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import NavBarLink from './NavBarLink'
@@ -37,6 +37,8 @@ import Z_INDEX from '../../constants/zIndex'
 import { useResource } from '../../queries/ResourceQueries'
 import { apiClient } from '../../utils/ApiClient'
 const publicPages = ['/landing', '/privacy', '/terms']
+const { forkVersion, upstreamVersion } = parseReleaseVersion(version)
+
 const NavBar = () => {
   const { t } = useTranslation('common')
   const { isRTL } = useLocalization()
@@ -312,8 +314,17 @@ const NavBar = () => {
                 // mb: -2,
               }}
             >
-              V{version} {translate('api')}{' '}
-              {resource?.api_version || t('unavailable')})
+              <Box component='span' sx={{ display: 'block' }}>
+                {t('release.customVersion', { version: forkVersion })}
+              </Box>
+              <Box component='span' sx={{ display: 'block' }}>
+                {t('release.upstreamVersion', { version: upstreamVersion })}
+              </Box>
+              <Box component='span' sx={{ display: 'block' }}>
+                {t('release.apiVersion', {
+                  version: resource?.api_version || t('unavailable'),
+                })}
+              </Box>
             </Typography>
           </List>
         </div>

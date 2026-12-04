@@ -115,5 +115,10 @@
     "offline": "You are offline",
     "offlineMessage": "This is not available while offline. Please check your internet connection and try again.",
     "slow": "This is taking longer than usual. There might be an issue."
+  },
+  "release": {
+    "customVersion": "Custom v{{version}}",
+    "upstreamVersion": "Upstream v{{version}}",
+    "apiVersion": "API: {{version}}"
   }
 }

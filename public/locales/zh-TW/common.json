@@ -115,5 +115,10 @@
     "offline": "目前處於離線狀態",
     "offlineMessage": "離線時無法使用這項功能，請確認網路連線後再試一次。",
     "slow": "載入時間比平常久，請稍候或確認網路連線。"
+  },
+  "release": {
+    "customVersion": "自訂版 v{{version}}",
+    "upstreamVersion": "官方基底 v{{version}}",
+    "apiVersion": "API：{{version}}"
   }
 }
