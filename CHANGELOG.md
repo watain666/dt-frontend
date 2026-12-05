@@ -5,6 +5,11 @@
 
 ## 尚未發行
 
+### 新增
+
+- iOS 打包改由 `.env.ios.local`／CI 環境統一提供 Team、Bundle ID、App Group、簽章描述檔與自架前端設定，提供 `.env.ios.example`、設定檢查、IPA 建置與 TestFlight 上傳指令。
+- 主 App、Widget 與分享擴充功能共用原生版號及本機產生的 Xcode 設定；Google 回呼與 iOS client ID 由匹配 App ID 的 Firebase 設定讀取，私鑰與本機設定排除於 Git。
+
 ### 維護
 
 - 自訂版以本 fork 的 `main` 為主幹，新工作使用 `feat/*` 並透過 PR 合回；部署指引限定已整合至主幹的來源，移除直接合併 `develop` 的舊指令。
@@ -12,6 +17,10 @@
 - 修正導致 GitHub Build validation 失敗的 import、export 與解構排序；發行指令加入完整 CI 格式檢查，讓相同問題能在發布前被攔下。
 - Build validation 改由 `main` 推送或 PR 觸發，避免同次發布因功能分支、版本 tag 重複檢查而寄出多封通知；同一分支的新提交會取消尚未完成的舊檢查。
 - CI 依 lockfile 使用 `npm ci` 安裝相同版本的依賴。
+
+### 驗證
+
+- 11 項 iOS 設定／流程檢查、Fastlane Ruby 語法與參數測試、既有 24 項客製回歸、自架前端建置與 PWA 詞庫檢查通過。尚未使用實際 Apple 憑證於 Mac 簽章或上傳 TestFlight。
 
 ## [**v1.4.3+upstream.1.2.78**](https://github.com/watain666/dt-frontend/commit/de3aba2d6fb3ff576bd907029f290ea13a978746) — 2026-12-04
 

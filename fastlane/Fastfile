@@ -1,16 +1,17 @@
 require "shellwords"
+require_relative "ios_config"
 
 default_platform(:ios)
 
-IOS_KEY_PATH = File.expand_path("../ios/AuthKey_84F695CDQ3.p8")
-IOS_OUTPUT_DIR = File.expand_path("../build/ios")
+IOS_OUTPUT_DIR = File.join(IOSConfig::ROOT, "build/ios")
 ANDROID_PROJECT_DIR = File.expand_path("../android")
 PLAY_JSON_KEY_PATH = File.expand_path("../android/play-service-account.json")
 
 platform :ios do
   desc "Build a signed, App Store-ready .ipa"
   lane :release do
-    Dir.chdir(File.expand_path("../ios/App")) do
+    sh("node", File.join(IOSConfig::ROOT, "scripts/ios-config.mjs"))
+    Dir.chdir(File.join(IOSConfig::ROOT, "ios/App")) do
       # CocoaPods needs a UTF-8 locale or it dies in unicode_normalize on the
       # Podfile path; non-interactive shells (CI) don't export LANG.
       # No --repo-update: Podfile.lock is authoritative for a release build, and
@@ -23,18 +24,17 @@ platform :ios do
     end
 
     build_app(
-      workspace: "ios/App/App.xcworkspace",
+      workspace: File.join(IOSConfig::ROOT, "ios/App/App.xcworkspace"),
       scheme: "App",
       export_method: "app-store",
       output_directory: IOS_OUTPUT_DIR,
       output_name: "Donetick.ipa",
+      export_team_id: IOSConfig.required("IOS_TEAM_ID"),
+      skip_profile_detection: true,
       export_options: {
         signingStyle: "manual",
-        provisioningProfiles: {
-          "com.donetick.app" => "Donetick App Store(fastline)",
-          "com.donetick.app.widget" => "Donetick Widget App Store(fastline)",
-          "com.donetick.app.share" => "Donetick Share App Store(fastline)",
-        },
+        teamID: IOSConfig.required("IOS_TEAM_ID"),
+        provisioningProfiles: IOSConfig.profiles,
       },
     )
 
@@ -43,16 +43,16 @@ platform :ios do
 
   desc "Upload the built .ipa to TestFlight"
   lane :upload do
-    UI.user_error!("Missing #{IOS_KEY_PATH} — run scripts/pull-secrets.sh first") unless File.exist?(IOS_KEY_PATH)
-    UI.user_error!("ASC_ISSUER_ID is not set (App Store Connect API key issuer id)") if ENV["ASC_ISSUER_ID"].to_s.empty?
+    key_path = IOSConfig.file("ASC_KEY_PATH")
+    UI.user_error!("ASC_KEY_PATH does not exist") unless File.exist?(key_path)
 
     ipa_path = File.join(IOS_OUTPUT_DIR, "Donetick.ipa")
     UI.user_error!("Missing #{ipa_path} — run `fastlane ios release` first") unless File.exist?(ipa_path)
 
     api_key = app_store_connect_api_key(
-      key_id: ENV["ASC_KEY_ID"] || "84F695CDQ3",
-      issuer_id: ENV["ASC_ISSUER_ID"],
-      key_filepath: IOS_KEY_PATH,
+      key_id: IOSConfig.required("ASC_KEY_ID"),
+      issuer_id: IOSConfig.required("ASC_ISSUER_ID"),
+      key_filepath: key_path,
       duration: 1200,
       in_house: false,
     )

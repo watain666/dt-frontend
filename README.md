@@ -28,6 +28,9 @@ Follow the full instructions here: https://github.com/donetick/donetick?tab=read
 
 ## Contributing
 
+For native iOS builds and TestFlight, configure `.env.ios.local` using
+[.env.ios.example](.env.ios.example) and follow the [iOS guide](.agents/ios.md).
+
 This fork maintains its custom frontend on `main`. Start each change on a new
 `feat/*` branch from the latest `main`, then open a pull request targeting
 `watain666/dt-frontend:main`. See the [branch workflow](.agents/git-workflow.md)

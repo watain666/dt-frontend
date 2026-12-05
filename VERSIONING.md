@@ -35,7 +35,7 @@ node bump-version.js --set 1.0.0 --upstream 1.2.28
 ```
 
 此工具目前處理正式版 `X.Y.Z+upstream.X.Y.Z`；不把 `-tiaui.N` 當作正式版遞增，因為 SemVer 會將其視為預發版。
-若要建立自己的 Capacitor 原生 App，可加 `--native`，將自訂數字核心同步至 iOS／Android 並遞增 build number；一般網頁／PWA 發行不會更動原生 App 專案。
+若同時準備 Android 原生版，可加 `--native`，將自訂數字核心寫入 Android 並遞增 versionCode。iOS 在 `ios:prepare`／打包時直接讀取本檔案所定義的自訂數字核心，Build 使用 `.env.ios.local` 的 `IOS_BUILD_NUMBER`，保留 Xcode 的環境變數設定；每次 TestFlight 上傳需提高該 Build。一般網頁／PWA bump 不會更動原生 App 專案。
 
 ## CHANGELOG 與提交邊界
 

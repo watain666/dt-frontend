@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'com.donetick.app',
-  appName: 'Donetick',
+  appId: process.env.IOS_APP_ID ?? 'com.donetick.app',
+  appName: process.env.IOS_APP_NAME ?? 'Donetick',
   webDir: 'dist',
   android: {
     allowMixedContent: true,

@@ -35,6 +35,8 @@ android/local.properties
 android/play-service-account.json
 ios/App/App/GoogleService-Info.plist
 ios/*.p8
+.secrets/
+ios/App/Config.local.xcconfig
 
 # Release build outputs
 build/android
@@ -50,4 +52,5 @@ vendor/bundle
 !.agents/deployment.md
 !.agents/changelog.md
 !.agents/git-workflow.md
+!.agents/ios.md
 skills-lock.json
