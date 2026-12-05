@@ -12,6 +12,7 @@
 
 ### 維護
 
+- 開發伺服器阻擋 `.secrets`、本機 Xcode 設定及簽章檔下載，包含 raw import 與檔案絕對路徑請求。
 - 自訂版以本 fork 的 `main` 為主幹，新工作使用 `feat/*` 並透過 PR 合回；部署指引限定已整合至主幹的來源，移除直接合併 `develop` 的舊指令。
 - PR 翻譯檢查與 Crowdin 分支清理使用 `pull_request` 事件，避免公開儲存庫的事件政策阻止工作流程啟動；翻譯檢查維持執行 base 分支程式與唯讀權限。
 - 修正導致 GitHub Build validation 失敗的 import、export 與解構排序；發行指令加入完整 CI 格式檢查，讓相同問題能在發布前被攔下。
@@ -20,7 +21,7 @@
 
 ### 驗證
 
-- 11 項 iOS 設定／流程檢查、Fastlane Ruby 語法與參數測試、既有 24 項客製回歸、自架前端建置與 PWA 詞庫檢查通過。尚未使用實際 Apple 憑證於 Mac 簽章或上傳 TestFlight。
+- 12 項 iOS 設定／流程檢查（含實際開發伺服器存取阻擋）、Fastlane Ruby 語法與參數測試、既有 24 項客製回歸、自架前端建置與 PWA 詞庫檢查通過。尚未使用實際 Apple 憑證於 Mac 簽章或上傳 TestFlight。
 
 ## [**v1.4.3+upstream.1.2.78**](https://github.com/watain666/dt-frontend/commit/de3aba2d6fb3ff576bd907029f290ea13a978746) — 2026-12-04
 
