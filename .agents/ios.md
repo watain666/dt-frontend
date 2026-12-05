@@ -22,6 +22,8 @@ Firebase 的 `GoogleService-Info.plist` 必須屬於本次 App ID，使用 XML �
 
 `ASC_KEY_PATH` 指向本機 `.p8`；私鑰與 Firebase 檔可放 `.secrets/ios/` 或儲存庫外，路徑相對於專案根目錄解析。`.env.ios.local`、`.secrets/`、產生的 xcconfig 與複製到 iOS 工程的 Firebase 檔均排除於 Git。`VITE_*` 會進入前端資產，只填公開設定；簽章與 App Store Connect 欄位使用非 `VITE_` 名稱。
 
+Vite 開發伺服器同時拒絕讀取私密環境、`.secrets`、本機 xcconfig 與簽章檔，包含直接下載、raw import 及檔案絕對路徑請求；新增其他本機密鑰存放位置時一併檢查此存取規則。
+
 完成條件：`npm run ios:prepare` 通過，產生本機 `ios/App/Config.local.xcconfig` 與 Firebase 設定。這一步可在 Linux 驗證參數，不會建置或上傳。
 
 ## 3. 同步、封存與上傳

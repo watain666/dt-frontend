@@ -106,6 +106,18 @@ export default ({ command, mode }) => {
       }),
     ],
 
+    server: {
+      fs: {
+        deny: [
+          '.env',
+          '.env.*',
+          '*.{crt,pem,p8,p12,mobileprovision}',
+          '**/.git/**',
+          '**/.secrets/**',
+          '**/Config.local.xcconfig',
+        ],
+      },
+    },
     resolve: {
       alias: [
         { find: /^moment$/, replacement: 'moment/moment.js' },

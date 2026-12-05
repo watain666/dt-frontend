@@ -15,6 +15,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import plist from 'plist'
+import { createServer } from 'vite'
 import xcode from 'xcode'
 
 import { updateVersion } from '../bump-version.js'
@@ -24,6 +25,7 @@ import {
   writeIOSConfig,
 } from '../scripts/ios-config.mjs'
 import { releaseIOS } from '../scripts/ios-release.mjs'
+import productionConfig from '../vite.config.mjs'
 
 const repo = fileURLToPath(new URL('../', import.meta.url))
 const fixture = t => {
@@ -374,4 +376,48 @@ test('a native version bump updates Android without replacing iOS build variable
     readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8'),
     /versionCode 10\nversionName "1.4.4"/,
   )
+})
+
+test('the real dev server blocks private files and raw imports while serving public files', async t => {
+  const { root } = fixture(t)
+  mkdirSync(path.join(root, '.secrets/ios'), { recursive: true })
+  const marker = 'DUMMY_IOS_PRIVATE_DATA_DO_NOT_SERVE'
+  const privateFiles = [
+    '.env.ios.local',
+    '.env',
+    '.secrets/ios/AuthKey.p8',
+    'AuthKey.p8',
+    'Distribution.p12',
+    'ios/App/Config.local.xcconfig',
+  ]
+  for (const file of privateFiles) writeFileSync(path.join(root, file), marker)
+  writeFileSync(path.join(root, 'safe.txt'), 'public fixture')
+  const config = productionConfig({ command: 'serve', mode: 'selfhosted' })
+  const server = await createServer({
+    ...config,
+    root,
+    configFile: false,
+    logLevel: 'silent',
+    server: { ...config.server, host: '127.0.0.1', port: 0 },
+  })
+  try {
+    await server.listen()
+    const base = `http://127.0.0.1:${server.httpServer.address().port}`
+    for (const file of privateFiles) {
+      for (const route of [
+        `/${file}`,
+        `/${file}?raw`,
+        `/@fs${path.join(root, file)}`,
+      ]) {
+        const response = await fetch(`${base}${route}`)
+        assert.equal(response.status, 403, route)
+        assert.ok(!(await response.text()).includes(marker), route)
+      }
+    }
+    const publicResponse = await fetch(`${base}/safe.txt`)
+    assert.equal(publicResponse.status, 200)
+    assert.equal(await publicResponse.text(), 'public fixture')
+  } finally {
+    await server.close()
+  }
 })
