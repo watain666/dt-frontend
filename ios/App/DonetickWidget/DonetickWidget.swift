@@ -127,7 +127,7 @@ struct WidgetMember: Identifiable {
 // MARK: - Shared store (App Group)
 
 enum WidgetStore {
-    static let appGroup = "group.com.donetick.app"
+    static let appGroup = Bundle.main.object(forInfoDictionaryKey: "DTAppGroupIdentifier") as? String ?? ""
     static let dataKey = "widget_tasks"
     static let configKey = "widget_config"
     static let optionsKey = "widget_options"

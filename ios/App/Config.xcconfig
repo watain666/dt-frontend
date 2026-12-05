@@ -1,0 +1,2 @@
+// Generated locally by npm run ios:prepare. Account settings stay out of Git.
+#include "Config.local.xcconfig"

@@ -2,12 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>DTAppGroupIdentifier</key>
+	<string>$(DT_IOS_APP_GROUP)</string>
 	<key>NFCReaderUsageDescription</key>
 	<string>Donetick uses NFC to read and write chore tags for quick task completion.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Donetick</string>
+	<string>$(DT_IOS_APP_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -67,7 +69,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.donetick.app</string>
+			<string>$(DT_IOS_APP_ID)</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>donetick</string>
@@ -76,7 +78,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.682262497914-5dacpk46qcc1494lood6ch8ul9c83kop</string>
+				<string>$(DT_IOS_GOOGLE_REVERSED_CLIENT_ID)</string>
 			</array>
 		</dict>
 	</array>

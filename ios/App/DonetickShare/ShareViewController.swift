@@ -8,7 +8,7 @@ final class ShareItem {
 }
 
 final class ShareViewController: UIViewController {
-    private let appGroup = "group.com.donetick.app"
+    private let appGroup = Bundle.main.object(forInfoDictionaryKey: "DTAppGroupIdentifier") as? String ?? ""
 
     override func viewDidLoad() {
         super.viewDidLoad()

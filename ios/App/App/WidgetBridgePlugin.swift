@@ -14,7 +14,7 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise),
     ]
 
-    static let appGroup = "group.com.donetick.app"
+    static let appGroup = Bundle.main.object(forInfoDictionaryKey: "DTAppGroupIdentifier") as? String ?? ""
     static let dataKey = "widget_tasks"
     static let configKey = "widget_config"
     static let optionsKey = "widget_options"

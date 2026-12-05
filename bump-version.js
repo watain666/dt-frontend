@@ -25,7 +25,7 @@ export const updateVersion = (type = 'patch', options = {}) => {
       )
     : bumpReleaseVersion(pkg.version, type, options.upstream)
 
-  // Native marketing versions accept the numeric core, not SemVer build metadata.
+  // iOS reads the core from package.json at prepare time; only Android stores it.
   if (options.native) {
     const gradle = fs.readFileSync(
       path.join(root, 'android/app/build.gradle'),
@@ -34,7 +34,7 @@ export const updateVersion = (type = 'patch', options = {}) => {
     const build = Number(gradle.match(/versionCode\s+(\d+)/)?.[1] ?? 1) + 1
     const { forkVersion } = parseReleaseVersion(nextVersion)
     const cli = path.join(root, 'node_modules/.bin/capacitor-set-version')
-    execFileSync(cli, ['set', '-v', forkVersion, '-b', String(build)], {
+    execFileSync(cli, ['set:android', '-v', forkVersion, '-b', String(build)], {
       cwd: root,
       stdio: 'inherit',
     })
