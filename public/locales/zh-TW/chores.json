@@ -30,6 +30,7 @@
       "keep_last_assigned": "每項任務在完成後仍由其起始受託人保留。",
       "round_robin": "每個任務都從上面選擇的人員開始，然後按順序輪流選擇人員。",
       "random": "每個任務從上面選擇的人開始，然後在完成後隨機選擇一個人。",
+      "random_except_last_assigned": "每個任務先指派給上方選取的成員，完成後再隨機交給上一位以外的其他成員。",
       "least_completed": "每個任務都從上面選擇的人員開始，然後交給完成最少的人員。"
     },
     "every": "每隔：",
@@ -363,6 +364,8 @@
     "createdDate": "建立日期",
     "updatedDate": "更新日期",
     "sortAndGroup": "排序與分組（Ctrl+G）",
+    "sortBy": "排序依據",
+    "orderBy": "排序順序",
     "groupBy": "分組依據",
     "quickFilters": "快速篩選",
     "assignedTo": "負責人",
@@ -1015,7 +1018,9 @@
     "archive": "封存",
     "unarchive": "取消封存",
     "create": "建立",
-    "notificationsFreePlanNote": "您的計劃包括到期日提醒。另外，也加入了到期前提醒和到期後跟進。"
+    "notificationsFreePlanNote": "您的計劃包括到期日提醒。另外，也加入了到期前提醒和到期後跟進。",
+    "errAssigneesRequired": "請至少選取一位可指派的成員。",
+    "errAssignedToRequired": "請選取此任務的負責人。"
   },
   "addTask": {
     "descriptionLabel": "說明：",
@@ -1206,6 +1211,7 @@
     "strategy": {
       "keep_last_assigned": "維持原負責人",
       "random": "隨機",
+      "random_except_last_assigned": "隨機",
       "least_completed": "完成次數最少",
       "round_robin": "依序輪流"
     },
@@ -1327,6 +1333,70 @@
     "yesterday": "昨天",
     "noteTitle": "注意 - {{choreName}}"
   },
+  "assignmentRotation": {
+    "strategy": "指派方式",
+    "handOff": "交給下一位",
+    "modes": {
+      "default": "每次完成後",
+      "completions": "完成指定次數後",
+      "scheduled_occurrences": "經過指定排程次數後",
+      "week": "每週固定一天",
+      "month": "每月固定一天"
+    },
+    "countLabel": {
+      "scheduled_occurrences": "每輪的排程次數",
+      "completions": "每輪的完成次數"
+    },
+    "unit": {
+      "completions_one": "次完成",
+      "completions_other": "次完成",
+      "scheduled_occurrences_one": "次排程",
+      "scheduled_occurrences_other": "次排程"
+    },
+    "weekday": "星期幾",
+    "dayOfMonth": "每月幾號",
+    "dayN": "{{day}} 號",
+    "summary": {
+      "default": "每次完成後交給下一位。",
+      "completions_one": "每完成一次就交給下一位，略過不計入次數。",
+      "completions_other": "完成 {{count}} 次後交給下一位，略過不計入次數。",
+      "scheduled_occurrences_one": "每經過一次排程就交給下一位，即使未完成也會計入。",
+      "scheduled_occurrences_other": "每經過 {{count}} 次排程就交給下一位，未完成的排程也會計入。",
+      "week": "每週{{day}}起的第一次排程交給下一位。",
+      "month": "每月 {{day}} 號起的第一次排程交給下一位。"
+    },
+    "shortMonth": "天數不足的月份會使用當月最後一天。",
+    "openTaskStays": "尚未完成的這次任務仍由目前的負責人處理。",
+    "randomRule": "每輪會交給目前負責人以外的其他成員。",
+    "order": "輪值順序",
+    "orderHint": "拖曳以調整下一位負責人。",
+    "resetOrder": "重設",
+    "badge": {
+      "now": "目前",
+      "next": "下一位"
+    },
+    "member": "成員 {{id}}",
+    "drag": "拖曳以移動 {{name}}",
+    "strategyHint": {
+      "keep_last_assigned": "每次重複時都由目前的負責人繼續處理。",
+      "round_robin": "依序交給下一位。",
+      "random_except_last_assigned": "隨機交給上一位以外的其他成員。",
+      "least_assigned": "交給被指派次數最少的成員。",
+      "least_completed": "交給完成次數最少的成員。",
+      "no_assignee": "不指定負責人，上方選取的成員都可以接手。"
+    },
+    "orderHintCurrent": "最上方是目前的負責人。拖曳可調整順序或更換第一位負責人。",
+    "add": "加入 {{name}}",
+    "remove": "移除 {{name}}",
+    "makeCurrent": "立即將任務交給 {{name}}",
+    "anyoneHint": "任何看得到此任務的成員都可以接手",
+    "switchToAnyone": "任何人",
+    "restOfRotation": "輪值中的其他成員",
+    "rosterHintNow": "點選成員即可立即將任務交給對方。",
+    "rosterHintOrder": "最上方是目前的負責人。拖曳可調整順序，或點選成員讓對方先開始。",
+    "notInRotation": "未加入輪值",
+    "notInRotationHint": "將成員往上拖曳，或點選加入，讓對方參與輪值。"
+  },
   "taskEditor": {
     "unsaved": "未保存",
     "closeTaskEditor": "關閉工作編輯器",
@@ -1355,6 +1425,12 @@
     "savedDefault": "已儲存預設值",
     "useAsDefault": "用作預設值",
     "chooseWhoCanBeAssignedThisTask": "選擇可以向誰指派此任務。",
+    "assignMode": {
+      "onePerson": "一位成員",
+      "takeTurns": "輪流負責",
+      "anyone": "任何人",
+      "unassigned": "未指派"
+    },
     "assignedNow": "現已分配",
     "nextAssignment": "下一個作業",
     "descriptionAttachments": "說明及附件",

@@ -107,6 +107,12 @@ export default ({ command, mode }) => {
     ],
 
     server: {
+      proxy: {
+        '/api': {
+          target: env.BACKEND_URL || 'http://localhost:2021',
+          changeOrigin: true,
+        },
+      },
       fs: {
         deny: [
           '.env',
