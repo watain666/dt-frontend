@@ -110,7 +110,7 @@
         "description": "建立及管理存取權杖，供第三方服務整合與 API 存取使用。"
       },
       "bridge": {
-        "title": "頓尼克橋",
+        "title": "Donetick Bridge",
         "description": "連接到 Donetick Bridge 以從此自託管實例傳送推播通知。"
       },
       "calendar": {
@@ -681,7 +681,7 @@
   },
   "calendar": {
     "title": "行事曆同步",
-    "description": "通过私人 iCalendar 订阅，让您的 Donetick 任务在您首选的日历应用程序中可见。",
+    "description": "透過私人 iCalendar 訂閱，在你慣用的行事曆應用程式中查看 Donetick 任務。",
     "plusTitle": "日曆同步是一項 Plus 功能",
     "plusNotice": "升級到 Plus 可從 Apple 日曆、Google 日曆、Outlook 和其他日曆應用程式訂閱任務。",
     "upgrade": "升級為 Plus",
@@ -705,7 +705,7 @@
     "revokeTitle": "撤銷日曆 URL？",
     "revokeMessage": "您目前的 URL 將立即停止運作，並且訂閱的日曆應用程式將不再接收更新。",
     "revoked": "日曆 URL 已成功撤銷",
-    "inactiveTitle": "还没有日历订阅",
+    "inactiveTitle": "尚無行事曆訂閱",
     "inactiveDescription": "產生私有 URL，然後將其新增為日曆應用程式中的訂閱日曆。應用程式會自動提取更新。",
     "generate": "產生日曆 URL",
     "generated": "日曆 URL 已成功生成",
@@ -716,12 +716,12 @@
     "loadFailed": "無法載入您的日曆訂閱。該伺服器可能尚不支援日曆同步。"
   },
   "bridge": {
-    "title": "頓尼克橋",
+    "title": "Donetick Bridge",
     "description": "將您的自託管實例連接到官方 Donetick 應用程式並提供可靠的本機推播通知，而無需維護自己的堆疊",
     "heroEyebrow": "專為自託管者打造",
     "freeToStart": "免費開始",
     "heroTitle": "保持控制。保持聯繫。",
-    "pricingSummary": "從免費計劃開始。當您需要更多通知或設備時，請升級到 Plus。或支持多尼蒂克！",
+    "pricingSummary": "先使用免費方案，需要更多通知或裝置時再升級至 Plus，也能支持 Donetick。",
     "connectedBadge": "橋接器處於活動狀態",
     "benefits": {
       "native": {
@@ -729,7 +729,7 @@
         "description": "透過官方 iOS 和 Android 應用程式聯繫您的家人。"
       },
       "support": {
-        "title": "支持多尼提克",
+        "title": "支持 Donetick",
         "description": "您的計劃有助於資助持續的開發和維護。"
       },
       "simple": {
@@ -853,18 +853,18 @@
     "checkUnreachable": "服務生沒有回答。",
     "serverTitle": "伺服器",
     "unknownServer": "沒有配置伺服器",
-    "officialServer": "多尼提克雲",
+    "officialServer": "Donetick Cloud",
     "selfHostedServer": "自行架設",
     "serverVersion": "伺服器版本 {{version}}",
     "versionUnknown": "未報告伺服器版本",
-    "lastContact": "最後一次成功回复",
+    "lastContact": "上次成功回應",
     "lastFailure": "上次失敗的請求",
     "never": "從未",
     "networkError": "沒有回應",
     "httpStatus": "HTTP {{status}}",
     "statusPageAction": "開啟狀態頁面",
     "offlineSettings": "離線設定",
-    "statusPageTitle": "多尼提克狀態頁面",
+    "statusPageTitle": "Donetick 狀態頁面",
     "statusPageDescription": "Donetick Cloud 的即時運作狀況檢查、計畫維護時段和事件更新。",
     "selfHostedTitle": "檢查自架伺服器",
     "selfHostedDescription": "Donetick Cloud 狀態頁面不包含您的伺服器。檢查您的 Donetick 實例是否正在運行並且可以從此裝置或網路存取。",
@@ -1011,7 +1011,7 @@
     },
     "bottomNav": {
       "title": "底部導覽列",
-      "selectedCount": "已选择 {{count}} 个快捷方式（共 {{max}} 个）",
+      "selectedCount": "已選擇 {{count}} 個捷徑（共 {{max}} 個）",
       "limitHint": "所有快捷方式槽都在使用中。關閉其中一個以選擇另一個。",
       "description": "為移動底部導覽列選擇最多 {{max}} 個捷徑，然後拖曳以重新排序。 「更多」始終保留為最後一項並開啟完整選單。",
       "resetToDefaults": "還原預設設定",
@@ -1071,9 +1071,9 @@
   },
   "localization": {
     "title": "語言與地區",
-    "description": "讓多尼蒂克熟悉你的語言、約會風格和每週的節奏。",
+    "description": "設定 Donetick 的語言、日期格式與每週起始日，讓操作更符合你的習慣。",
     "language": "語言",
-    "languageDescription": "選擇您在多尼提克使用的語言。",
+    "languageDescription": "選擇您在 Donetick 使用的語言。",
     "languageDefaultsHint": "更改語言也會設定日期、時間和一週開始的區域預設值。您可以在下面調整它們。",
     "rtlNotice": "這個語言的文字由右至左顯示",
     "dateFormat": "日期格式",

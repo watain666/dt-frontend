@@ -20,7 +20,9 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { getLocale } from '../../i18n/translate'
 import { useCreateChore } from '../../queries/ChoreQueries'
+import { getRecurrentChipText } from '../../utils/ChoreCardHelpers'
 import { CreateLabel, GetLabels } from '../../utils/Fetcher'
 import { buildImportPayload } from '../../utils/taskImport/buildImportPayload'
 import { createImportTasks } from '../../utils/taskImport/createImportTasks'
@@ -696,8 +698,9 @@ export default function BulkTaskImport({
                     <Typography level='body-sm'>
                       {[
                         task.priority > 0 && `P${task.priority}`,
-                        task.repeatName,
-                        task.dueDate && new Date(task.dueDate).toLocaleString(),
+                        task.repeat && getRecurrentChipText(task.repeat),
+                        task.dueDate &&
+                          new Date(task.dueDate).toLocaleString(getLocale()),
                         task.labels.join(', '),
                       ]
                         .filter(Boolean)

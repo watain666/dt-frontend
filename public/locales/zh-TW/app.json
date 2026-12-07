@@ -683,7 +683,7 @@
   "gutterCleaning": "🍂 清理排水溝",
   "me": "我",
   "glanceAtYourTaskAndChores": "快速掌握待辦任務與家事",
-  "mainViewPrioritizeTasksDueTodayFollowedByOverdue": "主畫面會優先顯示今天到期的任務，接著是逾期任務，最後是未來的任務或未設定截止日期的任務。你可以查看自己建立的所有任務，也能查看他人指派給你的任務。只要點一下就能標示為完成，讓任務管理更順暢有效率。",
+  "mainViewPrioritizeTasksDueTodayFollowedByOverdue": "主畫面會優先顯示今天到期的任務，接著是逾期任務，最後是未來的任務或未設定截止日期的任務。透過 Donetick，你可以查看自己建立的所有任務，也能查看他人指派給你的任務。只要點一下就能標示為完成，讓任務管理更順暢有效率。",
   "smartNotificationScheduling": "智慧通知排程",
   "setUpIntelligentRemindersForYourTasksWithFlexible": "使用彈性的時間設定，建立任務提醒。你可以自訂間隔，在截止前、截止當下或截止後收到通知。",
   "advancedSchedulingAndAutomation": "進階排程與自動化",

@@ -21,6 +21,8 @@ import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 
 import NumberInput from '../../components/common/NumberInput'
+import { getRecurrentChipText } from '../../utils/ChoreCardHelpers'
+import { parseRepeatExpression } from '../../utils/taskImport/parseRepeatExpression'
 import EditorSection from '../ChoreEdit/EditorSection'
 
 // Keep the portable recurrence phrase as the source of truth. Unsupported
@@ -28,6 +30,38 @@ import EditorSection from '../ChoreEdit/EditorSection'
 function TemplateScheduleField({ onChange, row }) {
   const { t } = useTranslation('chores')
   const name = row.title.replace(/\s*—\s*{{\s*item\s*}}/g, '')
+  const weekday = row.repeat?.match(
+    /^every (monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/i,
+  )
+  if (weekday)
+    return (
+      <FormControl>
+        <FormLabel>{name}</FormLabel>
+        <Select
+          aria-label={t('templateLibrary.unitFor', { name })}
+          value={weekday[1].toLowerCase()}
+          onChange={(_, value) => {
+            if (value) onChange(`every ${value}`)
+          }}
+        >
+          {[
+            'monday',
+            'tuesday',
+            'wednesday',
+            'thursday',
+            'friday',
+            'saturday',
+            'sunday',
+          ].map(day => (
+            <Option key={day} value={day}>
+              {getRecurrentChipText(
+                parseRepeatExpression(`every ${day}`).result,
+              )}
+            </Option>
+          ))}
+        </Select>
+      </FormControl>
+    )
   const interval = row.repeat?.match(
     /^every (?:(\d+) )?(day|week|month|year)s?$/i,
   )

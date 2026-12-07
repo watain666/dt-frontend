@@ -1,7 +1,38 @@
 import catalog from './taskTemplates.json' with { type: 'json' }
+import taiwanCatalog from './taskTemplates.zh-TW.json' with { type: 'json' }
 
 // Content is data-only and portable; search and import behavior stays here.
 export const taskTemplates = catalog
+
+// Translate free text only. IDs, input names and repeat expressions are part
+// of the portable import format and must retain their original meaning.
+export function getTaskTemplates(language = 'en') {
+  if (language !== 'zh-TW') return catalog
+  return catalog.map(template => {
+    const text = taiwanCatalog[template.id]
+    return {
+      ...template,
+      name: text.name,
+      description: text.description,
+      capabilities: template.capabilities?.map(capability => ({
+        ...capability,
+        ...text.capabilities[capability.id],
+      })),
+      document: {
+        ...template.document,
+        title: text.name,
+        inputs: template.document.inputs.map((input, index) => ({
+          ...input,
+          ...text.inputs[index],
+        })),
+        tasks: template.document.tasks.map((task, index) => ({
+          ...task,
+          ...text.tasks[index],
+        })),
+      },
+    }
+  })
+}
 
 // The filter vocabulary, in display order. Lives here rather than in the picker
 // because the `/templates` route validates its `category` query parameter
@@ -32,9 +63,9 @@ export const TEMPLATE_ENTRY_POINT = {
   DEVELOPER: 'developer',
 }
 
-export function filterTaskTemplates(query, category = 'all') {
+export function filterTaskTemplates(query, category = 'all', language = 'en') {
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
-  return taskTemplates.filter(template => {
+  return getTaskTemplates(language).filter(template => {
     if (category !== 'all' && template.category !== category) return false
     const text = [
       template.name,

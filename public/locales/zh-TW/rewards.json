@@ -11,7 +11,7 @@
   "pointsCost_other": "{{count}} 點",
   "tabs": {
     "store": "商店",
-    "requests": "要求"
+    "requests": "兌換申請"
   },
   "status": {
     "pending": "待處理",
@@ -28,7 +28,7 @@
     "autoApproveMessage": "將「{{name}}」兌換為 {{cost}} 積分？將立即獲得批准並扣除積分。"
   },
   "requests": {
-    "emptyTitle": "没有赎回请求",
+    "emptyTitle": "尚無兌換申請",
     "emptyDescription": "一旦有人兌換獎勵，兌換請求就會顯示在此。"
   },
   "modal": {
@@ -52,8 +52,8 @@
     "availableBalance": "可用餘額",
     "pointsLabel": "點數",
     "rewardFallbackDescription": "有點值得期待。",
-    "emptyTitle": "还没有奖励",
-    "emptyDescription": "添加獎勵（例如電影之夜或款待），圈子成員可以兌換積分。",
+    "emptyTitle": "尚無獎勵",
+    "emptyDescription": "新增獎勵，例如電影之夜或一頓大餐，讓群組成員使用點數兌換。",
     "createReward": "建立獎勵"
   }
 }

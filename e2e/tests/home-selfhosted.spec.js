@@ -13,6 +13,7 @@ const profile = {
   displayName: '測試成員',
   circleId: 1,
   role: 'admin',
+  userType: 0,
   timezone: 'Asia/Taipei',
   expiration: '2099-01-01T00:00:00Z',
 }
@@ -339,5 +340,111 @@ test('Taiwan task labels preserve Donetick and localize grouping and evening tim
   await expect(page.getByText('No Due Date', { exact: true })).toHaveCount(0)
   await expect(
     page.getByText('今晚 09:00', { exact: true }).first(),
+  ).toBeVisible()
+})
+
+test('Taiwan points, future dates and chart tooltip use translated labels', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-08T12:00:00+08:00') })
+  await page.route('**/api/v1/chores/', route =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        res: [
+          { ...chore, points: 1, nextDueDate: '2026-12-13T12:00:00+08:00' },
+        ],
+      }),
+    }),
+  )
+  await page.route('**/api/v1/chores/history**', route =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        res: [
+          {
+            id: 1,
+            completedBy: 1,
+            points: 2,
+            performedAt: '2026-12-07T12:00:00+08:00',
+          },
+        ],
+      }),
+    }),
+  )
+  await page.goto('/home')
+  await expect(page.getByText(/1 點/).first()).toBeVisible()
+  await expect(page.getByText('5 天後', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText(/1pts/)).toHaveCount(0)
+  await page.goto('/points')
+  const chart = page.locator('.recharts-wrapper')
+  await expect(chart).toBeVisible()
+  const bar = chart.locator('.recharts-bar-rectangle path').first()
+  await bar.hover()
+  await expect(page.locator('.recharts-tooltip-wrapper')).toContainText('點數')
+  await expect(page.locator('.recharts-tooltip-wrapper')).not.toContainText(
+    'points',
+  )
+})
+
+test('Taiwan empty states and Donetick Bridge preserve traditional Chinese and branding', async ({
+  page,
+}) => {
+  for (const [url, title] of [
+    ['/points?tab=rewards', '尚無獎勵'],
+    ['/points?tab=requests', '尚無兌換申請'],
+    ['/labels', '尚無標籤'],
+    ['/things', '尚無物品'],
+  ]) {
+    await page.goto(url)
+    await expect(page.getByText(title, { exact: true })).toBeVisible()
+  }
+  await page.goto('/settings')
+  await expect(page.getByText('Donetick Bridge', { exact: true })).toBeVisible()
+  await expect(page.getByText(/頓尼克|多尼提克|多尼蒂克/)).toHaveCount(0)
+})
+
+test('Taiwan built-in templates translate selection, schedules and import preview', async ({
+  page,
+}) => {
+  await page.goto('/templates?q=廚房')
+  await page
+    .getByRole('button', { name: '預覽 每週居家整理', exact: true })
+    .click()
+  const dialog = page.getByRole('dialog').last()
+  await expect(
+    dialog.getByText('每月深度清潔區域', { exact: false }),
+  ).toBeVisible()
+  await expect(dialog.getByText('信件與文件', { exact: false })).toBeVisible()
+  await expect(dialog.getByText('睡前整理廚房', { exact: true })).toBeVisible()
+  await expect(
+    dialog.getByText('每 1 天', { exact: true }).first(),
+  ).toBeVisible()
+  await expect(
+    dialog.getByText(/every monday|Weekly home reset|Reset the kitchen/),
+  ).toHaveCount(0)
+  await dialog.getByRole('button', { name: '個人化', exact: true }).click()
+  await expect(dialog.locator('input[value="住家"]')).toBeVisible()
+  await expect(
+    dialog.getByText('哪個住家', { exact: false }).first(),
+  ).toBeVisible()
+  await dialog.getByRole('button', { name: /調整日程/ }).click()
+  const weekday = dialog.getByRole('combobox', {
+    name: '洗衣日：清洗、晾乾、摺好、收納',
+    exact: true,
+  })
+  await expect(weekday).toContainText('週一')
+  await weekday.click()
+  await page.getByRole('option', { name: '週二', exact: true }).click()
+  await expect(weekday).toContainText('週二')
+  await dialog.getByRole('button', { name: '審核任務', exact: true }).click()
+  await expect(
+    dialog.getByText('睡前整理廚房 — 住家', { exact: true }),
+  ).toBeVisible()
+  await expect(
+    dialog.getByText(/Every|every monday|Weekly home reset/),
+  ).toHaveCount(0)
+  await expect(
+    dialog.getByRole('button', { name: '新增 7 個任務', exact: true }),
   ).toBeVisible()
 })

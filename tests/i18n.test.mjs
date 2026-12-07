@@ -113,6 +113,97 @@ test('brand names remain unchanged in Taiwan search copy', async () => {
   )
 })
 
+test('Taiwan copy preserves Donetick throughout every catalog and uses traditional empty states', async () => {
+  const flatten = (value, prefix = '') =>
+    Object.entries(value).flatMap(([key, text]) =>
+      typeof text === 'string'
+        ? [[`${prefix}${key}`, text]]
+        : flatten(text, `${prefix}${key}.`),
+    )
+  for (const ns of i18n.options.ns) {
+    const en = JSON.parse(await readFile(`${root}public/locales/en/${ns}.json`))
+    const tw = Object.fromEntries(
+      flatten(
+        JSON.parse(await readFile(`${root}public/locales/zh-TW/${ns}.json`)),
+      ),
+    )
+    for (const [key, text] of flatten(en)) {
+      if (text.includes('Donetick'))
+        assert.ok(tw[key]?.includes('Donetick'), `${ns}.${key}: ${tw[key]}`)
+    }
+    for (const [key, text] of Object.entries(tw))
+      assert.doesNotMatch(
+        text,
+        /[还没奖请赎标为务厨账单这筛选东设历]|頓尼克|多尼提克|多尼蒂克|頓蒂克/,
+        `${ns}.${key}: ${text}`,
+      )
+  }
+})
+
+test('all Taiwan templates localize content and import without changing schedules or IDs', async () => {
+  await i18n.changeLanguage('zh-TW')
+  const { filterTaskTemplates, getTaskTemplates, templateImportText } =
+    await load('data/taskTemplates.js')
+  const { parseTaskImportDocument, resolveTaskImport } = await load(
+    'utils/taskImport/parseTaskImport.js',
+  )
+  const { parseRepeatExpression } = await load(
+    'utils/taskImport/parseRepeatExpression.js',
+  )
+  const source = getTaskTemplates('en')
+  const templates = getTaskTemplates('zh-TW')
+  assert.equal(templates.length, 33)
+  assert.equal(
+    templates.reduce(
+      (count, template) => count + template.document.tasks.length,
+      0,
+    ),
+    253,
+  )
+  for (const [index, template] of templates.entries()) {
+    const original = source[index]
+    assert.equal(template.id, original.id)
+    assert.equal(template.category, original.category)
+    assert.match(template.name, /[\u3400-\u9fff]/)
+    assert.match(template.description, /[\u3400-\u9fff]/)
+    for (const capability of template.capabilities ?? []) {
+      assert.match(capability.label, /[\u3400-\u9fff]/)
+      assert.match(capability.description, /[\u3400-\u9fff]/)
+    }
+    for (const [taskIndex, task] of template.document.tasks.entries()) {
+      assert.match(task.title, /[\u3400-\u9fff]/)
+      if (task.description) assert.match(task.description, /[\u3400-\u9fff]/)
+      assert.equal(task.repeat, original.document.tasks[taskIndex].repeat)
+      assert.equal(
+        task.capability,
+        original.document.tasks[taskIndex].capability,
+      )
+      assert.match(
+        getRecurrentChipText(parseRepeatExpression(task.repeat).result),
+        /[\u3400-\u9fff]/,
+      )
+    }
+    const document = parseTaskImportDocument(
+      templateImportText(
+        template,
+        template.document.tasks.map((_, i) => i),
+      ),
+    )
+    assert.deepEqual(document.errors, [])
+    const resolved = resolveTaskImport(document, {
+      instances: [{ item: 'My custom name' }],
+      referenceDate: new Date('2026-12-08T12:00:00'),
+    })
+    assert.deepEqual(resolved.errors, [], template.id)
+    assert.equal(resolved.tasks.length, original.document.tasks.length)
+    assert.ok(
+      resolved.tasks.every(task => task.title.includes('My custom name')),
+    )
+  }
+  assert.equal(filterTaskTemplates('廚房', 'all', 'zh-TW')[0].id, 'home-reset')
+  assert.equal(getTaskTemplates('en')[0].name, 'Weekly home reset')
+})
+
 test('plural counts and localized date/unit/ordinal formatting', async () => {
   await i18n.changeLanguage('en')
   assert.equal(
@@ -183,7 +274,7 @@ test('production bundle localizes task group weekdays and relative due times', a
   }
   try {
     await bundledI18n.changeLanguage('zh-TW')
-    bundled.moment.locale('zh-TW')
+    bundled.createDateFormatter('YYYY-MM-DD', 'h:mm A', 1)
     const group = bundled.ChoresGrouper('due_date', [chore])[0].name
     const due = bundled.getDueDateChipText(chore.nextDueDate, chore)
     t.diagnostic(
@@ -212,6 +303,11 @@ test('production bundle localizes task group weekdays and relative due times', a
     )
     const labeled = { ...chore, labelsV2: [{ id: 1, name: 'Today' }] }
     assert.equal(bundled.ChoresGrouper('labels', [labeled])[0].name, 'Today')
+    const fiveDays = { ...chore, nextDueDate: '2026-12-09T12:00:00' }
+    assert.equal(
+      bundled.getDueDateChipText(fiveDays.nextDueDate, fiveDays),
+      '5 天後',
+    )
     const tonight = { ...chore, nextDueDate: '2026-12-04T21:00:00' }
     assert.equal(
       bundled.getDueDateChipText(tonight.nextDueDate, tonight, 'h:mm A'),

@@ -44,6 +44,8 @@ import {
   visibleTaskIndexes,
 } from '../../data/taskTemplates'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import { getRecurrentChipText } from '../../utils/ChoreCardHelpers'
+import { parseRepeatExpression } from '../../utils/taskImport/parseRepeatExpression'
 import BulkTaskImportModal from './BulkTaskImportModal'
 import TemplateFlowSteps from './TemplateFlowSteps'
 
@@ -193,7 +195,7 @@ export default function TemplateLibraryModal({
   initialQuery = '',
   onClose,
 }) {
-  const { t } = useTranslation('chores')
+  const { i18n, t } = useTranslation('chores')
   const { ResponsiveModal } = useResponsiveModal()
   const [query, setQuery] = useState(initialQuery)
   const [category, setCategory] = useState(
@@ -216,7 +218,7 @@ export default function TemplateLibraryModal({
   useEffect(() => {
     track('template_library_opened', { entry_point: entryPoint })
   }, [entryPoint])
-  const templates = filterTaskTemplates(query, category)
+  const templates = filterTaskTemplates(query, category, i18n.resolvedLanguage)
   const capabilities = selected ? templateCapabilities(selected) : []
   const visible = selected ? visibleTaskIndexes(selected, enabled) : []
   const allSelected =
@@ -456,7 +458,9 @@ export default function TemplateLibraryModal({
                         textColor='text.tertiary'
                         noWrap
                       >
-                        {task.repeat}
+                        {getRecurrentChipText(
+                          parseRepeatExpression(task.repeat).result,
+                        )}
                       </Typography>
                     </Stack>
                     {task.subtasks && (
@@ -504,7 +508,9 @@ export default function TemplateLibraryModal({
                       sx={{ alignItems: 'center', flexShrink: 0 }}
                     >
                       <Typography level='body-xs' textColor='text.tertiary'>
-                        {task.repeat}
+                        {getRecurrentChipText(
+                          parseRepeatExpression(task.repeat).result,
+                        )}
                       </Typography>
                       <IconButton
                         size='sm'
