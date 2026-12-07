@@ -3,7 +3,7 @@
 本檔案依 Git 歷史整理，使用發行 commit 作為每一段的邊界，最新版本列在最上方。
 自訂版使用獨立的 Semantic Versioning，`+upstream.X.Y.Z` 保留官方基底版本，完整規則見 [VERSIONING.md](VERSIONING.md)。
 
-## **v1.5.0+upstream.1.2.81** — 2026-12-07
+## [**v1.5.0+upstream.1.2.81**](https://github.com/watain666/dt-frontend/commit/77c2d5d68824a4832410bbe15cd59a8fccd09d3e) — 2026-12-07
 
 ### 新增
 
