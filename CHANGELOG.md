@@ -3,6 +3,19 @@
 本檔案依 Git 歷史整理，使用發行 commit 作為每一段的邊界，最新版本列在最上方。
 自訂版使用獨立的 Semantic Versioning，`+upstream.X.Y.Z` 保留官方基底版本，完整規則見 [VERSIONING.md](VERSIONING.md)。
 
+## [**v1.5.1+upstream.1.2.81**](https://github.com/watain666/dt-frontend/commit/fde42713eb127e7f53b1c2910b8962a3b879c5ba) — 2026-12-08
+
+### 修正
+
+- 搜尋框保留 Donetick 品牌原名，顯示「搜尋 Donetick」。
+- 任務清單的 Anytime 分組改為「隨時皆可」，未設定截止日期的標籤也使用繁中；分組名稱隨介面語言切換更新。
+- 首頁與任務卡片的當晚到期時間改為「今晚 09:00」，修正英文 Today 與中文時段混用；保留 24 小時制及僅指定日期的顯示方式。
+
+### 驗證
+
+- 10 項 i18n 檢查通過，包含正式 bundle 的品牌文案、分組、12／24 小時制、跨日、僅日期及中英切換回歸。
+- 完整發行檢查及 8 項瀏覽器測試通過，新增首頁晚間時間與任務清單品牌／分組的實際畫面檢查。
+
 ## [**v1.5.0+upstream.1.2.81**](https://github.com/watain666/dt-frontend/commit/77c2d5d68824a4832410bbe15cd59a8fccd09d3e) — 2026-12-07
 
 ### 新增
