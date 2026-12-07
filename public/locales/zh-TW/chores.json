@@ -1487,7 +1487,13 @@
     "changeAThing": "改變一件事",
     "inheritedFromSharedProject": "繼承自專案：只有其成員才能看到其中的任務",
     "onlyProjectAudienceAssignable": "只能分配可以看到项目“{{project}}”的人员。",
-    "followsProjectName": "關注專案“{{project}}”"
+    "followsProjectName": "關注專案“{{project}}”",
+    "anyoneInCircle": "群組中的任何人",
+    "anyoneInProject": "任何看得到此專案的成員",
+    "assignmentMatchesDefault": "此指派方式與這個瀏覽器新增任務時的預設值相同。",
+    "assignmentUseAsDefaultHint": "套用為預設值後，這個瀏覽器新增的任務都會使用此指派方式。",
+    "noEligibleUsers": "尚未選取成員",
+    "selectAssignee": "選取負責人"
   },
   "recurrence": {
     "once": "單次",

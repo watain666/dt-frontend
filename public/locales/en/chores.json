@@ -1487,7 +1487,13 @@
     "changeAThing": "Change a Thing",
     "inheritedFromSharedProject": "Inherited from the project: only its members can see tasks in it",
     "onlyProjectAudienceAssignable": "Only people who can see the project “{{project}}” can be assigned.",
-    "followsProjectName": "Follows the project “{{project}}”"
+    "followsProjectName": "Follows the project “{{project}}”",
+    "anyoneInCircle": "Anyone in your circle",
+    "anyoneInProject": "Anyone who can see this project",
+    "assignmentMatchesDefault": "This assignment matches your default for new tasks in this browser.",
+    "assignmentUseAsDefaultHint": "Use as default applies this assignment to new tasks in this browser.",
+    "noEligibleUsers": "No one selected",
+    "selectAssignee": "Select who is assigned"
   },
   "recurrence": {
     "once": "Once",

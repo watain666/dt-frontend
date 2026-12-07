@@ -31,11 +31,8 @@ test('uses the existing behavior unless a custom rule or order is set', () => {
   })
 })
 
-test('sends a count only for occurrence and completion modes', () => {
-  assert.deepEqual(build({ mode: 'scheduled_occurrences', count: 3 }), {
-    mode: 'scheduled_occurrences',
-    count: 3,
-  })
+test('counts completions and rejects the disabled scheduled-occurrence mode', () => {
+  assert.equal(build({ mode: 'scheduled_occurrences', count: 3 }), null)
   assert.deepEqual(build({ mode: 'completions', count: 0 }), {
     mode: 'completions',
     count: 1,
