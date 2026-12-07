@@ -67,7 +67,10 @@ test('navigation from a deeply scrolled page starts the destination at the top',
 
   const scrollAfterCommit = await page.evaluate(async () => {
     window.navigateFixture('/projects')
-    await new Promise(resolve => requestAnimationFrame(resolve))
+    // React may commit navigation after the first animation frame on mobile.
+    while (!document.getElementById('projects')) {
+      await new Promise(resolve => requestAnimationFrame(resolve))
+    }
     return window.scrollY
   })
   expect(scrollAfterCommit).toBe(0)
