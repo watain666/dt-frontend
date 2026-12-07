@@ -412,7 +412,14 @@
     "dueThisWeek": "本週到期",
     "noDueDate": "未設定截止日期",
     "dueDate": "截止日期",
-    "dueLater": "之後到期"
+    "dueLater": "之後到期",
+    "started": "進行中",
+    "next7Days": "未來 7 天",
+    "laterThisMonth": "本月稍後",
+    "future": "之後",
+    "unknown": "未知日期",
+    "noPriority": "未設定優先順序",
+    "priority": "優先順序 {{level}}"
   },
   "insights": {
     "highPriority": "高優先順序",
