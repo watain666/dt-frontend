@@ -3,9 +3,13 @@
 本檔案依 Git 歷史整理，使用發行 commit 作為每一段的邊界，最新版本列在最上方。
 自訂版使用獨立的 Semantic Versioning，`+upstream.X.Y.Z` 保留官方基底版本，完整規則見 [VERSIONING.md](VERSIONING.md)。
 
-## 尚未發行
+## **v1.5.0+upstream.1.2.81** — 2026-12-07
 
 ### 新增
+
+- 同步官方前端 `1.2.81` 公開來源 [`9c2c38dd`](https://github.com/donetick/frontend/commit/9c2c38dd4006e55146de56eef8c09c8971a619a7)，加入自訂輪值順序、依完成次數／每週／每月交接、API 權杖的個別權限與共用頁面操作選單。
+- 補齊輪值與 API 權限設定的台灣繁中文案，保留快速提醒、Telegram 提醒、版號資訊與既有自架設定。
+- 側邊欄保留前端自訂版與官方基底版號，並顯示後端回傳的 API 自訂版本與 upstream 基底。
 
 - iOS 打包改由 `.env.ios.local`／CI 環境統一提供 Team、Bundle ID、App Group、簽章描述檔與自架前端設定，提供 `.env.ios.example`、設定檢查、IPA 建置與 TestFlight 上傳指令。
 - 主 App、Widget 與分享擴充功能共用原生版號及本機產生的 Xcode 設定；Google 回呼與 iOS client ID 由匹配 App ID 的 Firebase 設定讀取，私鑰與本機設定排除於 Git。
@@ -20,6 +24,8 @@
 - CI 依 lockfile 使用 `npm ci` 安裝相同版本的依賴。
 
 ### 驗證
+
+- 完整發行檢查、10 項輪值指派、12 項 iOS 設定與 7 項瀏覽器檢查通過，包含快速提醒、Telegram 提醒與群組設定保留；PWA 已驗證快取 26 份英文／繁中詞庫。
 
 - 12 項 iOS 設定／流程檢查（含實際開發伺服器存取阻擋）、Fastlane Ruby 語法與參數測試、既有 24 項客製回歸、自架前端建置與 PWA 詞庫檢查通過。尚未使用實際 Apple 憑證於 Mac 簽章或上傳 TestFlight。
 

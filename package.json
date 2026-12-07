@@ -1,7 +1,7 @@
 {
   "name": "donetick",
   "private": true,
-  "version": "1.4.3+upstream.1.2.78",
+  "version": "1.5.0+upstream.1.2.81",
   "type": "module",
   "engines": {
     "node": ">=20.0.0",
@@ -30,7 +30,7 @@
     "setup-m1": "rm -rf node_modules package-lock.json && npm install && npm install --force @rollup/rollup-darwin-arm64 @swc/core-darwin-arm64",
     "setup-apple-silicon": "npm install --no-optional && npm install --force @rollup/rollup-darwin-arm64 @swc/core-darwin-arm64",
     "test-cloudflare-build": "rm -rf node_modules package-lock.json && npm install && npm install --force @rollup/rollup-linux-x64-gnu@4.34.9 @swc/core-linux-x64-gnu && vite build",
-    "release": "npm run check:version && npm run lint:ci && npm run test:version && npm run test:i18n && npm run test:quick-reminder && npm run test:notifications && npm run build -- --mode selfhosted && npm run check:pwa",
+    "release": "npm run check:version && npm run lint:ci && npm run test:version && npm run test:assignment-rotation && npm run test:i18n && npm run test:quick-reminder && npm run test:notifications && npm run build -- --mode selfhosted && npm run check:pwa",
     "ionic:build": "npm run build",
     "ionic:serve": "npm run start",
     "android": "npm run build && npx cap sync android",
@@ -54,7 +54,8 @@
     "test:notifications": "node --test tests/notification-capability.test.mjs tests/nudge-errors.test.mjs",
     "test:upstream": "node --test tests/*.test.mjs",
     "test:overview": "playwright test --config e2e/selfhosted.config.js",
-    "check:pwa": "node scripts/check-pwa.mjs"
+    "check:pwa": "node scripts/check-pwa.mjs",
+    "test:assignment-rotation": "node --test tests/assignment-rotation.test.mjs"
   },
   "dependencies": {
     "@capacitor-community/in-app-review": "^8.0.0",
