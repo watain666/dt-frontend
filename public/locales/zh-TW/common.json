@@ -9,9 +9,9 @@
     "historyDeleteTitle": "您無法刪除此歷史記錄條目",
     "historyDeleteDescription": "您無權刪除此條目。詢問任務的建立者或圈子管理員是否需要將其刪除。",
     "historyTitle": "您無法編輯此歷史記錄條目",
-    "historyDescription": "只有完成任务的人员、当时的受让人或者圈子管理员或经理才能编辑此条目。詢問其中一位是否需要改變。",
+    "historyDescription": "只有完成任務的人、當時的負責人、群組管理員或經理才能編輯此紀錄。如需修改，請聯絡其中一位。",
     "taskTitle": "您無法編輯此任務",
-    "taskDescription": "只有任务的创建者或圈子管理员才能对其进行编辑。詢問其中一位是否需要改變。",
+    "taskDescription": "只有任務建立者或群組管理員才能編輯此任務。如需修改，請聯絡其中一位。",
     "dismiss": "知道了",
     "moreActions": "{{name}} 的更多操作"
   },
@@ -21,7 +21,7 @@
     "shared": "與圈子分享",
     "privateHint": "只有您可以看到此項目。",
     "sharedHint": "您圈子中的每個人都可以看到此物品。只有您可以編輯它。",
-    "labelHint": "标签隐私不会改变谁可以看到其任务。"
+    "labelHint": "標籤隱私不會改變誰能查看標籤內的任務。"
   },
   "save": "儲存",
   "cancel": "取消",
@@ -159,7 +159,7 @@
   "feedback": {
     "later": "也許稍後",
     "sentiment": {
-      "title": "多尼提克為您工作得怎麼樣？",
+      "title": "你覺得 Donetick 用起來如何？",
       "subtitle": "您的回答有助於我們決定下一步要建立什麼。",
       "options": {
         "love": "喜歡它",
@@ -194,7 +194,7 @@
     },
     "thanks": {
       "title": "感謝您的回饋",
-      "subtitle": "我們閱讀每一條回复，它決定了我們下一步的工作。"
+      "subtitle": "我們會閱讀每一則回覆，作為後續改善的參考。"
     },
     "github": {
       "title": "在 GitHub 上報告",
@@ -376,7 +376,7 @@
     "checkConnection": "檢查連接",
     "connectionDetails": "連線詳情",
     "troubleshoot": "連線故障排除",
-    "donetickStatus": "多尼提克狀態頁面"
+    "donetickStatus": "Donetick 狀態頁面"
   },
   "attachments": "附件",
   "fileNumbered": "文件{{index}}",
@@ -484,13 +484,13 @@
     },
     "slides": {
       "problemTitle": "別再忘記小事",
-      "problemBody": "多尼提克記得上次發生的時間，以及下次發生的時間。所以沒有其他人必須這樣做。",
+      "problemBody": "Donetick 會記住上次完成的時間與下次到期日，讓大家不用再費心記憶。",
       "captureTitle": "在忘記之前添加它",
       "captureBody": "輸入內容、大聲說出內容或拍照。 Donetick 填寫截止日期、優先順序、標籤以及參與人員。",
       "scheduleTitle": "它恰好在該回來的時候回來",
       "scheduleBody": "每週、每三個月或實際執行後一個月。晚完成並不影響這一年剩下的時間。",
       "circleTitle": "每個人都有機會，不再爭論",
-      "circleBody": "按照您選擇的順序或隨機旋轉。多尼提克記得誰是最後一個，所以輪流保持公平。",
+      "circleBody": "依你選擇的順序輪流，或隨機分配。Donetick 會記住上次負責的人，讓分工保持公平。",
       "remindersTitle": "在重要的時候輕輕一推&小部件！",
       "remindersBody": "在事情到期之前收到提醒，或在有人忘記提醒時發送提醒。今天的清單也位於您的主螢幕上。"
     },
@@ -512,7 +512,7 @@
       "connectSelfHosted": "連接到自架伺服器"
     },
     "heardAbout": {
-      "title": "您從哪裡聽說多尼提克的？",
+      "title": "您從哪裡聽說 Donetick 的？",
       "subtitle": "幫助我們了解什麼在起作用。完全可選。",
       "detailPlaceholder": "告訴我們在哪裡",
       "continue": "繼續",
@@ -527,7 +527,7 @@
       }
     },
     "privacy": {
-      "title": "幫助我們改進多尼提克",
+      "title": "幫助我們改進 Donetick",
       "subtitle": "您的伺服器，您的資料。除非您將它們打開，否則從此時起這兩者都會關閉。",
       "crashReportsLabel": "分享崩潰報告",
       "crashReportsDescription": "當 Donetick 崩潰時，請向我們發送錯誤以及導致該錯誤的原因（裝置、應用程式版本、您所在的畫面），沒有任務內容。這就是我們如何捕捉在我們自己的測試中從未出現的錯誤並更快地進行修復的方法。",
@@ -591,7 +591,7 @@
     "title": "邀請您加入圈子",
     "incompleteTitle": "邀請連結不完整",
     "incompleteSubtitle": "此邀請連結缺少程式碼。請邀請您的人發送新連結。",
-    "goToDonetick": "前往頓尼克",
+    "goToDonetick": "前往 Donetick",
     "signedOutSubtitle": "登入或建立 Donetick 帳號以繼續。您登入後，我們將發送您的加入請求。",
     "signIn": "登入",
     "createAccount": "建立帳號",

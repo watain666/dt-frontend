@@ -175,12 +175,12 @@ const POINTS_SUGGESTIONS = {
   value: 'id',
   display: 'name',
   options: [
-    { id: '1', name: '1 point' },
-    { id: '5', name: '5 points' },
-    { id: '10', name: '10 points' },
-    { id: '25', name: '25 points' },
-    { id: '50', name: '50 points' },
-    { id: '100', name: '100 points' },
+    { id: '1' },
+    { id: '5' },
+    { id: '10' },
+    { id: '25' },
+    { id: '50' },
+    { id: '100' },
   ],
 }
 
@@ -453,7 +453,13 @@ const TaskInput = ({
           ...assignableMembers,
         ],
       },
-      '*': POINTS_SUGGESTIONS,
+      '*': {
+        ...POINTS_SUGGESTIONS,
+        options: POINTS_SUGGESTIONS.options.map(option => ({
+          ...option,
+          name: t('activitiesCard.pointsShort', { count: Number(option.id) }),
+        })),
+      },
     }),
     [userLabels, assignableMembers, handleCreateLabel, t],
   )

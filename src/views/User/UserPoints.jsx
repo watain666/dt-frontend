@@ -656,6 +656,7 @@ const UserPoints = () => {
               />
               <Bar
                 dataKey='points'
+                name={t('leaderboard.modePoints')}
                 fill='var(--joy-palette-primary-500)'
                 maxBarSize={32}
                 radius={[6, 6, 2, 2]}

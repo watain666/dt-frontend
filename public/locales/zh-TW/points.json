@@ -20,10 +20,10 @@
     "subtitlePoints": "根據所選時間內獲得的積分進行排名",
     "subtitleTasks": "根據所選時間內完成的任務進行排名",
     "modePoints": "點數",
-    "modeTasks": "項任務 •",
+    "modeTasks": "任務",
     "you": "你",
-    "tasksAndAvg": "{{tasks}} 任務 • 每個任務的平均值 {{avg}}",
-    "available": "有 {{count}} 個可用",
+    "tasksAndAvg": "{{tasks}} 項任務 • 每項任務平均 {{avg}} 點",
+    "available": "可用 {{count}} 點",
     "points_one": "{{count}} 點",
     "points_other": "{{count}} 點"
   },

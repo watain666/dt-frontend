@@ -3,7 +3,9 @@ import moment from 'moment'
 import { localizeDatePattern } from '../i18n/formatters'
 import { getLocale } from '../i18n/translate'
 export const createDateFormatter = (dateFormat, timeFormat, firstDayOfWeek) => {
-  moment.updateLocale(getLocale(), {
+  // updateLocale does not normalize names like locale() does. Passing zh-TW
+  // would create a new locale from English and shadow the loaded zh-tw data.
+  moment.updateLocale(getLocale().toLowerCase(), {
     week: {
       dow: firstDayOfWeek,
     },

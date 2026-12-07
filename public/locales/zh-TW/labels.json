@@ -60,8 +60,8 @@
     "labelsCount_other": "{{count}} 個標籤"
   },
   "view": {
-    "emptyTitle": "还没有标签",
-    "emptyDescription": "为您圈子中的任务添加标签，例如“厨房”或“账单”，这样您就可以一键筛选出这些任务。",
+    "emptyTitle": "尚無標籤",
+    "emptyDescription": "為群組中的任務新增標籤，例如「廚房」或「帳單」，就能快速篩選這些任務。",
     "createLabel": "建立標籤",
     "filterTitle": "顯示",
     "sortName": "名稱：",

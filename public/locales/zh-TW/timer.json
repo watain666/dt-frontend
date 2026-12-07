@@ -47,7 +47,7 @@
   "leaveEmpty": "若仍在計時中，請留空",
   "noSessionForChore": "這項任務沒有計時紀錄。",
   "saveChanges": "儲存變更",
-  "emptySessionsTitle": "还没有工作会议",
+  "emptySessionsTitle": "尚無專注紀錄",
   "emptySessionsDescription": "啟動此任務的計時器，每個會話都會到達此處。",
   "percentActive": "{{percent}}% 活躍",
   "activityTimeline": "活動時間軸",

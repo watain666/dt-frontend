@@ -1,0 +1,1438 @@
+{
+  "home-reset": {
+    "name": "每週居家整理",
+    "description": "每個平日分配一項清潔工作，不必犧牲整個星期六。建立固定輪替的居家清潔習慣。",
+    "inputs": [
+      {
+        "label": "哪個住家",
+        "default": "住家"
+      }
+    ],
+    "capabilities": {
+      "zones": {
+        "label": "每月深度清潔區域",
+        "description": "每個月輪流為一個房間或區域進行深度清潔。"
+      },
+      "paperwork": {
+        "label": "信件與文件",
+        "description": "定期整理紙本文件，避免越堆越多。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "睡前整理廚房 — {{ item }}",
+        "description": "清空檯面與水槽，啟動洗碗機。"
+      },
+      {
+        "title": "洗衣日：清洗、晾乾、摺好、收納 — {{ item }}"
+      },
+      {
+        "title": "浴室清潔日：擦拭、刷洗、補充用品 — {{ item }}"
+      },
+      {
+        "title": "除塵日：由上而下擦拭表面 — {{ item }}"
+      },
+      {
+        "title": "地板清潔日：吸塵與拖地 — {{ item }}"
+      },
+      {
+        "title": "補漏日：處理一直拖延的家事 — {{ item }}"
+      },
+      {
+        "title": "更換床單被套 — {{ item }}"
+      },
+      {
+        "title": "由上而下深度清潔一個區域 — {{ item }}",
+        "description": "每個月選擇不同房間或區域，讓每個空間都能輪到。"
+      },
+      {
+        "title": "整理信件並歸檔重要文件 — {{ item }}"
+      },
+      {
+        "title": "清理文件堆並銷毀不需要的文件 — {{ item }}"
+      }
+    ]
+  },
+  "room-cleaning": {
+    "name": "房間清潔",
+    "description": "由上而下、先乾後濕。為每個房間分別建立一組任務，即可重複使用。",
+    "inputs": [
+      {
+        "label": "哪個房間",
+        "default": "客廳"
+      }
+    ],
+    "capabilities": {
+      "hardFloors": {
+        "label": "硬質地板",
+        "description": "磁磚、木地板、塑膠地板或超耐磨地板的拖洗與保養。"
+      },
+      "carpet": {
+        "label": "地毯或地墊",
+        "description": "地毯與地墊所需的深度清潔。"
+      },
+      "upholstery": {
+        "label": "布面家具",
+        "description": "沙發、扶手椅與抱枕套。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "清空檯面並將物品歸位 — {{ item }}"
+      },
+      {
+        "title": "由上而下除塵 — {{ item }}",
+        "description": "先清潔層架與相框，再清潔家具，最後處理地板。"
+      },
+      {
+        "title": "擦拭經常觸碰的位置 — {{ item }}",
+        "description": "包含開關、把手、遙控器與門邊。"
+      },
+      {
+        "title": "清理地板與邊角的灰塵 — {{ item }}"
+      },
+      {
+        "title": "清空並擦拭垃圾桶 — {{ item }}"
+      },
+      {
+        "title": "擦拭踢腳板與門框 — {{ item }}"
+      },
+      {
+        "title": "清潔燈具與天花板角落 — {{ item }}"
+      },
+      {
+        "title": "搬開家具並清潔下方 — {{ item }}"
+      },
+      {
+        "title": "拖地 — {{ item }}"
+      },
+      {
+        "title": "重新上地板蠟或保護塗層 — {{ item }}"
+      },
+      {
+        "title": "掀起地毯並清理下方灰塵 — {{ item }}"
+      },
+      {
+        "title": "深度清潔地毯或地墊 — {{ item }}"
+      },
+      {
+        "title": "清理布面家具與坐墊下方的灰塵 — {{ item }}"
+      },
+      {
+        "title": "清洗抱枕套與蓋毯 — {{ item }}"
+      }
+    ]
+  },
+  "bedroom": {
+    "name": "臥室",
+    "description": "安排臥室專屬的寢具與床墊清潔週期。每間臥室可各建立一組。",
+    "inputs": [
+      {
+        "label": "哪間臥室",
+        "default": "臥室"
+      }
+    ],
+    "capabilities": {
+      "wardrobe": {
+        "label": "衣櫃",
+        "description": "換季整理與層板清潔。"
+      },
+      "curtains": {
+        "label": "窗簾或百葉窗",
+        "description": "容易積塵的窗邊布簾與百葉窗。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "整理床鋪並讓房間通風 — {{ item }}"
+      },
+      {
+        "title": "更換床單與枕套 — {{ item }}"
+      },
+      {
+        "title": "清理地板與床底的灰塵 — {{ item }}"
+      },
+      {
+        "title": "擦拭家具表面與床頭板 — {{ item }}"
+      },
+      {
+        "title": "清洗床墊保潔墊 — {{ item }}"
+      },
+      {
+        "title": "清理床墊灰塵 — {{ item }}"
+      },
+      {
+        "title": "調轉床墊方向 — {{ item }}"
+      },
+      {
+        "title": "清洗棉被與枕頭 — {{ item }}"
+      },
+      {
+        "title": "整理衣櫃並挑出不再穿的衣物 — {{ item }}"
+      },
+      {
+        "title": "擦拭衣櫃層板與吊衣桿 — {{ item }}"
+      },
+      {
+        "title": "清除窗簾或百葉窗的灰塵 — {{ item }}"
+      },
+      {
+        "title": "清洗窗簾 — {{ item }}"
+      }
+    ]
+  },
+  "bathroom": {
+    "name": "浴室",
+    "description": "從日常擦拭到容易長期忽略的除水垢與磁磚縫隙清潔。",
+    "inputs": [
+      {
+        "label": "哪間浴室",
+        "default": "浴室"
+      }
+    ],
+    "capabilities": {
+      "showerCurtain": {
+        "label": "浴簾",
+        "description": "清洗浴簾與內襯，適用於未使用玻璃隔屏的浴室。"
+      },
+      "extractorFan": {
+        "label": "抽風機",
+        "description": "保持排風口暢通，確實排出濕氣。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "擦拭洗手台、檯面與水龍頭 — {{ item }}"
+      },
+      {
+        "title": "清潔馬桶內外 — {{ item }}"
+      },
+      {
+        "title": "刷洗淋浴間與浴缸 — {{ item }}"
+      },
+      {
+        "title": "清潔鏡子與玻璃 — {{ item }}"
+      },
+      {
+        "title": "更換毛巾並清洗浴室踏墊 — {{ item }}"
+      },
+      {
+        "title": "拖地並清潔馬桶後方 — {{ item }}"
+      },
+      {
+        "title": "清理洗手台與淋浴排水孔 — {{ item }}"
+      },
+      {
+        "title": "清除蓮蓬頭與水龍頭的水垢 — {{ item }}"
+      },
+      {
+        "title": "補充衛生紙、肥皂與清潔用品 — {{ item }}"
+      },
+      {
+        "title": "刷洗磁磚縫隙並修補裂開的填縫 — {{ item }}"
+      },
+      {
+        "title": "清洗浴簾與內襯 — {{ item }}"
+      },
+      {
+        "title": "清潔抽風機外蓋與格柵 — {{ item }}"
+      }
+    ]
+  },
+  "windows": {
+    "name": "窗戶與玻璃",
+    "description": "定期清潔玻璃，以及容易造成漏風與發霉的窗軌和紗窗。",
+    "inputs": [
+      {
+        "label": "哪些窗戶",
+        "default": "窗戶"
+      }
+    ],
+    "capabilities": {
+      "exterior": {
+        "label": "可安全觸及的外側玻璃",
+        "description": "無須攀爬即可清洗的外側玻璃。"
+      },
+      "screens": {
+        "label": "紗窗",
+        "description": "沖洗紗網並檢查破損。"
+      },
+      "blinds": {
+        "label": "百葉窗或遮光簾",
+        "description": "清潔窗邊的葉片與布簾。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "擦拭窗台與窗框 — {{ item }}"
+      },
+      {
+        "title": "清洗玻璃內側 — {{ item }}",
+        "description": "請選陰天清洗，陽光直射會讓清潔液快速乾燥而留下水痕。"
+      },
+      {
+        "title": "清潔窗軌並疏通排水孔 — {{ item }}"
+      },
+      {
+        "title": "檢查密封條與結露情況 — {{ item }}"
+      },
+      {
+        "title": "清洗玻璃外側 — {{ item }}"
+      },
+      {
+        "title": "沖洗並擦拭紗窗 — {{ item }}"
+      },
+      {
+        "title": "檢查紗網破損與窗框鬆動 — {{ item }}"
+      },
+      {
+        "title": "清除百葉窗或遮光簾的灰塵 — {{ item }}"
+      },
+      {
+        "title": "深度清潔百葉窗或遮光簾 — {{ item }}"
+      }
+    ]
+  },
+  "refrigerator": {
+    "name": "冰箱",
+    "description": "清潔冷凝器並檢查密封條，依冰箱型號加入適用的項目。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "冰箱"
+      }
+    ],
+    "capabilities": {
+      "waterDispenser": {
+        "label": "飲水或製冰裝置",
+        "description": "定期更換濾水器。"
+      },
+      "manualDefrost": {
+        "label": "需手動除霜的冷凍庫",
+        "description": "無霜冷凍庫可略過此項。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "清潔冷凝器盤管 — {{ item }}"
+      },
+      {
+        "title": "檢查門邊密封條 — {{ item }}"
+      },
+      {
+        "title": "更換濾水器 — {{ item }}"
+      },
+      {
+        "title": "為冷凍庫除霜 — {{ item }}"
+      }
+    ]
+  },
+  "dishwasher": {
+    "name": "洗碗機",
+    "description": "保持濾網、噴水臂與清洗系統潔淨。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "洗碗機"
+      }
+    ],
+    "capabilities": {},
+    "tasks": [
+      {
+        "title": "清潔濾網 — {{ item }}"
+      },
+      {
+        "title": "檢查噴水臂 — {{ item }}"
+      },
+      {
+        "title": "執行除垢清洗程序 — {{ item }}"
+      }
+    ]
+  },
+  "oven": {
+    "name": "烤箱",
+    "description": "清潔內部，並定期檢查密封條與爐頭。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "烤箱"
+      }
+    ],
+    "capabilities": {
+      "rangeHood": {
+        "label": "抽油煙機",
+        "description": "清除油網油垢並更換活性碳濾網。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "清潔烤箱內部 — {{ item }}"
+      },
+      {
+        "title": "檢查門邊密封條 — {{ item }}"
+      },
+      {
+        "title": "檢查並清潔爐頭 — {{ item }}"
+      },
+      {
+        "title": "清除抽油煙機濾網油垢 — {{ item }}"
+      },
+      {
+        "title": "更換抽油煙機活性碳濾網 — {{ item }}"
+      }
+    ]
+  },
+  "microwave": {
+    "name": "微波爐",
+    "description": "簡單維護內部與轉盤的清潔習慣。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "微波爐"
+      }
+    ],
+    "capabilities": {},
+    "tasks": [
+      {
+        "title": "清潔內部 — {{ item }}"
+      },
+      {
+        "title": "檢查門邊密封條 — {{ item }}"
+      },
+      {
+        "title": "檢查並清潔轉盤 — {{ item }}"
+      }
+    ]
+  },
+  "coffee-maker": {
+    "name": "咖啡機",
+    "description": "安排清潔、除垢與濾水器更換提醒。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "咖啡機"
+      }
+    ],
+    "capabilities": {
+      "grinder": {
+        "label": "內建磨豆機",
+        "description": "清潔磨豆機，避免殘留油脂變質。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "清潔咖啡機 — {{ item }}"
+      },
+      {
+        "title": "為咖啡機除垢 — {{ item }}"
+      },
+      {
+        "title": "更換濾水器 — {{ item }}"
+      },
+      {
+        "title": "清潔磨豆機 — {{ item }}"
+      }
+    ]
+  },
+  "washing-machine": {
+    "name": "洗衣機",
+    "description": "定期執行槽洗淨並清潔濾網。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "洗衣機"
+      }
+    ],
+    "capabilities": {},
+    "tasks": [
+      {
+        "title": "執行槽洗淨程序 — {{ item }}"
+      },
+      {
+        "title": "清潔濾網 — {{ item }}"
+      }
+    ]
+  },
+  "dryer": {
+    "name": "烘衣機",
+    "description": "定期保養棉絮收集器與排風管；每次烘衣後也應清潔棉絮濾網。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "烘衣機"
+      }
+    ],
+    "capabilities": {},
+    "tasks": [
+      {
+        "title": "檢查並清潔棉絮濾網 — {{ item }}"
+      },
+      {
+        "title": "深度清潔棉絮收集器 — {{ item }}"
+      },
+      {
+        "title": "清潔烘衣機排風管 — {{ item }}"
+      }
+    ]
+  },
+  "robot-vacuum": {
+    "name": "掃地機器人",
+    "description": "保養掃地機器人的濾網與刷具，依機型加入適用的項目。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "掃地機器人"
+      }
+    ],
+    "capabilities": {
+      "baseStation": {
+        "label": "自動集塵座",
+        "description": "定期更換集塵袋，可依機型調整週期。"
+      },
+      "mop": {
+        "label": "拖布與水箱",
+        "description": "補充水箱並保養拖布。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "清潔濾網 — {{ item }}"
+      },
+      {
+        "title": "更換滾刷 — {{ item }}"
+      },
+      {
+        "title": "深度清潔濾網 — {{ item }}"
+      },
+      {
+        "title": "更換濾網 — {{ item }}"
+      },
+      {
+        "title": "更換集塵座集塵袋 — {{ item }}"
+      },
+      {
+        "title": "清潔拖布 — {{ item }}"
+      },
+      {
+        "title": "補充水箱 — {{ item }}"
+      },
+      {
+        "title": "更換拖布 — {{ item }}"
+      }
+    ]
+  },
+  "vacuum-cleaner": {
+    "name": "吸塵器",
+    "description": "保養直立式、筒式或手持式吸塵器的濾網、集塵盒與刷具。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "吸塵器"
+      }
+    ],
+    "capabilities": {
+      "bagged": {
+        "label": "集塵袋機型",
+        "description": "更換集塵袋，取代清空集塵盒。"
+      },
+      "beaterBar": {
+        "label": "電動滾刷",
+        "description": "清除滾刷纏繞的毛髮與線頭。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "清空集塵盒 — {{ item }}"
+      },
+      {
+        "title": "沖洗或拍除濾網灰塵 — {{ item }}"
+      },
+      {
+        "title": "更換濾網 — {{ item }}"
+      },
+      {
+        "title": "檢查軟管與密封處是否堵塞 — {{ item }}"
+      },
+      {
+        "title": "更換集塵袋 — {{ item }}"
+      },
+      {
+        "title": "清除滾刷上的毛髮 — {{ item }}"
+      }
+    ]
+  },
+  "air-purifier": {
+    "name": "空氣清淨機",
+    "description": "定期更換濾網並清潔進氣口，維持有效氣流。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "空氣清淨機"
+      }
+    ],
+    "capabilities": {
+      "airQualitySensor": {
+        "label": "空氣品質感測器",
+        "description": "清潔感測器，保持讀值準確。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "檢查濾網指示燈 — {{ item }}"
+      },
+      {
+        "title": "清除前置濾網灰塵 — {{ item }}"
+      },
+      {
+        "title": "更換活性碳濾網 — {{ item }}"
+      },
+      {
+        "title": "更換 HEPA 濾網 — {{ item }}"
+      },
+      {
+        "title": "擦拭進氣格柵 — {{ item }}"
+      },
+      {
+        "title": "清潔空氣品質感測器 — {{ item }}"
+      }
+    ]
+  },
+  "hvac": {
+    "name": "空調系統",
+    "description": "定期保養濾網並安排專業系統檢查。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "空調系統"
+      }
+    ],
+    "capabilities": {},
+    "tasks": [
+      {
+        "title": "更換空氣濾網 — {{ item }}"
+      },
+      {
+        "title": "檢查風管 — {{ item }}"
+      },
+      {
+        "title": "清潔冷凝器盤管 — {{ item }}"
+      },
+      {
+        "title": "請合格技師檢查冷媒量 — {{ item }}"
+      }
+    ]
+  },
+  "water-heater": {
+    "name": "熱水器",
+    "description": "每年檢查儲水槽與安全裝置。請遵循使用手冊，必要時交由專業人員處理。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "熱水器"
+      }
+    ],
+    "capabilities": {},
+    "tasks": [
+      {
+        "title": "檢查犧牲陽極棒 — {{ item }}"
+      },
+      {
+        "title": "沖洗儲水槽 — {{ item }}"
+      },
+      {
+        "title": "檢查溫度與壓力安全閥 — {{ item }}"
+      }
+    ]
+  },
+  "home-safety-devices": {
+    "name": "居家安全裝置",
+    "description": "測試警報器、檢查電池與使用期限，依家中裝置加入適用項目。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "住家"
+      }
+    ],
+    "capabilities": {
+      "coAlarm": {
+        "label": "一氧化碳警報器",
+        "description": "每月測試獨立式或複合式一氧化碳警報器。"
+      },
+      "fireExtinguisher": {
+        "label": "滅火器",
+        "description": "檢查壓力表、封條與保養日期。"
+      },
+      "leakSensors": {
+        "label": "漏水感測器",
+        "description": "測試感測器並更換電池。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "測試煙霧警報器 — {{ item }}"
+      },
+      {
+        "title": "清除警報器灰塵 — {{ item }}"
+      },
+      {
+        "title": "更換煙霧警報器電池 — {{ item }}"
+      },
+      {
+        "title": "檢查警報器使用期限 — {{ item }}"
+      },
+      {
+        "title": "測試一氧化碳警報器 — {{ item }}"
+      },
+      {
+        "title": "檢查滅火器壓力表與封條 — {{ item }}"
+      },
+      {
+        "title": "測試漏水感測器 — {{ item }}"
+      }
+    ]
+  },
+  "water-filtration": {
+    "name": "淨水設備",
+    "description": "為全戶或廚下淨水設備更換濾芯並檢查漏水。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "淨水設備"
+      }
+    ],
+    "capabilities": {
+      "softener": {
+        "label": "軟水器",
+        "description": "補充鹽並檢查鹽水槽。"
+      },
+      "reverseOsmosis": {
+        "label": "逆滲透設備",
+        "description": "更換濾膜並為儲水槽消毒。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "更換沉澱濾芯 — {{ item }}"
+      },
+      {
+        "title": "更換活性碳濾芯 — {{ item }}"
+      },
+      {
+        "title": "檢查接頭是否漏水 — {{ item }}"
+      },
+      {
+        "title": "檢測水質 — {{ item }}"
+      },
+      {
+        "title": "補充軟水鹽 — {{ item }}"
+      },
+      {
+        "title": "檢查鹽水槽是否結塊架橋 — {{ item }}"
+      },
+      {
+        "title": "為儲水槽消毒 — {{ item }}"
+      },
+      {
+        "title": "更換逆滲透濾膜 — {{ item }}"
+      }
+    ]
+  },
+  "car": {
+    "name": "汽車",
+    "description": "檢查輪胎、油液與證件期限，依動力系統及輪胎類型加入適用項目。",
+    "inputs": [
+      {
+        "label": "名稱或車牌",
+        "default": "汽車"
+      }
+    ],
+    "capabilities": {
+      "combustion": {
+        "label": "汽油或柴油引擎",
+        "description": "檢查機油、引擎空氣濾網與油液量。"
+      },
+      "ev": {
+        "label": "電動車或油電車",
+        "description": "檢查電池健康度與充電設備。"
+      },
+      "winterTires": {
+        "label": "換季輪胎",
+        "description": "每年提醒兩次，依季節更換輪胎。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "檢查胎壓 — {{ item }}"
+      },
+      {
+        "title": "輪胎對調 — {{ item }}"
+      },
+      {
+        "title": "補充雨刷水 — {{ item }}"
+      },
+      {
+        "title": "檢查 12V 電瓶接頭 — {{ item }}"
+      },
+      {
+        "title": "安排煞車檢查 — {{ item }}"
+      },
+      {
+        "title": "更換車內空調濾網 — {{ item }}"
+      },
+      {
+        "title": "更換雨刷 — {{ item }}"
+      },
+      {
+        "title": "辦理車籍與保險續期 — {{ item }}"
+      },
+      {
+        "title": "檢查冷卻液與煞車油量 — {{ item }}"
+      },
+      {
+        "title": "更換機油與機油濾芯 — {{ item }}"
+      },
+      {
+        "title": "更換引擎空氣濾網 — {{ item }}"
+      },
+      {
+        "title": "檢查充電線與充電孔 — {{ item }}"
+      },
+      {
+        "title": "檢查高壓電池健康度 — {{ item }}"
+      },
+      {
+        "title": "依季節更換輪胎 — {{ item }}"
+      }
+    ]
+  },
+  "bicycle": {
+    "name": "自行車",
+    "description": "檢查傳動系統、煞車與螺栓，依車上配備加入適用項目。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "自行車"
+      }
+    ],
+    "capabilities": {
+      "ebike": {
+        "label": "電動輔助",
+        "description": "保養電池並檢查馬達韌體。"
+      },
+      "hydraulicBrakes": {
+        "label": "油壓碟煞",
+        "description": "每年排氣換油並檢查碟盤。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "檢查胎壓 — {{ item }}"
+      },
+      {
+        "title": "清潔鏈條並上油 — {{ item }}"
+      },
+      {
+        "title": "檢查煞車皮 — {{ item }}"
+      },
+      {
+        "title": "檢查螺栓鎖緊扭力 — {{ item }}"
+      },
+      {
+        "title": "量測鏈條磨耗 — {{ item }}"
+      },
+      {
+        "title": "深度清潔傳動系統 — {{ item }}"
+      },
+      {
+        "title": "預約年度保養 — {{ item }}"
+      },
+      {
+        "title": "將電池充至適合存放的電量 — {{ item }}"
+      },
+      {
+        "title": "檢查馬達韌體與接線 — {{ item }}"
+      },
+      {
+        "title": "為油壓煞車排氣換油 — {{ item }}"
+      }
+    ]
+  },
+  "motorcycle": {
+    "name": "機車",
+    "description": "檢查油液、輪胎與證件期限，視需求加入鏈條及長期停放保養。",
+    "inputs": [
+      {
+        "label": "名稱或車牌",
+        "default": "機車"
+      }
+    ],
+    "capabilities": {
+      "chainDrive": {
+        "label": "鏈條傳動",
+        "description": "皮帶或軸傳動車款可略過此項。"
+      },
+      "winterStorage": {
+        "label": "季節性停放",
+        "description": "長期停放前的準備與電瓶保養。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "檢查胎壓與胎紋 — {{ item }}"
+      },
+      {
+        "title": "檢查煞車皮與煞車油 — {{ item }}"
+      },
+      {
+        "title": "檢查冷卻液量 — {{ item }}"
+      },
+      {
+        "title": "更換機油與機油濾芯 — {{ item }}"
+      },
+      {
+        "title": "更換空氣濾網 — {{ item }}"
+      },
+      {
+        "title": "辦理車籍與保險續期 — {{ item }}"
+      },
+      {
+        "title": "清潔鏈條、上油並檢查鬆緊度 — {{ item }}"
+      },
+      {
+        "title": "準備長期停放 — {{ item }}"
+      }
+    ]
+  },
+  "backup-system": {
+    "name": "備份系統",
+    "description": "備份失敗不一定會被察覺，定期檢查以確認資料仍可還原。",
+    "inputs": [
+      {
+        "label": "名稱",
+        "default": "家用備份"
+      }
+    ],
+    "capabilities": {
+      "offsite": {
+        "label": "異地硬碟輪替",
+        "description": "輪替存放在住家以外的備份硬碟。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "確認本機備份已完成 — {{ item }}"
+      },
+      {
+        "title": "確認雲端備份已完成 — {{ item }}"
+      },
+      {
+        "title": "測試還原檔案 — {{ item }}"
+      },
+      {
+        "title": "檢查備份硬碟健康度 — {{ item }}"
+      },
+      {
+        "title": "檢查備份儲存容量 — {{ item }}"
+      },
+      {
+        "title": "檢查備份涵蓋的資料 — {{ item }}"
+      },
+      {
+        "title": "輪替異地備份硬碟 — {{ item }}"
+      }
+    ]
+  },
+  "computer": {
+    "name": "電腦",
+    "description": "定期更新、整理儲存空間與除塵，依筆電或桌機加入適用項目。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "電腦"
+      }
+    ],
+    "capabilities": {
+      "laptop": {
+        "label": "筆記型電腦",
+        "description": "檢查電池健康度並保養充電孔。"
+      },
+      "desktopTower": {
+        "label": "桌上型電腦",
+        "description": "清潔防塵網與機殼風扇。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "安裝待處理的系統更新 — {{ item }}"
+      },
+      {
+        "title": "清潔鍵盤與螢幕 — {{ item }}"
+      },
+      {
+        "title": "檢查儲存空間並清除大型檔案 — {{ item }}"
+      },
+      {
+        "title": "確認備份正常執行 — {{ item }}"
+      },
+      {
+        "title": "清除散熱孔灰塵 — {{ item }}"
+      },
+      {
+        "title": "檢查電池健康度 — {{ item }}"
+      },
+      {
+        "title": "清潔充電孔 — {{ item }}"
+      },
+      {
+        "title": "清潔防塵網 — {{ item }}"
+      },
+      {
+        "title": "檢查機殼與 CPU 風扇 — {{ item }}"
+      }
+    ]
+  },
+  "home-network": {
+    "name": "家用網路",
+    "description": "保養路由器並檢查連線裝置，視需求加入 NAS 或 Mesh 節點。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "家用網路"
+      }
+    ],
+    "capabilities": {
+      "nas": {
+        "label": "NAS 或家用伺服器",
+        "description": "檢查硬碟健康度、資料完整性與更新。"
+      },
+      "meshNodes": {
+        "label": "Mesh 節點",
+        "description": "檢查各節點的擺放位置與訊號。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "檢查路由器韌體更新 — {{ item }}"
+      },
+      {
+        "title": "檢查已連線裝置 — {{ item }}"
+      },
+      {
+        "title": "重新啟動路由器與數據機 — {{ item }}"
+      },
+      {
+        "title": "清除路由器與交換器散熱孔灰塵 — {{ item }}"
+      },
+      {
+        "title": "更換訪客 Wi-Fi 密碼 — {{ item }}"
+      },
+      {
+        "title": "檢查硬碟健康度與 SMART 狀態 — {{ item }}"
+      },
+      {
+        "title": "執行資料完整性或同位元檢查 — {{ item }}"
+      },
+      {
+        "title": "安裝 NAS 與容器更新 — {{ item }}"
+      },
+      {
+        "title": "檢查各 Mesh 節點的位置與訊號 — {{ item }}"
+      }
+    ]
+  },
+  "pet-care": {
+    "name": "寵物照護",
+    "description": "為寵物安排梳理、碗具與寢具清潔，視需求加入貓砂盆或外出籠。",
+    "inputs": [
+      {
+        "label": "寵物名字",
+        "default": "寵物"
+      }
+    ],
+    "capabilities": {
+      "litterBox": {
+        "label": "貓砂盆",
+        "description": "每日清理排泄物並定期更換全部貓砂。"
+      },
+      "grooming": {
+        "label": "專業美容",
+        "description": "定期預約寵物美容。"
+      },
+      "crate": {
+        "label": "籠子或外出籠",
+        "description": "清潔籠子、提籠或外出包。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "清洗飼料碗與水碗 — {{ item }}"
+      },
+      {
+        "title": "梳理毛髮 — {{ item }}"
+      },
+      {
+        "title": "清洗寵物寢具 — {{ item }}"
+      },
+      {
+        "title": "修剪指甲 — {{ item }}"
+      },
+      {
+        "title": "檢查耳朵、牙齒、皮膚與體重 — {{ item }}"
+      },
+      {
+        "title": "清潔玩具 — {{ item }}"
+      },
+      {
+        "title": "檢查飼料與零食有效期限 — {{ item }}"
+      },
+      {
+        "title": "檢查名牌與晶片資料 — {{ item }}"
+      },
+      {
+        "title": "清理貓砂盆 — {{ item }}"
+      },
+      {
+        "title": "更換全部貓砂並清洗砂盆 — {{ item }}"
+      },
+      {
+        "title": "預約寵物美容 — {{ item }}"
+      },
+      {
+        "title": "清潔籠子或外出籠 — {{ item }}"
+      }
+    ]
+  },
+  "aquarium": {
+    "name": "水族箱",
+    "description": "依固定週期檢測水質、換水並保養過濾設備。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "水族箱"
+      }
+    ],
+    "capabilities": {
+      "saltwater": {
+        "label": "海水或珊瑚缸",
+        "description": "補水、檢查鹽度並校正檢測設備。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "檢測水質數值 — {{ item }}"
+      },
+      {
+        "title": "清潔玻璃並刮除藻類 — {{ item }}"
+      },
+      {
+        "title": "更換部分缸水 — {{ item }}"
+      },
+      {
+        "title": "使用缸水沖洗濾材 — {{ item }}"
+      },
+      {
+        "title": "更換濾芯或白棉 — {{ item }}"
+      },
+      {
+        "title": "檢查加溫器與溫度計 — {{ item }}"
+      },
+      {
+        "title": "修剪水草並清潔造景 — {{ item }}"
+      },
+      {
+        "title": "檢查鹽度並補水 — {{ item }}"
+      },
+      {
+        "title": "校正檢測設備 — {{ item }}"
+      }
+    ]
+  },
+  "grill": {
+    "name": "烤肉爐",
+    "description": "保養烤網、集油盤與爐頭，依燃料類型加入適用項目。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "烤肉爐"
+      }
+    ],
+    "capabilities": {
+      "gas": {
+        "label": "瓦斯或丙烷",
+        "description": "檢查瓦斯管線漏氣並提醒補充燃料。"
+      },
+      "charcoal": {
+        "label": "木炭",
+        "description": "清空集灰盒。"
+      },
+      "pellet": {
+        "label": "木質顆粒",
+        "description": "清潔燃燒盆並更換舊燃料顆粒。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "加熱燒除殘渣並刷洗烤網 — {{ item }}"
+      },
+      {
+        "title": "清空集油盤 — {{ item }}"
+      },
+      {
+        "title": "擦拭外部並檢查防塵罩 — {{ item }}"
+      },
+      {
+        "title": "檢查爐頭是否堵塞 — {{ item }}"
+      },
+      {
+        "title": "深度清潔內部 — {{ item }}"
+      },
+      {
+        "title": "檢查丙烷存量 — {{ item }}"
+      },
+      {
+        "title": "檢查瓦斯軟管與接頭是否漏氣 — {{ item }}"
+      },
+      {
+        "title": "清空集灰盒 — {{ item }}"
+      },
+      {
+        "title": "吸除燃燒盆灰燼並清除舊燃料顆粒 — {{ item }}"
+      }
+    ]
+  },
+  "lawn-mower": {
+    "name": "割草機",
+    "description": "保養底盤、刀片與引擎，依汽油或電池機型加入適用項目。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "割草機"
+      }
+    ],
+    "capabilities": {
+      "gasEngine": {
+        "label": "汽油引擎",
+        "description": "檢查機油、空氣濾網、火星塞與燃料存放。"
+      },
+      "batteryMower": {
+        "label": "電池供電",
+        "description": "安排充電與非使用季節的存放保養。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "清除底盤草屑 — {{ item }}"
+      },
+      {
+        "title": "檢查刀片螺栓與固定零件 — {{ item }}"
+      },
+      {
+        "title": "檢查輪子與割草高度設定 — {{ item }}"
+      },
+      {
+        "title": "磨利或更換刀片 — {{ item }}"
+      },
+      {
+        "title": "更換引擎機油 — {{ item }}"
+      },
+      {
+        "title": "更換空氣濾網與火星塞 — {{ item }}"
+      },
+      {
+        "title": "存放前加入燃油穩定劑 — {{ item }}"
+      },
+      {
+        "title": "將電池充至適合存放的電量 — {{ item }}"
+      }
+    ]
+  },
+  "camping-gear": {
+    "name": "露營裝備",
+    "description": "做好非使用季節的保養與出發前檢查，避免在野外發生故障。",
+    "inputs": [
+      {
+        "label": "名稱或位置",
+        "default": "露營裝備"
+      }
+    ],
+    "capabilities": {
+      "waterFilter": {
+        "label": "濾水器",
+        "description": "逆洗與消毒。"
+      },
+      "inflatables": {
+        "label": "充氣睡墊",
+        "description": "檢查睡墊是否漏氣。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "執行出發前裝備檢查 — {{ item }}"
+      },
+      {
+        "title": "晾乾並檢查帳篷 — {{ item }}"
+      },
+      {
+        "title": "讓睡袋恢復蓬鬆並以非壓縮狀態收納 — {{ item }}"
+      },
+      {
+        "title": "測試爐具並檢查燃料 — {{ item }}"
+      },
+      {
+        "title": "補充急救與修理用品 — {{ item }}"
+      },
+      {
+        "title": "更換頭燈電池 — {{ item }}"
+      },
+      {
+        "title": "重新處理外帳與接縫防水 — {{ item }}"
+      },
+      {
+        "title": "逆洗並消毒濾水器 — {{ item }}"
+      },
+      {
+        "title": "檢查睡墊是否漏氣 — {{ item }}"
+      }
+    ]
+  },
+  "documents-renewals": {
+    "name": "文件與換發提醒",
+    "description": "定期檢查容易忘記的有效期限與續期事項。",
+    "inputs": [
+      {
+        "label": "對象或項目",
+        "default": "家庭"
+      }
+    ],
+    "capabilities": {
+      "vehicleDocuments": {
+        "label": "車輛文件",
+        "description": "車籍續期與車輛檢驗。"
+      },
+      "property": {
+        "label": "住家或房產",
+        "description": "檢查保單與公用事業契約。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "銷毀不再需要的文件 — {{ item }}"
+      },
+      {
+        "title": "檢查護照有效期限 — {{ item }}"
+      },
+      {
+        "title": "檢查駕照有效期限 — {{ item }}"
+      },
+      {
+        "title": "檢查保險保障範圍與續保日期 — {{ item }}"
+      },
+      {
+        "title": "備份重要文件副本 — {{ item }}"
+      },
+      {
+        "title": "檢查受益人與緊急聯絡人資料 — {{ item }}"
+      },
+      {
+        "title": "辦理車籍續期 — {{ item }}"
+      },
+      {
+        "title": "檢查住宅或租屋保單 — {{ item }}"
+      },
+      {
+        "title": "檢查公用事業與網路契約 — {{ item }}"
+      }
+    ]
+  },
+  "money-review": {
+    "name": "財務檢視",
+    "description": "定期檢查訂閱、帳單及預算的實際執行情況。",
+    "inputs": [
+      {
+        "label": "對象或項目",
+        "default": "家庭"
+      }
+    ],
+    "capabilities": {
+      "investments": {
+        "label": "投資",
+        "description": "檢查資產配置與投入金額。"
+      },
+      "taxes": {
+        "label": "稅務資料",
+        "description": "整理收據並準備年度申報資料。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "檢查帳單中的固定扣款 — {{ item }}"
+      },
+      {
+        "title": "核對帳戶收支 — {{ item }}"
+      },
+      {
+        "title": "比較預算與實際支出 — {{ item }}"
+      },
+      {
+        "title": "檢查目前訂閱的服務 — {{ item }}"
+      },
+      {
+        "title": "檢查儲蓄與定期轉帳 — {{ item }}"
+      },
+      {
+        "title": "檢查信用報告 — {{ item }}"
+      },
+      {
+        "title": "檢視投資組合配置 — {{ item }}"
+      },
+      {
+        "title": "檢查退休金提撥 — {{ item }}"
+      },
+      {
+        "title": "整理收據與稅務文件 — {{ item }}"
+      },
+      {
+        "title": "準備年度報稅資料 — {{ item }}"
+      }
+    ]
+  },
+  "digital-security": {
+    "name": "數位安全",
+    "description": "安排容易持續執行的密碼、帳號復原與存取權限檢查。",
+    "inputs": [
+      {
+        "label": "對象或項目",
+        "default": "家庭"
+      }
+    ],
+    "capabilities": {
+      "domains": {
+        "label": "網域與憑證",
+        "description": "檢查自有網域與憑證的到期日。"
+      }
+    },
+    "tasks": [
+      {
+        "title": "檢查帳號是否涉及資料外洩 — {{ item }}"
+      },
+      {
+        "title": "檢查密碼管理工具中的弱密碼與重複密碼 — {{ item }}"
+      },
+      {
+        "title": "檢查第三方應用程式存取權限 — {{ item }}"
+      },
+      {
+        "title": "更換重要帳號的密碼 — {{ item }}"
+      },
+      {
+        "title": "確認雙重驗證復原碼 — {{ item }}"
+      },
+      {
+        "title": "檢查帳號復原信箱與電話 — {{ item }}"
+      },
+      {
+        "title": "檢查網域與憑證有效期限 — {{ item }}"
+      }
+    ]
+  }
+}

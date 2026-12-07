@@ -2504,7 +2504,9 @@ const ChoreEdit = () => {
               error={errors.completionActions}
               summary={
                 [
-                  points >= 0 ? `${points} points` : '',
+                  points >= 0
+                    ? t('activitiesCard.pointsShort', { count: points })
+                    : '',
                   completionActions.length
                     ? `${completionActions.length} Thing action${completionActions.length === 1 ? '' : 's'}`
                     : '',
