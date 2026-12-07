@@ -5,6 +5,8 @@ const releaseVersion = JSON.parse(
   readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
 ).version.split('+')[0]
 
+test.use({ timezoneId: 'Asia/Taipei' })
+
 const profile = {
   id: 1,
   username: 'overview-fixture',
