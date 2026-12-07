@@ -40,6 +40,7 @@ import { viewportMedia } from '../../constants/responsive'
 import { useNavBarTitleContext } from '../../contexts/NavBarTitleContext'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
+import { useResource } from '../../queries/ResourceQueries'
 import { useGlobalSearch } from '../../search/GlobalSearchContext'
 import { apiClient } from '../../utils/ApiClient'
 import { parseReleaseVersion } from '../../utils/ReleaseVersion'
@@ -81,6 +82,7 @@ const SHELL_FREE_PAGES = [
 
 const NavBar = () => {
   const { t } = useTranslation('common')
+  const { data: resource } = useResource()
   const { navBarConfig } = useNavBarTitleContext()
   const { openSearch } = useGlobalSearch()
   const navigate = useNavigate()
@@ -376,10 +378,15 @@ const NavBar = () => {
           </ListItemButton>
         </Tooltip>
         {!compact && (
-          <Typography level='body-xs' sx={{ px: 1.5, py: 1 }}>
+          <Typography
+            level='body-xs'
+            sx={{ px: 1.5, py: 1, overflowWrap: 'anywhere' }}
+          >
             自訂版 v{forkVersion}
             <br />
             官方基底 v{upstreamVersion}
+            <br />
+            API: {resource?.api_version || t('apiVersionUnavailable')}
           </Typography>
         )}
         <Tooltip title={compact ? t('logout') : ''} placement='right'>
