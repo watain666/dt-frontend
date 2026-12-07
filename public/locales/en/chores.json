@@ -412,7 +412,14 @@
     "dueThisWeek": "Due This Week",
     "noDueDate": "No Due Date",
     "dueDate": "Due Date",
-    "dueLater": "Due Later"
+    "dueLater": "Due Later",
+    "started": "Started",
+    "next7Days": "Next 7 Days",
+    "laterThisMonth": "Later This Month",
+    "future": "Future",
+    "unknown": "Unknown",
+    "noPriority": "No Priority",
+    "priority": "Priority {{level}}"
   },
   "insights": {
     "highPriority": "High Priority",

@@ -335,6 +335,7 @@ test('Taiwan task labels preserve Donetick and localize grouping and evening tim
     page.getByText('隨時皆可', { exact: false }).first(),
   ).toBeVisible()
   await expect(page.getByText('Anytime', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('Today', { exact: true })).toHaveCount(0)
   await expect(page.getByText('No Due Date', { exact: true })).toHaveCount(0)
   await expect(
     page.getByText('今晚 09:00', { exact: true }).first(),

@@ -206,6 +206,12 @@ test('production bundle localizes task group weekdays and relative due times', a
       )
     }
     assert.equal(bundled.getDueDateChipText(null, unplanned), '未設定截止日期')
+    assert.equal(
+      bundled.ChoresGrouper('priority', [chore])[0].name,
+      '優先順序 1',
+    )
+    const labeled = { ...chore, labelsV2: [{ id: 1, name: 'Today' }] }
+    assert.equal(bundled.ChoresGrouper('labels', [labeled])[0].name, 'Today')
     const tonight = { ...chore, nextDueDate: '2026-12-04T21:00:00' }
     assert.equal(
       bundled.getDueDateChipText(tonight.nextDueDate, tonight, 'h:mm A'),

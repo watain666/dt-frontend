@@ -65,8 +65,10 @@ const getDateGroupColor = dateKey => {
 const getPastDateGroupName = dateKey => {
   const today = moment().startOf('day')
   const groupDate = moment(dateKey, 'YYYY-MM-DD')
-  if (groupDate.isSame(today)) return 'Today'
-  if (groupDate.isSame(moment(today).subtract(1, 'day'))) return 'Yesterday'
+  if (groupDate.isSame(today))
+    return i18n.t('duePicker.today', { ns: 'chores' })
+  if (groupDate.isSame(moment(today).subtract(1, 'day')))
+    return i18n.t('dueChip.yesterday', { ns: 'chores' })
   return groupDate.format(
     getLocale() === 'zh-TW' ? 'M/D（dddd）' : 'dddd, MMM D',
   )
@@ -208,56 +210,56 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       groups = []
       if (groupRaw['Started'].length > 0) {
         groups.push({
-          name: 'Started',
+          name: i18n.t('group.started', { ns: 'chores' }),
           content: groupRaw['Started'],
           color: TASK_COLOR.STARTED,
         })
       }
       if (groupRaw['PendingApproval'].length > 0) {
         groups.push({
-          name: 'Pending Approval',
+          name: i18n.t('group.pendingApproval', { ns: 'chores' }),
           content: groupRaw['PendingApproval'],
           color: TASK_COLOR.LATE,
         })
       }
       if (groupRaw['Overdue'].length > 0) {
         groups.push({
-          name: 'Overdue',
+          name: i18n.t('group.overdue', { ns: 'chores' }),
           content: groupRaw['Overdue'],
           color: TASK_COLOR.OVERDUE,
         })
       }
       if (groupRaw['Today'].length > 0) {
         groups.push({
-          name: 'Today',
+          name: i18n.t('duePicker.today', { ns: 'chores' }),
           content: groupRaw['Today'],
           color: TASK_COLOR.TODAY,
         })
       }
       if (groupRaw['Tomorrow'].length > 0) {
         groups.push({
-          name: 'Tomorrow',
+          name: i18n.t('duePicker.tomorrow', { ns: 'chores' }),
           content: groupRaw['Tomorrow'],
           color: TASK_COLOR.TOMORROW,
         })
       }
       if (groupRaw['Next 7 Days'].length > 0) {
         groups.push({
-          name: 'Next 7 Days',
+          name: i18n.t('group.next7Days', { ns: 'chores' }),
           content: groupRaw['Next 7 Days'],
           color: TASK_COLOR.NEXT_7_DAYS,
         })
       }
       if (groupRaw['Later This Month'].length > 0) {
         groups.push({
-          name: 'Later This Month',
+          name: i18n.t('group.laterThisMonth', { ns: 'chores' }),
           content: groupRaw['Later This Month'],
           color: TASK_COLOR.LATER_THIS_MONTH,
         })
       }
       if (groupRaw['Future'].length > 0) {
         groups.push({
-          name: 'Future',
+          name: i18n.t('group.future', { ns: 'chores' }),
           content: groupRaw['Future'],
           color: TASK_COLOR.FUTURE,
         })
@@ -291,7 +293,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       groups = [...createdDateGroups]
       if (createdAnytime.length > 0) {
         groups.push({
-          name: 'Unknown',
+          name: i18n.t('group.unknown', { ns: 'chores' }),
           content: createdAnytime,
           color: TASK_COLOR.ANYTIME,
         })
@@ -304,7 +306,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       groups = [...updatedDateGroups]
       if (updatedAnytime.length > 0) {
         groups.push({
-          name: 'Unknown',
+          name: i18n.t('group.unknown', { ns: 'chores' }),
           content: updatedAnytime,
           color: TASK_COLOR.ANYTIME,
         })
@@ -340,27 +342,27 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       })
       groups = [
         {
-          name: 'Priority 1',
+          name: i18n.t('group.priority', { ns: 'chores', level: 1 }),
           content: groupRaw['p1'],
           color: TASK_COLOR.PRIORITY_1,
         },
         {
-          name: 'Priority 2',
+          name: i18n.t('group.priority', { ns: 'chores', level: 2 }),
           content: groupRaw['p2'],
           color: TASK_COLOR.PRIORITY_2,
         },
         {
-          name: 'Priority 3',
+          name: i18n.t('group.priority', { ns: 'chores', level: 3 }),
           content: groupRaw['p3'],
           color: TASK_COLOR.PRIORITY_3,
         },
         {
-          name: 'Priority 4',
+          name: i18n.t('group.priority', { ns: 'chores', level: 4 }),
           content: groupRaw['p4'],
           color: TASK_COLOR.PRIORITY_4,
         },
         {
-          name: 'No Priority',
+          name: i18n.t('group.noPriority', { ns: 'chores' }),
           content: groupRaw['no_priority'],
           color: TASK_COLOR.NO_PRIORITY,
         },
