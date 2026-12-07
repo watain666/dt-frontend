@@ -786,7 +786,7 @@
     "couldNotReadScannedImage": "無法讀取掃描影像。"
   },
   "searchBar": {
-    "placeholder": "搜尋頓蒂克",
+    "placeholder": "搜尋 Donetick",
     "clearAria": "清除任務搜索"
   },
   "subTask": {
@@ -1524,5 +1524,12 @@
       "minute": "分鐘",
       "minutes": "分鐘"
     }
+  },
+  "dueChip": {
+    "yesterday": "昨天",
+    "tonight": "今晚",
+    "tomorrowNight": "明晚",
+    "overdueDays_one": "{{count}} 天",
+    "overdueDays_other": "{{count}} 天"
   }
 }

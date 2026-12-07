@@ -105,6 +105,14 @@ test('Taiwan language aliases and saved preference take priority', () => {
   assert.equal(i18n.resolvedLanguage, 'zh-TW')
 })
 
+test('brand names remain unchanged in Taiwan search copy', async () => {
+  await i18n.changeLanguage('zh-TW')
+  assert.equal(
+    i18n.t('searchBar.placeholder', { ns: 'chores' }),
+    '搜尋 Donetick',
+  )
+})
+
 test('plural counts and localized date/unit/ordinal formatting', async () => {
   await i18n.changeLanguage('en')
   assert.equal(
@@ -190,6 +198,38 @@ test('production bundle localizes task group weekdays and relative due times', a
       ['12/2（星期三）', '12/3（星期四）'],
     )
     assert.equal(due, '2 天前')
+    const unplanned = { ...chore, id: 3, nextDueDate: null }
+    for (const grouping of ['default', 'due_date']) {
+      assert.equal(
+        bundled.ChoresGrouper(grouping, [unplanned])[0].name,
+        '隨時皆可',
+      )
+    }
+    assert.equal(bundled.getDueDateChipText(null, unplanned), '未設定截止日期')
+    const tonight = { ...chore, nextDueDate: '2026-12-04T21:00:00' }
+    assert.equal(
+      bundled.getDueDateChipText(tonight.nextDueDate, tonight, 'h:mm A'),
+      '今晚 09:00',
+    )
+    assert.equal(
+      bundled.getDueDateChipText(tonight.nextDueDate, tonight, 'HH:mm'),
+      '今天 21:00',
+    )
+    const tomorrowNight = { ...chore, nextDueDate: '2026-12-05T21:00:00' }
+    assert.equal(
+      bundled.getDueDateChipText(
+        tomorrowNight.nextDueDate,
+        tomorrowNight,
+        'h:mm A',
+      ),
+      '明晚 09:00',
+    )
+    const dayOnly = { ...chore, nextDueDate: '2026-12-04T23:59:59' }
+    assert.equal(
+      bundled.getDueDateChipText(dayOnly.nextDueDate, dayOnly, 'h:mm A'),
+      '今天',
+    )
+
     assert.ok(bundled.moment.locales().includes('zh-tw'))
 
     // Cached global Moment settings must not override the selected UI language.
@@ -201,6 +241,14 @@ test('production bundle localizes task group weekdays and relative due times', a
     assert.equal(bundled.getDueDateChipText(chore.nextDueDate, chore), '2 天前')
 
     await bundledI18n.changeLanguage('en')
+    assert.equal(
+      bundled.ChoresGrouper('due_date', [unplanned])[0].name,
+      'Anytime',
+    )
+    assert.equal(
+      bundled.getDueDateChipText(tonight.nextDueDate, tonight, 'h:mm A'),
+      'Today 9:00 PM',
+    )
     assert.equal(
       bundled.ChoresGrouper('due_date', [chore])[0].name,
       'Wednesday, Dec 2',

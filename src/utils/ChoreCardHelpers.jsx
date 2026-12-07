@@ -31,59 +31,66 @@ export const getDueDateChipText = (
   chore,
   timeFormat = 'h:mm A',
 ) => {
-  if (chore?.nextDueDate === null || nextDueDate === null) return 'No Due Date'
+  if (chore?.nextDueDate === null || nextDueDate === null)
+    return t('group.noDueDate')
 
   const dueDate = localizedMoment(nextDueDate)
-  const diff = localizedMoment(nextDueDate).diff(localizedMoment(), 'hours')
-
-  const calendarFormat = {
-    sameDay: `[Today] ${timeFormat}`,
-    nextDay: `[Tomorrow] ${timeFormat}`,
-    nextWeek: `dddd ${timeFormat}`,
-    lastDay: `[Yesterday] ${timeFormat}`,
-    lastWeek: `dddd ${timeFormat}`,
-    sameElse: `MMM D ${timeFormat}`,
+  const now = localizedMoment()
+  const diff = dueDate.diff(now, 'hours', true)
+  const taiwanTwelveHour = getLocale() === 'zh-TW' && /h/.test(timeFormat)
+  const timePattern = taiwanTwelveHour ? 'A hh:mm' : timeFormat
+  const dateCalendar = {
+    sameDay: `[${t('duePicker.today')}]`,
+    nextDay: `[${t('duePicker.tomorrow')}]`,
+    nextWeek: 'dddd',
+    lastDay: `[${t('dueChip.yesterday')}]`,
+    lastWeek: 'dddd',
+    sameElse: localizeDatePattern('MMM D'),
+  }
+  const calendarFormat = Object.fromEntries(
+    Object.entries(dateCalendar).map(([key, pattern]) => [
+      key,
+      `${pattern} ${timePattern}`,
+    ]),
+  )
+  if (taiwanTwelveHour) {
+    const period = dueDate.format('A')
+    const today =
+      dueDate.hours() >= 18
+        ? t('dueChip.tonight')
+        : `${t('duePicker.today')}${period}`
+    const tomorrow =
+      dueDate.hours() >= 18
+        ? t('dueChip.tomorrowNight')
+        : `${t('duePicker.tomorrow')}${period}`
+    calendarFormat.sameDay = `[${today}] hh:mm`
+    calendarFormat.nextDay = `[${tomorrow}] hh:mm`
   }
 
-  // if time is 23:59:59, treat as end-of-day (date only, no specific time)
+  // 23:59:59 is the app's date-only marker, so never add a clock or day period.
   if (
     dueDate.hours() === 23 &&
     dueDate.minutes() === 59 &&
     dueDate.seconds() === 59
   ) {
     if (diff < 0) {
-      // For overdue dates, show calendar format for recent dates (Today/Yesterday);
-      // beyond that, use a calendar-day count ("2 days") instead of a weekday name,
-      // since a weekday alone doesn't convey how overdue the chore is
       const absDiff = Math.abs(diff)
-      if (absDiff <= 24) {
-        return localizedMoment(nextDueDate)
-          .calendar(null, calendarFormat)
-          .split(' ')[0]
-      }
+      if (absDiff <= 24) return dueDate.calendar(now, dateCalendar)
       if (absDiff <= 48) {
-        const daysAgo = localizedMoment()
+        const daysAgo = now
+          .clone()
           .startOf('day')
           .diff(dueDate.clone().startOf('day'), 'days')
-        return `${daysAgo} day${daysAgo === 1 ? '' : 's'}`
+        return t('dueChip.overdueDays', { count: daysAgo })
       }
       return dueDate.fromNow()
     }
-    // if due in next 48 hours, show calendar format without time (e.g., "Tomorrow")
-    if (diff < 48 && diff > 0) {
-      return localizedMoment(nextDueDate)
-        .calendar(null, calendarFormat)
-        .split(' ')[0]
-    }
-    // if due date is after 48 hours, show it in format: Due in 3 days
+    if (diff < 48) return dueDate.calendar(now, dateCalendar)
     return dueDate.fromNow()
   }
 
-  // if due in next 48 hours, we should show it in this format: Tomorrow 11:00
-  if (diff < 48 && diff > 0) {
-    return localizedMoment(nextDueDate).calendar(null, calendarFormat)
-  }
-  return localizedMoment(nextDueDate).fromNow()
+  if (diff < 48 && diff >= 0) return dueDate.calendar(now, calendarFormat)
+  return dueDate.fromNow()
 }
 
 /**

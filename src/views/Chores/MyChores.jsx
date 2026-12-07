@@ -551,6 +551,7 @@ const MyChores = () => {
     selectedProject,
     impersonatedUser?.userId,
     userProfile?.id,
+    t, // Built-in group labels follow the selected language.
   ])
 
   useEffect(() => {

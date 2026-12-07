@@ -1,5 +1,6 @@
 import moment from 'moment'
 
+import i18n from '../i18n/config'
 import { getLocale } from '../i18n/translate'
 import { TASK_COLOR } from './Colors.jsx'
 
@@ -263,7 +264,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       }
       if (groupRaw['Anytime'].length > 0) {
         groups.push({
-          name: 'Anytime',
+          name: i18n.t('duePicker.anytime', { ns: 'chores' }),
           content: groupRaw['Anytime'],
           color: TASK_COLOR.ANYTIME,
         })
@@ -277,7 +278,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       groups = [...dueDateGroups]
       if (dueAnytime.length > 0) {
         groups.push({
-          name: 'Anytime',
+          name: i18n.t('duePicker.anytime', { ns: 'chores' }),
           content: dueAnytime,
           color: TASK_COLOR.ANYTIME,
         })

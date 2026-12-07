@@ -1524,5 +1524,12 @@
       "minute": "minute",
       "minutes": "minutes"
     }
+  },
+  "dueChip": {
+    "yesterday": "Yesterday",
+    "tonight": "Tonight",
+    "tomorrowNight": "Tomorrow night",
+    "overdueDays_one": "{{count}} day",
+    "overdueDays_other": "{{count}} days"
   }
 }

@@ -301,3 +301,40 @@ for (const viewport of [
     await expect(page.getByRole('dialog')).toHaveCount(1)
   })
 }
+
+test('Taiwan task labels preserve Donetick and localize grouping and evening time', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-08T12:00:00+08:00') })
+  await page.addInitScript(() => {
+    localStorage.setItem('timeFormat', JSON.stringify('h:mm A'))
+  })
+  await page.route('**/api/v1/chores/', async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        res: [
+          {
+            ...chore,
+            name: '今晚的任務',
+            nextDueDate: '2026-12-08T21:00:00+08:00',
+          },
+          { ...chore, id: 102, name: '未排程的任務', nextDueDate: null },
+        ],
+      }),
+    })
+  })
+  await page.goto('/home')
+  await expect(page.getByText('今晚 09:00', { exact: true })).toBeVisible()
+  await page.goto('/chores')
+  await expect(page.getByPlaceholder('搜尋 Donetick')).toBeVisible()
+  await expect(
+    page.getByText('隨時皆可', { exact: false }).first(),
+  ).toBeVisible()
+  await expect(page.getByText('Anytime', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('No Due Date', { exact: true })).toHaveCount(0)
+  await expect(
+    page.getByText('今晚 09:00', { exact: true }).first(),
+  ).toBeVisible()
+})
