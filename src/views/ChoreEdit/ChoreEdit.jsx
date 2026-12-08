@@ -176,7 +176,12 @@ const ChoreEdit = () => {
   const { choreId } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const [wizardStep, setWizardStep] = useState(0)
-  const wizardSteps = ['Task', 'Schedule', 'Assignment', 'Review']
+  const wizardSteps = [
+    t('taskEditor.task'),
+    t('taskEditor.schedule'),
+    t('taskEditor.assignment'),
+    t('taskEditor.reviewTask'),
+  ]
   const wizardBodyRef = useRef(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -397,10 +402,10 @@ const ChoreEdit = () => {
     if (blocker.state !== 'blocked') return
     setConfirmModelConfig({
       isOpen: true,
-      title: 'Discard unsaved changes?',
-      message: 'Your changes have not been saved.',
-      confirmText: 'Discard changes',
-      cancelText: 'Keep editing',
+      title: t('taskEditor.discardTitle'),
+      message: t('taskEditor.discardMessage'),
+      confirmText: t('taskEditor.discardChanges'),
+      cancelText: t('taskEditor.keepEditing'),
       color: 'danger',
       onClose: confirmed => {
         setConfirmModelConfig({})
@@ -410,7 +415,7 @@ const ChoreEdit = () => {
         } else blocker.reset()
       },
     })
-  }, [blocker.state])
+  }, [blocker.state, t])
   const errorSections = {
     name: 'task',
     description: 'description',
@@ -446,29 +451,38 @@ const ChoreEdit = () => {
   }
   const dueSummary = dueDate
     ? moment(dueDate).format(useCustomTime ? 'D MMM · HH:mm' : 'D MMM')
-    : 'No due date'
+    : t('taskEditor.noDueDate')
   const triggerThing = allUserThings.find(
     item => item.id === (thingTrigger?.thingID ?? thingTrigger?.thingId),
   )
   const frequencySummary = {
-    daily: 'Daily',
-    weekly: 'Weekly',
-    monthly: 'Monthly',
-    yearly: 'Yearly',
-    adaptive: 'Adaptive schedule',
-    interval: `Every ${frequency} ${frequencyMetadata?.unit || 'days'}`,
+    daily: t('repeat.freqType.daily'),
+    weekly: t('repeat.freqType.weekly'),
+    monthly: t('repeat.freqType.monthly'),
+    yearly: t('repeat.freqType.yearly'),
+    adaptive: t('taskEditor.adaptiveSummary'),
+    interval: t('recurrence.interval', {
+      count: frequency,
+      unit: t(`repeat.unit.${frequencyMetadata?.unit || 'days'}`),
+    }),
     days_of_the_week: frequencyMetadata?.days?.length
-      ? sortWeekdays(frequencyMetadata.days).join(', ')
-      : 'Choose weekdays',
-    day_of_the_month: 'Selected days of the month',
+      ? sortWeekdays(frequencyMetadata.days)
+          .map(day => t(`repeat.days.${day}`))
+          .join(t('recurrence.listSeparator'))
+      : t('taskEditor.chooseWeekdays'),
+    day_of_the_month: t('taskEditor.selectedMonthDays'),
   }[frequencyType]
   const scheduleSummary =
     frequencyType === 'trigger'
       ? triggerThing
-        ? `When ${triggerThing.name} ${{ eq: 'is', neq: 'is not', gt: 'is greater than', gte: 'is at least', lt: 'is less than', lte: 'is at most' }[thingTrigger?.condition] || 'is'} ${thingTrigger?.triggerState}`
-        : 'Choose a Thing condition'
+        ? t('taskEditor.triggerSummary', {
+            name: triggerThing.name,
+            condition: t(`thing.conditions.${thingTrigger?.condition || 'eq'}`),
+            value: thingTrigger?.triggerState,
+          })
+        : t('taskEditor.chooseThingCondition')
       : frequencyType === 'always'
-        ? 'Available without a due date'
+        ? t('taskEditor.alwaysSummary')
         : frequencySummary
           ? `${frequencySummary} · ${dueSummary}`
           : dueSummary
@@ -534,7 +548,7 @@ const ChoreEdit = () => {
     }
 
     if (!completionActionsValid)
-      errors.completionActions = 'Check the completion actions and their values'
+      errors.completionActions = t('taskEditor.completionActionsError')
 
     // if there is any error then return false:
     if (step !== null) {
@@ -966,7 +980,7 @@ const ChoreEdit = () => {
           setSubTasks(clonedSubTasks)
         }
         if (data.res.name) {
-          setName(`Copy of ${data.res.name}`)
+          setName(t('taskEditor.copyName', { name: data.res.name }))
         }
       }
 
@@ -1311,7 +1325,7 @@ const ChoreEdit = () => {
         >
           <Box>
             <Typography level='h4'>
-              {choreId ? 'Edit task' : 'Create task'}
+              {choreId ? t('taskEditor.editTask') : t('taskEditor.createTask')}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
@@ -1404,7 +1418,9 @@ const ChoreEdit = () => {
           tabIndex={-1}
           role='region'
           aria-label={
-            singlePageEditor ? 'Task settings' : wizardSteps[wizardStep]
+            singlePageEditor
+              ? t('taskEditor.settings')
+              : wizardSteps[wizardStep]
           }
           sx={{
             minHeight: 0,
@@ -1447,13 +1463,22 @@ const ChoreEdit = () => {
                 textColor='text.tertiary'
                 sx={{ mb: 2 }}
               >
-                {t('taskEditor.checkTheDetailsThen')}{' '}
-                {choreId ? 'save your changes' : 'create your task'}.
+                {t(
+                  choreId ? 'taskEditor.reviewSave' : 'taskEditor.reviewCreate',
+                )}
               </Typography>
               {[
-                { label: 'Task', value: name, step: 0 },
-                { label: 'Schedule', value: scheduleSummary, step: 1 },
-                { label: 'Assignment', value: assignmentSummary, step: 2 },
+                { label: t('taskEditor.task'), value: name, step: 0 },
+                {
+                  label: t('taskEditor.schedule'),
+                  value: scheduleSummary,
+                  step: 1,
+                },
+                {
+                  label: t('taskEditor.assignment'),
+                  value: assignmentSummary,
+                  step: 2,
+                },
               ].map(item => (
                 <Sheet
                   key={item.label}
@@ -1480,7 +1505,9 @@ const ChoreEdit = () => {
                     </Typography>
                   </Box>
                   <IconButton
-                    aria-label={'Edit ' + item.label.toLowerCase()}
+                    aria-label={t('taskEditor.editSection', {
+                      section: item.label,
+                    })}
                     onClick={() => changeWizardStep(item.step)}
                   >
                     <EditOutlined sx={{ fontSize: 18 }} />
@@ -1580,7 +1607,9 @@ const ChoreEdit = () => {
                 (frequencyType !== 'trigger' || dueDate) && (
                   <Box mt={3} mb={2}>
                     <Typography level='h4'>
-                      {choreId ? 'Next due date' : 'First due date'}
+                      {choreId
+                        ? t('taskEditor.nextDueDate')
+                        : t('taskEditor.firstDueDate')}
                     </Typography>
                     {frequencyType === 'trigger' && !dueDate && (
                       <Typography level='body-sm'>
@@ -1603,8 +1632,8 @@ const ChoreEdit = () => {
                       <FormControl error={Boolean(errors.dueDate)}>
                         <Typography level='h4'>
                           {REPEAT_ON_TYPE.includes(frequencyType)
-                            ? 'Start date'
-                            : 'Date'}
+                            ? t('taskEditor.startDate')
+                            : t('taskEditor.date')}
                         </Typography>
                         <Input
                           type='date'
@@ -1973,14 +2002,14 @@ const ChoreEdit = () => {
               summary={
                 [
                   description.replace(/<[^>]*>/g, '').trim()
-                    ? 'Instructions added'
+                    ? t('taskEditor.instructionsAdded')
                     : '',
                   attachments.length
-                    ? `${attachments.length} file${attachments.length === 1 ? '' : 's'}`
+                    ? t('taskEditor.fileCount', { count: attachments.length })
                     : '',
                 ]
                   .filter(Boolean)
-                  .join(' · ') || 'Instructions, notes and supporting files'
+                  .join(' · ') || t('taskEditor.descriptionSummary')
               }
             >
               <Box mb={2}>
@@ -2036,8 +2065,8 @@ const ChoreEdit = () => {
                             )
                         if (!response.ok) {
                           showError({
-                            title: 'Upload Failed',
-                            message: 'Failed to upload attachment.',
+                            title: t('choreEdit.uploadFailedTitle'),
+                            message: t('choreEdit.uploadFailedMessage'),
                           })
                           return
                         }
@@ -2053,8 +2082,8 @@ const ChoreEdit = () => {
                         ])
                       } catch {
                         showError({
-                          title: 'Upload Failed',
-                          message: 'Failed to upload attachment.',
+                          title: t('choreEdit.uploadFailedTitle'),
+                          message: t('choreEdit.uploadFailedMessage'),
                         })
                       } finally {
                         setIsUploadingAttachment(false)
@@ -2176,8 +2205,10 @@ const ChoreEdit = () => {
                                     })
                                     .catch(() => {
                                       showError({
-                                        title: 'Delete Failed',
-                                        message: 'Failed to delete attachment.',
+                                        title: t('choreEdit.deleteFailedTitle'),
+                                        message: t(
+                                          'choreEdit.deleteAttachmentFailed',
+                                        ),
                                       })
                                     })
                                 }}
@@ -2202,8 +2233,10 @@ const ChoreEdit = () => {
                                     })
                                     .catch(() => {
                                       showError({
-                                        title: 'Delete Failed',
-                                        message: 'Failed to delete attachment.',
+                                        title: t('choreEdit.deleteFailedTitle'),
+                                        message: t(
+                                          'choreEdit.deleteAttachmentFailed',
+                                        ),
                                       })
                                     })
                                 }}
@@ -2235,7 +2268,7 @@ const ChoreEdit = () => {
                   ? projects.find(item => item.id === projectId)?.name
                   : '',
                 labelsV2.length
-                  ? `${labelsV2.length} label${labelsV2.length === 1 ? '' : 's'}`
+                  ? t('taskEditor.labelCount', { count: labelsV2.length })
                   : '',
               ]
                 .filter(Boolean)
@@ -2456,8 +2489,8 @@ const ChoreEdit = () => {
                 defaultOpen={Boolean(subTasks?.length)}
                 summary={
                   subTasks?.length
-                    ? `${subTasks.length} subtask${subTasks.length === 1 ? '' : 's'}`
-                    : 'A checklist of steps to complete this task'
+                    ? t('taskEditor.subtaskCount', { count: subTasks.length })
+                    : t('taskEditor.subtasksSummary')
                 }
               >
                 <Box>
@@ -2508,13 +2541,14 @@ const ChoreEdit = () => {
                     ? t('activitiesCard.pointsShort', { count: points })
                     : '',
                   completionActions.length
-                    ? `${completionActions.length} Thing action${completionActions.length === 1 ? '' : 's'}`
+                    ? t('taskEditor.actionCount', {
+                        count: completionActions.length,
+                      })
                     : '',
-                  requireApproval ? 'Approval required' : '',
+                  requireApproval ? t('taskEditor.approvalRequired') : '',
                 ]
                   .filter(Boolean)
-                  .join(' · ') ||
-                'Award points, require approval, or update Things when completed'
+                  .join(' · ') || t('taskEditor.actionsSummary')
               }
             >
               <CompletionActionsSection
@@ -2534,7 +2568,11 @@ const ChoreEdit = () => {
               section='notifications'
               collapsible
               defaultOpen={isNotificable}
-              summary={isNotificable ? 'Reminders enabled' : 'Reminders off'}
+              summary={
+                isNotificable
+                  ? t('taskEditor.remindersEnabled')
+                  : t('taskEditor.remindersOff')
+              }
             >
               {NOTIFICATION_FORBIDDEN_TYPE.includes(frequencyType) ? (
                 <FormHelperText sx={{ mb: 2 }}>
@@ -2624,7 +2662,9 @@ const ChoreEdit = () => {
                 defaultOpen={completionWindow !== -1}
                 summary={
                   completionWindow !== -1
-                    ? `Completable ${completionWindow}h before due`
+                    ? t('taskEditor.completionWindow', {
+                        hours: completionWindow,
+                      })
                     : t('choreEdit.taskWindowDesc')
                 }
               >
@@ -2729,8 +2769,8 @@ const ChoreEdit = () => {
                       project: choreProject?.name,
                     })
                   : isPrivate
-                    ? 'Visible to assigned users'
-                    : 'Visible to your circle'
+                    ? t('taskEditor.visibleToAssigned')
+                    : t('taskEditor.visibleToCircle')
               }
             >
               <Box>
@@ -2772,7 +2812,7 @@ const ChoreEdit = () => {
                     <FormHelperText>
                       {t('taskEditor.visibleToYouAndThePeopleEligible')}
                       {assignees.length === 0
-                        ? ' (No assignees selected, Limited option is disabled)'
+                        ? t('taskEditor.limitedDisabled')
                         : ''}
                     </FormHelperText>
                   </FormControl>
@@ -2900,6 +2940,7 @@ const ChoreEdit = () => {
                 },
               '& [data-footer-back], & [data-footer-cancel]': {
                 px: { xs: 1, sm: 1.5 },
+                whiteSpace: 'nowrap',
               },
               '& [data-footer-management] button': {
                 px: { xs: 1, sm: 1.5 },
@@ -2925,7 +2966,9 @@ const ChoreEdit = () => {
                           : unarchiveChore.mutate(choreId)
                       }}
                     >
-                      {isActive ? 'Archive' : 'Unarchive'}
+                      {isActive
+                        ? t('taskEditor.archive')
+                        : t('taskEditor.unarchive')}
                     </Button>
                     <MenuButton
                       aria-label={t('taskEditor.moreTaskActions')}
@@ -2990,7 +3033,10 @@ const ChoreEdit = () => {
                         createChoreMutation.isPending
                       }
                       onClick={() => HandleSaveChore()}
-                      sx={{ minWidth: 96 }}
+                      sx={{
+                        minWidth: { xs: 64, sm: 96 },
+                        whiteSpace: 'nowrap',
+                      }}
                     >
                       {createAnother ? (
                         <>
@@ -2999,20 +3045,22 @@ const ChoreEdit = () => {
                             sx={{ display: { xs: 'none', sm: 'inline' } }}
                           >
                             {choreId > 0
-                              ? 'Save and create another'
-                              : 'Create and add another'}
+                              ? t('taskEditor.saveAndNew')
+                              : t('taskEditor.createAndNew')}
                           </Box>
                           <Box
                             component='span'
                             sx={{ display: { xs: 'inline', sm: 'none' } }}
                           >
-                            {choreId > 0 ? 'Save & new' : 'Create & new'}
+                            {choreId > 0
+                              ? t('taskEditor.saveAndNewShort')
+                              : t('taskEditor.createAndNewShort')}
                           </Box>
                         </>
                       ) : choreId > 0 ? (
-                        'Save'
+                        t('taskEditor.save')
                       ) : (
-                        'Create'
+                        t('taskEditor.create')
                       )}
                       {showKeyboardShortcuts && (
                         <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
@@ -3049,7 +3097,9 @@ const ChoreEdit = () => {
                       <Box sx={{ width: 20 }}>
                         {!createAnother && <Check fontSize='small' />}
                       </Box>
-                      {choreId > 0 ? 'Save' : 'Create'}
+                      {choreId > 0
+                        ? t('taskEditor.save')
+                        : t('taskEditor.create')}
                     </MenuItem>
                     <MenuItem
                       selected={createAnother}
@@ -3066,8 +3116,8 @@ const ChoreEdit = () => {
                         {createAnother && <Check fontSize='small' />}
                       </Box>
                       {choreId > 0
-                        ? 'Save and create another task'
-                        : 'Create and add another task'}
+                        ? t('taskEditor.saveAndNewTask')
+                        : t('taskEditor.createAndNewTask')}
                     </MenuItem>
                   </Menu>
                 </Dropdown>
