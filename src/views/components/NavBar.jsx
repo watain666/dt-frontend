@@ -44,14 +44,13 @@ import { useScrollDirection } from '../../hooks/useScrollDirection'
 import { useResource } from '../../queries/ResourceQueries'
 import { useGlobalSearch } from '../../search/GlobalSearchContext'
 import { apiClient } from '../../utils/ApiClient'
-import { parseReleaseVersion } from '../../utils/ReleaseVersion'
+import { formatVersionForDisplay } from '../../utils/ReleaseVersion'
 import ErrorReportModal from '../Modals/ErrorReportModal'
 import NavBarLink from './NavBarLink'
 import NavBarResourceSwitcher from './NavBarResourceSwitcher'
 import { OPEN_NAVIGATION_DRAWER_EVENT } from './navigationEvents'
 import SyncStatusIndicator from './SyncStatusIndicator'
 
-const { forkVersion, upstreamVersion } = parseReleaseVersion(version)
 const COMPACT_NAV_WIDTH = 60
 const EXPANDED_NAV_WIDTH = 232
 const PUBLIC_PAGES = ['/landing', '/privacy', '/terms']
@@ -373,11 +372,12 @@ const NavBar = () => {
             level='body-xs'
             sx={{ px: 1.5, py: 1, overflowWrap: 'anywhere' }}
           >
-            自訂版 v{forkVersion}
+            {formatVersionForDisplay(version)}
             <br />
-            官方基底 v{upstreamVersion}
-            <br />
-            API: {resource?.api_version || t('apiVersionUnavailable')}
+            API:{' '}
+            {resource?.api_version
+              ? formatVersionForDisplay(resource.api_version)
+              : t('apiVersionUnavailable')}
           </Typography>
         )}
         <Tooltip title={compact ? t('logout') : ''} placement='right'>

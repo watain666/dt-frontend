@@ -4,6 +4,9 @@ const releaseRegex = new RegExp(
   `^(${corePattern})\\+upstream\\.(${corePattern})$`,
 )
 
+export const formatVersionForDisplay = version =>
+  version.replace(/^v?(\d+\.\d+\.\d+)/, 'v$1').replace('+upstream.', '.baseon.')
+
 export const parseCoreVersion = version => {
   const match = typeof version === 'string' && version.match(coreRegex)
   if (
