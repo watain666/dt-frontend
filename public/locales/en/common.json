@@ -376,7 +376,8 @@
     "checkConnection": "Check connection",
     "connectionDetails": "Connection details",
     "troubleshoot": "Troubleshoot connection",
-    "donetickStatus": "Donetick status page"
+    "donetickStatus": "Donetick status page",
+    "unknownCircleScope": "This saved offline change has no circle information. Sync is paused for it."
   },
   "attachments": "Attachments",
   "fileNumbered": "File {{index}}",

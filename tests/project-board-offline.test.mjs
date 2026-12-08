@@ -115,6 +115,7 @@ test('startup hydrates visited project columns without overwriting fresher data'
           init: async () => {},
           getKV: async key => store.get(key) ?? null,
           getChores: async () => [],
+          getLastSyncTime: async () => null,
         },
       },
       '../utils/OfflineFeatureToggle': { isOfflineFeatureEnabled: () => true },
@@ -150,6 +151,7 @@ function setupMoves({ enabled = true, online = false, reject } = {}) {
   const createCalls = []
   const networkManager = { isOnline: online }
   const offlineDB = {
+    getScope: async () => ({ key: '5:1', userId: 5, circleId: 1 }),
     getCommands: async () => structuredClone(commands),
     enqueueCommand: async command => {
       const id = nextId++
@@ -247,6 +249,9 @@ function setupMoves({ enabled = true, online = false, reject } = {}) {
     '../src/utils/SyncEngine.js',
     {
       '../hooks/NetworkManager': { networkManager },
+      '../hooks/usePendingCommands': {
+        usePendingCommandsMap: () => ({ data: {} }),
+      },
       './ApiClient': {},
       './CommandQueue': queueModule,
       './Fetcher': fetchers,
@@ -264,6 +269,9 @@ function setupMoves({ enabled = true, online = false, reject } = {}) {
     react: {},
     '../analytics': { track: () => {} },
     '../hooks/NetworkManager': { networkManager },
+    '../hooks/usePendingCommands': {
+      usePendingCommandsMap: () => ({ data: {} }),
+    },
     '../utils/BoardOrdering': ordering,
     '../utils/CommandQueue': queueModule,
     '../utils/Fetcher': fetchers,

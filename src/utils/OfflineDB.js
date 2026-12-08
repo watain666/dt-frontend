@@ -949,6 +949,31 @@ class IndexedDBBackend {
   }
 }
 
+// Offline data stays on disk when a circle changes. Only reads, cursors and
+// queued command visibility change; a move to another circle is never implied.
+const profileScope = profile => {
+  const userId = Number(profile?.id)
+  const circleId = Number(profile?.circleId)
+  return Number.isSafeInteger(userId) &&
+    userId > 0 &&
+    Number.isSafeInteger(circleId) &&
+    circleId > 0
+    ? { userId, circleId, key: `${userId}:${circleId}` }
+    : null
+}
+const circleCacheKey = key =>
+  ['labels', 'projects', 'filters', 'circle_members', 'rewards'].includes(
+    key,
+  ) ||
+  key.startsWith('project_sections:') ||
+  key.startsWith('chores_snapshot:')
+const commandEnvelope = (scope, payload) =>
+  JSON.stringify({
+    __offlineCommand: 1,
+    scope,
+    payload,
+  })
+
 // ── OfflineDB facade ──
 
 class OfflineDB {
@@ -966,6 +991,50 @@ class OfflineDB {
         }
       })
     }
+  }
+
+  async getScope() {
+    if (!isOfflineFeatureEnabled()) return null
+    await this._ensureInit()
+    return profileScope(await this.backend.getKV('user_profile'))
+  }
+
+  async _scopeKey(key, expectedScope) {
+    const scope = expectedScope || (await this.getScope())?.key
+    return scope ? `circle:${scope}:${key}` : null
+  }
+
+  async _legacyCommandScope(command, payload, scope) {
+    const id = String(
+      payload?.choreId ?? payload?.id ?? command.entityId,
+    ).split(':')[0]
+    const chore = await this.backend.getChore(id)
+    const circleId = chore?.circleId ?? payload?.circleId
+    if (circleId) return profileScope({ id: scope.userId, circleId })?.key
+    const projects = await this.backend.getKV('projects')
+    const project = Array.isArray(projects)
+      ? projects.find(
+          project => String(project.id) === String(payload?.projectId),
+        )
+      : null
+    return (
+      profileScope({ id: scope.userId, circleId: project?.circleId })?.key ??
+      null
+    )
+  }
+
+  async _historyForScope(entries) {
+    const scope = await this.getScope()
+    if (!scope) return []
+    const results = await Promise.all(
+      entries.map(async entry => {
+        const circleId =
+          entry.circleId ??
+          (await this.backend.getChore(entry.choreId))?.circleId
+        return Number(circleId) === scope.circleId ? entry : null
+      }),
+    )
+    return results.filter(Boolean)
   }
 
   async init() {
@@ -994,19 +1063,32 @@ class OfflineDB {
   async saveChores(chores) {
     if (!isOfflineFeatureEnabled()) return
     await this._ensureInit()
-    return this.backend.saveChores(chores)
+    const scope = await this.getScope()
+    return this.backend.saveChores(
+      chores.map(chore =>
+        chore._pendingCreate && !chore.circleId && scope
+          ? { ...chore, circleId: scope.circleId }
+          : chore,
+      ),
+    )
   }
 
   async getChores(includeArchive = false) {
     if (!isOfflineFeatureEnabled()) return []
     await this._ensureInit()
-    return this.backend.getChores(includeArchive)
+    const scope = await this.getScope()
+    if (!scope) return []
+    const chores = await this.backend.getChores(includeArchive)
+    return chores.filter(chore => Number(chore.circleId) === scope.circleId)
   }
 
   async getChore(id) {
     if (!isOfflineFeatureEnabled()) return null
     await this._ensureInit()
-    return this.backend.getChore(id)
+    const scope = await this.getScope()
+    if (!scope) return null
+    const chore = await this.backend.getChore(id)
+    return Number(chore?.circleId) === scope.circleId ? chore : null
   }
 
   async deleteChores(ids) {
@@ -1025,19 +1107,63 @@ class OfflineDB {
   async enqueueCommand(command) {
     if (!isOfflineFeatureEnabled()) return null
     await this._ensureInit()
-    return this.backend.enqueueCommand(command)
+    const scope = await this.getScope()
+    if (!scope) throw new Error('Offline command scope is unavailable')
+    return this.backend.enqueueCommand({
+      ...command,
+      payload: commandEnvelope(scope.key, JSON.parse(command.payload)),
+    })
   }
 
   async getCommands() {
     if (!isOfflineFeatureEnabled()) return []
     await this._ensureInit()
-    return this.backend.getCommands()
+    const scope = await this.getScope()
+    if (!scope) return []
+    const commands = await this.backend.getCommands()
+    const visible = []
+    for (const command of commands) {
+      let stored
+      try {
+        stored = JSON.parse(command.payload)
+      } catch {
+        continue
+      }
+      let bound = stored?.__offlineCommand === 1 ? stored.scope : undefined
+      const payload = stored?.__offlineCommand === 1 ? stored.payload : stored
+      let status = command.status
+      let error = command.error
+      if (bound === undefined) {
+        bound = await this._legacyCommandScope(command, payload, scope)
+        if (!bound) {
+          status = 'failed'
+          error = 'unknown_circle_scope'
+        }
+        await this.backend.updateCommand(command.id, {
+          payload: commandEnvelope(bound, payload),
+          status,
+          error,
+        })
+      }
+      // Unattributable legacy writes remain inspectable as failed, never replayable.
+      if (bound === scope.key || (!bound && status === 'failed')) {
+        visible.push({
+          ...command,
+          status,
+          error,
+          payload: JSON.stringify(payload),
+        })
+      }
+    }
+    return visible
   }
 
   async getCommandsByEntity(entityId) {
     if (!isOfflineFeatureEnabled()) return []
     await this._ensureInit()
-    return this.backend.getCommandsByEntity(entityId)
+    return (await this.getCommands()).filter(
+      command => command.entityId === String(entityId),
+    )
   }
 
   async updateCommandStatus(id, status, error) {
@@ -1049,6 +1175,22 @@ class OfflineDB {
   async updateCommand(id, updates) {
     if (!isOfflineFeatureEnabled()) return
     await this._ensureInit()
+    if (Object.hasOwn(updates, 'payload')) {
+      const command = (await this.backend.getCommands()).find(
+        command => String(command.id) === String(id),
+      )
+      if (!command) return
+      const stored = JSON.parse(command.payload)
+      const scope = await this.getScope()
+      const bound =
+        stored?.__offlineCommand === 1
+          ? stored.scope
+          : scope && (await this._legacyCommandScope(command, stored, scope))
+      updates = {
+        ...updates,
+        payload: commandEnvelope(bound ?? null, JSON.parse(updates.payload)),
+      }
+    }
     return this.backend.updateCommand(id, updates)
   }
 
@@ -1071,28 +1213,32 @@ class OfflineDB {
   }
 
   // Sync metadata
-  async getSyncCursor() {
+  async getSyncCursor(scopeKey) {
     if (!isOfflineFeatureEnabled()) return 0
     await this._ensureInit()
-    return this.backend.getSyncCursor()
+    const key = await this._scopeKey('sync_cursor', scopeKey)
+    return key ? ((await this.backend.getKV(key)) ?? 0) : 0
   }
 
-  async setSyncCursor(cursor) {
+  async setSyncCursor(cursor, scopeKey) {
     if (!isOfflineFeatureEnabled()) return
     await this._ensureInit()
-    return this.backend.setSyncCursor(cursor)
+    const key = await this._scopeKey('sync_cursor', scopeKey)
+    if (key) return this.backend.saveKV(key, cursor)
   }
 
-  async getLastSyncTime() {
+  async getLastSyncTime(scopeKey) {
     if (!isOfflineFeatureEnabled()) return null
     await this._ensureInit()
-    return this.backend.getLastSyncTime()
+    const key = await this._scopeKey('last_sync_time', scopeKey)
+    return key ? this.backend.getKV(key) : null
   }
 
-  async setLastSyncTime(time) {
+  async setLastSyncTime(time, scopeKey) {
     if (!isOfflineFeatureEnabled()) return
     await this._ensureInit()
-    return this.backend.setLastSyncTime(time)
+    const key = await this._scopeKey('last_sync_time', scopeKey)
+    if (key) return this.backend.saveKV(key, time)
   }
 
   // History cache
@@ -1111,13 +1257,13 @@ class OfflineDB {
   async getHistoryByChore(choreId) {
     if (!isOfflineFeatureEnabled()) return []
     await this._ensureInit()
-    return this.backend.getHistoryByChore(choreId)
+    return this._historyForScope(await this.backend.getHistoryByChore(choreId))
   }
 
   async getHistoryByDays(days) {
     if (!isOfflineFeatureEnabled()) return []
     await this._ensureInit()
-    return this.backend.getHistoryByDays(days)
+    return this._historyForScope(await this.backend.getHistoryByDays(days))
   }
 
   async deleteHistory(ids) {
@@ -1148,12 +1294,51 @@ class OfflineDB {
   async saveKV(key, value) {
     if (!isOfflineFeatureEnabled()) return
     await this._ensureInit()
+    if (key === 'user_profile') {
+      const previous = await this.getScope()
+      const next = profileScope(value)
+      if (previous && next && previous.key !== next.key) {
+        // Old local creates predate circle stamping. Preserve their original
+        // scope before replacing the profile, rather than adopting them into
+        // the new circle on the next read.
+        const chores = await this.backend.getChores(true)
+        const unscoped = chores.filter(
+          chore => chore._pendingCreate && !chore.circleId,
+        )
+        if (unscoped.length)
+          await this.backend.saveChores(
+            unscoped.map(chore => ({ ...chore, circleId: previous.circleId })),
+          )
+      }
+      await this.backend.saveKV(key, value)
+      if (
+        previous &&
+        next &&
+        previous.key !== next.key &&
+        typeof window !== 'undefined'
+      ) {
+        window.dispatchEvent(
+          new CustomEvent('donetick:offline-scope-changed', { detail: value }),
+        )
+      }
+      return
+    }
+    if (circleCacheKey(key)) {
+      const scoped = await this._scopeKey(key)
+      if (!scoped) return
+      key = scoped
+    }
     return this.backend.saveKV(key, value)
   }
 
   async getKV(key) {
     if (!isOfflineFeatureEnabled()) return null
     await this._ensureInit()
+    if (circleCacheKey(key)) {
+      const scoped = await this._scopeKey(key)
+      if (!scoped) return null
+      key = scoped
+    }
     return this.backend.getKV(key)
   }
 

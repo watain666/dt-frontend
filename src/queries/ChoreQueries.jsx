@@ -108,12 +108,17 @@ export const useChores = (includeArchive = false, { enabled = true } = {}) => {
 
       // Offline feature disabled — fetch from API.
       try {
+        const scope = await offlineDB.getScope()
         const data = await GetChoresNew(includeArchive)
+        if (scope?.key && (await offlineDB.getScope())?.key !== scope.key) {
+          return { res: await offlineDB.getChores(includeArchive) }
+        }
         if (data?.res) {
           // Only the archived-inclusive fetch is the complete list, which
           // allows cacheChores to reconcile server-side deletions
           syncEngine.cacheChores(data.res, {
             complete: includeArchive === true,
+            scopeKey: scope?.key,
           })
         }
         const merged = await mergePendingCreates(data?.res || [])

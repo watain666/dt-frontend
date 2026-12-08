@@ -23,6 +23,18 @@ export function useSyncOnReconnect() {
     let stopped = false
     let resumeListener
     let networkListener
+    const handleScopeChange = ({ detail: profile }) => {
+      const token = localStorage.getItem('token')
+      if (!token) return
+      queryClient.setQueryData(['userProfile', token], profile)
+      // Keep the profile request that detected the change alive. Other views
+      // must discard their previous circle's in-memory data and refetch.
+      void queryClient.resetQueries({
+        predicate: query =>
+          !['userProfile', 'resource'].includes(query.queryKey[0]),
+      })
+    }
+    window.addEventListener('donetick:offline-scope-changed', handleScopeChange)
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         runSync()
@@ -189,6 +201,10 @@ export function useSyncOnReconnect() {
       }
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('online', handleOnline)
+      window.removeEventListener(
+        'donetick:offline-scope-changed',
+        handleScopeChange,
+      )
       resumeListener?.remove()
     }
   }, [queryClient])

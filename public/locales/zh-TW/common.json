@@ -376,7 +376,8 @@
     "checkConnection": "檢查連接",
     "connectionDetails": "連線詳情",
     "troubleshoot": "連線故障排除",
-    "donetickStatus": "Donetick 狀態頁面"
+    "donetickStatus": "Donetick 狀態頁面",
+    "unknownCircleScope": "這筆離線變更缺少群組資訊，已暫停同步。"
   },
   "attachments": "附件",
   "fileNumbered": "文件{{index}}",

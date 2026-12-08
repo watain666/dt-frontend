@@ -294,7 +294,9 @@ const FailedSection = ({ failedCommands, onDismiss, t }) => {
                 overflowWrap: 'anywhere',
               }}
             >
-              {cmd.error}
+              {cmd.error === 'unknown_circle_scope'
+                ? t('sync.unknownCircleScope')
+                : cmd.error}
             </Typography>
           )}
         </Box>
