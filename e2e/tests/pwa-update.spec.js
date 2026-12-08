@@ -148,16 +148,18 @@ for (const entry of ['banner', 'settings']) {
     const reloaded = page.waitForEvent('framenavigated', {
       predicate: frame => frame === page.mainFrame(),
     })
-    await button.click()
+    // Observe before clicking: Chromium may wait for the worker-triggered
+    // navigation before resolving click(), after the loading UI is gone.
     const showsLoading = Promise.all([
-      expect(button).toBeDisabled({ timeout: 1000 }),
+      expect(button).toBeDisabled({ timeout: 5000 }),
       expect(page.getByRole('progressbar').first()).toBeVisible({
-        timeout: 1000,
+        timeout: 5000,
       }),
     ]).then(
       () => true,
       () => false,
     )
+    await button.click()
     await reloaded
     expect(
       await page.evaluate(() => sessionStorage.getItem('pwa-update-crash')),
