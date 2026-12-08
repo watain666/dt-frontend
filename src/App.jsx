@@ -147,7 +147,7 @@ const WebServiceWorkerManager = ({ children }) => {
           {t('close')}
         </Button>
         <Button
-          color='secondary'
+          color='primary'
           loading={isUpdating}
           onClick={applyUpdate}
           size='small'

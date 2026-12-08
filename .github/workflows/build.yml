@@ -30,4 +30,8 @@ jobs:
       - name: Check circle offline cache isolation
         run: npm run test:circle-cache
       - run: npm run build
+      - name: Install browser for PWA update regression
+        run: npx playwright install --with-deps chromium
+      - name: Check PWA update flow
+        run: npm run test:pwa-update
       - run: npm run lint:ci

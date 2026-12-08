@@ -54,6 +54,7 @@
     "test:notifications": "node --test tests/notification-capability.test.mjs tests/nudge-errors.test.mjs",
     "test:upstream": "node --test tests/*.test.mjs",
     "test:overview": "playwright test --config e2e/selfhosted.config.js",
+    "test:pwa-update": "playwright test --config e2e/pwa.config.js",
     "check:pwa": "node scripts/check-pwa.mjs",
     "test:assignment-rotation": "node --test tests/assignment-rotation.test.mjs",
     "test:circle-cache": "node --test tests/circle-offline-cache.test.mjs tests/project-board-offline.test.mjs"
