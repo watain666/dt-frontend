@@ -111,6 +111,7 @@ const CalendarDual = ({ chores, onDateChange }) => {
       )}
       <Calendar
         className={styles.reactCalendar}
+        formatDay={(_, date) => String(date.getDate())}
         tileContent={tileContent}
         calendarType={calendarType}
         onChange={d => {
