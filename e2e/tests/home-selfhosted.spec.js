@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 const releaseVersion = JSON.parse(
   readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
-).version.split('+')[0]
+).version
 
 test.use({ timezoneId: 'Asia/Taipei' })
 
@@ -89,7 +89,7 @@ test('self-hosted overview renders in Taiwan Chinese and links to tasks and sear
     page.getByRole('link', { name: '總覽', exact: true }),
   ).toBeVisible()
   await page.getByRole('button', { name: '展開選單', exact: true }).click()
-  await expect(page.getByText(`自訂版 v${releaseVersion}`)).toBeVisible()
+  await expect(page.getByText(`v${releaseVersion}`)).toBeVisible()
   await page.screenshot({
     path: '/tmp/donetick-overview-zh-TW.png',
     fullPage: true,
@@ -448,3 +448,142 @@ test('Taiwan built-in templates translate selection, schedules and import previe
     dialog.getByRole('button', { name: '新增 7 個任務', exact: true }),
   ).toBeVisible()
 })
+
+test('task editor uses Taiwan copy for sections, summaries and action menus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route(
+    url => url.pathname.replace(/\/$/, '') === '/api/v1/chores/101',
+    route =>
+      route.fulfill({
+        json: {
+          res: {
+            ...chore,
+            frequencyType: 'days_of_the_week',
+            frequencyMetadata: {
+              days: ['monday'],
+              time: '2026-12-08T21:00:00+08:00',
+              weekPattern: 'every_week',
+            },
+            points: 1,
+            subTasks: [
+              { id: 1, name: '步驟一' },
+              { id: 2, name: '步驟二' },
+              { id: 3, name: '步驟三' },
+            ],
+            completionWindow: 1,
+          },
+        },
+      }),
+  )
+  await page.goto('/chores/101/edit')
+  await expect(
+    page.getByRole('heading', { name: '編輯任務', exact: true }),
+  ).toBeVisible()
+  await expect(page.getByText('下次截止日期', { exact: true })).toBeVisible()
+  await expect(page.getByText('開始日期', { exact: true })).toBeVisible()
+  await expect(
+    page.getByText('說明、備註與相關附件', { exact: true }),
+  ).toBeVisible()
+  await expect(page.getByText('3 個子任務', { exact: true })).toBeVisible()
+  await expect(page.getByText('已啟用提醒', { exact: true })).toBeVisible()
+  await expect(page.getByText('群組成員皆可見', { exact: true })).toBeVisible()
+  await expect(
+    page.getByText('截止前 1 小時可完成', { exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByText('完成任務的成員可獲得點數；需要審核時，通過後才發放。', {
+      exact: true,
+    }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: '更多儲存選項', exact: true }).click()
+  await expect(
+    page.getByRole('menuitem', { name: '儲存', exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('menuitem', { name: '儲存並新增另一個任務', exact: true }),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page
+    .getByRole('textbox', { name: '任務名稱…', exact: true })
+    .fill('已變更的任務')
+  await page.getByRole('button', { name: '取消', exact: true }).click()
+  await expect(
+    page.getByText('捨棄尚未儲存的變更？', { exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByText('您的變更尚未儲存。', { exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: '捨棄變更', exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: '繼續編輯', exact: true }),
+  ).toBeVisible()
+})
+
+for (const width of [320, 390, 489]) {
+  test(`task editor repeat buttons stay on one line at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.route(
+      url => url.pathname.replace(/\/$/, '') === '/api/v1/chores/101',
+      route =>
+        route.fulfill({
+          json: {
+            res: {
+              ...chore,
+              frequencyType: 'days_of_the_week',
+              frequencyMetadata: {
+                days: ['monday'],
+                time: '2026-12-08T21:00:00+08:00',
+                weekPattern: 'every_week',
+              },
+            },
+          },
+        }),
+    )
+    await page.goto('/chores/101/edit')
+    const group = page.getByRole('radiogroup', { name: '重複日期：' })
+    await expect(group).toBeVisible()
+    for (const label of ['間隔', '每週', '每月']) {
+      const radio = group.getByRole('radio', { name: label, exact: true })
+      await expect(radio).toBeVisible()
+      const box = await radio.locator('..').boundingBox()
+      expect(box.height).toBeLessThan(44)
+    }
+    expect(await group.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    )
+    await page.screenshot({
+      path: `/tmp/donetick-task-editor-${width}.png`,
+      fullPage: true,
+    })
+  })
+}
+
+for (const width of [390, 1280]) {
+  test(`new task action labels are localized at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/chores/create')
+    await expect(
+      page.getByRole('heading', { name: '新增任務', exact: true }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: '新增', exact: true }),
+    ).toBeVisible()
+    await page
+      .getByRole('button', { name: '更多儲存選項', exact: true })
+      .click()
+    await expect(
+      page.getByRole('menuitem', { name: '新增', exact: true }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('menuitem', { name: '新增並建立另一個任務', exact: true }),
+    ).toBeVisible()
+  })
+}

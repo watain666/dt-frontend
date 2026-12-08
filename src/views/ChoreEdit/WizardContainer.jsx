@@ -1,10 +1,12 @@
 import { Container, Modal } from '@mui/joy'
 import { useContext } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { TaskSidePaneContext } from '../../contexts/TaskSidePaneContext'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 
 export default function WizardContainer({ children, onClose, sx, ...props }) {
+  const { t } = useTranslation('chores')
   const smallViewport = useResponsiveQuery('wizardMobile')
   const inSidePane = useContext(TaskSidePaneContext)
   const mobile = smallViewport && !inSidePane
@@ -13,7 +15,7 @@ export default function WizardContainer({ children, onClose, sx, ...props }) {
       {...props}
       role={mobile ? 'dialog' : undefined}
       aria-modal={mobile ? true : undefined}
-      aria-label={mobile ? 'Task editor' : undefined}
+      aria-label={mobile ? t('taskEditor.editor') : undefined}
       tabIndex={mobile ? -1 : undefined}
       sx={{
         ...sx,

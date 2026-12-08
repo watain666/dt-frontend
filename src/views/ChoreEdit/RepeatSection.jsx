@@ -604,18 +604,21 @@ const RepeatSection = ({
               (REPEAT_ON_TYPE.includes(frequencyType) && (
                 <>
                   <Grid container spacing={1} mt={2}>
-                    <Grid item>
+                    <Grid item xs={12}>
                       <Typography>{t('repeat.repeatOn')}</Typography>
                       <Box
                         sx={{ display: 'flex', alignItems: 'center', gap: 2 }}
                       >
                         <RadioGroup
                           orientation='horizontal'
-                          aria-labelledby='segmented-controls-example'
+                          aria-label={t('repeat.repeatOn')}
                           name='justify'
                           // value={justify}
                           // onChange={event => setJustify(event.target.value)}
                           sx={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                            width: '100%',
                             minHeight: 48,
                             padding: '4px',
                             borderRadius: '12px',
@@ -660,13 +663,40 @@ const RepeatSection = ({
                               }}
                               value={item}
                               disableIcon
-                              label={t(`repeat.repeatOnType.${item}`)}
+                              label={
+                                <>
+                                  <Box
+                                    component='span'
+                                    sx={{
+                                      display: { xs: 'inline', sm: 'none' },
+                                    }}
+                                  >
+                                    {t(`repeat.repeatOnTypeShort.${item}`)}
+                                  </Box>
+                                  <Box
+                                    component='span'
+                                    sx={{
+                                      display: { xs: 'none', sm: 'inline' },
+                                    }}
+                                  >
+                                    {t(`repeat.repeatOnType.${item}`)}
+                                  </Box>
+                                </>
+                              }
                               variant='plain'
                               sx={{
-                                px: 2,
+                                px: { xs: 0.75, sm: 2 },
+                                minWidth: 0,
+                                justifyContent: 'center',
                                 alignItems: 'center',
                               }}
                               slotProps={{
+                                label: {
+                                  sx: {
+                                    whiteSpace: 'nowrap',
+                                    textAlign: 'center',
+                                  },
+                                },
                                 action: ({ checked }) => ({
                                   sx: {
                                     ...(checked && {
