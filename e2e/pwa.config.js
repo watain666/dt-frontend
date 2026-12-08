@@ -11,6 +11,7 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4279',
     serviceWorkers: 'allow',
     viewport: { width: 390, height: 844 },
+    timezoneId: 'Asia/Taipei',
     launchOptions: {
       executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
     },
