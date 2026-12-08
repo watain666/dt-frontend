@@ -6,9 +6,9 @@ import {
   GetChildUsers,
   GetDeviceTokens,
   GetNotificationPreferences,
-  GetUserProfile,
 } from '../utils/Fetcher'
 import { offlineDB } from '../utils/OfflineDB'
+import { syncEngine } from '../utils/SyncEngine'
 import { cacheEventPreferences } from '../views/Chores/LocalNotificationScheduler'
 
 // Helper to check if we have a valid token
@@ -75,13 +75,9 @@ export const useUserProfile = ({ enabled = true } = {}) => {
       }
 
       try {
-        const resp = await GetUserProfile()
-        const result = await resp.json()
+        const profile = await syncEngine.refreshProfile()
         // if we got 403 then user probably deleted their account and token is still valid. navigate to login
-        if (result?.res) {
-          await offlineDB.saveKV('user_profile', result.res)
-        }
-        return result.res || null
+        return profile
       } catch {
         // API unreachable — only serve cached profile for authenticated sessions.
         const cached = await offlineDB.getKV('user_profile')

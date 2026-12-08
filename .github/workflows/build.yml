@@ -27,5 +27,7 @@ jobs:
         run: npm ci
       - name: Check iOS environment configuration
         run: npm run test:ios-config
+      - name: Check circle offline cache isolation
+        run: npm run test:circle-cache
       - run: npm run build
       - run: npm run lint:ci

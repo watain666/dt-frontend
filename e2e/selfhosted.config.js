@@ -6,7 +6,7 @@ import { defineConfig } from '@playwright/test'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export default defineConfig({
   testDir: './tests',
-  testMatch: 'home-selfhosted.spec.js',
+  testMatch: ['home-selfhosted.spec.js', 'circle-cache.spec.js'],
   outputDir: '/tmp/donetick-overview-test-results',
   timeout: 45_000,
   workers: 1,

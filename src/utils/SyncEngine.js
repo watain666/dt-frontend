@@ -94,21 +94,59 @@ class SyncEngine {
     return this.inFlight
   }
 
+  // A circle can be changed by an admin on another device. Resolve the server's
+  // current profile before replaying writes or choosing a delta cursor.
+  async refreshProfile() {
+    const token = localStorage.getItem('token')
+    if (!token) throw new Error('No active session')
+    if (this.profileRequest?.token === token) return this.profileRequest.promise
+    const request = { token }
+    request.promise = (async () => {
+      const response = await apiClient.get('/users/profile')
+      if (!response?.ok) throw new Error('Unable to refresh the current circle')
+      const data = await response.json()
+      if (!data.res?.id || !data.res?.circleId)
+        throw new Error('Invalid user profile')
+      if (localStorage.getItem('token') !== token)
+        throw new Error('Session changed')
+      await offlineDB.saveKV('user_profile', data.res)
+      return data.res
+    })().finally(() => {
+      if (this.profileRequest === request) this.profileRequest = null
+    })
+    this.profileRequest = request
+    return request.promise
+  }
+
+  async _assertScope(context) {
+    if (!context) return
+    const scope = await offlineDB.getScope()
+    if (
+      scope?.key !== context.key ||
+      localStorage.getItem('token') !== context.token
+    ) {
+      throw new Error('Offline scope changed during sync')
+    }
+  }
+
   async _runSync() {
     this.isSyncing = true
     this._notify({ syncing: true, error: null })
 
     try {
+      await this.refreshProfile()
+      const scope = await offlineDB.getScope()
+      const context = { key: scope.key, token: localStorage.getItem('token') }
       await commandQueue.resetSyncing()
 
       // Step 1: Compact the queue (merge consecutive updates)
       await commandQueue.compact()
 
       // Step 2: Replay pending commands
-      await this._replayCommands()
+      await this._replayCommands(context)
 
       // Step 3: Delta sync from server
-      const reachedServer = await this._deltaSync()
+      const reachedServer = await this._deltaSync(context)
 
       // Sync succeeded — server is reachable (only sync success restores online
       // status). Requires an actual answered request: if the device dropped off
@@ -141,11 +179,12 @@ class SyncEngine {
     }
   }
 
-  async _replayCommands() {
+  async _replayCommands(context) {
     const commands = await commandQueue.getPending()
 
     for (const queuedCommand of commands) {
       if (!networkManager.isOnline) break
+      await this._assertScope(context)
 
       // A preceding create may have remapped this command's task or anchor.
       // Never replay the stale snapshot captured before that create.
@@ -156,6 +195,7 @@ class SyncEngine {
       await commandQueue.markSyncing(cmd.id)
 
       try {
+        await this._assertScope(context)
         await this._executeCommand(cmd)
         await commandQueue.markDone(cmd.id)
       } catch (err) {
@@ -320,8 +360,8 @@ class SyncEngine {
 
   // Returns true when at least one /sync/changes request was answered, which
   // is the only proof the caller has that the server is actually reachable.
-  async _deltaSync() {
-    const cursor = (await offlineDB.getSyncCursor()) || -1
+  async _deltaSync(context) {
+    const cursor = (await offlineDB.getSyncCursor(context?.key)) || -1
 
     let hasMore = true
     let currentCursor = cursor
@@ -358,11 +398,23 @@ class SyncEngine {
         throw error
       }
 
-      reachedServer = true
+      await this._assertScope(context)
       const data = await response.json()
+      await this._assertScope(context)
+      reachedServer = true
 
       // Upsert changed chores first
       const changedChores = data.changes?.chores ?? []
+      if (
+        context &&
+        changedChores.some(
+          chore =>
+            chore.circleId != null &&
+            String(chore.circleId) !== context.key.split(':')[1],
+        )
+      ) {
+        throw new Error('Server circle changed during sync')
+      }
       if (changedChores.length > 0) {
         await offlineDB.saveChores(changedChores)
       }
@@ -403,8 +455,9 @@ class SyncEngine {
     }
 
     if (reachedServer) {
-      await offlineDB.setSyncCursor(currentCursor)
-      await offlineDB.setLastSyncTime(Date.now())
+      await this._assertScope(context)
+      await offlineDB.setSyncCursor(currentCursor, context?.key)
+      await offlineDB.setLastSyncTime(Date.now(), context?.key)
     }
 
     return reachedServer
@@ -414,9 +467,18 @@ class SyncEngine {
   // Pass complete: true only when `chores` is the *full* list (including
   // archived) — then cached rows missing from it are server-side deletions
   // and get removed, so the offline cache doesn't keep ghost chores.
-  async cacheChores(chores, { complete = false } = {}) {
+  async cacheChores(chores, { complete = false, scopeKey } = {}) {
     if (!isOfflineFeatureEnabled()) return
     if (!Array.isArray(chores)) return
+    const scope = await offlineDB.getScope()
+    if (!scope || (scopeKey && scopeKey !== scope.key)) return
+    if (
+      chores.some(
+        chore =>
+          chore.circleId != null && Number(chore.circleId) !== scope.circleId,
+      )
+    )
+      return
     await offlineDB.saveChores(chores)
     await offlineDB.saveKV('chores_snapshot:false', true)
     if (complete) await offlineDB.saveKV('chores_snapshot:true', true)
