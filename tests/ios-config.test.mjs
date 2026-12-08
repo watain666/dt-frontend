@@ -34,7 +34,7 @@ const fixture = t => {
   mkdirSync(path.join(root, 'ios/App/App'), { recursive: true })
   writeFileSync(
     path.join(root, 'package.json'),
-    JSON.stringify({ version: '1.4.3+upstream.1.2.78' }),
+    JSON.stringify({ version: '1.4.3.baseon.1.2.78' }),
   )
   const firebase = `<plist><dict>
     <key>BUNDLE_ID</key><string>co.example.tasks</string>
@@ -369,7 +369,7 @@ test('a native version bump updates Android without replacing iOS build variable
   )
   assert.equal(
     updateVersion('patch', { root, native: true }),
-    '1.4.4+upstream.1.2.78',
+    '1.4.4.baseon.1.2.78',
   )
   assert.equal(readFileSync(path.join(root, projectPath), 'utf8'), before)
   assert.match(

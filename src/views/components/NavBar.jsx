@@ -44,7 +44,7 @@ import { useScrollDirection } from '../../hooks/useScrollDirection'
 import { useResource } from '../../queries/ResourceQueries'
 import { useGlobalSearch } from '../../search/GlobalSearchContext'
 import { apiClient } from '../../utils/ApiClient'
-import { formatVersionForDisplay } from '../../utils/ReleaseVersion'
+import { formatApiVersionForDisplay } from '../../utils/ReleaseVersion'
 import ErrorReportModal from '../Modals/ErrorReportModal'
 import NavBarLink from './NavBarLink'
 import NavBarResourceSwitcher from './NavBarResourceSwitcher'
@@ -372,11 +372,11 @@ const NavBar = () => {
             level='body-xs'
             sx={{ px: 1.5, py: 1, overflowWrap: 'anywhere' }}
           >
-            {formatVersionForDisplay(version)}
+            v{version}
             <br />
             API:{' '}
             {resource?.api_version
-              ? formatVersionForDisplay(resource.api_version)
+              ? formatApiVersionForDisplay(resource.api_version)
               : t('apiVersionUnavailable')}
           </Typography>
         )}

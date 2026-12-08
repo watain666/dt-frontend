@@ -1,10 +1,10 @@
 const corePattern = '(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)'
 const coreRegex = new RegExp(`^${corePattern}$`)
 const releaseRegex = new RegExp(
-  `^(${corePattern})\\+upstream\\.(${corePattern})$`,
+  `^(${corePattern})\\.baseon\\.(${corePattern})$`,
 )
 
-export const formatVersionForDisplay = version =>
+export const formatApiVersionForDisplay = version =>
   version.replace(/^v?(\d+\.\d+\.\d+)/, 'v$1').replace('+upstream.', '.baseon.')
 
 export const parseCoreVersion = version => {
@@ -21,12 +21,12 @@ export const parseCoreVersion = version => {
 export const formatReleaseVersion = (forkVersion, upstreamVersion) => {
   parseCoreVersion(forkVersion)
   parseCoreVersion(upstreamVersion)
-  return `${forkVersion}+upstream.${upstreamVersion}`
+  return `${forkVersion}.baseon.${upstreamVersion}`
 }
 
 export const parseReleaseVersion = version => {
   const match = typeof version === 'string' && version.match(releaseRegex)
-  if (!match) throw new Error('Expected X.Y.Z+upstream.X.Y.Z')
+  if (!match) throw new Error('Expected X.Y.Z.baseon.X.Y.Z')
   const forkVersion = match[1]
   const upstreamVersion = match[5]
   formatReleaseVersion(forkVersion, upstreamVersion)

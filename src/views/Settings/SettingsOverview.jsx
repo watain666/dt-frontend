@@ -15,7 +15,7 @@ import { useAppUpdate } from '../../contexts/AppUpdateContext'
 import { useResource } from '../../queries/ResourceQueries'
 import { useUserProfile } from '../../queries/UserQueries'
 import { isPlusAccount } from '../../utils/Helpers'
-import { formatVersionForDisplay } from '../../utils/ReleaseVersion'
+import { formatApiVersionForDisplay } from '../../utils/ReleaseVersion'
 import { isParentUser } from '../../utils/UserHelpers'
 import ErrorReportModal from '../Modals/ErrorReportModal'
 import FeedbackModal from '../Modals/FeedbackModal'
@@ -143,9 +143,9 @@ const SettingsOverview = () => {
         level='body-xs'
         sx={{ mt: 2, color: 'text.tertiary' }}
       >
-        {formatVersionForDisplay(version)} (API:{' '}
+        v{version} (API:{' '}
         {resource?.api_version
-          ? formatVersionForDisplay(resource.api_version)
+          ? formatApiVersionForDisplay(resource.api_version)
           : tCommon('apiVersionUnavailable')}
         )
       </Typography>
