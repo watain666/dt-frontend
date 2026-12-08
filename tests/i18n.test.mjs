@@ -3,8 +3,11 @@ import { readFile } from 'node:fs/promises'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import createCache from '@emotion/cache'
+import { CacheProvider } from '@emotion/react'
 import react from '@vitejs/plugin-react-swc'
 import React, { useState } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { act, create } from 'react-test-renderer'
 import ShallowRenderer from 'react-test-renderer/shallow.js'
@@ -60,11 +63,21 @@ const server = await createServer({
     {
       name: 'responsive-query-fixture',
       enforce: 'pre',
-      resolveId(source) {
+      resolveId(source, importer) {
+        if (
+          importer?.endsWith('/CalendarDual.jsx') &&
+          source.endsWith('/queries/UserQueries')
+        )
+          return '\0calendar-users-fixture'
+        if (source.endsWith('/common/AppModal')) return '\0modal-shell-fixture'
         if (source.endsWith('/useResponsiveQuery'))
           return '\0responsive-query-fixture'
       },
       load(id) {
+        if (id === '\0calendar-users-fixture')
+          return `export const useUserProfile = () => ({ data: null }); export const useCircleMembers = () => ({ data: { res: [] } })`
+        if (id === '\0modal-shell-fixture')
+          return `import React from 'react'; export default ({ children }) => React.createElement(React.Fragment, null, children)`
         if (id === '\0responsive-query-fixture')
           return 'export const useResponsiveQuery = () => false'
       },
@@ -578,4 +591,58 @@ test('regional preferences persist and the rendered calendar keeps numeric day l
   assert.ok(tiles.some(node => node.children[0] === '2'))
   assert.ok(tiles.every(node => /^\d+$/.test(node.children[0])))
   await act(async () => view.unmount())
+})
+
+test('all calendar grids show numeric days including adjacent months', async t => {
+  t.mock.timers.enable({
+    apis: ['Date'],
+    now: new Date('2026-12-08T12:00:00+08:00').getTime(),
+  })
+  storage.clear()
+  await i18n.changeLanguage('zh-TW')
+  for (const path of [
+    'views/components/DueDatePickerModal.jsx',
+    'views/components/CalendarDual.jsx',
+    'views/components/CalendarMonthly.jsx',
+  ]) {
+    await t.test(path, async () => {
+      const { default: Component } = await load(path)
+      const html = renderToStaticMarkup(
+        React.createElement(
+          CacheProvider,
+          { value: createCache({ key: 'calendar-test' }) },
+          React.createElement(
+            MemoryRouter,
+            null,
+            React.createElement(
+              LocalizationProvider,
+              null,
+              React.createElement(Component, {
+                open: true,
+                dueDateOnly: '2026-12-08',
+                chores: [],
+                onDateChange: () => {},
+                onClose: () => {},
+                onApply: () => {},
+              }),
+            ),
+          ),
+        ),
+      )
+      const buttons = [
+        ...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g),
+      ].filter(match =>
+        match[0].includes('react-calendar__month-view__days__day'),
+      )
+      const labels = buttons
+        .flatMap(match => [...match[0].matchAll(/<abbr[^>]*>([^<]+)<\/abbr>/g)])
+        .map(match => match[1])
+      assert.ok(labels.length >= 28, `${path}: expected a full calendar grid`)
+      assert.ok(
+        labels.every(label => /^\d+$/.test(label)),
+        `${path}: ${labels.join(', ')}`,
+      )
+      assert.ok(buttons.some(match => match[0].includes('neighboringMonth')))
+    })
+  }
 })
