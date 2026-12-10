@@ -97,7 +97,7 @@ for (const entry of ['banner', 'settings']) {
         body = {
           res: {
             id: 1,
-            circleId: 1,
+            circleID: 1,
             displayName: '更新測試',
             role: 'admin',
             userType: 0,

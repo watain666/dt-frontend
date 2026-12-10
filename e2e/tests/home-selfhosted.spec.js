@@ -11,7 +11,7 @@ const profile = {
   id: 1,
   username: 'overview-fixture',
   displayName: '測試成員',
-  circleId: 1,
+  circleID: 1,
   role: 'admin',
   userType: 0,
   timezone: 'Asia/Taipei',
