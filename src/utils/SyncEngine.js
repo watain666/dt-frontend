@@ -20,6 +20,7 @@ import {
 import { syncOfflineImages } from './ImageCache'
 import { offlineDB } from './OfflineDB'
 import { isOfflineFeatureEnabled } from './OfflineFeatureToggle'
+import { getUserProfileScope } from './UserProfileScope'
 
 // Give up on a command after this many transient failures so one stuck
 // command can't starve the queue and delta sync forever. Failed commands
@@ -105,7 +106,7 @@ class SyncEngine {
       const response = await apiClient.get('/users/profile')
       if (!response?.ok) throw new Error('Unable to refresh the current circle')
       const data = await response.json()
-      if (!data.res?.id || !data.res?.circleId)
+      if (!getUserProfileScope(data.res))
         throw new Error('Invalid user profile')
       if (localStorage.getItem('token') !== token)
         throw new Error('Session changed')
@@ -143,9 +144,7 @@ class SyncEngine {
     }
     const profile = await this.refreshProfile()
     return {
-      key: `${Number(profile.id)}:${Number(profile.circleId)}`,
-      userId: Number(profile.id),
-      circleId: Number(profile.circleId),
+      ...getUserProfileScope(profile),
       serverValidated: true,
     }
   }
@@ -174,10 +173,7 @@ class SyncEngine {
       if (this.profilePersistenceFailed)
         throw new Error('Unable to persist the current circle for offline sync')
       const scope = await offlineDB.getScope()
-      if (
-        scope?.userId !== Number(profile.id) ||
-        scope?.circleId !== Number(profile.circleId)
-      )
+      if (scope?.key !== getUserProfileScope(profile)?.key)
         throw new Error('Offline profile does not match the current circle')
       const context = { key: scope.key, token: localStorage.getItem('token') }
       await commandQueue.resetSyncing()

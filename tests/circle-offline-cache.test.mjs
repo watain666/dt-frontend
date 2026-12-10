@@ -5,9 +5,12 @@ import vm from 'node:vm'
 
 import { transformSync } from '@swc/core'
 
+import * as profileScope from '../src/utils/UserProfileScope.js'
+
 const copy = value => structuredClone(value)
-const oldProfile = { id: 2, circleId: 2 }
-const newProfile = { id: 2, circleId: 1 }
+// /users/profile returns circleID; chore payloads below return circleId.
+const oldProfile = { id: 2, circleID: 2 }
+const newProfile = { id: 2, circleID: 1 }
 const oldTask = {
   id: 5,
   circleId: 2,
@@ -86,6 +89,7 @@ function setup(profile = oldProfile) {
       '@capacitor/core': { Capacitor: {} },
       '@capacitor-community/sqlite': {},
       './OfflineFeatureToggle': { isOfflineFeatureEnabled: () => true },
+      './UserProfileScope': profileScope,
     },
     { localStorage: { getItem: key => storage.get(key) ?? null } },
   )
@@ -268,6 +272,7 @@ function setupSync({ delayedDelta = false, failProfile = false } = {}) {
       './ImageCache': { syncOfflineImages: async () => {} },
       './OfflineDB': { offlineDB: app.offlineDB },
       './OfflineFeatureToggle': toggle,
+      './UserProfileScope': profileScope,
     },
     {
       localStorage: { getItem: key => storage.get(key) ?? null },

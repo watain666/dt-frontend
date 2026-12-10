@@ -4,7 +4,7 @@ test.use({ timezoneId: 'Asia/Taipei' })
 
 const profile = {
   id: 2,
-  circleId: 1,
+  circleID: 1,
   displayName: '群組成員',
   role: 'manager',
   userType: 0,
@@ -112,7 +112,7 @@ for (const storageFault of ['none', 'open', 'write']) {
           tx.objectStore('cached_chores').put({ id: 5, data: oldTask })
           tx.objectStore('sync_meta').put({
             key: 'user_profile',
-            value: JSON.stringify({ ...profile, circleId: cachedCircle }),
+            value: JSON.stringify({ ...profile, circleID: cachedCircle }),
           })
           tx.objectStore('sync_meta').put({ key: 'sync_cursor', value: '99' })
           tx.objectStore('command_queue').put({

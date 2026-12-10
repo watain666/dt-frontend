@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { CapacitorSQLite } from '@capacitor-community/sqlite'
 
 import { isOfflineFeatureEnabled } from './OfflineFeatureToggle'
+import { getUserProfileScope as profileScope } from './UserProfileScope'
 
 const DB_NAME = 'donetick_offline'
 const DB_VERSION = 2
@@ -951,16 +952,6 @@ class IndexedDBBackend {
 
 // Offline data stays on disk when a circle changes. Only reads, cursors and
 // queued command visibility change; a move to another circle is never implied.
-const profileScope = profile => {
-  const userId = Number(profile?.id)
-  const circleId = Number(profile?.circleId)
-  return Number.isSafeInteger(userId) &&
-    userId > 0 &&
-    Number.isSafeInteger(circleId) &&
-    circleId > 0
-    ? { userId, circleId, key: `${userId}:${circleId}` }
-    : null
-}
 const circleCacheKey = key =>
   ['labels', 'projects', 'filters', 'circle_members', 'rewards'].includes(
     key,

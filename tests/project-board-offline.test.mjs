@@ -6,6 +6,7 @@ import vm from 'node:vm'
 import { transformSync } from '@swc/core'
 
 import * as ordering from '../src/utils/BoardOrdering.js'
+import * as profileScope from '../src/utils/UserProfileScope.js'
 
 function load(path, modules, globals = {}) {
   const source = readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -258,6 +259,7 @@ function setupMoves({ enabled = true, online = false, reject } = {}) {
       './ImageCache': {},
       './OfflineDB': { offlineDB },
       './OfflineFeatureToggle': toggle,
+      './UserProfileScope': profileScope,
     },
     { console },
   )
