@@ -109,13 +109,49 @@ class SyncEngine {
         throw new Error('Invalid user profile')
       if (localStorage.getItem('token') !== token)
         throw new Error('Session changed')
-      await offlineDB.saveKV('user_profile', data.res)
+      try {
+        await offlineDB.saveKV('user_profile', data.res)
+        if (localStorage.getItem('token') !== token)
+          throw new Error('Session changed')
+        this.profilePersistenceFailed = false
+      } catch (error) {
+        if (localStorage.getItem('token') !== token)
+          throw new Error('Session changed')
+        // Persistence is required before replaying offline commands, but a
+        // healthy server response must remain usable by online-only reads.
+        this.profilePersistenceFailed = true
+        offlineDB.setSessionProfile(data.res)
+        console.warn('Unable to cache the current profile', error)
+      }
       return data.res
     })().finally(() => {
       if (this.profileRequest === request) this.profileRequest = null
     })
     this.profileRequest = request
     return request.promise
+  }
+
+  async getReadScope({ forceServer = false } = {}) {
+    if (!isOfflineFeatureEnabled()) return null
+    if (!forceServer && !this.profilePersistenceFailed) {
+      try {
+        const scope = await offlineDB.getScope()
+        if (scope) return scope
+      } catch {
+        // A failed local database must not prevent an authenticated API read.
+      }
+    }
+    const profile = await this.refreshProfile()
+    return {
+      key: `${Number(profile.id)}:${Number(profile.circleId)}`,
+      userId: Number(profile.id),
+      circleId: Number(profile.circleId),
+      serverValidated: true,
+    }
+  }
+
+  canUseOfflineCache() {
+    return !this.profilePersistenceFailed
   }
 
   async _assertScope(context) {
@@ -134,8 +170,15 @@ class SyncEngine {
     this._notify({ syncing: true, error: null })
 
     try {
-      await this.refreshProfile()
+      const profile = await this.refreshProfile()
+      if (this.profilePersistenceFailed)
+        throw new Error('Unable to persist the current circle for offline sync')
       const scope = await offlineDB.getScope()
+      if (
+        scope?.userId !== Number(profile.id) ||
+        scope?.circleId !== Number(profile.circleId)
+      )
+        throw new Error('Offline profile does not match the current circle')
       const context = { key: scope.key, token: localStorage.getItem('token') }
       await commandQueue.resetSyncing()
 
@@ -170,7 +213,7 @@ class SyncEngine {
         .catch(() => {})
       return true
     } catch (err) {
-      await commandQueue.resetSyncing()
+      await commandQueue.resetSyncing().catch(() => {})
       console.error('Sync failed:', err)
       this._notify({ syncing: false, error: err.message })
       return false
@@ -469,6 +512,7 @@ class SyncEngine {
   // and get removed, so the offline cache doesn't keep ghost chores.
   async cacheChores(chores, { complete = false, scopeKey } = {}) {
     if (!isOfflineFeatureEnabled()) return
+    if (this.profilePersistenceFailed) return
     if (!Array.isArray(chores)) return
     const scope = await offlineDB.getScope()
     if (!scope || (scopeKey && scopeKey !== scope.key)) return

@@ -976,10 +976,14 @@ const commandEnvelope = (scope, payload) =>
 
 // ── OfflineDB facade ──
 
+const sessionToken = () =>
+  typeof localStorage === 'undefined' ? null : localStorage.getItem('token')
+
 class OfflineDB {
   constructor() {
     this.backend = null
     this.initialized = false
+    this.sessionProfile = null
 
     // When the tab becomes visible after being hidden (laptop wake/tab switch),
     // reset so the next operation re-validates the IDB connection.
@@ -995,8 +999,29 @@ class OfflineDB {
 
   async getScope() {
     if (!isOfflineFeatureEnabled()) return null
+    const profile = this._sessionProfile()
+    if (profile) return profileScope(profile)
     await this._ensureInit()
     return profileScope(await this.backend.getKV('user_profile'))
+  }
+
+  // A server-validated profile remains authoritative for reads when persisting
+  // it fails. This never marks the database ready or permits sync to replay.
+  setSessionProfile(profile) {
+    const previous = profileScope(this._sessionProfile())
+    const next = profileScope(profile)
+    this.sessionProfile = { value: profile, token: sessionToken() }
+    if (next && previous?.key !== next.key && typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('donetick:offline-scope-changed', { detail: profile }),
+      )
+    }
+  }
+
+  _sessionProfile() {
+    return this.sessionProfile?.token === sessionToken()
+      ? this.sessionProfile.value
+      : null
   }
 
   async _scopeKey(key, expectedScope) {
@@ -1293,6 +1318,7 @@ class OfflineDB {
   // General key-value cache (uses sync_meta store)
   async saveKV(key, value) {
     if (!isOfflineFeatureEnabled()) return
+    const token = sessionToken()
     await this._ensureInit()
     if (key === 'user_profile') {
       const previous = await this.getScope()
@@ -1311,6 +1337,8 @@ class OfflineDB {
           )
       }
       await this.backend.saveKV(key, value)
+      if (token !== sessionToken()) return
+      this.sessionProfile = { value, token }
       if (
         previous &&
         next &&
@@ -1333,6 +1361,8 @@ class OfflineDB {
 
   async getKV(key) {
     if (!isOfflineFeatureEnabled()) return null
+    if (key === 'user_profile' && this._sessionProfile())
+      return this._sessionProfile()
     await this._ensureInit()
     if (circleCacheKey(key)) {
       const scoped = await this._scopeKey(key)
@@ -1343,6 +1373,7 @@ class OfflineDB {
   }
 
   async clearAll() {
+    this.sessionProfile = null
     await this._ensureInit()
     return this.backend.clearAll()
   }
