@@ -34,4 +34,6 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Check PWA update flow
         run: npm run test:pwa-update
+      - name: Check browser recovery with unavailable offline storage
+        run: npm run test:overview -- circle-cache.spec.js
       - run: npm run lint:ci

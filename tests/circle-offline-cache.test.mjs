@@ -48,6 +48,7 @@ function load(file, modules, globals = {}) {
 }
 
 function setup(profile = oldProfile) {
+  const storage = new Map([['token', 'fixture-token']])
   const kv = new Map([['user_profile', copy(profile)]])
   const tasks = new Map([oldTask, newTask].map(task => [task.id, copy(task)]))
   const commands = new Map()
@@ -79,14 +80,18 @@ function setup(profile = oldProfile) {
     getHistoryByChore: async choreId =>
       copy(history.filter(h => h.choreId === Number(choreId))),
   }
-  const { offlineDB } = load('../src/utils/OfflineDB.js', {
-    '@capacitor/core': { Capacitor: {} },
-    '@capacitor-community/sqlite': {},
-    './OfflineFeatureToggle': { isOfflineFeatureEnabled: () => true },
-  })
+  const { offlineDB } = load(
+    '../src/utils/OfflineDB.js',
+    {
+      '@capacitor/core': { Capacitor: {} },
+      '@capacitor-community/sqlite': {},
+      './OfflineFeatureToggle': { isOfflineFeatureEnabled: () => true },
+    },
+    { localStorage: { getItem: key => storage.get(key) ?? null } },
+  )
   offlineDB.initialized = true
   offlineDB.backend = backend
-  return { offlineDB, backend, tasks, commands, kv }
+  return { offlineDB, backend, tasks, commands, kv, storage }
 }
 
 test('joining another circle hides the old owned task without deleting its cached data', async () => {
@@ -207,7 +212,7 @@ function setupSync({ delayedDelta = false, failProfile = false } = {}) {
   const app = setup()
   const requests = []
   const writes = []
-  const storage = new Map([['token', 'fixture-token']])
+  const storage = app.storage
   app.backend.updateCommandStatus = async (id, status, error) => {
     const command = app.commands.get(id)
     app.commands.set(id, { ...command, status, error })
@@ -303,6 +308,58 @@ test('failed circle validation never replays offline writes', async () => {
   assert.deepEqual(app.writes, [])
   assert.deepEqual(app.requests, ['/users/profile'])
   assert.equal(app.commands.size, 1)
+})
+
+test('a profile cache write failure does not discard a successful profile response or replay queued writes', async () => {
+  const app = setupSync()
+  app.backend.saveKV = async () => {
+    throw new Error('Storage unavailable')
+  }
+  await app.backend.enqueueCommand({
+    entityId: '5',
+    commandType: 'complete_chore',
+    status: 'pending',
+    payload: JSON.stringify({ id: 5 }),
+  })
+  assert.deepEqual(await app.syncEngine.refreshProfile(), newProfile)
+  assert.equal((await app.offlineDB.getScope()).key, '2:1')
+  assert.deepEqual(await app.offlineDB.getKV('user_profile'), newProfile)
+  assert.deepEqual(
+    (await app.offlineDB.getChores()).map(task => task.id),
+    [6],
+  )
+  assert.equal(await app.syncEngine.sync(), false)
+  assert.deepEqual(app.writes, [])
+  assert.equal(app.commands.size, 1)
+  assert.equal((await app.syncEngine.getReadScope()).key, '2:1')
+})
+
+test('an unavailable database cannot prevent online scope validation', async () => {
+  const app = setupSync()
+  app.offlineDB.getScope = async () => {
+    throw new Error('Storage unavailable')
+  }
+  assert.equal((await app.syncEngine.getReadScope()).key, '2:1')
+  assert.equal(await app.syncEngine.sync(), false)
+  assert.deepEqual(app.writes, [])
+})
+
+test('logout clears the in-memory profile even when clearing the database fails', async () => {
+  const app = setup()
+  app.offlineDB.setSessionProfile(newProfile)
+  app.backend.clearAll = async () => {
+    throw new Error('Storage unavailable')
+  }
+  await assert.rejects(app.offlineDB.clearAll(), /Storage unavailable/)
+  assert.equal((await app.offlineDB.getScope()).key, '2:2')
+})
+
+test('a validated in-memory profile is not reused after the session token changes', async () => {
+  const app = setup()
+  app.offlineDB.setSessionProfile(newProfile)
+  app.storage.set('token', 'another-session')
+  assert.equal((await app.offlineDB.getScope()).key, '2:2')
+  assert.deepEqual(await app.offlineDB.getKV('user_profile'), oldProfile)
 })
 
 test('a delayed old-circle response cannot write into the new circle or advance its cursor', async () => {

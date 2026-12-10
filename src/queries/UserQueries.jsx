@@ -80,7 +80,7 @@ export const useUserProfile = ({ enabled = true } = {}) => {
         return profile
       } catch {
         // API unreachable — only serve cached profile for authenticated sessions.
-        const cached = await offlineDB.getKV('user_profile')
+        const cached = await offlineDB.getKV('user_profile').catch(() => null)
         if (cached) return cached
         throw new Error(
           'Unable to load your profile. Connect to the server and retry.',

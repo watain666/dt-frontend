@@ -95,7 +95,7 @@ export const useChores = (includeArchive = false, { enabled = true } = {}) => {
             await syncEngine.sync()
           }
           const cursor = await offlineDB.getSyncCursor()
-          if (cursor > 0) {
+          if (cursor > 0 && syncEngine.canUseOfflineCache()) {
             const cached = await offlineDB.getChores(includeArchive)
             const merged = await mergePendingCreates(cached || [])
             return { res: merged }
@@ -108,25 +108,50 @@ export const useChores = (includeArchive = false, { enabled = true } = {}) => {
 
       // Offline feature disabled — fetch from API.
       try {
-        const scope = await offlineDB.getScope()
+        const scope = await syncEngine.getReadScope()
         const data = await GetChoresNew(includeArchive)
-        if (scope?.key && (await offlineDB.getScope())?.key !== scope.key) {
-          return { res: await offlineDB.getChores(includeArchive) }
+        const currentScope = await syncEngine.getReadScope({
+          forceServer: scope?.serverValidated === true,
+        })
+        if (scope?.key && currentScope?.key !== scope.key) {
+          const error = new Error(
+            'The active circle changed while loading tasks',
+          )
+          error.scopeChanged = true
+          throw error
         }
         if (data?.res) {
           // Only the archived-inclusive fetch is the complete list, which
           // allows cacheChores to reconcile server-side deletions
-          syncEngine.cacheChores(data.res, {
-            complete: includeArchive === true,
-            scopeKey: scope?.key,
-          })
+          syncEngine
+            .cacheChores(data.res, {
+              complete: includeArchive === true,
+              scopeKey: scope?.key,
+            })
+            .catch(error => console.warn('Unable to cache online tasks', error))
         }
-        const merged = await mergePendingCreates(data?.res || [])
+        const merged =
+          scope?.serverValidated || !syncEngine.canUseOfflineCache()
+            ? data?.res || []
+            : await mergePendingCreates(data?.res || []).catch(error => {
+                // Keep unreadable pending commands intact. Display the authoritative
+                // online list until local storage can be read again.
+                console.warn(
+                  'Unable to read pending tasks; using online tasks',
+                  error,
+                )
+                return data?.res || []
+              })
         return { ...data, res: merged }
-      } catch {
+      } catch (error) {
+        if (error.scopeChanged || !syncEngine.canUseOfflineCache()) throw error
         // API failed — fall back to whatever is in the cache
-        const cached = await offlineDB.getChores(includeArchive)
-        const merged = await mergePendingCreates(cached || [])
+        const cached = await offlineDB
+          .getChores(includeArchive)
+          .catch(() => null)
+        const merged = await mergePendingCreates(cached || []).catch(
+          () => cached,
+        )
         if (merged && merged.length > 0) {
           return { res: merged }
         }

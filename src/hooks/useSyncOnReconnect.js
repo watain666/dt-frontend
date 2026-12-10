@@ -50,7 +50,11 @@ export function useSyncOnReconnect() {
       // and leave the second instance with no listeners and no retry loop at
       // all — a dev-only dead scheduler that hid real behaviour.
       if (isOfflineFeatureEnabled()) {
-        await offlineDB.init()
+        await offlineDB.init().catch(error => {
+          // Keep reconnect/visibility listeners alive so online reads and a
+          // later successful database open can recover without clearing data.
+          console.warn('Offline storage is unavailable at startup', error)
+        })
       }
       // The effect may have been cleaned up while the database was opening
       // (notably during StrictMode's setup/cleanup probe).
