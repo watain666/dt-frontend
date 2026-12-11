@@ -422,6 +422,8 @@
     "priority": "優先順序 {{level}}"
   },
   "insights": {
+    "dueTodayAndTomorrow": "今天或明天到期",
+    "dueThisWeekAndOverdue": "本週到期或已逾期",
     "highPriority": "高優先順序",
     "title": "智慧分析",
     "active": "尚未開始",

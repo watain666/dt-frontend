@@ -105,6 +105,38 @@ test('self-hosted overview renders in Taiwan Chinese and links to tasks and sear
   })
 })
 
+test('Taiwan upcoming filter keeps its translated title after navigation and reload', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.clock.install({ time: new Date('2026-12-08T12:00:00+08:00') })
+  await page.route('**/api/v1/chores/', route =>
+    route.fulfill({
+      json: {
+        res: [
+          {
+            ...chore,
+            name: '明天的任務',
+            nextDueDate: '2026-12-09T12:00:00+08:00',
+          },
+        ],
+      },
+    }),
+  )
+
+  await page.goto('/home')
+  await page.getByRole('button', { name: /即將到期/ }).click()
+  await expect(page).toHaveURL(/\/chores\?filterId=coming-up$/)
+  const title = page.getByText('即將到期', { exact: true })
+  await expect(title).toBeVisible()
+  await expect(page.getByText('明天的任務', { exact: true })).toBeVisible()
+  await expect(page.getByText('+1 項', { exact: true })).toBeVisible()
+
+  await page.reload()
+  await expect(title).toBeVisible()
+  await expect(page.getByText('明天的任務', { exact: true })).toBeVisible()
+})
+
 test('quick add retains reminder presets and sends the selected due time', async ({
   page,
 }) => {

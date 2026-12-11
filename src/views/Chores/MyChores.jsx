@@ -328,8 +328,11 @@ const MyChores = () => {
     [applyTempFilter, clearActiveFilter, setSearchTerm],
   )
 
+  const tempFilterName = tempFilterMeta?.nameKey
+    ? t(tempFilterMeta.nameKey)
+    : tempFilterMeta?.name
   const choreViewTitle = tempFilter
-    ? tempFilterMeta?.name || t('common:navigation.filters')
+    ? tempFilterName || t('common:navigation.filters')
     : activeFilterId
       ? activeFilter?.name || t('common:navigation.filters')
       : !isDefaultProject
@@ -672,7 +675,7 @@ const MyChores = () => {
     ) {
       const def = INSIGHT_FILTER_DEFS[filterId]
       applyingUrlFilterIdRef.current = rawFilterId
-      applyTempFilter(def.filter, { id: filterId, name: def.name })
+      applyTempFilter(def.filter, { id: filterId, nameKey: def.nameKey })
       return
     }
 

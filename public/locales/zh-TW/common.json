@@ -613,7 +613,7 @@
   "activeFilterChips": {
     "removeFilterAria": "刪除 {{label}} 過濾器",
     "addFilterCondition": "新增過濾條件",
-    "moreCount": "+{{count}} 多"
+    "moreCount": "+{{count}} 項"
   },
   "filterBar": {
     "filtersButton": "篩選條件",

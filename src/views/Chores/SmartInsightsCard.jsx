@@ -25,7 +25,7 @@ const MINE_NOT_PENDING_APPROVAL = [
 // Static insight filter definitions – used for URL restoration
 export const INSIGHT_FILTER_DEFS = {
   overdue: {
-    name: 'Overdue',
+    nameKey: 'group.overdue',
     filter: {
       conditions: [
         { type: 'dueDate', operator: 'isOverdue', value: null },
@@ -35,7 +35,7 @@ export const INSIGHT_FILTER_DEFS = {
     },
   },
   'due-today': {
-    name: 'Due Today',
+    nameKey: 'group.dueToday',
     filter: {
       conditions: [
         { type: 'dueDate', operator: 'isDueToday', value: null },
@@ -45,7 +45,7 @@ export const INSIGHT_FILTER_DEFS = {
     },
   },
   'due-next-two-days': {
-    name: 'Due Today & Tomorrow',
+    nameKey: 'insights.dueTodayAndTomorrow',
     filter: {
       conditions: [
         {
@@ -58,21 +58,21 @@ export const INSIGHT_FILTER_DEFS = {
     },
   },
   'pending-approval': {
-    name: 'Pending Approval',
+    nameKey: 'group.pendingApproval',
     filter: {
       conditions: [{ type: 'status', operator: 'is', value: 3 }],
       operator: 'AND',
     },
   },
   unplanned: {
-    name: 'Unplanned',
+    nameKey: 'common:home.triage.unplanned',
     filter: {
       conditions: [{ type: 'dueDate', operator: 'hasNoDueDate', value: null }],
       operator: 'AND',
     },
   },
   'due-this-week': {
-    name: 'Due This Week',
+    nameKey: 'group.dueThisWeek',
     filter: {
       conditions: [{ type: 'dueDate', operator: 'isDueThisWeek', value: null }],
       operator: 'AND',
@@ -80,7 +80,7 @@ export const INSIGHT_FILTER_DEFS = {
   },
   // What Home's "Coming up" triage tile links back into: due tomorrow.
   'coming-up': {
-    name: 'Coming Up',
+    nameKey: 'common:home.triage.comingUp',
     filter: {
       conditions: [
         { type: 'dueDate', operator: 'isDueTomorrow', value: null },
@@ -92,7 +92,7 @@ export const INSIGHT_FILTER_DEFS = {
   // What Home's "Next up" link opens: the week ahead plus everything already
   // late, which is the set that section is actually a preview of.
   'due-this-week-overdue': {
-    name: 'Due This Week & Overdue',
+    nameKey: 'insights.dueThisWeekAndOverdue',
     filter: {
       conditions: [
         {
@@ -105,14 +105,14 @@ export const INSIGHT_FILTER_DEFS = {
     },
   },
   'high-priority': {
-    name: 'High Priority',
+    nameKey: 'insights.highPriority',
     filter: {
       conditions: [{ type: 'priority', operator: 'is', value: [1, 2] }],
       operator: 'AND',
     },
   },
   'no-due-date': {
-    name: 'No Due Date',
+    nameKey: 'group.noDueDate',
     filter: {
       conditions: [{ type: 'dueDate', operator: 'hasNoDueDate', value: null }],
       operator: 'AND',
@@ -149,7 +149,6 @@ const SmartInsightsCard = ({
         id: 'overdue',
         priority: 1,
         count: overdueTasks.length,
-        title: t('group.overdue'),
         description: t('insights.overdueDesc', { count: overdueTasks.length }),
         color: 'danger',
         bgColor: TASK_COLOR.OVERDUE,
@@ -178,7 +177,6 @@ const SmartInsightsCard = ({
         id: 'due-today',
         priority: 2,
         count: dueTodayTasks.length,
-        title: t('group.dueToday'),
         description: t('insights.dueTodayDesc', {
           count: dueTodayTasks.length,
         }),
@@ -205,7 +203,6 @@ const SmartInsightsCard = ({
         id: 'pending-approval',
         priority: 3,
         count: pendingApprovalTasks.length,
-        title: t('group.pendingApproval'),
         description: t('insights.pendingApprovalDesc', {
           count: pendingApprovalTasks.length,
         }),
@@ -236,7 +233,6 @@ const SmartInsightsCard = ({
         id: 'due-this-week',
         priority: 4,
         count: dueThisWeekTasks.length,
-        title: t('group.dueThisWeek'),
         description: t('insights.dueThisWeekDesc', {
           count: dueThisWeekTasks.length,
         }),
@@ -265,7 +261,6 @@ const SmartInsightsCard = ({
         id: 'high-priority',
         priority: 5,
         count: highPriorityTasks.length,
-        title: t('insights.highPriority'),
         description: t('insights.highPriorityDesc', {
           count: highPriorityTasks.length,
         }),
@@ -294,7 +289,6 @@ const SmartInsightsCard = ({
         id: 'no-due-date',
         priority: 6,
         count: noDueDateTasks.length,
-        title: t('group.noDueDate'),
         description: t('insights.noDueDateDesc', {
           count: noDueDateTasks.length,
         }),
@@ -316,7 +310,7 @@ const SmartInsightsCard = ({
 
     // Sort by priority and return top 3
     return detectedInsights.sort((a, b) => a.priority - b.priority).slice(0, 3)
-  }, [chores])
+  }, [chores, t])
 
   const handleInsightClick = insight => {
     // Toggle: if already active, clear it; otherwise apply it
@@ -325,7 +319,7 @@ const SmartInsightsCard = ({
     } else {
       applyTempFilter(insight.filter, {
         id: insight.id,
-        name: insight.title,
+        nameKey: INSIGHT_FILTER_DEFS[insight.id].nameKey,
         description: insight.description,
         icon: insight.icon,
         color: insight.color,
@@ -417,7 +411,7 @@ const SmartInsightsCard = ({
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   {insight.icon}
                   <Typography level='title-sm' sx={{ fontWeight: 600 }}>
-                    {insight.title}
+                    {t(INSIGHT_FILTER_DEFS[insight.id].nameKey)}
                   </Typography>
                 </Box>
                 <Chip
