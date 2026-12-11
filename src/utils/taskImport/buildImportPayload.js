@@ -1,5 +1,6 @@
 import { generateUUID } from '../UUID.js'
 import { resolveImportAssignment } from './importAssignment.js'
+import { TaskImportError } from './TaskImportError.js'
 
 // Descriptions in the portable format are plain text, not executable HTML.
 const escapeHtml = text =>
@@ -29,7 +30,10 @@ export function buildImportPayload(
   },
 ) {
   if (!userId)
-    throw new Error('Your profile must finish loading before importing.')
+    throw new TaskImportError(
+      'profilePending',
+      'Your profile must finish loading before importing.',
+    )
   return {
     name: task.title,
     description:

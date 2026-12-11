@@ -13,6 +13,39 @@ const flatten = (data, prefix = '') =>
   )
 const placeholders = value =>
   [...new Set(value.match(/{{[^}]+}}/g) || [])].sort()
+// Product names, protocol terms, and examples that must retain their input syntax.
+const sharedEnglish = new Set([
+  'app.json.appStore',
+  'app.json.asap',
+  'app.json.august1stAt12pm',
+  'app.json.chatID',
+  'app.json.delete_d6f563',
+  'app.json.dockerHub',
+  'app.json.doneticktiauibot',
+  'app.json.everyTuesdayAndThursday',
+  'app.json.favoroLLC',
+  'app.json.github',
+  'app.json.homeAssistant',
+  'app.json.important_4b6d6a',
+  'app.json.kb',
+  'app.json.legalDonetickCom',
+  'app.json.nextWeek',
+  'app.json.reddit',
+  'app.json.supportDonetickCom',
+  'app.json.urgent',
+  'app.json.webhook',
+  'chores.json.taskEditor.kb',
+  'common.json.kbSize',
+  'common.json.search.escape',
+  'common.json.userMenu.planPlus',
+  'settings.json.accountSettings.plus',
+  'settings.json.accountSettings.providerGoogle',
+  'settings.json.bridge.title',
+  'settings.json.connection.httpStatus',
+  'settings.json.connection.officialServer',
+  'settings.json.notifications.chatId',
+  'settings.json.overview.sections.bridge.title',
+])
 const namespaces = (await readdir(`${root}public/locales/en`)).filter(name =>
   name.endsWith('.json'),
 )
@@ -39,6 +72,16 @@ for (const namespace of namespaces) {
       `${namespace}.${key}: translation must be a string`,
     )
     assert.ok(tw[key].trim(), `${namespace}.${key}: empty translation`)
+    if (
+      /[A-Za-z]{2}/.test(en[key].replace(/{{[^}]+}}/g, '')) &&
+      !sharedEnglish.has(`${namespace}.${key}`)
+    ) {
+      assert.notEqual(
+        tw[key],
+        en[key],
+        `${namespace}.${key}: untranslated English`,
+      )
+    }
     assert.deepEqual(
       placeholders(tw[key]),
       placeholders(en[key]),

@@ -126,6 +126,38 @@ test('brand names remain unchanged in Taiwan search copy', async () => {
   )
 })
 
+test('Taiwan import validation localizes JSON, task field, and recurrence errors', async () => {
+  await i18n.changeLanguage('zh-TW')
+  const { parseTaskImportDocument, resolveTaskImport } = await load(
+    'utils/taskImport/parseTaskImport.js',
+  )
+  const malformed = parseTaskImportDocument('{ invalid JSON')
+  const template = parseTaskImportDocument(
+    JSON.stringify({
+      format: 'donetick',
+      version: 2,
+      tasks: [
+        { title: '測試任務', misplaced: true },
+        { title: '測試重複規則', repeat: 'whenever' },
+      ],
+    }),
+  )
+  const issues = [...malformed.errors, ...resolveTaskImport(template).errors]
+  assert.deepEqual(
+    issues.map(issue =>
+      i18n.t(`bulkImport.errors.${issue.code}`, {
+        ns: 'chores',
+        ...issue.values,
+      }),
+    ),
+    [
+      '請確認範本是有效的 JSON。',
+      '不支援的欄位：misplaced。',
+      '不支援重複規則「whenever」。請使用完整且支援的寫法，例如 every 2 weeks。',
+    ],
+  )
+})
+
 test('Taiwan copy preserves Donetick throughout every catalog and uses traditional empty states', async () => {
   const flatten = (value, prefix = '') =>
     Object.entries(value).flatMap(([key, text]) =>

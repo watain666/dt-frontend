@@ -14,7 +14,7 @@ export const useProjectFilter = (projects, projectsLoaded = false) => {
     const defaultProject = {
       id: 'default',
       name: t('defaultProject'),
-      description: 'Your default project workspace',
+      description: t('yourDefaultProjectWorkspace'),
       color: '#1976d2',
       icon: 'FolderOpen',
     }

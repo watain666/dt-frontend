@@ -3,7 +3,7 @@ import logo from '../assets/logo.svg'
 // Keep this markup in sync with index.html's pre-JavaScript startup screen.
 // No translations or UI providers: either could suspend during startup.
 const StartupScreen = () => (
-  <div className='startup-screen' role='status' aria-label='Loading Donetick'>
+  <div className='startup-screen' role='status'>
     <div className='startup-screen__content'>
       <div className='startup-screen__visual' aria-hidden='true'>
         <div className='startup-screen__halo' />
@@ -31,7 +31,10 @@ const StartupScreen = () => (
         <div className='startup-screen__name'>
           Done<span>tick</span>
         </div>
-        <div className='startup-screen__caption'>Getting things ready</div>
+        <div className='startup-screen__caption'>
+          <span lang='en'>Getting things ready</span>
+          <span lang='zh-TW'>正在載入…</span>
+        </div>
       </div>
       <div className='startup-screen__dots' aria-hidden='true'>
         <span />

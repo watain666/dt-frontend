@@ -328,9 +328,20 @@ const MyChores = () => {
     [applyTempFilter, clearActiveFilter, setSearchTerm],
   )
 
-  const tempFilterName = tempFilterMeta?.nameKey
-    ? t(tempFilterMeta.nameKey)
-    : tempFilterMeta?.name
+  const memberFilterId = tempFilterMeta?.memberId
+  const filterMember = memberFilterId
+    ? (membersData?.res || []).find(m => String(m.userId) === memberFilterId)
+    : null
+  const filterMemberName =
+    filterMember?.displayName || filterMember?.name || filterMember?.username
+  let tempFilterName = tempFilterMeta?.name
+  if (memberFilterId) {
+    tempFilterName = filterMemberName
+      ? t('toolbar.memberTasks', { name: filterMemberName })
+      : t('assignedTo')
+  } else if (tempFilterMeta?.nameKey) {
+    tempFilterName = t(tempFilterMeta.nameKey)
+  }
   const choreViewTitle = tempFilter
     ? tempFilterName || t('common:navigation.filters')
     : activeFilterId
@@ -692,7 +703,6 @@ const MyChores = () => {
       const member = (membersData?.res || []).find(
         m => String(m.userId) === String(memberId),
       )
-      const memberName = member?.displayName || member?.name || member?.username
       applyingUrlFilterIdRef.current = rawFilterId
       applyTempFilter(
         {
@@ -710,7 +720,7 @@ const MyChores = () => {
         },
         {
           id: filterId,
-          name: memberName ? `Assigned to ${memberName}` : 'Assigned to',
+          memberId,
           icon: <Person sx={{ fontSize: '2rem', color: 'primary.main' }} />,
         },
       )

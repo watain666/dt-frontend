@@ -137,6 +137,60 @@ test('Taiwan upcoming filter keeps its translated title after navigation and rel
   await expect(page.getByText('明天的任務', { exact: true })).toBeVisible()
 })
 
+test('Taiwan startup copy appears before the app bundle loads', async ({
+  page,
+}) => {
+  await page.route('**/assets/*.js', route => route.abort())
+  await page.goto('/home')
+  await expect(page.getByText('正在載入…', { exact: true })).toBeVisible()
+  await expect(page.getByText('Getting things ready')).toBeHidden()
+})
+
+test('Taiwan resource pages localize project options and history empty state', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/projects')
+  await page.getByRole('button', { name: '操作', exact: true }).click()
+  await page.getByText('排序依據', { exact: true }).click()
+  await expect(page.getByText('任務數量', { exact: true })).toBeVisible()
+  await expect(page.getByText('建立時間', { exact: true })).toBeVisible()
+
+  await page.goto('/things/23')
+  await expect(page.getByText('尚無物品紀錄', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: '返回物品列表' })).toBeVisible()
+})
+
+test('Taiwan search result types and member task links use translated labels', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/home')
+  await page.getByRole('button', { name: '搜尋', exact: true }).click()
+  await page.getByPlaceholder('搜尋 Donetick').fill('總覽測試任務')
+  await expect(
+    page.getByRole('button', { name: '總覽測試任務 任務', exact: true }),
+  ).toBeVisible()
+
+  await page.goto('/chores?filterId=assignedTo:1')
+  await expect(page.getByText('指派給 測試成員', { exact: true })).toBeVisible()
+})
+
+test('Taiwan bulk task confirmation displays a translated task count', async ({
+  page,
+}) => {
+  await page.goto('/chores')
+  await expect(page.getByText('總覽測試任務', { exact: true })).toBeVisible()
+  await page.keyboard.press('Control+a')
+  await page.getByRole('button', { name: '全選', exact: true }).click()
+  await page.keyboard.press('Control+e')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('要刪除 1 項任務嗎？')
+  await expect(dialog).toContainText('這項操作無法復原。')
+  await dialog.getByRole('button', { name: '取消' }).click()
+  await expect(page.getByText('總覽測試任務', { exact: true })).toBeVisible()
+})
+
 test('quick add retains reminder presets and sends the selected due time', async ({
   page,
 }) => {

@@ -492,20 +492,7 @@ const DueDatePickerModal = ({
               ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][date.getDay()]
             }
             formatMonth={(locale, date) =>
-              [
-                'Jan',
-                'Feb',
-                'Mar',
-                'Apr',
-                'May',
-                'Jun',
-                'Jul',
-                'Aug',
-                'Sep',
-                'Oct',
-                'Nov',
-                'Dec',
-              ][date.getMonth()]
+              new Intl.DateTimeFormat(locale, { month: 'short' }).format(date)
             }
           />
         </Box>

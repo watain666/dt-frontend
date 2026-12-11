@@ -23,7 +23,16 @@
     "timeBefore": "{{time}} before",
     "loading": "Loading...",
     "noMoreHistory": "No more history",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "loadErrorTitle": "Couldn't load this history",
+    "loadErrorBody": "We could not reach the server. Check your connection and try again.",
+    "emptyTitle": "No history yet",
+    "emptyBody": "Each time this thing's value changes, the change is recorded here.",
+    "backToThings": "Back to things",
+    "every": "Every {{duration}}",
+    "intervalIncreasing": "Interval increasing",
+    "intervalDecreasing": "Interval decreasing",
+    "intervalStable": "Interval stable"
   },
   "view": {
     "title": "Things",

@@ -1,5 +1,6 @@
 import { Circle, SignalWifi4Bar, SignalWifiOff } from '@mui/icons-material'
 import { Box, Chip, Tooltip, Typography } from '@mui/joy'
+import { useTranslation } from 'react-i18next'
 
 import { useSSEContext } from '../hooks/useSSEContext'
 
@@ -8,8 +9,8 @@ const SSEConnectionStatus = ({
   sx = {},
   variant = 'minimal',
 }) => {
-  const { error, getConnectionStatus, isConnected, isConnecting } =
-    useSSEContext()
+  const { t } = useTranslation('common')
+  const { error, isConnected, isConnecting } = useSSEContext()
 
   const getStatusColor = () => {
     if (isConnected) return 'success'
@@ -23,24 +24,24 @@ const SSEConnectionStatus = ({
     return <SignalWifiOff />
   }
 
-  const getStatusText = () => {
-    if (isConnected) return 'Connected'
-    if (isConnecting) return 'Connecting...'
-    return 'Disconnected'
-  }
-
-  const getTooltipText = () => {
-    const status = getConnectionStatus()
-    if (error) return `Real-time updates (SSE): ${status} - ${error}`
-    if (!isConnected && !isConnecting) {
-      return `Real-time updates (SSE): ${status} - Join a circle to enable real-time updates`
-    }
-    return `Real-time updates (SSE): ${status}`
-  }
+  const status = isConnected
+    ? t('settings:advanced.realtime.status.connected')
+    : isConnecting
+      ? t('settings:advanced.realtime.status.connecting')
+      : t('settings:advanced.realtime.status.disconnected')
+  const tooltipStatus = t('realtime.statusTooltip', { status })
+  const tooltipDetail =
+    error || (!isConnected && !isConnecting ? t('realtime.joinCircleHint') : '')
+  const tooltip = tooltipDetail
+    ? t('realtime.statusDetail', {
+        status: tooltipStatus,
+        detail: tooltipDetail,
+      })
+    : tooltipStatus
 
   if (variant === 'minimal') {
     return (
-      <Tooltip title={getTooltipText()} size='sm'>
+      <Tooltip title={tooltip} size='sm'>
         <Box
           sx={{
             display: 'flex',
@@ -72,7 +73,7 @@ const SSEConnectionStatus = ({
 
   if (variant === 'chip') {
     return (
-      <Tooltip title={getTooltipText()} size='sm'>
+      <Tooltip title={tooltip} size='sm'>
         <Chip
           color={getStatusColor()}
           size='sm'
@@ -80,7 +81,7 @@ const SSEConnectionStatus = ({
           startDecorator={getStatusIcon()}
           sx={sx}
         >
-          {getStatusText()}
+          {status}
         </Chip>
       </Tooltip>
     )
@@ -92,7 +93,7 @@ const SSEConnectionStatus = ({
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         {getStatusIcon()}
         <Typography level='body-sm' color={getStatusColor()}>
-          {getStatusText()}
+          {status}
         </Typography>
       </Box>
       {showError && error && (

@@ -147,6 +147,16 @@
         "label": "前往",
         "placeholder": "跳至頁面或操作"
       }
+    },
+    "result": {
+      "untitledTask": "未命名任務",
+      "task": "任務",
+      "note": "任務備註",
+      "untitledProject": "未命名專案",
+      "project": "專案",
+      "untitledLabel": "未命名標籤",
+      "label": "標籤",
+      "member": "圈子成員"
     }
   },
   "policyUpdate": {
@@ -217,7 +227,9 @@
     "upgradeMessage": "只有 Plus 帳號可以上傳圖片。",
     "failedTitle": "上傳失敗",
     "failedMessage": "無法上傳圖片。",
-    "processingMessage": "處理圖片時發生錯誤。"
+    "processingMessage": "處理圖片時發生錯誤。",
+    "fileFailedMessage": "無法上傳檔案。",
+    "fileProcessingMessage": "處理檔案時發生錯誤。"
   },
   "getStarted": "開始使用",
   "imageLoadFailed": "無法載入圖片。",
@@ -282,7 +294,19 @@
     "stateAuthError": "驗證發生錯誤，請重新登入",
     "stateTimeout": "連線逾時，正在重新連線…",
     "connectErrorTitle": "連線錯誤",
-    "connectErrorMessage": "無法建立即時連線，請再試一次。"
+    "connectErrorMessage": "無法建立即時連線，請再試一次。",
+    "statusTooltip": "即時更新（SSE）：{{status}}",
+    "joinCircleHint": "加入圈子即可啟用即時更新",
+    "statusDetail": "{{status}} · {{detail}}",
+    "createdMessage": "{{user}} 新增了「{{task}}」",
+    "updatedTaskTitle": "任務已更新",
+    "updatedMessage": "{{user}} 更新了「{{task}}」",
+    "completedTaskTitle": "任務已完成",
+    "completedMessage": "{{user}} 完成了「{{task}}」",
+    "statusTaskTitle": "任務狀態已變更",
+    "statusMessage": "{{user}} 變更了「{{task}}」的狀態",
+    "skippedTaskTitle": "任務已略過",
+    "skippedMessage": "{{user}} 略過了「{{task}}」"
   },
   "removeAll": "全部移除",
   "apply": "套用",

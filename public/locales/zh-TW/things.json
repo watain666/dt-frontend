@@ -23,7 +23,16 @@
     "timeBefore": "{{time}}之前",
     "loading": "載入中…",
     "noMoreHistory": "沒有更多歷史紀錄",
-    "loadMore": "載入更多"
+    "loadMore": "載入更多",
+    "loadErrorTitle": "無法載入物品紀錄",
+    "loadErrorBody": "無法連線到伺服器。請檢查網路連線後再試一次。",
+    "emptyTitle": "尚無物品紀錄",
+    "emptyBody": "物品的數值每次變更時，都會在這裡留下紀錄。",
+    "backToThings": "返回物品列表",
+    "every": "每 {{duration}}",
+    "intervalIncreasing": "更新間隔變長",
+    "intervalDecreasing": "更新間隔變短",
+    "intervalStable": "更新間隔穩定"
   },
   "view": {
     "title": "物品",

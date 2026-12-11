@@ -1,4 +1,5 @@
 import { parseRepeatV2 } from '../TaskParsers.js'
+import { TaskImportError } from './TaskImportError.js'
 
 const WEEKDAY =
   '(?:monday|mon|tuesday|tue|wednesday|wed|thursday|thu|friday|fri|saturday|sat|sunday|sun)'
@@ -21,7 +22,10 @@ export function parseRepeatExpression(
   { referenceDate = new Date() } = {},
 ) {
   if (typeof value !== 'string' || !value.trim()) {
-    throw new Error('Repeat must be a nonempty recurrence phrase.')
+    throw new TaskImportError(
+      'emptyRepeat',
+      'Repeat must be a nonempty recurrence phrase.',
+    )
   }
   const expression = value.trim().toLowerCase().replace(/\s+/g, ' ')
   const interval = expression.match(INTERVAL)
@@ -37,13 +41,19 @@ export function parseRepeatExpression(
     (interval && !Number.isSafeInteger(Number(interval[1]))) ||
     (monthDay && (Number(monthDay[1]) < 1 || Number(monthDay[1]) > 31))
   ) {
-    throw new Error(
+    throw new TaskImportError(
+      'unsupportedRepeat',
       `Unsupported recurrence: "${value}". Use a supported complete phrase, such as "every 2 weeks".`,
+      { value },
     )
   }
   const parsed = parseRepeatV2(expression, { referenceDate })
   if (!parsed.result || parsed.cleanedSentence.trim()) {
-    throw new Error(`Could not fully parse recurrence: "${value}".`)
+    throw new TaskImportError(
+      'invalidRepeat',
+      `Could not fully parse recurrence: "${value}".`,
+      { value },
+    )
   }
   const schedule = parsed.result
   if (schedule.frequencyMetadata.unit) {

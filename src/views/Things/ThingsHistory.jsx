@@ -39,8 +39,12 @@ import {
 
 import EmptyState from '../../components/common/EmptyState'
 import { useLocalization } from '../../contexts/LocalizationContext'
+import { formatNumber, formatUnit } from '../../i18n/formatters'
 import { useThingHistory } from '../../queries/ThingQueries'
 import LoadingComponent from '../components/Loading'
+
+const formatPeriod = (value, unit) =>
+  `${formatNumber(value)} ${formatUnit(unit, value)}`
 
 const ThingsHistory = () => {
   const { t } = useTranslation('things')
@@ -65,7 +69,7 @@ const ThingsHistory = () => {
     if (!thingsHistory.length) return []
 
     // Calculate average update frequency
-    let avgUpdateFrequency = '--'
+    let avgUpdateFrequency
     if (thingsHistory.length > 1) {
       const oldestUpdate = moment(
         thingsHistory[thingsHistory.length - 1].createdAt,
@@ -75,14 +79,14 @@ const ThingsHistory = () => {
       const frequency = totalDuration / (thingsHistory.length - 1)
       avgUpdateFrequency =
         frequency < 1
-          ? `${Math.round(frequency * 60)} minutes`
+          ? formatPeriod(Math.round(frequency * 60), 'minute')
           : frequency < 24
-            ? `${Math.round(frequency)} hours`
-            : `${Math.round(frequency / 24)} days`
+            ? formatPeriod(Math.round(frequency), 'hour')
+            : formatPeriod(Math.round(frequency / 24), 'day')
     }
 
     const lastUpdated = thingsHistory[0]
-      ? moment(thingsHistory[0].updatedAt).fromNow()
+      ? fmt.relative(thingsHistory[0].updatedAt)
       : '--'
 
     // Calculate update trend value
@@ -97,30 +101,32 @@ const ThingsHistory = () => {
         .filter(d => d !== null)
       const last = diffs[0]
       const prev = diffs[1]
-      if (last > prev) updateTrend = 'Interval increasing'
-      else if (last < prev) updateTrend = 'Interval decreasing'
-      else updateTrend = 'Interval stable'
+      if (last > prev) updateTrend = t('history.intervalIncreasing')
+      else if (last < prev) updateTrend = t('history.intervalDecreasing')
+      else updateTrend = t('history.intervalStable')
     }
 
     return [
       {
         icon: <Speed />,
-        text: 'Update Frequency',
-        subtext: `Every ${avgUpdateFrequency}`,
+        text: t('app:updateFrequency'),
+        subtext:
+          avgUpdateFrequency &&
+          t('history.every', { duration: avgUpdateFrequency }),
       },
       {
         icon: <Update />,
-        text: 'Last Updated',
+        text: t('app:lastUpdated'),
         subtext: lastUpdated,
       },
       {
         icon: <CallReceived />,
-        text: 'Last Value',
+        text: t('app:lastValue'),
         subtext: thingsHistory[0]?.state ?? '--',
       },
       {
         icon: <TrendingUp />,
-        text: 'Update Trend',
+        text: t('app:updateTrend'),
         subtext: updateTrend,
       },
     ]
@@ -149,7 +155,7 @@ const ThingsHistory = () => {
       }
     }
 
-    return `${timeValue} ${unit}${timeValue !== 1 ? 's' : ''}`
+    return formatPeriod(timeValue, unit)
   }
   // if loading show loading spinner:
   if (isLoading) {
@@ -163,16 +169,14 @@ const ThingsHistory = () => {
           variant={error ? 'error' : 'empty'}
           fullHeight
           icon={error ? <CloudOff /> : <EventBusy />}
-          title={error ? "Couldn't load this history" : 'No history yet'}
+          title={error ? t('history.loadErrorTitle') : t('history.emptyTitle')}
           description={
-            error
-              ? 'We could not reach the server. Check your connection and try again.'
-              : "Each time this thing's value changes, the change is recorded here."
+            error ? t('history.loadErrorBody') : t('history.emptyBody')
           }
           primaryAction={
             error
-              ? { label: 'Try again', onClick: () => refetch() }
-              : { label: 'Back to things', to: '/things' }
+              ? { label: t('app:tryAgain'), onClick: () => refetch() }
+              : { label: t('history.backToThings'), to: '/things' }
           }
         />
       </Container>

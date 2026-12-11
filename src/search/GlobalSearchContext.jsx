@@ -10,6 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 
+import { useLocalization } from '../contexts/LocalizationContext'
 import { useResponsiveQuery } from '../hooks/useResponsiveQuery'
 import { offlineDB } from '../utils/OfflineDB'
 import { isParentUser } from '../utils/UserHelpers'
@@ -36,6 +37,7 @@ const uniqueBy = (items, getId) => [
 export const GlobalSearchProvider = ({ children }) => {
   const queryClient = useQueryClient()
   const { t } = useTranslation('settings')
+  const { fmt } = useLocalization()
   const location = useLocation()
   const navigate = useNavigate()
   const isMobile = useResponsiveQuery('mobile')
@@ -112,6 +114,7 @@ export const GlobalSearchProvider = ({ children }) => {
         labels,
         members,
         isParent: isParentUser(profile),
+        formatDate: fmt.date,
         t,
         choresById: new Map(chores.map(item => [String(item.id), item])),
         projectsById: new Map(projects.map(item => [String(item.id), item])),
@@ -130,7 +133,7 @@ export const GlobalSearchProvider = ({ children }) => {
     } finally {
       setIsLoading(false)
     }
-  }, [queryClient, t])
+  }, [queryClient, fmt.date, t])
 
   const openSearch = useCallback(
     (query = '') => {

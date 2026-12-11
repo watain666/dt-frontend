@@ -70,7 +70,10 @@ for (const file of files.sort()) {
   const relCheck = relative(root, file)
   if (excludes.some(e => relCheck.startsWith(e) || relCheck.includes(e)))
     continue
-  const source = readFileSync(file, 'utf8')
+  // Anchor the program span at the first byte, even if the file begins with a
+  // comment. SWC span offsets are UTF-8 byte offsets across successive parses.
+  const source = `;${readFileSync(file, 'utf8')}`
+  const bytes = Buffer.from(source)
   let ast
   try {
     ast = parseSync(source, {
@@ -90,6 +93,24 @@ for (const file of files.sort()) {
       continue
     }
   }
+  const visitTextExpression = (node, kind) => {
+    if (node?.type === 'StringLiteral') {
+      const text = humanText(node.value)
+      if (text) add(node, kind, text)
+    } else if (node?.type === 'TemplateLiteral') {
+      if (!node.quasis.some(part => humanText(part.cooked ?? part.raw))) return
+      const text = humanText(
+        node.quasis.map(part => part.cooked ?? part.raw).join('…'),
+      )
+      if (text) add(node, kind, text)
+    } else if (node?.type === 'ConditionalExpression') {
+      visitTextExpression(node.consequent, kind)
+      visitTextExpression(node.alternate, kind)
+    } else if (node?.type === 'LogicalExpression') {
+      if (node.operator !== '&&') visitTextExpression(node.left, kind)
+      visitTextExpression(node.right, kind)
+    }
+  }
   // `asChild` is true only while walking a JSXElement/JSXFragment's `children`
   // array — i.e. text actually rendered to the user. It's false while walking
   // JSXAttribute values, where string literals are prop/style values (variant
@@ -107,38 +128,17 @@ for (const file of files.sort()) {
       // check silently match nothing).
       const name = node.name?.value
       const value = node.value
-      if (relevantAttrs.has(name) && value?.type === 'StringLiteral') {
-        const text = humanText(value.value)
-        if (text) add(value, `jsx-attr:${name}`, text)
+      if (relevantAttrs.has(name)) {
+        const expr =
+          value?.type === 'JSXExpressionContainer' ? value.expression : value
+        visitTextExpression(expr, `jsx-attr:${name}`)
       }
       // Recurse into the attribute's own subtree with asChild reset to false.
       visit(value, false)
       return
     }
     if (asChild && node.type === 'JSXExpressionContainer') {
-      const expr = node.expression
-      // Literal string rendered directly as JSX child: {'text'}
-      if (expr?.type === 'StringLiteral') {
-        const text = humanText(expr.value)
-        if (text) add(expr, 'jsx-expr', text)
-      }
-      // Ternary branches that are literal strings: {cond ? 'Yes' : 'No'}
-      if (expr?.type === 'ConditionalExpression') {
-        for (const branch of [expr.consequent, expr.alternate]) {
-          if (branch?.type === 'StringLiteral') {
-            const text = humanText(branch.value)
-            if (text) add(branch, 'jsx-expr:ternary', text)
-          }
-        }
-      }
-      // Short-circuit rendering of a literal string: {cond && 'text'}
-      if (
-        expr?.type === 'LogicalExpression' &&
-        expr.right?.type === 'StringLiteral'
-      ) {
-        const text = humanText(expr.right.value)
-        if (text) add(expr.right, 'jsx-expr:logical', text)
-      }
+      visitTextExpression(node.expression, 'jsx-expr')
     }
     if (node.type === 'JSXElement' || node.type === 'JSXFragment') {
       visit(node.opening, false)
@@ -153,8 +153,9 @@ for (const file of files.sort()) {
     }
   }
   const add = (node, kind, text) => {
-    const line = source
-      .slice(0, Math.max(0, node.span?.start - 1))
+    const line = bytes
+      .subarray(0, node.span.start - ast.span.start)
+      .toString()
       .split('\n').length
     const rel = relative(root, file)
     if (!allowed.has(`${rel}:${line}`))

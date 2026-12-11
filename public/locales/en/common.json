@@ -147,6 +147,16 @@
         "label": "Go to",
         "placeholder": "Jump to a view or action"
       }
+    },
+    "result": {
+      "untitledTask": "Untitled task",
+      "task": "Task",
+      "note": "Task note",
+      "untitledProject": "Untitled project",
+      "project": "Project",
+      "untitledLabel": "Untitled label",
+      "label": "Label",
+      "member": "Circle member"
     }
   },
   "policyUpdate": {
@@ -217,7 +227,9 @@
     "upgradeMessage": "Image uploads are only available for Plus accounts.",
     "failedTitle": "Upload Failed",
     "failedMessage": "Failed to upload image.",
-    "processingMessage": "An error occurred while processing the image."
+    "processingMessage": "An error occurred while processing the image.",
+    "fileFailedMessage": "Failed to upload file.",
+    "fileProcessingMessage": "An error occurred while processing the file."
   },
   "getStarted": "Get Started!",
   "imageLoadFailed": "Failed to load image.",
@@ -282,7 +294,19 @@
     "stateAuthError": "Authentication error - please log in again",
     "stateTimeout": "Connection timeout - reconnecting...",
     "connectErrorTitle": "Connection Error",
-    "connectErrorMessage": "Failed to establish real-time connection. Please try again."
+    "connectErrorMessage": "Failed to establish real-time connection. Please try again.",
+    "statusTooltip": "Real-time updates (SSE): {{status}}",
+    "joinCircleHint": "Join a circle to enable real-time updates",
+    "statusDetail": "{{status}} · {{detail}}",
+    "createdMessage": "{{user}} created \"{{task}}\"",
+    "updatedTaskTitle": "Task updated",
+    "updatedMessage": "{{user}} updated \"{{task}}\"",
+    "completedTaskTitle": "Task completed",
+    "completedMessage": "{{user}} completed \"{{task}}\"",
+    "statusTaskTitle": "Task status changed",
+    "statusMessage": "{{user}} changed the status of \"{{task}}\"",
+    "skippedTaskTitle": "Task skipped",
+    "skippedMessage": "{{user}} skipped \"{{task}}\""
   },
   "removeAll": "Remove all",
   "apply": "Apply",
