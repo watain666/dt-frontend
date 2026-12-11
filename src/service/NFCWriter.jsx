@@ -1,5 +1,7 @@
 import { CapacitorNfc } from '@capgo/capacitor-nfc'
 
+import { translate } from '../i18n/translate'
+
 // Encodes a URL into an NDEF URI record (TNF=0x01, type='U')
 const buildUriRecord = url => {
   const encoder = new TextEncoder()
@@ -136,10 +138,10 @@ const writeToNFC = async url => {
       await ndef.write({ records: [{ recordType: 'url', data: url }] })
     } catch (error) {
       console.error('Error writing to NFC tag:', error)
-      alert('Error writing to NFC tag. Please try again.')
+      alert(translate('errorWritingToNFCTagPleaseTryAgain'))
     }
   } else {
-    alert('NFC is not supported by this browser.')
+    alert(translate('nfcIsNotSupportedByThisBrowser'))
   }
 }
 

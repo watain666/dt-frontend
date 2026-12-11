@@ -101,7 +101,10 @@ export const useSSE = () => {
             showNotification({
               type: 'info',
               title: t('realtime.newTaskTitle'),
-              message: `${eventData.data.user.displayName} created "${eventData.data.chore.name}"`,
+              message: t('realtime.createdMessage', {
+                user: eventData.data.user.displayName,
+                task: eventData.data.chore.name,
+              }),
               duration: 5000,
             })
             const newChore = eventData.data.chore
@@ -126,10 +129,14 @@ export const useSSE = () => {
             console.log('userProfile: ', userProfile, eventData.data.user)
 
             if (eventData?.data?.user?.id !== userProfile?.id) {
+              const action = eventData.type.replace('chore.', '')
               showNotification({
                 type: 'info',
-                title: `Task ${eventData.type.replace('chore.', '')}`,
-                message: `${eventData.data.user.displayName}  ${eventData.type.replace('chore.', '')} "${eventData.data.chore.name}"`,
+                title: t(`realtime.${action}TaskTitle`),
+                message: t(`realtime.${action}Message`, {
+                  user: eventData.data.user.displayName,
+                  task: eventData.data.chore.name,
+                }),
                 duration: 5000,
               })
             }
@@ -275,7 +282,7 @@ export const useSSE = () => {
               title: t('realtime.errorTitle'),
               message:
                 eventData.data.message ||
-                'An error occurred with real-time updates',
+                t('app:anErrorOccurredWithRealTimeUpdates'),
             })
             break
 
@@ -291,7 +298,7 @@ export const useSSE = () => {
         return // Stop processing if JSON parsing fails
       }
     },
-    [queryClient, showNotification, showError, userProfile, showAlert],
+    [queryClient, showNotification, showError, userProfile, showAlert, t],
   )
 
   const stopHeartbeatMonitor = useCallback(() => {
@@ -339,8 +346,7 @@ export const useSSE = () => {
       console.log('SSE: Circuit breaker is open, preventing connection attempt')
       showError({
         title: t('realtime.disabledTitle'),
-        message:
-          'Connection blocked due to repeated failures. Please try again later.',
+        message: t('app:connectionBlockedDueToRepeatedFailuresPleaseTryAgain'),
       })
       return
     }
@@ -352,8 +358,9 @@ export const useSSE = () => {
       setIsCircuitBreakerOpen(true)
       showError({
         title: t('realtime.failedTitle'),
-        message:
-          'Maximum connection attempts reached. SSE disabled for 10 minutes.',
+        message: t(
+          'app:maximumConnectionAttemptsReachedSSEDisabledFor10Minutes',
+        ),
       })
 
       // Reset circuit breaker after timeout

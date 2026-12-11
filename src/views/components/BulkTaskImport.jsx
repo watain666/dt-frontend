@@ -36,32 +36,47 @@ import {
   resolveImportLabels,
   resolveTaskImport,
 } from '../../utils/taskImport/parseTaskImport'
+import { getTaskImportIssue } from '../../utils/taskImport/TaskImportError'
 import LabelModal from '../Modals/Inputs/LabelModal'
 import ImportAssignmentFields from './ImportAssignmentFields'
 import ImportLabelFields from './ImportLabelFields'
 import TemplateFlowSteps from './TemplateFlowSteps'
 import TemplatePersonalization from './TemplatePersonalization'
 
-const EXAMPLE_TEMPLATE = `format: donetick
-version: 2
-title: Robot vacuum maintenance
-inputs:
-  - name: vacuum
-    label: Which vacuum?
-labels: ["{{ vacuum }}", Maintenance]
-tasks:
-  - title: Clean the air filter of {{ vacuum }}
-    description: Rinse the filter and let it dry fully.
-    priority: P2
-    subtasks:
-      - Rinse the filter
-      - Dry for 24 hours
-    repeat: every month
-  - title: Change the air filter of {{ vacuum }}
-    repeat: every 6 months
-  - title: Remove the dust bag of {{ vacuum }}
-    repeat: every 2 weeks
-`
+const exampleTemplate = t => {
+  const vacuum = '{{ vacuum }}'
+  return JSON.stringify(
+    {
+      format: 'donetick',
+      version: 2,
+      title: t('bulkImport.sampleTemplate.title'),
+      inputs: [{ name: 'vacuum', label: t('bulkImport.sampleTemplate.input') }],
+      labels: [vacuum, t('bulkImport.sampleTemplate.label')],
+      tasks: [
+        {
+          title: t('bulkImport.sampleTemplate.clean', { vacuum }),
+          description: t('bulkImport.sampleTemplate.cleanDescription'),
+          priority: 'P2',
+          subtasks: [
+            t('bulkImport.sampleTemplate.rinse'),
+            t('bulkImport.sampleTemplate.dry'),
+          ],
+          repeat: 'every month',
+        },
+        {
+          title: t('bulkImport.sampleTemplate.replace', { vacuum }),
+          repeat: 'every 6 months',
+        },
+        {
+          title: t('bulkImport.sampleTemplate.dustBag', { vacuum }),
+          repeat: 'every 2 weeks',
+        },
+      ],
+    },
+    null,
+    2,
+  )
+}
 
 const defaultValues = inputs =>
   Object.fromEntries(inputs.map(input => [input.name, input.default]))
@@ -84,6 +99,8 @@ export default function BulkTaskImport({
   userProfile,
 }) {
   const { t } = useTranslation('chores')
+  const issueMessage = ({ code, values }) =>
+    t(`bulkImport.errors.${code}`, values)
   const mutation = useCreateChore()
   const queryClient = useQueryClient()
   const [format, setFormat] = useState('template')
@@ -143,7 +160,7 @@ export default function BulkTaskImport({
     try {
       resolution = resolveImportLabels(review.tasks, labels)
     } catch (cause) {
-      labelError = cause.message
+      labelError = issueMessage(getTaskImportIssue(cause))
     }
   }
 
@@ -199,16 +216,19 @@ export default function BulkTaskImport({
     const file = event.target.files?.[0]
     if (!file) return
     try {
-      if (file.size > MAX_IMPORT_BYTES)
-        throw new Error(t('bulkImport.tooLarge'))
+      if (file.size > MAX_IMPORT_BYTES) {
+        setError(t('bulkImport.tooLarge'))
+        return
+      }
       setText(await file.text())
       setTemplate(null)
       setReview(null)
       setError('')
-    } catch (cause) {
-      setError(cause.message)
+    } catch {
+      setError(t('bulkImport.errors.readFile'))
+    } finally {
+      event.target.value = ''
     }
-    event.target.value = ''
   }
 
   const importTasks = async () => {
@@ -285,7 +305,7 @@ export default function BulkTaskImport({
         onCreated: onChoreUpdate,
       })
     } catch (cause) {
-      setError(cause.message)
+      setError(issueMessage(getTaskImportIssue(cause)))
     } finally {
       running.current = false
       setBusy(false)
@@ -296,21 +316,22 @@ export default function BulkTaskImport({
   const issueText = issue => {
     // Only name the set when more than one exists; a plain import reads better
     // without it.
+    const message = issueMessage(issue)
     const set =
       grouped && issue.instance !== null ? setName(issue.instance) : null
     if (set && issue.row)
       return t('bulkImport.setRowError', {
         set,
         row: issue.row,
-        message: issue.message,
+        message,
       })
-    if (set) return t('bulkImport.setError', { set, message: issue.message })
+    if (set) return t('bulkImport.setError', { set, message })
     if (issue.row)
       return t('bulkImport.rowError', {
         row: issue.row,
-        message: issue.message,
+        message,
       })
-    return issue.message
+    return message
   }
 
   const allDone =
@@ -430,8 +451,8 @@ export default function BulkTaskImport({
               onChange={event => setText(event.target.value)}
               placeholder={
                 format === 'template'
-                  ? EXAMPLE_TEMPLATE
-                  : 'Clean kitchen\nTake out recycling'
+                  ? exampleTemplate(t)
+                  : t('bulkImport.plainExample')
               }
               slotProps={{ textarea: { 'aria-label': t('bulkImport.input') } }}
             />
@@ -453,7 +474,7 @@ export default function BulkTaskImport({
                 variant='plain'
                 onClick={() => {
                   setFormat('template')
-                  setText(EXAMPLE_TEMPLATE)
+                  setText(exampleTemplate(t))
                 }}
               >
                 {t('bulkImport.example')}
@@ -730,7 +751,7 @@ export default function BulkTaskImport({
                                 ? 'bulkImport.queued'
                                 : 'bulkImport.created',
                             )
-                          : results[task.key].message}
+                          : issueMessage(results[task.key])}
                       </Typography>
                     )}
                   </Box>

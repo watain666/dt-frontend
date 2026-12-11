@@ -229,7 +229,8 @@ const ChoreActionMenu = ({
   const priorityItems = [...Priorities, NO_PRIORITY].map(priority => ({
     key: `priority-${priority.value}`,
     icon: priority.icon || <Flag />,
-    label: priority.name.trim(),
+    label:
+      priority.value === 0 ? t('actionMenu.noPriority') : priority.name.trim(),
     color: priority.color || 'neutral',
     selected: (currentPriority?.value || 0) === priority.value,
     onClick: () => onChangePriority?.(priority),

@@ -367,7 +367,7 @@ export const validateFilter = (filter, context = {}) => {
   const issues = []
 
   if (!filter.conditions || filter.conditions.length === 0) {
-    issues.push('Filter has no conditions')
+    issues.push({ key: 'filter.validation.empty' })
     return { isValid: false, issues }
   }
 
@@ -384,7 +384,7 @@ export const validateFilter = (filter, context = {}) => {
         id => !members.some(m => m.id === id || m.userId === id),
       )
       if (invalidUsers.length > 0) {
-        issues.push(`Condition ${index + 1}: User(s) no longer exist`)
+        issues.push({ key: 'filter.validation.users', index: index + 1 })
       }
     }
 
@@ -395,7 +395,7 @@ export const validateFilter = (filter, context = {}) => {
         id => !labels.some(l => l.id === id),
       )
       if (invalidLabels.length > 0) {
-        issues.push(`Condition ${index + 1}: Label(s) no longer exist`)
+        issues.push({ key: 'filter.validation.labels', index: index + 1 })
       }
     }
 
@@ -406,7 +406,7 @@ export const validateFilter = (filter, context = {}) => {
         id => !projects.some(p => p.id === id || p.id === Number(id)),
       )
       if (invalidProjects.length > 0) {
-        issues.push(`Condition ${index + 1}: Project(s) no longer exist`)
+        issues.push({ key: 'filter.validation.projects', index: index + 1 })
       }
     }
   })

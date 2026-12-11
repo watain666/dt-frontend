@@ -1,3 +1,5 @@
+import { TaskImportError } from './TaskImportError.js'
+
 // Template inputs are the shareable half of an import: a template declares the
 // values it needs ("which vacuum?") and the importer supplies one set per
 // instance. Substitution is deliberately limited to free text (title,
@@ -11,32 +13,57 @@ const absent = value => value === null || value === undefined
 export function parseInputs(value) {
   if (absent(value)) return []
   if (!Array.isArray(value) || !value.length)
-    throw new Error('Inputs must be a nonempty list of input definitions.')
+    throw new TaskImportError(
+      'invalidInputList',
+      'Inputs must be a nonempty list of input definitions.',
+    )
   const names = new Set()
   return value.map(input => {
     if (!input || typeof input !== 'object' || Array.isArray(input))
-      throw new Error('Each input must be an object.')
+      throw new TaskImportError('invalidInput', 'Each input must be an object.')
     for (const field of Object.keys(input)) {
       if (!INPUT_FIELDS.has(field))
-        throw new Error(`Unknown input field: ${field}.`)
+        throw new TaskImportError(
+          'unknownInputField',
+          `Unknown input field: ${field}.`,
+          { field },
+        )
     }
     if (typeof input.name !== 'string' || !NAME.test(input.name.trim()))
-      throw new Error(
+      throw new TaskImportError(
+        'badInputName',
         'Input names must start with a letter and use only letters, numbers, or underscores.',
       )
     const name = input.name.trim()
-    if (names.has(name)) throw new Error(`Duplicate input: ${name}.`)
+    if (names.has(name))
+      throw new TaskImportError('duplicateInput', `Duplicate input: ${name}.`, {
+        name,
+      })
     names.add(name)
     if (!absent(input.label) && typeof input.label !== 'string')
-      throw new Error(`Input "${name}" label must be text.`)
+      throw new TaskImportError(
+        'invalidInputLabel',
+        `Input "${name}" label must be text.`,
+        { name },
+      )
     if (!absent(input.type) && !INPUT_TYPES.has(input.type))
-      throw new Error(
+      throw new TaskImportError(
+        'unsupportedInputType',
         `Input "${name}" uses an unsupported type. Only "text" is supported.`,
+        { name },
       )
     if (!absent(input.required) && typeof input.required !== 'boolean')
-      throw new Error(`Input "${name}" required must be true or false.`)
+      throw new TaskImportError(
+        'invalidInputRequired',
+        `Input "${name}" required must be true or false.`,
+        { name },
+      )
     if (!absent(input.default) && typeof input.default !== 'string')
-      throw new Error(`Input "${name}" default must be text.`)
+      throw new TaskImportError(
+        'invalidInputDefault',
+        `Input "${name}" default must be text.`,
+        { name },
+      )
     return {
       name,
       label: input.label?.trim() || name,
@@ -53,7 +80,10 @@ export function substitute(text, values, names) {
   let interpolated = false
   const resolved = text.replace(PLACEHOLDER, (_, inner) => {
     const name = inner.trim()
-    if (!names.has(name)) throw new Error(`Unknown input: "${name}".`)
+    if (!names.has(name))
+      throw new TaskImportError('unknownInput', `Unknown input: "${name}".`, {
+        name,
+      })
     interpolated = true
     return values[name] ?? ''
   })

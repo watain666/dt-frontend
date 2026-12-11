@@ -29,6 +29,8 @@ jobs:
         run: npm run test:ios-config
       - name: Check circle offline cache isolation
         run: npm run test:circle-cache
+      - name: Check Taiwan translation coverage
+        run: npm run check:i18n
       - run: npm run build
       - name: Install browser for PWA update regression
         run: npx playwright install --with-deps chromium
@@ -36,4 +38,6 @@ jobs:
         run: npm run test:pwa-update
       - name: Check browser recovery with unavailable offline storage
         run: npm run test:overview -- circle-cache.spec.js
+      - name: Check translated mobile labels in the browser
+        run: npm run test:overview -- home-selfhosted.spec.js --grep 'Taiwan (upcoming filter|startup copy|resource pages|search result types|bulk task confirmation)'
       - run: npm run lint:ci

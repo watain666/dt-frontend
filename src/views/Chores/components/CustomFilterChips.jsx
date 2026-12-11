@@ -108,8 +108,25 @@ const CustomFilterChips = ({
               key={filter.id}
               title={
                 hasWarning
-                  ? `Filter has issues: ${filter.validationIssues?.join(', ')}`
-                  : `${filter.description ? filter.description + ' - ' : ''}${filter.count} tasks${filter.overdueCount > 0 ? ` (${filter.overdueCount} overdue)` : ''}`
+                  ? t('app:filterHasIssues', {
+                      value1: filter.validationIssues
+                        ?.map(({ index, key }) => t(key, { index }))
+                        .join(t('filter.validation.issueSeparator')),
+                    })
+                  : [
+                      filter.description,
+                      t(
+                        filter.overdueCount > 0
+                          ? 'filter.validation.tasksWithOverdue'
+                          : 'filter.validation.tasks',
+                        {
+                          count: filter.count ?? 0,
+                          overdue: filter.overdueCount,
+                        },
+                      ),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
               }
               placement='bottom'
             >

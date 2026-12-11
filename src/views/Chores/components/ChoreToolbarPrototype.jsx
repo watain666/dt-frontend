@@ -212,7 +212,7 @@ const ChoreToolbar = ({
   const inlineChips = []
 
   const getConditionChipLabel = condition => {
-    if (!condition?.type) return 'Filter'
+    if (!condition?.type) return t('filterBuilder.filterFallback')
 
     const typeLabels = {
       assignee: t('filterBuilder.assignee'),
@@ -287,7 +287,7 @@ const ChoreToolbar = ({
         return labels.find(l => l.id === value)?.name || String(value)
       }
       if (condition.type === 'project') {
-        if (value === 'default') return 'Default Project'
+        if (value === 'default') return t('filterBuilder.defaultProject')
         const project = projects.find(p => p.id === value)
         if (!project) return String(value)
         return project.isPrivate ? `🔒 ${project.name}` : project.name

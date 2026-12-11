@@ -1,3 +1,5 @@
+import { getTaskImportIssue } from './TaskImportError.js'
+
 // Only confirmed successes are excluded on retry. A failed network response
 // cannot prove that the server did not write; server idempotency is separate.
 export async function createImportTasks({
@@ -21,7 +23,7 @@ export async function createImportTasks({
         console.error(error)
       }
     } catch (error) {
-      onResult(task.key, { ok: false, message: error.message })
+      onResult(task.key, { ok: false, ...getTaskImportIssue(error) })
     }
   }
 }

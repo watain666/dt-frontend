@@ -535,19 +535,19 @@ const ProjectView = () => {
         />
         <SortAndFilterPageActions
           sortOptions={[
-            { name: 'Name', value: 'name' },
-            { name: 'Task count', value: 'tasks' },
-            { name: 'Recently created', value: 'created' },
+            { name: t('listOptions.name'), value: 'name' },
+            { name: t('listOptions.taskCount'), value: 'tasks' },
+            { name: t('listOptions.recentlyCreated'), value: 'created' },
           ]}
           selectedSort={sortBy}
           onSortChange={setSortBy}
           sortDirection={sortDirection}
           onSortDirectionChange={setSortDirection}
-          filterTitle='Show'
+          filterTitle={t('listOptions.show')}
           filterOptions={[
-            { name: 'All projects', value: 'all' },
-            { name: 'Created by me', value: 'mine' },
-            { name: 'Shared with me', value: 'shared' },
+            { name: t('listOptions.all'), value: 'all' },
+            { name: t('listOptions.mine'), value: 'mine' },
+            { name: t('listOptions.shared'), value: 'shared' },
           ]}
           selectedFilter={ownershipFilter}
           onFilterChange={value => {

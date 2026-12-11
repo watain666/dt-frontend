@@ -9,6 +9,23 @@
     />
 
     <title>Donetick</title>
+    <script>
+      // Match the Taiwan aliases used by i18n before the app bundle loads.
+      ;(function () {
+        var language
+        try {
+          language = JSON.parse(localStorage.getItem('language'))
+        } catch {}
+        if (typeof language !== 'string' || !language) {
+          language = navigator.language
+        }
+        if (
+          /^zh-(?:hant(?:-|$)|tw$|hk$|mo$)/i.test(language.replaceAll('_', '-'))
+        ) {
+          document.documentElement.lang = 'zh-TW'
+        }
+      })()
+    </script>
 
     <!-- Resolves the user's saved mode (mirrors MUI Joy's useColorScheme, which
     persists 'light' | 'dark' | 'system' to localStorage['joy-mode']) and skin
@@ -247,6 +264,13 @@
         font-size: 15px;
         line-height: 1.5;
       }
+      .startup-screen__caption [lang='zh-TW'],
+      html[lang='zh-TW'] .startup-screen__caption [lang='en'] {
+        display: none;
+      }
+      html[lang='zh-TW'] .startup-screen__caption [lang='zh-TW'] {
+        display: inline;
+      }
       .startup-screen__dots {
         display: flex;
         justify-content: center;
@@ -383,7 +407,7 @@
   <body>
     <div id="root">
       <!-- React replaces this with the matching Suspense fallback on mount. -->
-      <div class="startup-screen" role="status" aria-label="Loading Donetick">
+      <div class="startup-screen" role="status">
         <div class="startup-screen__content">
           <div class="startup-screen__visual" aria-hidden="true">
             <div class="startup-screen__halo"></div>
@@ -411,7 +435,10 @@
           </div>
           <div class="startup-screen__copy">
             <div class="startup-screen__name">Done<span>tick</span></div>
-            <div class="startup-screen__caption">Getting things ready</div>
+            <div class="startup-screen__caption">
+              <span lang="en">Getting things ready</span>
+              <span lang="zh-TW">正在載入…</span>
+            </div>
           </div>
           <div class="startup-screen__dots" aria-hidden="true">
             <span></span><span></span><span></span>

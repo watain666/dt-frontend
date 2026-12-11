@@ -12,7 +12,9 @@
     "quickAdd": "快速加入：",
     "aboutToRedeem": "你即將扣除",
     "amount": "{{count}} 點",
-    "remaining": "剩餘：{{count}} 點"
+    "remaining": "剩餘：{{count}} 點",
+    "quickAddCount_one": "新增 {{count}} 點",
+    "quickAddCount_other": "新增 {{count}} 點"
   },
   "leaderboard": {
     "titlePoints": "積分排行榜",
