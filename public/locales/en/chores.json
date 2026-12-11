@@ -422,6 +422,8 @@
     "priority": "Priority {{level}}"
   },
   "insights": {
+    "dueTodayAndTomorrow": "Due Today & Tomorrow",
+    "dueThisWeekAndOverdue": "Due This Week & Overdue",
     "highPriority": "High Priority",
     "title": "Smart Insights",
     "active": "Active",
