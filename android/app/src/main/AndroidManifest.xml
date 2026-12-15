@@ -22,11 +22,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             
-            <!-- Deep link intent filter for OAuth and other donetick:// URLs -->
+            <!-- Deep link intent filter for OAuth and other donetiaui:// URLs -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="donetiaui" />
                 <data android:scheme="donetick" />
             </intent-filter>
 
@@ -41,10 +42,11 @@
                     android:pathPrefix="/circle/join" />
             </intent-filter>
 
-            <!-- NFC NDEF dispatch: open app directly when a donetick:// tag is scanned -->
+            <!-- NFC NDEF dispatch: open app directly when a donetiaui:// tag is scanned -->
             <intent-filter>
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
                 <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="donetiaui" />
                 <data android:scheme="donetick" />
             </intent-filter>
         </activity>

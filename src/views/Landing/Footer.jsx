@@ -104,7 +104,7 @@ const Footer = () => {
               <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
                 <img
                   src={LogoSVG}
-                  alt='Donetick Logo'
+                  alt='Donetiaui Logo'
                   width='48px'
                   height='48px'
                 />
@@ -117,7 +117,7 @@ const Footer = () => {
                     color: 'text.primary',
                   }}
                 >
-                  Done<span style={{ color: '#06b6d4' }}>tick</span>
+                  Done<span style={{ color: '#06b6d4' }}>tiaui</span>
                 </Typography>
               </Box>
               <Typography
@@ -328,7 +328,7 @@ const Footer = () => {
               gap: 1,
             }}
           >
-            © {currentYear} Donetick. All rights reserved.
+            © {currentYear} Donetiaui. All rights reserved.
           </Typography>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>

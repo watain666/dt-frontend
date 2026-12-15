@@ -10,7 +10,7 @@ android {
     namespace "com.donetick.app"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.donetick.app"
+        applicationId "co.tiaui.donetiaui"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 99

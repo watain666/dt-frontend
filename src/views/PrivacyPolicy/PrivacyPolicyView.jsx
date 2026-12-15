@@ -10,15 +10,15 @@ const PrivacyPolicyView = () => {
     >
       <h1>Privacy Policy</h1>
       <p>
-        <em>How Donetick handles your data</em>
+        <em>How Donetiaui handles your data</em>
       </p>
       <p>
         <strong>Last updated August 12, 2026</strong>
       </p>
 
       <p>
-        Donetick is made by Favoro LLC ("we", "us", "our"). This policy covers
-        the Donetick Cloud Service and our website. If you run Donetick
+        Donetiaui is made by Favoro LLC ("we", "us", "our"). This policy covers
+        the Donetiaui Cloud Service and our website. If you run Donetiaui
         yourself, your data lives on your own server and you control it. Only
         the analytics section below applies, and only if you opt in.
       </p>
@@ -100,7 +100,7 @@ const PrivacyPolicyView = () => {
       <h2>6. Sharing</h2>
       <p>
         We don't sell your data. We share it only with the service providers
-        that make Donetick work (Cloudflare for hosting and file storage,
+        that make Donetiaui work (Cloudflare for hosting and file storage,
         PostHog and Plausible for analytics, Stripe for payments), or when
         required by law.
       </p>
@@ -121,7 +121,7 @@ const PrivacyPolicyView = () => {
 
       <h2>9. Children</h2>
       <p>
-        Donetick isn't directed to children under 13, and we don't knowingly
+        Donetiaui isn't directed to children under 13, and we don't knowingly
         collect their data. Child accounts created by a parent inside a circle
         are managed by that parent.
       </p>

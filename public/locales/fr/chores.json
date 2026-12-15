@@ -75,7 +75,7 @@
     "tryAgain": "Réessayer",
     "item": "Élément {{number}}",
     "nameRequired": "Donnez un nom à cet élément pour continuer.",
-    "reviewDefaults": "Les rappels sont désactivés. Les tâches récurrentes utilisent la première échéance par défaut de Donetick et sont replanifiées à partir de la date d'échéance.",
+    "reviewDefaults": "Les rappels sont désactivés. Les tâches récurrentes utilisent la première échéance par défaut de Donetiaui et sont replanifiées à partir de la date d'échéance.",
     "schedules": "Ajuster la planification",
     "scheduleHint": "Ces intervalles s'appliquent à chaque élément. Suivez les instructions d'entretien du fabricant.",
     "scheduleLabel": "Planification pour {{name}}",
@@ -121,9 +121,9 @@
     "labelsHint": "S'applique à toutes les tâches de cette importation. Choisissez des étiquettes existantes ou ajoutez-en une.",
     "assigneeRequired": "Sélectionnez au moins une personne assignée, ou choisissez « Tout le monde ».",
     "title": "Ajouter plusieurs tâches",
-    "hint": "Collez un modèle JSON Donetick, ou saisissez une tâche par ligne. Les modèles peuvent déclarer des entrées pour qu'une seule importation couvre plusieurs éléments. Vérifiez tout avant d'importer (200 tâches au maximum).",
+    "hint": "Collez un modèle JSON Donetiaui, ou saisissez une tâche par ligne. Les modèles peuvent déclarer des entrées pour qu'une seule importation couvre plusieurs éléments. Vérifiez tout avant d'importer (200 tâches au maximum).",
     "format": "Format d'importation",
-    "template": "Modèle Donetick (JSON)",
+    "template": "Modèle Donetiaui (JSON)",
     "lines": "Une tâche par ligne",
     "input": "Tâches à importer",
     "upload": "Importer un fichier",
@@ -139,7 +139,7 @@
     "rowError": "Tâche {{row}} : {{message}}",
     "setRowError": "{{set}} — tâche {{row}} : {{message}}",
     "setError": "{{set}} : {{message}}",
-    "defaults": "Les tâches utilisent l'assignation et la destination indiquées ci-dessus, sans rappels. Les répétitions sont replanifiées à partir de la date d'échéance. Les échéances sans heure tombent à la fin de la journée dans votre fuseau horaire. Les répétitions sans première échéance suivent la planification par défaut de Donetick.",
+    "defaults": "Les tâches utilisent l'assignation et la destination indiquées ci-dessus, sans rappels. Les répétitions sont replanifiées à partir de la date d'échéance. Les échéances sans heure tombent à la fin de la journée dans votre fuseau horaire. Les répétitions sans première échéance suivent la planification par défaut de Donetiaui.",
     "createLabels": "Créer les étiquettes manquantes",
     "willCreate": "Créer cette étiquette",
     "mapLabel": "Associer à une étiquette existante ou ignorer",
@@ -729,7 +729,7 @@
     "notifyAll": "Notifier toutes les personnes assignées",
     "notifyAllHint": "Si cette option est activée, tous les membres qui peuvent voir cette tâche seront notifiés. Sinon, seule la personne assignée recevra le rappel.",
     "selfHostedHeading": "Attention !",
-    "selfHostedNotice": "Cette fonctionnalité est disponible sur Donetick Cloud ! Comme vous utilisez une instance auto-hébergée, l'envoi de rappels exige de configurer un compte Google Cloud et Firebase Cloud Messaging (FCM), puis de compiler vous-même l'application Android ou iOS.",
+    "selfHostedNotice": "Cette fonctionnalité est disponible sur Donetiaui Cloud ! Comme vous utilisez une instance auto-hébergée, l'envoi de rappels exige de configurer un compte Google Cloud et Firebase Cloud Messaging (FCM), puis de compiler vous-même l'application Android ou iOS.",
     "selfHostedFollowUp": "Nous mettrons ce message à jour si nous trouvons un moyen plus simple de le configurer en auto-hébergement."
   },
   "nfc": {
@@ -784,7 +784,7 @@
     "couldNotReadScannedImage": "Impossible de lire l'image numérisée."
   },
   "searchBar": {
-    "placeholder": "Rechercher dans Donetick",
+    "placeholder": "Rechercher dans Donetiaui",
     "clearAria": "Effacer la recherche de tâches"
   },
   "subTask": {
@@ -1268,11 +1268,11 @@
     "clear": "Effacer"
   },
   "empty": {
-    "errorTitle": "Impossible d'atteindre Donetick",
+    "errorTitle": "Impossible d'atteindre Donetiaui",
     "errorDescription": "Vos tâches ne sont pas perdues. Nous n'avons simplement pas pu les charger : vérifiez votre connexion et réessayez.",
     "errorAction": "Réessayer",
     "noTasksTitle": "Pas encore de tâches",
-    "noTasksDescription": "Créez votre première tâche : Donetick suit son échéance, indique à qui c'est le tour et ce qui vient ensuite.",
+    "noTasksDescription": "Créez votre première tâche : Donetiaui suit son échéance, indique à qui c'est le tour et ce qui vient ensuite.",
     "createTask": "Créer une tâche",
     "moreOptions": "Plus d'options",
     "browseTemplates": "Parcourir les modèles",

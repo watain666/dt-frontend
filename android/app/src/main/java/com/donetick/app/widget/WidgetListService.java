@@ -243,7 +243,7 @@ public class WidgetListService extends RemoteViewsService {
             }
 
             Intent fillIn = new Intent();
-            fillIn.setData(Uri.parse("donetick://chores/" + task.id));
+            fillIn.setData(Uri.parse("donetiaui://chores/" + task.id));
             views.setOnClickFillInIntent(R.id.row_root, fillIn);
             return views;
         }

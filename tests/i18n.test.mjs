@@ -122,7 +122,7 @@ test('brand names remain unchanged in Taiwan search copy', async () => {
   await i18n.changeLanguage('zh-TW')
   assert.equal(
     i18n.t('searchBar.placeholder', { ns: 'chores' }),
-    '搜尋 Donetick',
+    '搜尋 Donetiaui',
   )
 })
 
@@ -158,7 +158,7 @@ test('Taiwan import validation localizes JSON, task field, and recurrence errors
   )
 })
 
-test('Taiwan copy preserves Donetick throughout every catalog and uses traditional empty states', async () => {
+test('Taiwan copy preserves Donetiaui throughout every catalog and uses traditional empty states', async () => {
   const flatten = (value, prefix = '') =>
     Object.entries(value).flatMap(([key, text]) =>
       typeof text === 'string'
@@ -173,8 +173,8 @@ test('Taiwan copy preserves Donetick throughout every catalog and uses tradition
       ),
     )
     for (const [key, text] of flatten(en)) {
-      if (text.includes('Donetick'))
-        assert.ok(tw[key]?.includes('Donetick'), `${ns}.${key}: ${tw[key]}`)
+      if (text.includes('Donetiaui'))
+        assert.ok(tw[key]?.includes('Donetiaui'), `${ns}.${key}: ${tw[key]}`)
     }
     for (const [key, text] of Object.entries(tw))
       assert.doesNotMatch(

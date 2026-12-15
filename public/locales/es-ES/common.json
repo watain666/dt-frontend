@@ -124,7 +124,7 @@
   },
   "policyUpdate": {
     "title": "Actualización de la política de privacidad",
-    "subtitle": "Por favor, tómate un momento para revisarla. Al seguir usando Donetick, aceptas los nuevos términos.",
+    "subtitle": "Por favor, tómate un momento para revisarla. Al seguir usando Donetiaui, aceptas los nuevos términos.",
     "readPrivacy": "Política de privacidad",
     "readTerms": "Términos de servicio",
     "acknowledge": "Entendido"
@@ -132,7 +132,7 @@
   "feedback": {
     "later": "Quizás más tarde",
     "sentiment": {
-      "title": "¿Qué tal te está funcionando Donetick?",
+      "title": "¿Qué tal te está funcionando Donetiaui?",
       "subtitle": "Tu opinión nos ayuda a decidir en qué trabajar a continuación.",
       "options": {
         "love": "Me encanta",
@@ -160,7 +160,7 @@
     },
     "review": {
       "title": "¡Nos alegra mucho que te guste!",
-      "subtitle": "Una valoración o una estrella en la tienda ayuda a que más personas descubran Donetick.",
+      "subtitle": "Una valoración o una estrella en la tienda ayuda a que más personas descubran Donetiaui.",
       "github": "Danos una estrella en GitHub",
       "appStore": "Valorar en App Store",
       "playStore": "Valorar en Google Play"
@@ -443,19 +443,19 @@
     },
     "slides": {
       "problemTitle": "Despreocúpate de las pequeñas cosas",
-      "problemBody": "Donetick recuerda cuándo se hizo por última vez y cuándo toca de nuevo. Para que nadie tenga que estar cargándolo en la cabeza.",
+      "problemBody": "Donetiaui recuerda cuándo se hizo por última vez y cuándo toca de nuevo. Para que nadie tenga que estar cargándolo en la cabeza.",
       "captureTitle": "Apúntalo antes de que se te pase",
-      "captureBody": "Escríbela, dila en voz alta o haz una foto. Donetick rellena la fecha de vencimiento, la prioridad, las etiquetas y a quién le toca.",
+      "captureBody": "Escríbela, dila en voz alta o haz una foto. Donetiaui rellena la fecha de vencimiento, la prioridad, las etiquetas y a quién le toca.",
       "scheduleTitle": "Vuelve a avisarte justo cuando toca",
       "scheduleBody": "Cada semana, cada tres meses o un mes después de haberla completado. Completarla tarde no descolocará el resto del año.",
       "circleTitle": "Turnos para todos: adiós a las discusiones",
-      "circleBody": "Rotad en el orden que queráis o de forma aleatoria. Donetick recuerda a quién le tocó por última vez para que el reparto sea siempre justo.",
+      "circleBody": "Rotad en el orden que queráis o de forma aleatoria. Donetiaui recuerda a quién le tocó por última vez para que el reparto sea siempre justo.",
       "remindersTitle": "¡Avisos justo cuando importa y widgets!",
       "remindersBody": "Recibe un recordatorio antes del vencimiento o envía un aviso cuando a alguien se le olvide. La lista de hoy también está en tu pantalla de inicio."
     },
     "carousel": {
       "skip": "Omitir",
-      "ariaLabel": "Descubre lo que puedes hacer con Donetick",
+      "ariaLabel": "Descubre lo que puedes hacer con Donetiaui",
       "goToStep": "Ir al paso {{number}}",
       "slidePosition": "{{index}} de {{total}}",
       "turnOnReminders": "Activar recordatorios",
@@ -486,10 +486,10 @@
       }
     },
     "privacy": {
-      "title": "Ayúdanos a mejorar Donetick",
+      "title": "Ayúdanos a mejorar Donetiaui",
       "subtitle": "Tu servidor, tus datos. Ambas opciones están desactivadas a menos que decidas activarlas.",
       "crashReportsLabel": "Compartir informes de fallos",
-      "crashReportsDescription": "Cuando Donetick falle, envíanos el error y lo que condujo a él (dispositivo, versión de la app, pantalla) sin contenido de tareas.",
+      "crashReportsDescription": "Cuando Donetiaui falle, envíanos el error y lo que condujo a él (dispositivo, versión de la app, pantalla) sin contenido de tareas.",
       "analyticsLabel": "Compartir estadísticas de uso anónimas",
       "analyticsDescription": "Envía datos de uso anónimos sobre qué funciones se usan y cuáles no, para saber qué desarrollar en vez de adivinarlo. Sin datos personales ni contenido de tareas: nada que pueda identificarte."
     }
@@ -550,8 +550,8 @@
     "title": "Te han invitado a unirte a un círculo",
     "incompleteTitle": "El enlace de invitación está incompleto",
     "incompleteSubtitle": "A este enlace de invitación le falta el código. Pídele a la persona que te invitó que te envíe uno nuevo.",
-    "goToDonetick": "Ir a Donetick",
-    "signedOutSubtitle": "Inicia sesión o crea una cuenta en Donetick para continuar. Enviaremos tu solicitud en cuanto entres.",
+    "goToDonetick": "Ir a Donetiaui",
+    "signedOutSubtitle": "Inicia sesión o crea una cuenta en Donetiaui para continuar. Enviaremos tu solicitud en cuanto entres.",
     "signIn": "Iniciar sesión",
     "createAccount": "Crear una cuenta",
     "sendingTitle": "Enviando tu solicitud",

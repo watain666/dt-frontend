@@ -58,7 +58,7 @@ const LoadingComponent = () => {
         </div>
         <div className='startup-screen__copy'>
           <div className='startup-screen__name'>
-            Done<span>tick</span>
+            Done<span>tiaui</span>
           </div>
           <div className='startup-screen__caption'>{subMessage || message}</div>
         </div>

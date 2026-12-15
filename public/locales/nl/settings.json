@@ -80,8 +80,8 @@
         "description": "Genereer en beheer toegangstokens voor integraties van derden en API-toegang."
       },
       "bridge": {
-        "title": "Donetick Bridge",
-        "description": "Verbind met Donetick Bridge om pushmeldingen vanaf deze zelfgehoste instantie te versturen."
+        "title": "Donetiaui Bridge",
+        "description": "Verbind met Donetiaui Bridge om pushmeldingen vanaf deze zelfgehoste instantie te versturen."
       },
       "calendar": {
         "title": "Agendasynchronisatie",
@@ -117,7 +117,7 @@
       },
       "feedback": {
         "title": "Feedback sturen",
-        "description": "Laat ons weten hoe Donetick voor je werkt of vraag een functie aan."
+        "description": "Laat ons weten hoe Donetiaui voor je werkt of vraag een functie aan."
       },
       "bugReport": {
         "title": "Een bug melden",
@@ -125,7 +125,7 @@
       },
       "widgets": {
         "title": "Widgets op het beginscherm",
-        "description": "Bepaal hoe de Donetick-widgets op het beginscherm van dit apparaat eruitzien."
+        "description": "Bepaal hoe de Donetiaui-widgets op het beginscherm van dit apparaat eruitzien."
       },
       "sidepanel": {
         "title": "Zijpaneel aanpassen",
@@ -170,8 +170,8 @@
     "codeCopied": "Code gekopieerd naar klembord",
     "linkCopied": "Uitnodigingslink gekopieerd naar klembord",
     "myCircle": "mijn circle",
-    "shareTitle": "Kom bij {{name}} op Donetick",
-    "shareText": "Ik wil je uitnodigen om deel te nemen aan {{name}} op Donetick.",
+    "shareTitle": "Kom bij {{name}} op Donetiaui",
+    "shareText": "Ik wil je uitnodigen om deel te nemen aan {{name}} op Donetiaui.",
     "shareDialogTitle": "Circle-uitnodiging delen",
     "leave": "Circle verlaten",
     "leaveConfirmTitle": "Circle verlaten",
@@ -413,7 +413,7 @@
     "tokenFailed": "Het token kon niet worden aangemaakt. Probeer het opnieuw.",
     "about": {
       "title": "Wat kun je hiermee?",
-      "description": "Donetick ondersteunt het Model Context Protocol (MCP), een open standaard die AI-assistenten met apps verbindt. Na het verbinden kan je assistent je taken bekijken en voor je beheren: ‘Wat moet er vandaag gebeuren?’, ‘Voeg elke dinsdag het vuilnis buitenzetten toe’, ‘Markeer de afwas als gedaan’.",
+      "description": "Donetiaui ondersteunt het Model Context Protocol (MCP), een open standaard die AI-assistenten met apps verbindt. Na het verbinden kan je assistent je taken bekijken en voor je beheren: ‘Wat moet er vandaag gebeuren?’, ‘Voeg elke dinsdag het vuilnis buitenzetten toe’, ‘Markeer de afwas als gedaan’.",
       "permissions": "De assistent gebruikt je eigen account en ziet precies wat jij ziet. Voor elke wijziging gelden dezelfde rechten, herinneringen en webhooks als in de app.",
       "docs": "MCP-documentatie lezen",
       "tools": {
@@ -426,10 +426,10 @@
     },
     "enable": {
       "title": "Inschakelen op je server",
-      "description": "Bij een zelfgehoste installatie staat het MCP-endpoint standaard uit. Voeg dit toe aan je configuratiebestand en start Donetick opnieuw.",
+      "description": "Bij een zelfgehoste installatie staat het MCP-endpoint standaard uit. Voeg dit toe aan je configuratiebestand en start Donetiaui opnieuw.",
       "envVar": "Je kunt ook de omgevingsvariabele DT_MCP_ENABLED=true instellen.",
       "publicTitle": "Controleer of je server bereikbaar is",
-      "public": "Assistenten in de cloud maken via internet verbinding met je server, niet via je lokale netwerk. Een LAN- of localhost-adres werkt dus niet voor hen. Donetick moet beschikbaar zijn op een bereikbaar adres, via HTTPS met een geldig certificaat. Clients op je eigen computer, zoals Claude Code, kunnen wel een lokaal adres gebruiken.",
+      "public": "Assistenten in de cloud maken via internet verbinding met je server, niet via je lokale netwerk. Een LAN- of localhost-adres werkt dus niet voor hen. Donetiaui moet beschikbaar zijn op een bereikbaar adres, via HTTPS met een geldig certificaat. Clients op je eigen computer, zoals Claude Code, kunnen wel een lokaal adres gebruiken.",
       "publicUrl": "De server-URL hieronder is het adres dat deze app gebruikt. Is dit een lokaal adres? Vervang het dan in de voorbeelden door je openbare adres."
     },
     "token": {
@@ -479,7 +479,7 @@
   },
   "calendar": {
     "title": "Agendasynchronisatie",
-    "description": "Houd je Donetick-taken zichtbaar in je favoriete agenda-app met een privé iCalendar-abonnement.",
+    "description": "Houd je Donetiaui-taken zichtbaar in je favoriete agenda-app met een privé iCalendar-abonnement.",
     "plusTitle": "Agendasynchronisatie is een Plus-functie",
     "plusNotice": "Upgrade naar Plus om je te abonneren op je taken vanuit Apple Agenda, Google Agenda, Outlook en andere agenda-apps.",
     "upgrade": "Upgraden naar Plus",
@@ -514,12 +514,12 @@
     "loadFailed": "Kon je agenda-abonnement niet laden. Deze server ondersteunt agendasynchronisatie mogelijk nog niet."
   },
   "bridge": {
-    "title": "Donetick Bridge",
-    "description": "Verbind je zelfgehoste instantie met de officiële Donetick-app en verstuur betrouwbare native pushmeldingen zonder daar zelf een stack voor te onderhouden",
+    "title": "Donetiaui Bridge",
+    "description": "Verbind je zelfgehoste instantie met de officiële Donetiaui-app en verstuur betrouwbare native pushmeldingen zonder daar zelf een stack voor te onderhouden",
     "heroEyebrow": "Gemaakt voor selfhosters",
     "freeToStart": "Gratis om te beginnen",
     "heroTitle": "Houd de controle. Blijf verbonden.",
-    "pricingSummary": "Begin met het gratis abonnement. Upgrade naar Plus als je meer meldingen of apparaten nodig hebt. of om Donetick te steunen!",
+    "pricingSummary": "Begin met het gratis abonnement. Upgrade naar Plus als je meer meldingen of apparaten nodig hebt. of om Donetiaui te steunen!",
     "connectedBadge": "Bridge is actief",
     "benefits": {
       "native": {
@@ -527,7 +527,7 @@
         "description": "Bereik je huishouden in de officiële iOS- en Android-apps."
       },
       "support": {
-        "title": "Steun Donetick",
+        "title": "Steun Donetiaui",
         "description": "Je abonnement helpt de verdere ontwikkeling en het onderhoud te financieren."
       },
       "simple": {
@@ -537,7 +537,7 @@
     },
     "privacyTitle": "Privé door ontwerp",
     "privacyNotice": "De inhoud van meldingen (titel, tekst en gegevens) wordt alleen doorgestuurd zolang een verzoek wordt verwerkt en wordt nooit opgeslagen of gelogd. Bridge bewaart alleen account-, apparaat- en afleveringsaantallen.",
-    "adminOnly": "Alleen een Donetick-beheerder kan Bridge configureren.",
+    "adminOnly": "Alleen een Donetiaui-beheerder kan Bridge configureren.",
     "notConnected": "Nog niet verbonden",
     "checkingStatus": "Je Bridge-verbinding controleren…",
     "connectionTitle": "Je verbinding",
@@ -545,7 +545,7 @@
     "credentialsTitle": "Voer de gegevens van je instantie in",
     "steps": {
       "1": "Maak je Bridge-account aan",
-      "2": "Voeg deze Donetick-instantie toe",
+      "2": "Voeg deze Donetiaui-instantie toe",
       "3": "Plak de uitgegeven gegevens"
     },
     "unnamedInstance": "Verbonden instantie",
@@ -782,7 +782,7 @@
     "title": "Geavanceerde instellingen",
     "description": "Stel geavanceerde functies in zoals webhooks en realtime-updates voor meer productiviteit.",
     "offlineTitle": "Offlineondersteuning",
-    "offlineDescription": "Blijf Donetick gebruiken als je offline bent op dit apparaat of in deze browser. Je wijzigingen worden lokaal opgeslagen en gesynchroniseerd zodra je weer online bent.",
+    "offlineDescription": "Blijf Donetiaui gebruiken als je offline bent op dit apparaat of in deze browser. Je wijzigingen worden lokaal opgeslagen en gesynchroniseerd zodra je weer online bent.",
     "offlineToggle": "Offlineondersteuning inschakelen",
     "offlineHelper": "Uitschakelen verwijdert niet-gesynchroniseerde offlinewijzigingen en opgeslagen offlinegegevens van dit apparaat of deze browser.",
     "offlineEnabled": "Offlinemodus ingeschakeld voor dit apparaat/deze browser",
@@ -817,11 +817,11 @@
   },
   "privacyAnalytics": {
     "title": "Privacy en analyse",
-    "description": "Donetick verstuurt nooit taaknamen, beschrijvingen, notities of andere taakinhoud. Sessie-opnames worden nooit ingeschakeld.",
+    "description": "Donetiaui verstuurt nooit taaknamen, beschrijvingen, notities of andere taakinhoud. Sessie-opnames worden nooit ingeschakeld.",
     "analyticsToggle": "Anonieme analyse",
-    "analyticsHelper": "Help Donetick te verbeteren door anonieme gebruiksstatistieken te delen.",
+    "analyticsHelper": "Help Donetiaui te verbeteren door anonieme gebruiksstatistieken te delen.",
     "crashToggle": "Crashrapporten",
-    "crashHelper": "Stuur ons de fout en wat eraan voorafging als Donetick crasht, zonder taakinhoud.",
+    "crashHelper": "Stuur ons de fout en wat eraan voorafging als Donetiaui crasht, zonder taakinhoud.",
     "footnote": "Je kunt deze keuzes altijd wijzigen."
   },
   "subscription": {
@@ -969,7 +969,7 @@
     "iosStep1": "1. Open de app <b>Instellingen</b> op je apparaat",
     "iosStep2": "2. Tik bovenaan het scherm op je naam",
     "iosStep3": "3. Tik op <b>Abonnementen</b>",
-    "iosStep4": "4. Zoek en tik op <b>Donetick</b>",
+    "iosStep4": "4. Zoek en tik op <b>Donetiaui</b>",
     "iosStep5": "5. Tik op <b>Annuleer abonnement</b>",
     "iosNote": "<b>Let op:</b> Als je je via iOS hebt geabonneerd en de web-/desktopversie gebruikt, moet je opzeggen via de iOS-instellingen zoals hierboven beschreven.",
     "androidHeading": "Voor Android:",
@@ -977,7 +977,7 @@
     "androidStep2": "2. Tik rechtsboven op het profielicoon",
     "androidStep3": "3. Tik op <b>Betalingen en abonnementen</b>",
     "androidStep4": "4. Tik op <b>Abonnementen</b>",
-    "androidStep5": "5. Zoek en tik op <b>Donetick</b>",
+    "androidStep5": "5. Zoek en tik op <b>Donetiaui</b>",
     "androidStep6": "6. Tik op <b>Abonnement opzeggen</b>",
     "androidNote": "<b>Let op:</b> Als je je via Google Play hebt geabonneerd en de web-/desktopversie gebruikt, moet je opzeggen via Google Play zoals hierboven beschreven.",
     "webHeading": "Voor web-/desktopabonnementen:",

@@ -40,8 +40,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate {
 
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
         // The share extension copies files into the shared App Group and opens
-        // donetick://share with one repeated set of query parameters per item.
-        if url.scheme == "donetick", url.host == "share",
+        // donetiaui://share with one repeated set of query parameters per item.
+        if (url.scheme == "donetiaui" || url.scheme == "donetick"), url.host == "share",
            let queryItems = URLComponents(url: url, resolvingAgainstBaseURL: true)?.queryItems {
             let titles = queryItems.filter { $0.name == "title" }
             let descriptions = queryItems.filter { $0.name == "description" }

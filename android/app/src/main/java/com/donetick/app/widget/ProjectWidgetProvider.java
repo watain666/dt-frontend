@@ -230,7 +230,7 @@ public class ProjectWidgetProvider extends AppWidgetProvider {
     }
 
     private static PendingIntent openProject(Context context, String projectId, int widgetId) {
-        Uri uri = new Uri.Builder().scheme("donetick").authority("chores")
+        Uri uri = new Uri.Builder().scheme("donetiaui").authority("chores")
                 .appendQueryParameter("project", projectId).build();
         Intent intent = new Intent(Intent.ACTION_VIEW, uri, context, MainActivity.class);
         return PendingIntent.getActivity(context, widgetId * 1000 + 500, intent,
@@ -239,7 +239,7 @@ public class ProjectWidgetProvider extends AppWidgetProvider {
 
     private static PendingIntent openTask(Context context, String taskId, int widgetId, int row) {
         Intent intent = new Intent(Intent.ACTION_VIEW,
-                Uri.parse("donetick://chores/" + taskId), context, MainActivity.class);
+                Uri.parse("donetiaui://chores/" + taskId), context, MainActivity.class);
         return PendingIntent.getActivity(context, widgetId * 1000 + 600 + row, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }

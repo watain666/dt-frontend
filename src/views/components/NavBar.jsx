@@ -551,7 +551,7 @@ const NavBar = () => {
                   >
                     Done
                     <Box component='span' sx={{ color: 'primary.plainColor' }}>
-                      tick
+                      tiaui
                     </Box>
                   </Typography>
                 </Box>

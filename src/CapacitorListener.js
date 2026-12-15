@@ -50,6 +50,9 @@ const routerNavigate = (path, { seedHome = false } = {}) => {
 
 // Navigate to a chore from a deep link / notification tap. Shared by NFC,
 // local and push notifications so they all get consistent cold-start handling.
+const APP_DEEP_LINK_PROTOCOLS = new Set(['donetiaui:', 'donetick:'])
+const isAppDeepLinkProtocol = protocol => APP_DEEP_LINK_PROTOCOLS.has(protocol)
+
 const navigateToChore = (choreId, { autoComplete, isColdStart } = {}) => {
   // The scheme is open to any app on the device, so only a plain numeric id
   // reaches the router, and `auto_complete` is forwarded as the literal
@@ -65,11 +68,11 @@ const navigateToChore = (choreId, { autoComplete, isColdStart } = {}) => {
   routerNavigate(path, { seedHome: isColdStart })
 }
 
-// NFC chore deep link: donetick://chores/123?auto_complete=true
+// NFC chore deep link: donetiaui://chores/123?auto_complete=true
 const handleNFCChoreDeepLink = (url, isColdStart) => {
   try {
     const urlObj = new URL(url)
-    // donetick://chores/123 → host='chores', pathname='/123'
+    // donetiaui://chores/123 → host='chores', pathname='/123'
     navigateToChore(urlObj.pathname.slice(1), {
       autoComplete: urlObj.searchParams.get('auto_complete'),
       isColdStart,
@@ -88,8 +91,9 @@ const handleUrlOpen = (url, isColdStart = false) => {
     return
   }
 
+  const isAppScheme = isAppDeepLinkProtocol(parsedUrl.protocol)
   const isCircleInvite =
-    (parsedUrl.protocol === 'donetick:' &&
+    (isAppScheme &&
       parsedUrl.host === 'circle' &&
       parsedUrl.pathname === '/join') ||
     (parsedUrl.protocol === 'https:' && parsedUrl.pathname === '/circle/join')
@@ -106,23 +110,22 @@ const handleUrlOpen = (url, isColdStart = false) => {
       ? `/circle/join?code=${encodeURIComponent(code)}`
       : '/circle/join'
     routerNavigate(needsOnboarding ? '/onboarding' : joinPath)
-  } else if (url.startsWith('donetick://chores/add')) {
+  } else if (
+    isAppScheme &&
+    parsedUrl.host === 'chores' &&
+    parsedUrl.pathname === '/add'
+  ) {
     // Widget "+" / quick-capture buttons: land on the chore list with the
     // quick-add modal open (MyChores watches for the add_task param and
     // consumes it). ?mode=scan|voice opens straight into that capture panel.
-    let mode = null
-    try {
-      mode = new URL(url).searchParams.get('mode')
-    } catch {
-      // malformed URL — fall back to plain text capture
-    }
+    const mode = parsedUrl.searchParams.get('mode')
     routerNavigate(
       mode === 'scan' || mode === 'voice'
         ? `/chores?add_task=1&mode=${mode}`
         : '/chores?add_task=1',
     )
   } else if (
-    parsedUrl.protocol === 'donetick:' &&
+    isAppScheme &&
     parsedUrl.host === 'chores' &&
     (parsedUrl.pathname === '' || parsedUrl.pathname === '/')
   ) {
@@ -136,24 +139,23 @@ const handleUrlOpen = (url, isColdStart = false) => {
           ? `/chores?project=${encodeURIComponent(projectId)}`
           : '/chores',
     )
-  } else if (url.startsWith('donetick://chores/')) {
+  } else if (
+    isAppScheme &&
+    parsedUrl.host === 'chores' &&
+    parsedUrl.pathname.startsWith('/')
+  ) {
     handleNFCChoreDeepLink(url, isColdStart)
-  } else if (
-    parsedUrl.protocol === 'donetick:' &&
-    parsedUrl.host === 'search'
-  ) {
+  } else if (isAppScheme && parsedUrl.host === 'search') {
     routerNavigate('/search')
-  } else if (
-    parsedUrl.protocol === 'donetick:' &&
-    parsedUrl.host === 'projects'
-  ) {
+  } else if (isAppScheme && parsedUrl.host === 'projects') {
     routerNavigate('/projects')
-  } else if (
-    parsedUrl.protocol === 'donetick:' &&
-    parsedUrl.host === 'overview'
-  ) {
+  } else if (isAppScheme && parsedUrl.host === 'overview') {
     routerNavigate('/home')
-  } else if (url.startsWith('donetick://auth/')) {
+  } else if (
+    isAppScheme &&
+    parsedUrl.host === 'auth' &&
+    parsedUrl.pathname.startsWith('/')
+  ) {
     handleOAuthDeepLink(url)
   }
 }

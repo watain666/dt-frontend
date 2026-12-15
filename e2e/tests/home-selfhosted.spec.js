@@ -167,7 +167,7 @@ test('Taiwan search result types and member task links use translated labels', a
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/home')
   await page.getByRole('button', { name: '搜尋', exact: true }).click()
-  await page.getByPlaceholder('搜尋 Donetick').fill('總覽測試任務')
+  await page.getByPlaceholder('搜尋 Donetiaui').fill('總覽測試任務')
   await expect(
     page.getByRole('button', { name: '總覽測試任務 任務', exact: true }),
   ).toBeVisible()
@@ -262,7 +262,7 @@ test('task notification editor preserves the configured Telegram group', async (
     page.getByRole('checkbox', { name: '指定群組', exact: true }),
   ).toBeChecked()
   await expect(page.locator('input[value="-5515932864"]')).toBeVisible()
-  await expect(page.getByText('Donetick 家庭代辦')).toBeVisible()
+  await expect(page.getByText('Donetiaui 家庭代辦')).toBeVisible()
 })
 
 for (const viewport of [
@@ -391,7 +391,7 @@ for (const viewport of [
   })
 }
 
-test('Taiwan task labels preserve Donetick and localize grouping and evening time', async ({
+test('Taiwan task labels preserve Donetiaui and localize grouping and evening time', async ({
   page,
 }) => {
   await page.clock.install({ time: new Date('2026-12-08T12:00:00+08:00') })
@@ -417,7 +417,7 @@ test('Taiwan task labels preserve Donetick and localize grouping and evening tim
   await page.goto('/home')
   await expect(page.getByText('今晚 09:00', { exact: true })).toBeVisible()
   await page.goto('/chores')
-  await expect(page.getByPlaceholder('搜尋 Donetick')).toBeVisible()
+  await expect(page.getByPlaceholder('搜尋 Donetiaui')).toBeVisible()
   await expect(
     page.getByText('隨時皆可', { exact: false }).first(),
   ).toBeVisible()
@@ -473,7 +473,7 @@ test('Taiwan points, future dates and chart tooltip use translated labels', asyn
   )
 })
 
-test('Taiwan empty states and Donetick Bridge preserve traditional Chinese and branding', async ({
+test('Taiwan empty states and Donetiaui Bridge preserve traditional Chinese and branding', async ({
   page,
 }) => {
   for (const [url, title] of [
@@ -486,7 +486,9 @@ test('Taiwan empty states and Donetick Bridge preserve traditional Chinese and b
     await expect(page.getByText(title, { exact: true })).toBeVisible()
   }
   await page.goto('/settings')
-  await expect(page.getByText('Donetick Bridge', { exact: true })).toBeVisible()
+  await expect(
+    page.getByText('Donetiaui Bridge', { exact: true }),
+  ).toBeVisible()
   await expect(page.getByText(/頓尼克|多尼提克|多尼蒂克/)).toHaveCount(0)
 })
 

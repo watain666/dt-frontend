@@ -582,14 +582,14 @@
     "dayFreeDescription": "Este día está despejado. Añade una tarea si quieres planificar algo.",
     "errorAction": "Reintentar",
     "errorDescription": "Tus tareas están a buen recaudo. No pudimos cargarlas en este momento; comprueba tu conexión y vuelve a probar.",
-    "errorTitle": "No se puede conectar con Donetick",
+    "errorTitle": "No se puede conectar con Donetiaui",
     "moreOptions": "Más opciones",
     "noMatchFilters": "Tienes tareas, pero ninguna coincide con los filtros aplicados.",
     "noMatchSearch": "Nada coincide con \"{{term}}\". Prueba con otra búsqueda o borra los filtros.",
     "noMatchTitle": "Ninguna tarea coincide con esta vista",
     "noProjectDescription": "Las tareas sin proyecto asignado aparecen aquí. Añade una o cambia de proyecto para ver su contenido.",
     "noProjectTitle": "Aún no hay tareas aquí",
-    "noTasksDescription": "Crea tu primera tarea y Donetick se encargará de avisar cuándo vence, a quién le toca y qué viene después.",
+    "noTasksDescription": "Crea tu primera tarea y Donetiaui se encargará de avisar cuándo vence, a quién le toca y qué viene después.",
     "noTasksTitle": "Aún no hay tareas",
     "projectDescription": "Las tareas que añadas a este proyecto aparecerán aquí. El resto seguirán donde las dejaste.",
     "projectTitle": "Nada en {{name}} todavía",
@@ -840,7 +840,7 @@
     "notifyAllHint": "Si lo activas, todos los miembros que puedan ver esta tarea recibirán el aviso. De lo contrario, solo la persona asignada.",
     "selfHostedFollowUp": "Actualizaremos esta sección si encontramos una forma más sencilla de configurarlo en instancias autoalojadas.",
     "selfHostedHeading": "¡Aviso!",
-    "selfHostedNotice": "Esta función está disponible en Donetick Cloud. En instancias autoalojadas, requiere configurar Google Cloud y Firebase Cloud Messaging (FCM).",
+    "selfHostedNotice": "Esta función está disponible en Donetiaui Cloud. En instancias autoalojadas, requiere configurar Google Cloud y Firebase Cloud Messaging (FCM).",
     "title": "Enviar toque de atención",
     "empty": "No se puede enviar un toque de atención porque no hay nadie asignado a esta tarea.",
     "emptyTitle": "Sin personas asignadas",
@@ -1017,8 +1017,8 @@
       "2": "2.º",
       "3": "3.º",
       "4": "4.º",
-      "last": "último",
-      "5": "5.º"
+      "5": "5.º",
+      "last": "último"
     },
     "picker": {
       "apply": "Aplicar",
@@ -1101,7 +1101,7 @@
   },
   "searchBar": {
     "clearAria": "Borrar búsqueda de tareas",
-    "placeholder": "Buscar en Donetick"
+    "placeholder": "Buscar en Donetiaui"
   },
   "shortcuts": {
     "allSelectedAltTitle": "🎯 Todas las tareas seleccionadas",

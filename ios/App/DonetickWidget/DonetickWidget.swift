@@ -72,7 +72,7 @@ struct WidgetTask: Identifiable {
     }
 
     var deepLink: URL? {
-        URL(string: "donetick://chores/\(id)")
+        URL(string: "donetiaui://chores/\(id)")
     }
 }
 
@@ -913,12 +913,12 @@ enum QuickActionOption: String, AppEnum {
 
     var url: URL? {
         switch self {
-        case .text: return URL(string: "donetick://chores/add")
-        case .voice: return URL(string: "donetick://chores/add?mode=voice")
-        case .photo: return URL(string: "donetick://chores/add?mode=scan")
-        case .search: return URL(string: "donetick://search")
-        case .projects: return URL(string: "donetick://projects")
-        case .overview: return URL(string: "donetick://overview")
+        case .text: return URL(string: "donetiaui://chores/add")
+        case .voice: return URL(string: "donetiaui://chores/add?mode=voice")
+        case .photo: return URL(string: "donetiaui://chores/add?mode=scan")
+        case .search: return URL(string: "donetiaui://search")
+        case .projects: return URL(string: "donetiaui://projects")
+        case .overview: return URL(string: "donetiaui://overview")
         }
     }
 }
@@ -1304,7 +1304,7 @@ private func dayLabel(for date: Date) -> String {
     return dayFormatter.string(from: date)
 }
 
-private let addTaskURL = URL(string: "donetick://chores/add")
+private let addTaskURL = URL(string: "donetiaui://chores/add")
 
 // MARK: - Shared views
 
@@ -1554,7 +1554,7 @@ struct TodayWidgetView: View {
             StateMessage(
                 systemImage: "person.crop.circle.badge.exclamationmark",
                 title: "Sign in",
-                detail: "Open Donetick to see your tasks"
+                detail: "Open Donetiaui to see your tasks"
             )
         } else if family == .systemSmall {
             smallView
@@ -1607,7 +1607,7 @@ struct TodayWidgetView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .widgetURL(URL(string: "donetick://chores"))
+        .widgetURL(URL(string: "donetiaui://chores"))
     }
 
     private var listView: some View {
@@ -1678,7 +1678,7 @@ struct WeekWidgetView: View {
             StateMessage(
                 systemImage: "person.crop.circle.badge.exclamationmark",
                 title: "Sign in",
-                detail: "Open Donetick to see your tasks"
+                detail: "Open Donetiaui to see your tasks"
             )
         } else if tasks.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
@@ -1808,7 +1808,7 @@ private struct PersonLoad: Identifiable {
 
     var deepLink: URL? {
         var components = URLComponents()
-        components.scheme = "donetick"
+        components.scheme = "donetiaui"
         components.host = "chores"
         components.queryItems = [
             URLQueryItem(name: "filterId", value: "assignedTo:\(member.id)")
@@ -1843,7 +1843,7 @@ struct PeopleWidgetView: View {
             StateMessage(
                 systemImage: "person.crop.circle.badge.exclamationmark",
                 title: "Sign in",
-                detail: "Open Donetick to see your circle"
+                detail: "Open Donetiaui to see your circle"
             )
         } else if entry.members.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
@@ -1852,7 +1852,7 @@ struct PeopleWidgetView: View {
                 StateMessage(
                     systemImage: "person.2",
                     title: "No members yet",
-                    detail: "Invite your circle in Donetick"
+                    detail: "Invite your circle in Donetiaui"
                 )
             }
         } else if family == .systemMedium {
@@ -2049,14 +2049,14 @@ struct ProjectWidgetView: View {
     var body: some View {
         if !entry.signedIn {
             StateMessage(systemImage: "person.crop.circle.badge.exclamationmark",
-                         title: "Sign in", detail: "Open Donetick to see your projects")
+                         title: "Sign in", detail: "Open Donetiaui to see your projects")
                 .widgetShell(opacity: entry.opacity)
         } else if let project = project {
             projectContent(project)
                 .widgetShell(project.backgroundColor, opacity: entry.opacity)
         } else {
             StateMessage(systemImage: "folder", title: "No projects",
-                         detail: "Open Donetick to create or sync a project")
+                         detail: "Open Donetiaui to create or sync a project")
                 .widgetShell(opacity: entry.opacity)
         }
     }
@@ -2073,7 +2073,7 @@ struct ProjectWidgetView: View {
         let foreground = project.foregroundColor
 
         let encodedProjectId = project.id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? project.id
-        let projectURL = URL(string: "donetick://chores?project=\(encodedProjectId)")
+        let projectURL = URL(string: "donetiaui://chores?project=\(encodedProjectId)")
 
         return VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
@@ -2120,7 +2120,7 @@ struct ProjectWidgetView: View {
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("Complete \(task.name)")
                                 }
-                                if let taskURL = URL(string: "donetick://chores/\(task.id)") {
+                                if let taskURL = URL(string: "donetiaui://chores/\(task.id)") {
                                     Link(destination: taskURL) {
                                         Text(task.name)
                                             .font(.system(size: 12, weight: .medium))
@@ -2219,14 +2219,14 @@ struct FilterWidgetView: View {
     var body: some View {
         if !entry.signedIn {
             StateMessage(systemImage: "person.crop.circle.badge.exclamationmark",
-                         title: "Sign in", detail: "Open Donetick to see your filters")
+                         title: "Sign in", detail: "Open Donetiaui to see your filters")
                 .widgetShell(opacity: entry.opacity)
         } else if let filter {
             filterContent(filter)
                 .widgetShell(filter.backgroundColor, opacity: entry.opacity)
         } else {
             StateMessage(systemImage: "line.3.horizontal.decrease.circle", title: "No filters",
-                         detail: "Create a saved filter in Donetick")
+                         detail: "Create a saved filter in Donetiaui")
                 .widgetShell(opacity: entry.opacity)
         }
     }
@@ -2241,7 +2241,7 @@ struct FilterWidgetView: View {
         let visible = Array(tasks.dropFirst(page * filterPageSize).prefix(filterPageSize))
         let foreground = filter.foregroundColor
         let encodedId = filter.id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? filter.id
-        let filterURL = URL(string: "donetick://chores?filterId=\(encodedId)")
+        let filterURL = URL(string: "donetiaui://chores?filterId=\(encodedId)")
 
         return VStack(alignment: .leading, spacing: 2) {
             if let filterURL {
@@ -2277,7 +2277,7 @@ struct FilterWidgetView: View {
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Complete \(task.name)")
                             }
-                            if let taskURL = URL(string: "donetick://chores/\(task.id)") {
+                            if let taskURL = URL(string: "donetiaui://chores/\(task.id)") {
                                 Link(destination: taskURL) {
                                     Text(task.name)
                                         .font(.system(size: 12, weight: .medium))
@@ -2353,19 +2353,19 @@ private struct QuickCaptureAction: Identifiable {
             id: "type",
             title: "Type",
             systemImage: "plus",
-            url: URL(string: "donetick://chores/add")
+            url: URL(string: "donetiaui://chores/add")
         ),
         QuickCaptureAction(
             id: "scan",
             title: "Scan",
             systemImage: "doc.viewfinder",
-            url: URL(string: "donetick://chores/add?mode=scan")
+            url: URL(string: "donetiaui://chores/add?mode=scan")
         ),
         QuickCaptureAction(
             id: "voice",
             title: "Speak",
             systemImage: "mic.fill",
-            url: URL(string: "donetick://chores/add?mode=voice")
+            url: URL(string: "donetiaui://chores/add?mode=voice")
         ),
     ]
 }
@@ -2544,7 +2544,7 @@ struct QuickActionsWidget: Widget {
                 .widgetTheme(entry.colorScheme)
         }
         .configurationDisplayName("Quick Actions")
-        .description("Four customizable shortcuts for capturing and navigating Donetick.")
+        .description("Four customizable shortcuts for capturing and navigating Donetiaui.")
         .supportedFamilies([.systemSmall])
     }
 }

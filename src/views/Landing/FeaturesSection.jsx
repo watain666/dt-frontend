@@ -26,7 +26,7 @@ const FeaturesSection = () => {
       icon: <Psychology />,
       title: 'Natural Language Input',
       description:
-        'Add tasks just by typing. Donetick understands dates, priorities, labels. you can have quickest way to add tasks.',
+        'Add tasks just by typing. Donetiaui understands dates, priorities, labels. you can have quickest way to add tasks.',
     },
     {
       icon: <Groups />,
@@ -92,7 +92,7 @@ const FeaturesSection = () => {
       icon: <Notifications />,
       title: 'Smart Notifications',
       description:
-        'Get timely reminders via Donetick app or other way like Telegram, push, or webhooks.',
+        'Get timely reminders via Donetiaui app or other way like Telegram, push, or webhooks.',
     },
 
     {
@@ -142,7 +142,7 @@ const FeaturesSection = () => {
             px: { xs: 1, sm: 0 },
           }}
         >
-          Donetick helps you stay organized, motivated, and productive with a
+          Donetiaui helps you stay organized, motivated, and productive with a
           suite of powerful features designed for individuals and groups.
         </Typography>
       </Box>

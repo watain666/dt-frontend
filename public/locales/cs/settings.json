@@ -109,7 +109,7 @@
       },
       "feedback": {
         "title": "Poslat zpětnou vazbu",
-        "description": "Dejte nám vědět, jak vám Donetick vyhovuje, nebo navrhněte funkci."
+        "description": "Dejte nám vědět, jak vám Donetiaui vyhovuje, nebo navrhněte funkci."
       },
       "bugReport": {
         "title": "Nahlásit problém",
@@ -117,7 +117,7 @@
       },
       "widgets": {
         "title": "Widgety na domovské obrazovce",
-        "description": "Nastavte, jak widgety Donetick vypadají na domovské obrazovce tohoto zařízení."
+        "description": "Nastavte, jak widgety Donetiaui vypadají na domovské obrazovce tohoto zařízení."
       },
       "sidepanel": {
         "title": "Přizpůsobení postranního panelu",
@@ -155,8 +155,8 @@
     "codeCopied": "Kód zkopírován do schránky",
     "linkCopied": "Odkaz s pozvánkou zkopírován do schránky",
     "myCircle": "můj kruh",
-    "shareTitle": "Připojte se ke kruhu {{name}} v Donetick",
-    "shareText": "Rád(a) bych vás pozval(a) do kruhu {{name}} v Donetick.",
+    "shareTitle": "Připojte se ke kruhu {{name}} v Donetiaui",
+    "shareText": "Rád(a) bych vás pozval(a) do kruhu {{name}} v Donetiaui.",
     "shareDialogTitle": "Sdílet pozvánku do kruhu",
     "leave": "Opustit kruh",
     "leaveConfirmTitle": "Opustit kruh",
@@ -392,7 +392,7 @@
     "tokenFailed": "Token se nepodařilo vytvořit. Zkuste to znovu.",
     "about": {
       "title": "K čemu to slouží?",
-      "description": "Donetick podporuje Model Context Protocol (MCP), otevřený standard pro propojení AI asistentů s aplikacemi. Po připojení může asistent prohlížet vaše úkoly a spravovat je za vás: „Co mám dnes na programu?“, „Přidej vynášení odpadků každé úterý“, „Označ mytí nádobí jako hotové“.",
+      "description": "Donetiaui podporuje Model Context Protocol (MCP), otevřený standard pro propojení AI asistentů s aplikacemi. Po připojení může asistent prohlížet vaše úkoly a spravovat je za vás: „Co mám dnes na programu?“, „Přidej vynášení odpadků každé úterý“, „Označ mytí nádobí jako hotové“.",
       "permissions": "Asistent používá váš účet a vidí přesně to co vy. Pro každou změnu platí stejná oprávnění, připomenutí a webhooky jako v aplikaci.",
       "docs": "Přečíst dokumentaci MCP",
       "tools": {
@@ -405,10 +405,10 @@
     },
     "enable": {
       "title": "Zapněte MCP na svém serveru",
-      "description": "Ve vlastní hostované instalaci je koncový bod MCP ve výchozím stavu vypnutý. Přidejte tento zápis do konfiguračního souboru a restartujte Donetick.",
+      "description": "Ve vlastní hostované instalaci je koncový bod MCP ve výchozím stavu vypnutý. Přidejte tento zápis do konfiguračního souboru a restartujte Donetiaui.",
       "envVar": "Můžete také nastavit proměnnou prostředí DT_MCP_ENABLED=true.",
       "publicTitle": "Ověřte dostupnost serveru",
-      "public": "Asistenti běžící v cloudu se k vašemu serveru připojují z internetu, ne z vaší místní sítě. Adresa v LAN ani localhost jim proto nebude fungovat. Donetick pro ně musí být dostupný na přístupné adrese přes HTTPS s platným certifikátem. Klienti běžící na vašem počítači, například Claude Code, mohou použít místní adresu.",
+      "public": "Asistenti běžící v cloudu se k vašemu serveru připojují z internetu, ne z vaší místní sítě. Adresa v LAN ani localhost jim proto nebude fungovat. Donetiaui pro ně musí být dostupný na přístupné adrese přes HTTPS s platným certifikátem. Klienti běžící na vašem počítači, například Claude Code, mohou použít místní adresu.",
       "publicUrl": "Níže uvedená URL serveru odpovídá adrese, kterou používá tato aplikace. Pokud je místní, nahraďte ji v příkladech svou veřejnou adresou."
     },
     "token": {
@@ -640,7 +640,7 @@
     "title": "Pokročilá nastavení",
     "description": "Nastavte pokročilé funkce, jako jsou webhooky a aktualizace v reálném čase, pro vyšší produktivitu.",
     "offlineTitle": "Podpora offline",
-    "offlineDescription": "Používejte Donetick i offline v tomto zařízení/prohlížeči. Změny se uloží místně a synchronizují se po návratu online.",
+    "offlineDescription": "Používejte Donetiaui i offline v tomto zařízení/prohlížeči. Změny se uloží místně a synchronizují se po návratu online.",
     "offlineToggle": "Zapnout podporu offline",
     "offlineHelper": "Vypnutím odstraníte nesynchronizované offline změny a uložená offline data z tohoto zařízení/prohlížeče.",
     "offlineEnabled": "Offline režim zapnut pro toto zařízení/prohlížeč",
@@ -675,11 +675,11 @@
   },
   "privacyAnalytics": {
     "title": "Soukromí a analytika",
-    "description": "Donetick nikdy neodesílá názvy, popisy, poznámky ani jiný obsah úkolů. Nahrávání relací není nikdy zapnuté.",
+    "description": "Donetiaui nikdy neodesílá názvy, popisy, poznámky ani jiný obsah úkolů. Nahrávání relací není nikdy zapnuté.",
     "analyticsToggle": "Anonymní analytika",
-    "analyticsHelper": "Pomozte vylepšit Donetick sdílením anonymních statistik používání.",
+    "analyticsHelper": "Pomozte vylepšit Donetiaui sdílením anonymních statistik používání.",
     "crashToggle": "Hlášení o pádech",
-    "crashHelper": "Když Donetick spadne, pošle nám chybu a to, co k ní vedlo, bez obsahu úkolů.",
+    "crashHelper": "Když Donetiaui spadne, pošle nám chybu a to, co k ní vedlo, bez obsahu úkolů.",
     "footnote": "Tyto volby můžete kdykoli změnit."
   },
   "subscription": {
@@ -826,7 +826,7 @@
     "iosStep1": "1. Otevřete v zařízení aplikaci <b>Nastavení</b>",
     "iosStep2": "2. Klepněte na své jméno v horní části obrazovky",
     "iosStep3": "3. Klepněte na <b>Předplatné</b>",
-    "iosStep4": "4. Najděte a klepněte na <b>Donetick</b>",
+    "iosStep4": "4. Najděte a klepněte na <b>Donetiaui</b>",
     "iosStep5": "5. Klepněte na <b>Zrušit předplatné</b>",
     "iosNote": "<b>Poznámka:</b> Pokud jste předplatné sjednali přes iOS a používáte webovou/desktopovou verzi, musíte ho zrušit v Nastavení iOS podle výše uvedeného postupu.",
     "androidHeading": "Pro Android:",
@@ -834,7 +834,7 @@
     "androidStep2": "2. Klepněte na ikonu profilu vpravo nahoře",
     "androidStep3": "3. Klepněte na <b>Platby a předplatná</b>",
     "androidStep4": "4. Klepněte na <b>Předplatná</b>",
-    "androidStep5": "5. Najděte a klepněte na <b>Donetick</b>",
+    "androidStep5": "5. Najděte a klepněte na <b>Donetiaui</b>",
     "androidStep6": "6. Klepněte na <b>Zrušit předplatné</b>",
     "androidNote": "<b>Poznámka:</b> Pokud jste předplatné sjednali přes Google Play a používáte webovou/desktopovou verzi, musíte ho zrušit v Google Play podle výše uvedeného postupu.",
     "webHeading": "Pro webová/desktopová předplatná:",

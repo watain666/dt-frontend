@@ -419,7 +419,7 @@ const LoginView = () => {
     }
 
     if (Capacitor.isNativePlatform()) {
-      params.set('redirect_uri', 'donetick://auth/oauth2')
+      params.set('redirect_uri', 'donetiaui://auth/oauth2')
 
       const authUrl = `${authentikAuthorizeUrl}?${params.toString()}`
       console.log('Opening OAuth in browser:', authUrl)

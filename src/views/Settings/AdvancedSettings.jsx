@@ -187,7 +187,7 @@ const AdvancedSettings = () => {
             description={t('advanced.realtimeDescription')}
             action={
               <Chip size='sm' color='primary' variant='soft'>
-                Donetick Plus
+                Donetiaui Plus
               </Chip>
             }
           >

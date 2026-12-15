@@ -31,7 +31,7 @@ Vite 開發伺服器同時拒絕讀取私密環境、`.secrets`、本機 xcconfi
 ```bash
 npm run ios             # 自架前端建置、設定準備及 Capacitor iOS 同步
 npx cap open ios        # 在 Xcode 檢查或執行
-npm run ios:build       # 重新建置並輸出 build/ios/Donetick.ipa
+npm run ios:build       # 重新建置並輸出 build/ios/Donetiaui.ipa
 npm run ios:testflight  # 重新建置、簽章並上傳 TestFlight
 ```
 

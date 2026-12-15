@@ -137,10 +137,10 @@ const GettingStarted = () => {
   const navigate = useNavigate()
   const information = [
     {
-      title: 'Donetick Web',
+      title: 'Donetiaui Web',
       icon: <Cloud />,
       description:
-        'The easiest way! Just create account and start using Donetick',
+        'The easiest way! Just create account and start using Donetiaui',
       button: (
         <Button
           size='lg'
@@ -157,7 +157,7 @@ const GettingStarted = () => {
     {
       title: 'Selfhosted',
       icon: <Storage />,
-      description: 'Download the binary and manage your own Donetick instance',
+      description: 'Download the binary and manage your own Donetiaui instance',
       button: (
         <Button
           size='lg'
@@ -178,7 +178,7 @@ const GettingStarted = () => {
       title: 'Hassio Addon',
       icon: <AddHome />,
       description:
-        'Have Home Assistant? Install Donetick as a Home Assistant Addon with single click',
+        'Have Home Assistant? Install Donetiaui as a Home Assistant Addon with single click',
       button: (
         <Button
           size='lg'
@@ -280,7 +280,7 @@ const GettingStarted = () => {
               mx: 'auto',
             }}
           >
-            Get the full Donetick experience with notifications, realtime
+            Get the full Donetiaui experience with notifications, realtime
             updates, and seamless task management on the go
           </Typography>
 

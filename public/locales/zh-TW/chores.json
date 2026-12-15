@@ -75,7 +75,7 @@
     "tryAgain": "再試一次",
     "item": "商品 {{number}}",
     "nameRequired": "為該項目命名以繼續。",
-    "reviewDefaults": "提醒已關閉。重複任務使用 DoneTick 的預設第一個截止日期並從截止日期重新安排。",
+    "reviewDefaults": "提醒已關閉。重複任務使用 Donetiaui 的預設第一個截止日期並從截止日期重新安排。",
     "schedules": "調整日程",
     "scheduleHint": "這些間隔適用於每個項目。請遵循製造商的保養說明。",
     "scheduleLabel": "{{name}} 的時間表",
@@ -121,9 +121,9 @@
     "labelsHint": "適用於本次匯入中的每個任務。選擇現有標籤或新增標籤。",
     "assigneeRequired": "請選擇至少一位負責人，或選擇「任何人」。",
     "title": "新增多個任務",
-    "hint": "貼上 Donetick JSON 範本，或每行輸入一項任務。範本可以定義輸入欄位，讓你一次為多組內容建立任務。匯入前請先檢查，單次最多可匯入 200 項。",
+    "hint": "貼上 Donetiaui JSON 範本，或每行輸入一項任務。範本可以定義輸入欄位，讓你一次為多組內容建立任務。匯入前請先檢查，單次最多可匯入 200 項。",
     "format": "匯入格式",
-    "template": "Donetick 範本（JSON）",
+    "template": "Donetiaui 範本（JSON）",
     "lines": "每行一項任務",
     "input": "要匯入的任務",
     "upload": "上傳檔案",
@@ -139,7 +139,7 @@
     "rowError": "任務 {{row}}：{{message}}",
     "setRowError": "{{set}}的任務 {{row}}：{{message}}",
     "setError": "{{set}}：{{message}}",
-    "defaults": "系統會依上方的負責人與位置建立任務，且不設定提醒。重複任務會依原定截止日期排程。若只指定日期，截止時間為當地時間的當日結束時。若未指定首次截止日期，則使用 Donetick 的預設排程。",
+    "defaults": "系統會依上方的負責人與位置建立任務，且不設定提醒。重複任務會依原定截止日期排程。若只指定日期，截止時間為當地時間的當日結束時。若未指定首次截止日期，則使用 Donetiaui 的預設排程。",
     "createLabels": "建立缺少的標籤",
     "willCreate": "建立此標籤",
     "mapLabel": "選擇現有標籤或略過",
@@ -179,7 +179,7 @@
       "weekdayMismatch": "首次截止日期必須符合重複設定中的星期幾。",
       "occurrenceMismatch": "首次截止日期必須符合重複設定中的第幾次。",
       "tooLarge": "匯入內容不能超過 256 KB。",
-      "expectedDocument": "請提供 Donetick 的 JSON 範本。",
+      "expectedDocument": "請提供 Donetiaui 的 JSON 範本。",
       "wrongVersion": "format 必須為 donetick，version 必須為 1 或 2。",
       "inputVersion": "範本包含 inputs 時，version 必須為 2。",
       "invalidTemplateTitle": "範本標題必須是文字。",
@@ -871,7 +871,7 @@
     "notifyAll": "通知所有可執行成員",
     "notifyAllHint": "啟用後，所有能查看這項任務的成員都會收到通知；否則只會通知目前的負責人。",
     "selfHostedHeading": "提醒你！",
-    "selfHostedNotice": "Donetick Cloud 提供此功能！由於您使用的是自架實例，因此需要您設定 Google Cloud 帳號和 Firebase Cloud Messaging (FCM)，並自行建立 Android 或 iOS 應用程式。",
+    "selfHostedNotice": "Donetiaui Cloud 提供此功能！由於您使用的是自架實例，因此需要您設定 Google Cloud 帳號和 Firebase Cloud Messaging (FCM)，並自行建立 Android 或 iOS 應用程式。",
     "selfHostedFollowUp": "如果我們為自助託管者提供更簡單的配置方法，我們將更新此內容。"
   },
   "nfc": {
@@ -926,7 +926,7 @@
     "couldNotReadScannedImage": "無法讀取掃描影像。"
   },
   "searchBar": {
-    "placeholder": "搜尋 Donetick",
+    "placeholder": "搜尋 Donetiaui",
     "clearAria": "清除任務搜索"
   },
   "subTask": {
@@ -1413,11 +1413,11 @@
     "clear": "清除"
   },
   "empty": {
-    "errorTitle": "無法連線至 Donetick",
+    "errorTitle": "無法連線至 Donetiaui",
     "errorDescription": "你的任務是安全的。我們現在無法載入它們，請檢查您的連線並重試。",
     "errorAction": "再試一次",
     "noTasksTitle": "還沒有任務",
-    "noTasksDescription": "建立您的第一個任務，Donetick 會記錄該任務的截止時間、輪到誰以及接下來會發生什麼。",
+    "noTasksDescription": "建立您的第一個任務，Donetiaui 會記錄該任務的截止時間、輪到誰以及接下來會發生什麼。",
     "createTask": "建立任務",
     "moreOptions": "更多選項",
     "browseTemplates": "瀏覽模板",

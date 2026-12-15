@@ -79,7 +79,7 @@
     "tryAgain": "Încearcă din nou",
     "item": "Elementul {{number}}",
     "nameRequired": "Denumește acest element pentru a continua.",
-    "reviewDefaults": "Mementourile sunt dezactivate. Sarcinile recurente folosesc prima dată scadentă implicită din DoneTick și sunt reprogramate în raport cu data scadentă.",
+    "reviewDefaults": "Mementourile sunt dezactivate. Sarcinile recurente folosesc prima dată scadentă implicită din Donetiaui și sunt reprogramate în raport cu data scadentă.",
     "schedules": "Ajustează programările",
     "scheduleHint": "Aceste intervale se aplică fiecărui element. Urmează instrucțiunile de întreținere ale producătorului.",
     "scheduleLabel": "Program pentru {{name}}",
@@ -133,9 +133,9 @@
     "labelsHint": "Se aplică fiecărei sarcini din acest import. Alege etichete existente sau adaugă una nouă.",
     "assigneeRequired": "Selectează cel puțin un responsabil sau alege Oricine.",
     "title": "Adaugă mai multe sarcini",
-    "hint": "Lipește un șablon DoneTick în format JSON sau alege câte o sarcină pe linie. Șabloanele pot defini câmpuri de intrare, astfel încât un singur import să acopere mai multe elemente. Verifică totul înainte de import (până la 200 de sarcini).",
+    "hint": "Lipește un șablon Donetiaui în format JSON sau alege câte o sarcină pe linie. Șabloanele pot defini câmpuri de intrare, astfel încât un singur import să acopere mai multe elemente. Verifică totul înainte de import (până la 200 de sarcini).",
     "format": "Format de import",
-    "template": "Șablon DoneTick (JSON)",
+    "template": "Șablon Donetiaui (JSON)",
     "lines": "O sarcină pe linie",
     "input": "Sarcini de importat",
     "upload": "Încarcă un fișier",
@@ -151,7 +151,7 @@
     "rowError": "Sarcina {{row}}: {{message}}",
     "setRowError": "{{set}} — sarcina {{row}}: {{message}}",
     "setError": "{{set}}: {{message}}",
-    "defaults": "Sarcinile folosesc atribuirea și destinația afișate mai sus, fără mementouri. Repetițiile sunt reprogramate în raport cu data scadentă. Termenele care conțin doar o dată folosesc sfârșitul zilei în fusul tău orar local. Repetițiile fără o primă dată scadentă folosesc setările implicite de programare DoneTick.",
+    "defaults": "Sarcinile folosesc atribuirea și destinația afișate mai sus, fără mementouri. Repetițiile sunt reprogramate în raport cu data scadentă. Termenele care conțin doar o dată folosesc sfârșitul zilei în fusul tău orar local. Repetițiile fără o primă dată scadentă folosesc setările implicite de programare Donetiaui.",
     "createLabels": "Creează etichetele lipsă",
     "willCreate": "Creează această etichetă",
     "mapLabel": "Asociază cu o etichetă existentă sau omite",
@@ -753,7 +753,7 @@
     "notifyAll": "Notifică toți responsabilii",
     "notifyAllHint": "Dacă este activat, toți membrii care pot vedea această sarcină vor fi notificați. Altfel, doar persoana atribuită va primi mementoul.",
     "selfHostedHeading": "Atenție!",
-    "selfHostedNotice": "Această funcție este disponibilă în Donetick Cloud! Deoarece folosești o instanță găzduită de tine, mementourile necesită configurarea unui cont Google Cloud și a Firebase Cloud Messaging (FCM), precum și compilarea aplicației Android sau iOS pe cont propriu.",
+    "selfHostedNotice": "Această funcție este disponibilă în Donetiaui Cloud! Deoarece folosești o instanță găzduită de tine, mementourile necesită configurarea unui cont Google Cloud și a Firebase Cloud Messaging (FCM), precum și compilarea aplicației Android sau iOS pe cont propriu.",
     "selfHostedFollowUp": "Vom actualiza aceste informații dacă găsim o metodă de configurare mai simplă pentru instanțele găzduite pe cont propriu."
   },
   "nfc": {
@@ -809,7 +809,7 @@
     "file_few": "{{count}} fișiere"
   },
   "searchBar": {
-    "placeholder": "Caută în Donetick",
+    "placeholder": "Caută în Donetiaui",
     "clearAria": "Șterge căutarea sarcinilor"
   },
   "subTask": {
@@ -1287,11 +1287,11 @@
     "clear": "Șterge"
   },
   "empty": {
-    "errorTitle": "Donetick nu poate fi contactat",
+    "errorTitle": "Donetiaui nu poate fi contactat",
     "errorDescription": "Sarcinile tale sunt în siguranță. Nu le-am putut încărca momentan. Verifică conexiunea și încearcă din nou.",
     "errorAction": "Încearcă din nou",
     "noTasksTitle": "Nu există încă sarcini",
-    "noTasksDescription": "Creează prima sarcină, iar Donetick urmărește când este scadentă, al cui este rândul și ce urmează.",
+    "noTasksDescription": "Creează prima sarcină, iar Donetiaui urmărește când este scadentă, al cui este rândul și ce urmează.",
     "createTask": "Creează o sarcină",
     "moreOptions": "Mai multe opțiuni",
     "browseTemplates": "Răsfoiește șabloanele",

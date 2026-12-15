@@ -2644,7 +2644,7 @@ const ChoreEdit = () => {
                           />
                           {notificationMetadata?.circleGroupID ===
                             -5515932864 && (
-                            <FormHelperText>Donetick 家庭代辦</FormHelperText>
+                            <FormHelperText>Donetiaui 家庭代辦</FormHelperText>
                           )}
                         </>
                       )}

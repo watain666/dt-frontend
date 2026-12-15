@@ -95,7 +95,7 @@
   },
   "search": {
     "title": "Caută",
-    "placeholder": "Caută în Donetick",
+    "placeholder": "Caută în Donetiaui",
     "inputAriaLabel": "Caută sarcini, istoric, proiecte, etichete și setări",
     "deviceNote": "Se caută în conținutul disponibil pe acest dispozitiv",
     "escape": "Esc",
@@ -151,7 +151,7 @@
   },
   "policyUpdate": {
     "title": "Am actualizat Politica de confidențialitate și Condițiile de utilizare",
-    "subtitle": "Te rugăm să le consulți. Continuând să folosești Donetick, accepți documentele actualizate.",
+    "subtitle": "Te rugăm să le consulți. Continuând să folosești Donetiaui, accepți documentele actualizate.",
     "readPrivacy": "Politica de confidențialitate",
     "readTerms": "Condiții de utilizare",
     "acknowledge": "Am înțeles"
@@ -159,7 +159,7 @@
   "feedback": {
     "later": "Poate mai târziu",
     "sentiment": {
-      "title": "Cum ți se pare Donetick?",
+      "title": "Cum ți se pare Donetiaui?",
       "subtitle": "Răspunsul tău ne ajută să decidem ce dezvoltăm în continuare.",
       "options": {
         "love": "Îmi place mult",
@@ -187,7 +187,7 @@
     },
     "review": {
       "title": "Ne bucurăm că îți place!",
-      "subtitle": "O evaluare sau o stea îi ajută pe alții să descopere Donetick.",
+      "subtitle": "O evaluare sau o stea îi ajută pe alții să descopere Donetiaui.",
       "github": "Acordă o stea pe GitHub",
       "appStore": "Evaluează în App Store",
       "playStore": "Evaluează în Google Play"
@@ -472,19 +472,19 @@
     },
     "slides": {
       "problemTitle": "Nu mai uita lucrurile mărunte",
-      "problemBody": "Donetick ține minte când s-a întâmplat ultima dată și când urmează din nou. Astfel, nimeni altcineva nu trebuie să o facă.",
+      "problemBody": "Donetiaui ține minte când s-a întâmplat ultima dată și când urmează din nou. Astfel, nimeni altcineva nu trebuie să o facă.",
       "captureTitle": "Adaugă înainte să uiți",
-      "captureBody": "Scrie, dictează sau fă o fotografie. Donetick completează data scadentă, prioritatea, etichetele și responsabilul.",
+      "captureBody": "Scrie, dictează sau fă o fotografie. Donetiaui completează data scadentă, prioritatea, etichetele și responsabilul.",
       "scheduleTitle": "Revine exact când trebuie",
       "scheduleBody": "Săptămânal, la fiecare 3 luni sau la o lună după ce ai făcut efectiv sarcina. O finalizare cu întârziere nu dă peste cap restul anului.",
       "circleTitle": "Fiecare are rândul său, fără certuri",
-      "circleBody": "Alternează în ordinea aleasă sau aleatoriu. Donetick ține minte cine a fost ultimul, astfel încât împărțirea să rămână echitabilă.",
+      "circleBody": "Alternează în ordinea aleasă sau aleatoriu. Donetiaui ține minte cine a fost ultimul, astfel încât împărțirea să rămână echitabilă.",
       "remindersTitle": "Un memento la momentul potrivit și widgeturi!",
       "remindersBody": "Primește un memento înainte de scadență sau trimite o atenționare când cineva uită. Lista zilei apare și pe ecranul principal."
     },
     "carousel": {
       "skip": "Omite",
-      "ariaLabel": "Ce poți face cu Donetick",
+      "ariaLabel": "Ce poți face cu Donetiaui",
       "goToStep": "Mergi la pasul {{number}}",
       "slidePosition": "{{index}} din {{total}}",
       "turnOnReminders": "Activează mementourile",
@@ -500,7 +500,7 @@
       "connectSelfHosted": "Conectează-te la un server găzduit pe cont propriu"
     },
     "heardAbout": {
-      "title": "De unde ai aflat despre Donetick?",
+      "title": "De unde ai aflat despre Donetiaui?",
       "subtitle": "Ne ajută să știm ce funcționează. Este complet opțional.",
       "detailPlaceholder": "Spune-ne de unde",
       "continue": "Continuă",
@@ -515,10 +515,10 @@
       }
     },
     "privacy": {
-      "title": "Ajută-ne să îmbunătățim Donetick",
+      "title": "Ajută-ne să îmbunătățim Donetiaui",
       "subtitle": "Serverul tău, datele tale. Ambele opțiuni sunt dezactivate de acum înainte, dacă nu le activezi.",
       "crashReportsLabel": "Trimite rapoarte de erori",
-      "crashReportsDescription": "Când Donetick se închide neașteptat, trimite-ne eroarea și contextul acesteia (dispozitivul, versiunea aplicației, ecranul deschis), fără conținutul sarcinilor. Astfel descoperim erori care nu apar în testele noastre și le remediem mai repede.",
+      "crashReportsDescription": "Când Donetiaui se închide neașteptat, trimite-ne eroarea și contextul acesteia (dispozitivul, versiunea aplicației, ecranul deschis), fără conținutul sarcinilor. Astfel descoperim erori care nu apar în testele noastre și le remediem mai repede.",
       "analyticsLabel": "Trimite statistici anonime de utilizare",
       "analyticsDescription": "Trimite evenimente anonime de utilizare — ce funcții sunt folosite și ce funcții sunt ignorate — ca să știm ce să dezvoltăm în continuare, fără să ghicim. Fără conținutul sarcinilor, fără date personale, fără informații care să te identifice."
     }
@@ -579,8 +579,8 @@
     "title": "Ești invitat să te alături unui grup",
     "incompleteTitle": "Linkul de invitație este incomplet",
     "incompleteSubtitle": "Acestui link de invitație îi lipsește codul. Cere persoanei care te-a invitat să trimită un link nou.",
-    "goToDonetick": "Mergi la Donetick",
-    "signedOutSubtitle": "Autentifică-te sau creează un cont Donetick pentru a continua. Vom trimite cererea de alăturare după autentificare.",
+    "goToDonetick": "Mergi la Donetiaui",
+    "signedOutSubtitle": "Autentifică-te sau creează un cont Donetiaui pentru a continua. Vom trimite cererea de alăturare după autentificare.",
     "signIn": "Autentifică-te",
     "createAccount": "Creează un cont",
     "sendingTitle": "Se trimite cererea",

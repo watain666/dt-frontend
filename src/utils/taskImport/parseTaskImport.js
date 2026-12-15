@@ -238,10 +238,13 @@ export function parseTaskImportDocument(text, { format = 'template' } = {}) {
       if (!object(parsed))
         throw new TaskImportError(
           'expectedDocument',
-          'Expected a DoneTick JSON document.',
+          'Expected a Donetiaui JSON document.',
         )
       assertFields(parsed, DOCUMENT_FIELDS)
-      if (parsed.format !== 'donetick' || ![1, 2].includes(parsed.version))
+      if (
+        !['donetick', 'donetiaui'].includes(parsed.format) ||
+        ![1, 2].includes(parsed.version)
+      )
         throw new TaskImportError(
           'wrongVersion',
           'Expected format: donetick and version: 1 or 2.',
