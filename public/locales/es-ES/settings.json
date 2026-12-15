@@ -109,7 +109,7 @@
       },
       "feedback": {
         "title": "Enviar comentarios",
-        "description": "Cuéntanos qué tal te va con Donetick o sugiere una nueva función."
+        "description": "Cuéntanos qué tal te va con Donetiaui o sugiere una nueva función."
       },
       "bugReport": {
         "title": "Informar de un problema",
@@ -117,7 +117,7 @@
       },
       "widgets": {
         "title": "Widgets de la pantalla de inicio",
-        "description": "Controla el aspecto de los widgets de Donetick en la pantalla de inicio de este dispositivo."
+        "description": "Controla el aspecto de los widgets de Donetiaui en la pantalla de inicio de este dispositivo."
       },
       "sidepanel": {
         "description": "Personaliza el diseño y la visibilidad de las tarjetas del panel lateral.",
@@ -155,8 +155,8 @@
     "codeCopied": "Código copiado al portapapeles",
     "linkCopied": "Enlace de invitación copiado al portapapeles",
     "myCircle": "Mi círculo",
-    "shareTitle": "Únete a {{name}} en Donetick",
-    "shareText": "Me gustaría invitarte a unirte a {{name}} en Donetick.",
+    "shareTitle": "Únete a {{name}} en Donetiaui",
+    "shareText": "Me gustaría invitarte a unirte a {{name}} en Donetiaui.",
     "shareDialogTitle": "Compartir invitación al círculo",
     "leave": "Salir del círculo",
     "leaveConfirmTitle": "Salir del círculo",
@@ -392,7 +392,7 @@
     "tokenFailed": "No se pudo crear el token. Inténtalo de nuevo.",
     "about": {
       "title": "¿Para qué sirve?",
-      "description": "Donetick es compatible con Model Context Protocol (MCP), un estándar abierto que conecta asistentes de IA con aplicaciones. Una vez conectado, el asistente puede consultar tus tareas y gestionarlas por ti: «¿Qué tengo pendiente para hoy?», «Añade sacar la basura todos los martes», «Marca fregar los platos como completado».",
+      "description": "Donetiaui es compatible con Model Context Protocol (MCP), un estándar abierto que conecta asistentes de IA con aplicaciones. Una vez conectado, el asistente puede consultar tus tareas y gestionarlas por ti: «¿Qué tengo pendiente para hoy?», «Añade sacar la basura todos los martes», «Marca fregar los platos como completado».",
       "permissions": "El asistente usa tu cuenta y ve exactamente lo mismo que tú. Cada cambio respeta los mismos permisos, recordatorios y webhooks que la propia aplicación.",
       "docs": "Leer la documentación de MCP",
       "tools": {
@@ -405,10 +405,10 @@
     },
     "enable": {
       "title": "Actívalo en tu servidor",
-      "description": "En una instancia autoalojada, el endpoint de MCP está desactivado por defecto. Añade esto a tu archivo de configuración y reinicia Donetick.",
+      "description": "En una instancia autoalojada, el endpoint de MCP está desactivado por defecto. Añade esto a tu archivo de configuración y reinicia Donetiaui.",
       "envVar": "También puedes definir la variable de entorno DT_MCP_ENABLED=true.",
       "publicTitle": "Comprueba que tu servidor sea accesible",
-      "public": "Los asistentes que se ejecutan en la nube acceden a tu servidor desde Internet, no desde tu red local, así que una dirección LAN o localhost no les sirve. Necesitan que Donetick esté disponible en una dirección accesible, mediante HTTPS y con un certificado válido. Los clientes que se ejecutan en tu equipo, como Claude Code, pueden usar una dirección local.",
+      "public": "Los asistentes que se ejecutan en la nube acceden a tu servidor desde Internet, no desde tu red local, así que una dirección LAN o localhost no les sirve. Necesitan que Donetiaui esté disponible en una dirección accesible, mediante HTTPS y con un certificado válido. Los clientes que se ejecutan en tu equipo, como Claude Code, pueden usar una dirección local.",
       "publicUrl": "La URL del servidor que aparece abajo es la dirección que usa esta aplicación. Si es local, sustitúyela por tu dirección pública en los ejemplos."
     },
     "token": {
@@ -640,7 +640,7 @@
     "title": "Ajustes avanzados",
     "description": "Configura funciones avanzadas como webhooks y actualizaciones en tiempo real para aumentar tu productividad.",
     "offlineTitle": "Modo sin conexión",
-    "offlineDescription": "Sigue usando Donetick aunque no tengas conexión en este dispositivo o navegador. Tus cambios se guardarán localmente y se sincronizarán al volver a tener red.",
+    "offlineDescription": "Sigue usando Donetiaui aunque no tengas conexión en este dispositivo o navegador. Tus cambios se guardarán localmente y se sincronizarán al volver a tener red.",
     "offlineToggle": "Activar compatibilidad sin conexión",
     "offlineHelper": "Si desactivas esta opción, se eliminarán los cambios locales no sincronizados y los datos sin conexión guardados en este dispositivo o navegador.",
     "offlineEnabled": "Modo sin conexión activado para este dispositivo/navegador",
@@ -675,11 +675,11 @@
   },
   "privacyAnalytics": {
     "title": "Privacidad y analítica",
-    "description": "Donetick nunca envía nombres de tareas, descripciones, notas ni ningún otro contenido propio. La grabación de sesiones jamás está activada.",
+    "description": "Donetiaui nunca envía nombres de tareas, descripciones, notas ni ningún otro contenido propio. La grabación de sesiones jamás está activada.",
     "analyticsToggle": "Analítica anónima",
-    "analyticsHelper": "Ayuda a mejorar Donetick compartiendo estadísticas de uso completamente anónimas.",
+    "analyticsHelper": "Ayuda a mejorar Donetiaui compartiendo estadísticas de uso completamente anónimas.",
     "crashToggle": "Informes de fallos",
-    "crashHelper": "Envíanos información sobre los errores cuando Donetick falle (sin incluir datos ni nombres de tareas).",
+    "crashHelper": "Envíanos información sobre los errores cuando Donetiaui falle (sin incluir datos ni nombres de tareas).",
     "footnote": "Puedes cambiar estas opciones en cualquier momento."
   },
   "subscription": {
@@ -762,7 +762,7 @@
     "restored": "Copia de seguridad restaurada correctamente",
     "restoreFailed": "Error al restaurar la copia de seguridad",
     "readFailed": "Error al leer el archivo de copia de seguridad",
-    "createIntro": "Crea una copia de seguridad cifrada de todos tus datos de Donetick.",
+    "createIntro": "Crea una copia de seguridad cifrada de todos tus datos de Donetiaui.",
     "keyPlaceholder": "Introduce la clave de cifrado",
     "includeAssets": "Incluir archivos adjuntos (imágenes, etc.)",
     "warningLabel": "Importante:",
@@ -826,7 +826,7 @@
     "iosStep1": "1. Abre la app <b>Ajustes</b> en tu dispositivo",
     "iosStep2": "2. Toca sobre tu nombre en la parte superior",
     "iosStep3": "3. Toca en <b>Suscripciones</b>",
-    "iosStep4": "4. Busca y pulsa sobre <b>Donetick</b>",
+    "iosStep4": "4. Busca y pulsa sobre <b>Donetiaui</b>",
     "iosStep5": "5. Pulsa en <b>Cancelar suscripción</b>",
     "iosNote": "<b>Nota:</b> Si te suscribiste desde iOS y ahora estás usando la versión web o de escritorio, debes cancelarla a través de los Ajustes de iOS como se indica arriba.",
     "androidHeading": "En Android:",
@@ -834,7 +834,7 @@
     "androidStep2": "2. Toca el icono de tu perfil en la esquina superior derecha",
     "androidStep3": "3. Toca en <b>Pagos y suscripciones</b>",
     "androidStep4": "4. Toca en <b>Suscripciones</b>",
-    "androidStep5": "5. Busca y pulsa sobre <b>Donetick</b>",
+    "androidStep5": "5. Busca y pulsa sobre <b>Donetiaui</b>",
     "androidStep6": "6. Pulsa en <b>Cancelar suscripción</b>",
     "androidNote": "<b>Nota:</b> Si te suscribiste a través de Google Play y ahora estás usando la versión web o de escritorio, debes cancelarla en Google Play como se indica arriba.",
     "webHeading": "Para suscripciones web o de escritorio:",

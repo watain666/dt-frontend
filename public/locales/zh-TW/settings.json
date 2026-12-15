@@ -38,11 +38,11 @@
   "integrations": {
     "adminOnly": "只有圈子管理員可以管理 Webhook 連線。",
     "loadFailed": "無法載入您的圈圈。請再試一次。",
-    "hint": "將 Donetick 連接到您使用的服務。通知時間和提醒首選項仍然在通知中管理。"
+    "hint": "將 Donetiaui 連接到您使用的服務。通知時間和提醒首選項仍然在通知中管理。"
   },
   "overview": {
     "title": "設定",
-    "subtitle": "您的帳號、您的圈子以及 Donetick 為您服務的方式。",
+    "subtitle": "您的帳號、您的圈子以及 Donetiaui 為您服務的方式。",
     "support": "幫助和回饋",
     "updateAvailable": "有可用更新",
     "groups": {
@@ -110,8 +110,8 @@
         "description": "建立及管理存取權杖，供第三方服務整合與 API 存取使用。"
       },
       "bridge": {
-        "title": "Donetick Bridge",
-        "description": "連接到 Donetick Bridge 以從此自託管實例傳送推播通知。"
+        "title": "Donetiaui Bridge",
+        "description": "連接到 Donetiaui Bridge 以從此自託管實例傳送推播通知。"
       },
       "calendar": {
         "title": "行事曆同步",
@@ -151,7 +151,7 @@
       },
       "feedback": {
         "title": "傳送回饋",
-        "description": "告訴我們 Donetick 如何為您工作或要求一項功能。"
+        "description": "告訴我們 Donetiaui 如何為您工作或要求一項功能。"
       },
       "bugReport": {
         "title": "報告問題",
@@ -167,11 +167,11 @@
       },
       "widgets": {
         "title": "主螢幕小工具",
-        "description": "控制 Donetick 的主螢幕小工具在此裝置上的外觀。"
+        "description": "控制 Donetiaui 的主螢幕小工具在此裝置上的外觀。"
       },
       "connection": {
         "title": "連接和伺服器",
-        "description": "檢查 Donetick 是否可以存取其伺服器，並查看該應用程式使用哪個伺服器。"
+        "description": "檢查 Donetiaui 是否可以存取其伺服器，並查看該應用程式使用哪個伺服器。"
       }
     }
   },
@@ -212,8 +212,8 @@
     "codeCopied": "已將邀請碼複製到剪貼簿",
     "linkCopied": "邀請連結已複製到剪貼簿",
     "myCircle": "我的圈子",
-    "shareTitle": "加入 Donetick 上的 {{name}}",
-    "shareText": "我想邀請您加入 Donetick 上的 {{name}}。",
+    "shareTitle": "加入 Donetiaui 上的 {{name}}",
+    "shareText": "我想邀請您加入 Donetiaui 上的 {{name}}。",
     "shareDialogTitle": "分享圈邀請",
     "leave": "離開群組",
     "leaveConfirmTitle": "離開群組",
@@ -285,7 +285,7 @@
     "passwordResetDescription": "我們將透過電子郵件向您發送用於設定新密碼的安全連結。",
     "passwordNoEmailDescription": "該帳號沒有電子郵件地址，因此無法發送重置連結。請要求管理您帳號的人為您設定新密碼。",
     "passwordManagedBy": "由 {{provider}} 管理",
-    "passwordProviderDescription": "您使用 {{provider}} 登入，因此無需更改 Donetick 密碼。透過 {{provider}} 管理您的密碼。",
+    "passwordProviderDescription": "您使用 {{provider}} 登入，因此無需更改 Donetiaui 密碼。透過 {{provider}} 管理您的密碼。",
     "providerGoogle": "Google",
     "providerApple": "蘋果",
     "providerSso": "您的單一登入提供者",
@@ -634,7 +634,7 @@
     "tokenFailed": "無法建立權杖。請再試一次。",
     "about": {
       "title": "這是做什麼的",
-      "description": "Donetick 使用模型上下文協定 (MCP)，這是一種用於將人工智慧助理連接到應用程式的開放標準。連接後，助手可以看到您的任務並為您執行操作：「今天到期什麼？」、「每週二添加垃圾之夜」、「標記已完成的菜餚」。",
+      "description": "Donetiaui 使用模型上下文協定 (MCP)，這是一種用於將人工智慧助理連接到應用程式的開放標準。連接後，助手可以看到您的任務並為您執行操作：「今天到期什麼？」、「每週二添加垃圾之夜」、「標記已完成的菜餚」。",
       "permissions": "該助手透過您自己的帳號進行工作：它所看到的正是您所看到的，並且每次更改都遵循與應用程式本身相同的權限、提醒和網路鉤子。",
       "docs": "閱讀 MCP 文檔",
       "tools": {
@@ -647,10 +647,10 @@
     },
     "enable": {
       "title": "在您的伺服器上啟用它",
-      "description": "在自架執行個體上，MCP 端點將處於關閉狀態，直到您將其開啟。將其新增至您的設定檔中並重新啟動 Donetick。",
+      "description": "在自架執行個體上，MCP 端點將處於關閉狀態，直到您將其開啟。將其新增至您的設定檔中並重新啟動 Donetiaui。",
       "envVar": "您也可以設定 DT_MCP_ENABLED=true 環境變數。",
       "publicTitle": "檢查您的伺服器是否可達",
-      "public": "在雲端中運行的助手從互聯網而不是從您的網路連接到您的伺服器，因此 LAN 或本地主機位址對它們不起作用。這些需要將 Donetick 發佈到他們可以訪問的地址上，透過 HTTPS 並使用有效證書。在您自己的電腦上執行的使用者端（例如 Claude Code）可以使用本機位址。",
+      "public": "在雲端中運行的助手從互聯網而不是從您的網路連接到您的伺服器，因此 LAN 或本地主機位址對它們不起作用。這些需要將 Donetiaui 發佈到他們可以訪問的地址上，透過 HTTPS 並使用有效證書。在您自己的電腦上執行的使用者端（例如 Claude Code）可以使用本機位址。",
       "publicUrl": "下面的伺服器 URL 來自此應用程式正在使用的位址。如果這是本機位址，請將其替換為範例中的公用位址。"
     },
     "token": {
@@ -681,7 +681,7 @@
   },
   "calendar": {
     "title": "行事曆同步",
-    "description": "透過私人 iCalendar 訂閱，在你慣用的行事曆應用程式中查看 Donetick 任務。",
+    "description": "透過私人 iCalendar 訂閱，在你慣用的行事曆應用程式中查看 Donetiaui 任務。",
     "plusTitle": "日曆同步是一項 Plus 功能",
     "plusNotice": "升級到 Plus 可從 Apple 日曆、Google 日曆、Outlook 和其他日曆應用程式訂閱任務。",
     "upgrade": "升級為 Plus",
@@ -716,12 +716,12 @@
     "loadFailed": "無法載入您的日曆訂閱。該伺服器可能尚不支援日曆同步。"
   },
   "bridge": {
-    "title": "Donetick Bridge",
-    "description": "將您的自託管實例連接到官方 Donetick 應用程式並提供可靠的本機推播通知，而無需維護自己的堆疊",
+    "title": "Donetiaui Bridge",
+    "description": "將您的自託管實例連接到官方 Donetiaui 應用程式並提供可靠的本機推播通知，而無需維護自己的堆疊",
     "heroEyebrow": "專為自託管者打造",
     "freeToStart": "免費開始",
     "heroTitle": "保持控制。保持聯繫。",
-    "pricingSummary": "先使用免費方案，需要更多通知或裝置時再升級至 Plus，也能支持 Donetick。",
+    "pricingSummary": "先使用免費方案，需要更多通知或裝置時再升級至 Plus，也能支持 Donetiaui。",
     "connectedBadge": "橋接器處於活動狀態",
     "benefits": {
       "native": {
@@ -729,7 +729,7 @@
         "description": "透過官方 iOS 和 Android 應用程式聯繫您的家人。"
       },
       "support": {
-        "title": "支持 Donetick",
+        "title": "支持 Donetiaui",
         "description": "您的計劃有助於資助持續的開發和維護。"
       },
       "simple": {
@@ -739,7 +739,7 @@
     },
     "privacyTitle": "私人設計",
     "privacyNotice": "通知內容（標題、正文和資料）僅在處理請求時轉發，並且從不儲存或記錄。 Bridge 僅保留帳號、設備和交付計數資訊。",
-    "adminOnly": "只有 Donetick 管理員才能配置 Bridge。",
+    "adminOnly": "只有 Donetiaui 管理員才能配置 Bridge。",
     "notConnected": "尚未連接",
     "checkingStatus": "正在檢查您的 Bridge 連線...",
     "connectionTitle": "你的聯繫",
@@ -747,7 +747,7 @@
     "credentialsTitle": "輸入您的實例憑證",
     "steps": {
       "1": "建立您的 Bridge 帳號",
-      "2": "新增此 Donetick 實例",
+      "2": "新增此 Donetiaui 實例",
       "3": "貼上核發的憑證"
     },
     "unnamedInstance": "連線實例",
@@ -823,7 +823,7 @@
     "states": {
       "healthy": {
         "badge": "已連線",
-        "title": "Donetick 正在與伺服器對話",
+        "title": "Donetiaui 正在與伺服器對話",
         "description": "請求正在正常進行。如果某些內容看起來仍然陳舊，請再次檢查以強制進行新的往返。"
       },
       "degraded": {
@@ -833,7 +833,7 @@
       },
       "unreachable": {
         "badge": "伺服器無法存取",
-        "title": "Donetick 無法存取伺服器",
+        "title": "Donetiaui 無法存取伺服器",
         "description": "伺服器沒有回傳任何資訊。它可能已關閉、正在重新啟動或被該網路封鎖。"
       },
       "deviceOffline": {
@@ -853,7 +853,7 @@
     "checkUnreachable": "服務生沒有回答。",
     "serverTitle": "伺服器",
     "unknownServer": "沒有配置伺服器",
-    "officialServer": "Donetick Cloud",
+    "officialServer": "Donetiaui Cloud",
     "selfHostedServer": "自行架設",
     "serverVersion": "伺服器版本 {{version}}",
     "versionUnknown": "未報告伺服器版本",
@@ -864,10 +864,10 @@
     "httpStatus": "HTTP {{status}}",
     "statusPageAction": "開啟狀態頁面",
     "offlineSettings": "離線設定",
-    "statusPageTitle": "Donetick 狀態頁面",
-    "statusPageDescription": "Donetick Cloud 的即時運作狀況檢查、計畫維護時段和事件更新。",
+    "statusPageTitle": "Donetiaui 狀態頁面",
+    "statusPageDescription": "Donetiaui Cloud 的即時運作狀況檢查、計畫維護時段和事件更新。",
     "selfHostedTitle": "檢查自架伺服器",
-    "selfHostedDescription": "Donetick Cloud 狀態頁面不包含您的伺服器。檢查您的 Donetick 實例是否正在運行並且可以從此裝置或網路存取。",
+    "selfHostedDescription": "Donetiaui Cloud 狀態頁面不包含您的伺服器。檢查您的 Donetiaui 實例是否正在運行並且可以從此裝置或網路存取。",
     "recentFailuresTitle": "最近失敗的請求",
     "recentFailuresDescription": "伺服器拒絕或從未答覆的最後幾個請求。",
     "noFailures": "此會話中沒有失敗的請求。",
@@ -1027,7 +1027,7 @@
   },
   "theme": {
     "title": "外觀主題",
-    "description": "使用色彩主題個性化 Donetick，並選擇淺色、深色或系統模式。",
+    "description": "使用色彩主題個性化 Donetiaui，並選擇淺色、深色或系統模式。",
     "skin": "色彩主題",
     "skinDescription": "每個主題都支援淺色和深色模式。您的選擇將保存在此裝置上。",
     "skins": {
@@ -1071,9 +1071,9 @@
   },
   "localization": {
     "title": "語言與地區",
-    "description": "設定 Donetick 的語言、日期格式與每週起始日，讓操作更符合你的習慣。",
+    "description": "設定 Donetiaui 的語言、日期格式與每週起始日，讓操作更符合你的習慣。",
     "language": "語言",
-    "languageDescription": "選擇您在 Donetick 使用的語言。",
+    "languageDescription": "選擇您在 Donetiaui 使用的語言。",
     "languageDefaultsHint": "更改語言也會設定日期、時間和一週開始的區域預設值。您可以在下面調整它們。",
     "rtlNotice": "這個語言的文字由右至左顯示",
     "dateFormat": "日期格式",
@@ -1102,7 +1102,7 @@
     "title": "進階設定",
     "description": "控制離線存取以及您的圈子如何保持同步。",
     "offlineTitle": "離線支援",
-    "offlineDescription": "即使此裝置或瀏覽器沒有網路，仍可繼續使用 Donetick。變更會先儲存在本機，恢復連線後自動同步。",
+    "offlineDescription": "即使此裝置或瀏覽器沒有網路，仍可繼續使用 Donetiaui。變更會先儲存在本機，恢復連線後自動同步。",
     "offlineToggle": "使用離線支援",
     "clearingOffline": "清除離線資料...",
     "offlineHelper": "關閉後，會移除此裝置或瀏覽器上尚未同步的變更及已儲存的離線資料。",
@@ -1140,16 +1140,16 @@
       "connecting": "正在連線以取得即時更新…",
       "errored": "即時更新已啟用但不起作用：{{error}}",
       "notConnected": "即時更新已啟用，但目前尚未連線。",
-      "basicPlanNotice": "與 Donetick Plus 一起提供。開啟即時更新以探索升級。"
+      "basicPlanNotice": "與 Donetiaui Plus 一起提供。開啟即時更新以探索升級。"
     }
   },
   "privacyAnalytics": {
     "title": "隱私與分析",
-    "description": "Donetick 從不傳送任務名稱、描述、註解或其他任務內容。會話錄製永遠不會啟用。",
+    "description": "Donetiaui 從不傳送任務名稱、描述、註解或其他任務內容。會話錄製永遠不會啟用。",
     "analyticsToggle": "匿名分析",
-    "analyticsHelper": "透過共享匿名使用統計數據幫助改進 Donetick。",
+    "analyticsHelper": "透過共享匿名使用統計數據幫助改進 Donetiaui。",
     "crashToggle": "崩潰報告",
-    "crashHelper": "當 Donetick 沒有任務內容崩潰時，請向我們發送錯誤以及導致該錯誤的原因。",
+    "crashHelper": "當 Donetiaui 沒有任務內容崩潰時，請向我們發送錯誤以及導致該錯誤的原因。",
     "footnote": "您可以隨時變更這些選項。"
   },
   "subscription": {
@@ -1302,7 +1302,7 @@
     "iosStep1": "1. 開啟裝置上的<b>設定</b>應用",
     "iosStep2": "2. 點選畫面上方的姓名",
     "iosStep3": "3. 點選<b>訂閱</b>",
-    "iosStep4": "4. 找到並點選<b>Donetick</b>",
+    "iosStep4": "4. 找到並點選<b>Donetiaui</b>",
     "iosStep5": "5. 點選<b>取消訂閱</b>",
     "iosNote": "<b>注意：</b>如果您透過 iOS 訂閱並使用網頁/桌面版本，則必須以上述方式透過 iOS 設定取消。",
     "androidHeading": "Android：",
@@ -1310,7 +1310,7 @@
     "androidStep2": "2. 點選右上角的個人資料圖示",
     "androidStep3": "3. 點選<b>付款和訂閱</b>",
     "androidStep4": "4. 點選<b>訂閱</b>",
-    "androidStep5": "5. 找到並點選<b>Donetick</b>",
+    "androidStep5": "5. 找到並點選<b>Donetiaui</b>",
     "androidStep6": "6. 點選<b>取消訂閱</b>",
     "androidNote": "<b>注意：</b>如果您透過 Google Play 訂閱並使用網頁/桌面版本，則必須按照上述方式透過 Google Play 取消。",
     "webHeading": "網頁版／電腦版訂閱：",

@@ -96,7 +96,7 @@
   },
   "search": {
     "title": "搜尋",
-    "placeholder": "搜尋 Donetick",
+    "placeholder": "搜尋 Donetiaui",
     "inputAriaLabel": "搜尋任務、紀錄、專案、標籤與設定",
     "deviceNote": "搜尋此裝置上可用的內容",
     "escape": "Esc",
@@ -161,7 +161,7 @@
   },
   "policyUpdate": {
     "title": "我們更新了隱私權政策和條款",
-    "subtitle": "請花點時間查看它們。繼續使用 Donetick 即表示您接受更新的文件。",
+    "subtitle": "請花點時間查看它們。繼續使用 Donetiaui 即表示您接受更新的文件。",
     "readPrivacy": "隱私權政策",
     "readTerms": "條款",
     "acknowledge": "知道了"
@@ -169,7 +169,7 @@
   "feedback": {
     "later": "也許稍後",
     "sentiment": {
-      "title": "你覺得 Donetick 用起來如何？",
+      "title": "你覺得 Donetiaui 用起來如何？",
       "subtitle": "您的回答有助於我們決定下一步要建立什麼。",
       "options": {
         "love": "喜歡它",
@@ -197,7 +197,7 @@
     },
     "review": {
       "title": "很高興你喜歡它！",
-      "subtitle": "評級或星級可以幫助其他人找到 Donetick。",
+      "subtitle": "評級或星級可以幫助其他人找到 Donetiaui。",
       "github": "在 GitHub 上加星標",
       "appStore": "在 App Store 上評分",
       "playStore": "在 Google Play 上評分"
@@ -400,7 +400,7 @@
     "checkConnection": "檢查連接",
     "connectionDetails": "連線詳情",
     "troubleshoot": "連線故障排除",
-    "donetickStatus": "Donetick 狀態頁面",
+    "donetickStatus": "Donetiaui 狀態頁面",
     "unknownCircleScope": "這筆離線變更缺少群組資訊，已暫停同步。"
   },
   "attachments": "附件",
@@ -509,19 +509,19 @@
     },
     "slides": {
       "problemTitle": "別再忘記小事",
-      "problemBody": "Donetick 會記住上次完成的時間與下次到期日，讓大家不用再費心記憶。",
+      "problemBody": "Donetiaui 會記住上次完成的時間與下次到期日，讓大家不用再費心記憶。",
       "captureTitle": "在忘記之前添加它",
-      "captureBody": "輸入內容、大聲說出內容或拍照。 Donetick 填寫截止日期、優先順序、標籤以及參與人員。",
+      "captureBody": "輸入內容、大聲說出內容或拍照。 Donetiaui 填寫截止日期、優先順序、標籤以及參與人員。",
       "scheduleTitle": "它恰好在該回來的時候回來",
       "scheduleBody": "每週、每三個月或實際執行後一個月。晚完成並不影響這一年剩下的時間。",
       "circleTitle": "每個人都有機會，不再爭論",
-      "circleBody": "依你選擇的順序輪流，或隨機分配。Donetick 會記住上次負責的人，讓分工保持公平。",
+      "circleBody": "依你選擇的順序輪流，或隨機分配。Donetiaui 會記住上次負責的人，讓分工保持公平。",
       "remindersTitle": "在重要的時候輕輕一推&小部件！",
       "remindersBody": "在事情到期之前收到提醒，或在有人忘記提醒時發送提醒。今天的清單也位於您的主螢幕上。"
     },
     "carousel": {
       "skip": "略過",
-      "ariaLabel": "您可以使用 Donetick 做什麼",
+      "ariaLabel": "您可以使用 Donetiaui 做什麼",
       "goToStep": "轉到步驟 {{number}}",
       "slidePosition": "{{index}}，共 {{total}}",
       "turnOnReminders": "打開提醒",
@@ -537,7 +537,7 @@
       "connectSelfHosted": "連接到自架伺服器"
     },
     "heardAbout": {
-      "title": "您從哪裡聽說 Donetick 的？",
+      "title": "您從哪裡聽說 Donetiaui 的？",
       "subtitle": "幫助我們了解什麼在起作用。完全可選。",
       "detailPlaceholder": "告訴我們在哪裡",
       "continue": "繼續",
@@ -552,10 +552,10 @@
       }
     },
     "privacy": {
-      "title": "幫助我們改進 Donetick",
+      "title": "幫助我們改進 Donetiaui",
       "subtitle": "您的伺服器，您的資料。除非您將它們打開，否則從此時起這兩者都會關閉。",
       "crashReportsLabel": "分享崩潰報告",
-      "crashReportsDescription": "當 Donetick 崩潰時，請向我們發送錯誤以及導致該錯誤的原因（裝置、應用程式版本、您所在的畫面），沒有任務內容。這就是我們如何捕捉在我們自己的測試中從未出現的錯誤並更快地進行修復的方法。",
+      "crashReportsDescription": "當 Donetiaui 崩潰時，請向我們發送錯誤以及導致該錯誤的原因（裝置、應用程式版本、您所在的畫面），沒有任務內容。這就是我們如何捕捉在我們自己的測試中從未出現的錯誤並更快地進行修復的方法。",
       "analyticsLabel": "分享匿名使用分析",
       "analyticsDescription": "發送匿名使用事件，哪些功能被使用，哪些被忽略，這樣我們就知道下一步要建構什麼，而不是猜測。沒有任務內容，沒有個人數據，沒有任何東西與您相關。"
     }
@@ -616,8 +616,8 @@
     "title": "邀請您加入圈子",
     "incompleteTitle": "邀請連結不完整",
     "incompleteSubtitle": "此邀請連結缺少程式碼。請邀請您的人發送新連結。",
-    "goToDonetick": "前往 Donetick",
-    "signedOutSubtitle": "登入或建立 Donetick 帳號以繼續。您登入後，我們將發送您的加入請求。",
+    "goToDonetick": "前往 Donetiaui",
+    "signedOutSubtitle": "登入或建立 Donetiaui 帳號以繼續。您登入後，我們將發送您的加入請求。",
     "signIn": "登入",
     "createAccount": "建立帳號",
     "sendingTitle": "發送您的請求",

@@ -39,9 +39,20 @@ function harness({ seenOnboarding = true, token = 'jwt' } = {}) {
 
 test('circle invite deep link forwards only the invite code', () => {
   const h = harness()
-  h.handleUrlOpen('donetick://circle/join?code=ABC123&auto=1')
+  h.handleUrlOpen('donetiaui://circle/join?code=ABC123&auto=1')
   assert.deepEqual(h.pendingInvites, ['ABC123'])
   assert.deepEqual(h.routes, [['/circle/join?code=ABC123', undefined]])
+})
+
+test('legacy donetick:// deep links remain supported', () => {
+  const h = harness()
+  h.handleUrlOpen('donetick://circle/join?code=LEGACY1&auto=1')
+  h.handleUrlOpen('donetick://chores/456?auto_complete=true', true)
+  assert.deepEqual(h.pendingInvites, ['LEGACY1'])
+  assert.deepEqual(h.routes, [
+    ['/circle/join?code=LEGACY1', undefined],
+    ['/chores/456?auto_complete=true', { seedHome: true }],
+  ])
 })
 
 test('universal invite link drops extra query params and encodes the code', () => {
@@ -52,21 +63,21 @@ test('universal invite link drops extra query params and encodes the code', () =
 
 test('invite link without a code still opens the join view', () => {
   const h = harness()
-  h.handleUrlOpen('donetick://circle/join?auto=1')
+  h.handleUrlOpen('donetiaui://circle/join?auto=1')
   assert.deepEqual(h.pendingInvites, [null])
   assert.deepEqual(h.routes, [['/circle/join', undefined]])
 })
 
 test('first-run invite goes to onboarding but still parks the code', () => {
   const h = harness({ token: null, seenOnboarding: false })
-  h.handleUrlOpen('donetick://circle/join?code=ABC123')
+  h.handleUrlOpen('donetiaui://circle/join?code=ABC123')
   assert.deepEqual(h.pendingInvites, ['ABC123'])
   assert.deepEqual(h.routes, [['/onboarding', undefined]])
 })
 
 test('NFC chore link forwards a numeric id and the literal auto_complete=true', () => {
   const h = harness()
-  h.handleUrlOpen('donetick://chores/123?auto_complete=true', true)
+  h.handleUrlOpen('donetiaui://chores/123?auto_complete=true', true)
   assert.deepEqual(h.routes, [
     ['/chores/123?auto_complete=true', { seedHome: true }],
   ])
@@ -74,14 +85,14 @@ test('NFC chore link forwards a numeric id and the literal auto_complete=true', 
 
 test('NFC chore link without auto_complete opens the chore only', () => {
   const h = harness()
-  h.handleUrlOpen('donetick://chores/123')
+  h.handleUrlOpen('donetiaui://chores/123')
   assert.deepEqual(h.routes, [['/chores/123', { seedHome: false }]])
 })
 
 test('auto_complete other than the literal true is not forwarded', () => {
   const h = harness()
-  h.handleUrlOpen('donetick://chores/123?auto_complete=true%26x%3Dy')
-  h.handleUrlOpen('donetick://chores/123?auto_complete=1')
+  h.handleUrlOpen('donetiaui://chores/123?auto_complete=true%26x%3Dy')
+  h.handleUrlOpen('donetiaui://chores/123?auto_complete=1')
   assert.deepEqual(h.routes, [
     ['/chores/123', { seedHome: false }],
     ['/chores/123', { seedHome: false }],
@@ -90,8 +101,8 @@ test('auto_complete other than the literal true is not forwarded', () => {
 
 test('non-numeric chore ids are ignored', () => {
   const h = harness()
-  h.handleUrlOpen('donetick://chores/123%3Fx%3Dy')
-  h.handleUrlOpen('donetick://chores/../settings')
+  h.handleUrlOpen('donetiaui://chores/123%3Fx%3Dy')
+  h.handleUrlOpen('donetiaui://chores/../settings')
   h.navigateToChore('abc')
   h.navigateToChore('')
   h.navigateToChore(undefined)

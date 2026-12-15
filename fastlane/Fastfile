@@ -28,7 +28,7 @@ platform :ios do
       scheme: "App",
       export_method: "app-store",
       output_directory: IOS_OUTPUT_DIR,
-      output_name: "Donetick.ipa",
+      output_name: "Donetiaui.ipa",
       export_team_id: IOSConfig.required("IOS_TEAM_ID"),
       skip_profile_detection: true,
       export_options: {
@@ -38,7 +38,7 @@ platform :ios do
       },
     )
 
-    UI.success("Signed .ipa at #{IOS_OUTPUT_DIR}/Donetick.ipa")
+    UI.success("Signed .ipa at #{IOS_OUTPUT_DIR}/Donetiaui.ipa")
   end
 
   desc "Upload the built .ipa to TestFlight"
@@ -46,7 +46,7 @@ platform :ios do
     key_path = IOSConfig.file("ASC_KEY_PATH")
     UI.user_error!("ASC_KEY_PATH does not exist") unless File.exist?(key_path)
 
-    ipa_path = File.join(IOS_OUTPUT_DIR, "Donetick.ipa")
+    ipa_path = File.join(IOS_OUTPUT_DIR, "Donetiaui.ipa")
     UI.user_error!("Missing #{ipa_path} — run `fastlane ios release` first") unless File.exist?(ipa_path)
 
     api_key = app_store_connect_api_key(
@@ -108,7 +108,7 @@ platform :android do
 
     upload_to_play_store(
       json_key: PLAY_JSON_KEY_PATH,
-      package_name: "com.donetick.app",
+      package_name: "co.tiaui.donetiaui",
       aab: aab_path,
       track: options[:track] || "internal",
       skip_upload_metadata: true,

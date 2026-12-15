@@ -504,7 +504,7 @@
     "notifyAll": "Alle toegewezen personen melden",
     "notifyAllHint": "Als dit aan staat, krijgen alle leden die deze taak kunnen zien een melding. Anders krijgt alleen de toegewezen persoon het seintje.",
     "selfHostedHeading": "Let op!",
-    "selfHostedNotice": "Deze functie is beschikbaar in Donetick Cloud! Omdat je een zelfgehoste installatie gebruikt, moet je voor seintjes een Google Cloud-account en Firebase Cloud Messaging (FCM) instellen en de Android- of iOS-app zelf bouwen.",
+    "selfHostedNotice": "Deze functie is beschikbaar in Donetiaui Cloud! Omdat je een zelfgehoste installatie gebruikt, moet je voor seintjes een Google Cloud-account en Firebase Cloud Messaging (FCM) instellen en de Android- of iOS-app zelf bouwen.",
     "selfHostedFollowUp": "We werken dit bij als we een makkelijkere manier vinden voor zelfhosters om dit in te stellen."
   },
   "nfc": {
@@ -559,7 +559,7 @@
     "couldNotReadScannedImage": "Kan de gescande afbeelding niet lezen."
   },
   "searchBar": {
-    "placeholder": "Zoeken in Donetick",
+    "placeholder": "Zoeken in Donetiaui",
     "clearAria": "Zoekopdracht wissen"
   },
   "subTask": {
@@ -1028,11 +1028,11 @@
     "clear": "Wissen"
   },
   "empty": {
-    "errorTitle": "Kan Donetick niet bereiken",
+    "errorTitle": "Kan Donetiaui niet bereiken",
     "errorDescription": "Je taken zijn veilig. We konden ze nu alleen niet laden; controleer je verbinding en probeer het opnieuw.",
     "errorAction": "Opnieuw proberen",
     "noTasksTitle": "Nog geen taken",
-    "noTasksDescription": "Maak je eerste taak aan en Donetick houdt bij wanneer die moet gebeuren, wie er aan de beurt is en wat er daarna komt.",
+    "noTasksDescription": "Maak je eerste taak aan en Donetiaui houdt bij wanneer die moet gebeuren, wie er aan de beurt is en wat er daarna komt.",
     "createTask": "Taak aanmaken",
     "moreOptions": "Meer opties",
     "noMatchTitle": "Geen taken in deze weergave",

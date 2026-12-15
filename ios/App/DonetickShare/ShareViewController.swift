@@ -37,7 +37,7 @@ final class ShareViewController: UIViewController {
         }
 
         var components = URLComponents()
-        components.scheme = "donetick"
+        components.scheme = "donetiaui"
         components.host = "share"
         components.queryItems = items.flatMap { item in
             [

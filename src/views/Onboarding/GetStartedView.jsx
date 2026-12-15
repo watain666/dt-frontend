@@ -104,7 +104,7 @@ const GetStartedView = () => {
           >
             Done
             <Box component='span' sx={{ color: 'primary.500' }}>
-              tick
+              tiaui
             </Box>
           </Typography>
           <Typography

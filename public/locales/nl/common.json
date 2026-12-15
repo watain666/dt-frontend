@@ -70,7 +70,7 @@
   },
   "search": {
     "title": "Zoeken",
-    "placeholder": "Zoeken in Donetick",
+    "placeholder": "Zoeken in Donetiaui",
     "inputAriaLabel": "Zoek in taken, geschiedenis, projecten, labels en instellingen",
     "deviceNote": "Er wordt gezocht in inhoud die op dit apparaat beschikbaar is",
     "escape": "Esc",
@@ -125,7 +125,7 @@
   },
   "policyUpdate": {
     "title": "We hebben ons privacybeleid en onze voorwaarden bijgewerkt",
-    "subtitle": "Neem even de tijd om ze door te lezen. Door Donetick te blijven gebruiken, ga je akkoord met de bijgewerkte documenten.",
+    "subtitle": "Neem even de tijd om ze door te lezen. Door Donetiaui te blijven gebruiken, ga je akkoord met de bijgewerkte documenten.",
     "readPrivacy": "Privacybeleid",
     "readTerms": "Voorwaarden",
     "acknowledge": "Begrepen"
@@ -133,7 +133,7 @@
   "feedback": {
     "later": "Misschien later",
     "sentiment": {
-      "title": "Hoe bevalt Donetick je?",
+      "title": "Hoe bevalt Donetiaui je?",
       "subtitle": "Je antwoord helpt ons bepalen wat we hierna bouwen.",
       "options": {
         "love": "Super",
@@ -161,7 +161,7 @@
     },
     "review": {
       "title": "Fijn dat je het leuk vindt!",
-      "subtitle": "Een beoordeling of ster helpt anderen Donetick te vinden.",
+      "subtitle": "Een beoordeling of ster helpt anderen Donetiaui te vinden.",
       "github": "Ster geven op GitHub",
       "appStore": "Beoordelen in de App Store",
       "playStore": "Beoordelen op Google Play"
@@ -444,19 +444,19 @@
     },
     "slides": {
       "problemTitle": "Vergeet nooit meer de kleine dingen",
-      "problemBody": "Donetick onthoudt wanneer het de laatste keer gebeurde en wanneer het weer moet. Dan hoeft niemand anders dat te doen.",
+      "problemBody": "Donetiaui onthoudt wanneer het de laatste keer gebeurde en wanneer het weer moet. Dan hoeft niemand anders dat te doen.",
       "captureTitle": "Voeg het toe voordat je het vergeet",
-      "captureBody": "Typ het, zeg het hardop of maak een foto. Donetick vult de vervaldatum, prioriteit, labels en wie het oppakt voor je in.",
+      "captureBody": "Typ het, zeg het hardop of maak een foto. Donetiaui vult de vervaldatum, prioriteit, labels en wie het oppakt voor je in.",
       "scheduleTitle": "Het komt precies op tijd terug",
       "scheduleBody": "Elke week, elke 3 maanden of een maand nadat je het echt gedaan hebt. Te laat afronden gooit de rest van het jaar niet in de war.",
       "circleTitle": "Iedereen komt aan de beurt, geen gedoe meer",
-      "circleBody": "Wissel af in de volgorde die jij kiest, of willekeurig. Donetick onthoudt wie het laatst was, zodat het eerlijk blijft.",
+      "circleBody": "Wissel af in de volgorde die jij kiest, of willekeurig. Donetiaui onthoudt wie het laatst was, zodat het eerlijk blijft.",
       "remindersTitle": "Een seintje precies op het juiste moment & widgets!",
       "remindersBody": "Krijg een herinnering voordat iets moet gebeuren, of stuur een seintje als iemand het vergeet. De lijst van vandaag staat ook op je beginscherm."
     },
     "carousel": {
       "skip": "Overslaan",
-      "ariaLabel": "Wat je met Donetick kunt doen",
+      "ariaLabel": "Wat je met Donetiaui kunt doen",
       "goToStep": "Ga naar stap {{number}}",
       "slidePosition": "{{index}} van {{total}}",
       "turnOnReminders": "Herinneringen aanzetten",
@@ -472,7 +472,7 @@
       "connectSelfHosted": "Verbinden met een eigen server"
     },
     "heardAbout": {
-      "title": "Hoe heb je over Donetick gehoord?",
+      "title": "Hoe heb je over Donetiaui gehoord?",
       "subtitle": "Zo weten we wat werkt. Helemaal optioneel.",
       "detailPlaceholder": "Vertel ons waar",
       "continue": "Doorgaan",
@@ -487,10 +487,10 @@
       }
     },
     "privacy": {
-      "title": "Help ons Donetick te verbeteren",
+      "title": "Help ons Donetiaui te verbeteren",
       "subtitle": "Jouw server, jouw data. Beide staan vanaf nu uit, tenzij je ze aanzet.",
       "crashReportsLabel": "Crashrapporten delen",
-      "crashReportsDescription": "Als Donetick crasht, stuur je ons de fout en wat eraan voorafging (apparaat, appversie, het scherm waarop je was), zonder taakinhoud. Zo vinden we bugs die in onze eigen tests nooit opduiken en brengen we sneller oplossingen uit.",
+      "crashReportsDescription": "Als Donetiaui crasht, stuur je ons de fout en wat eraan voorafging (apparaat, appversie, het scherm waarop je was), zonder taakinhoud. Zo vinden we bugs die in onze eigen tests nooit opduiken en brengen we sneller oplossingen uit.",
       "analyticsLabel": "Anonieme gebruiksstatistieken delen",
       "analyticsDescription": "Stuur anonieme gebruiksgegevens, welke functies gebruikt worden en welke niet, zodat we weten wat we hierna moeten bouwen in plaats van te gokken. Geen taakinhoud, geen persoonsgegevens, niets dat naar jou te herleiden is."
     }
@@ -551,8 +551,8 @@
     "title": "Je bent uitgenodigd voor een kring",
     "incompleteTitle": "Uitnodigingslink is onvolledig",
     "incompleteSubtitle": "Deze uitnodigingslink mist een code. Vraag degene die je uitnodigde om een nieuwe link.",
-    "goToDonetick": "Naar Donetick",
-    "signedOutSubtitle": "Log in of maak een Donetick-account aan om verder te gaan. We sturen je verzoek zodra je bent ingelogd.",
+    "goToDonetick": "Naar Donetiaui",
+    "signedOutSubtitle": "Log in of maak een Donetiaui-account aan om verder te gaan. We sturen je verzoek zodra je bent ingelogd.",
     "signIn": "Inloggen",
     "createAccount": "Account aanmaken",
     "sendingTitle": "Je verzoek wordt verstuurd",

@@ -189,7 +189,7 @@ public final class WidgetUi {
         if (today) {
             Intent addTask = new Intent(context, MainActivity.class);
             addTask.setAction(Intent.ACTION_VIEW);
-            addTask.setData(Uri.parse("donetick://chores/add"));
+            addTask.setData(Uri.parse("donetiaui://chores/add"));
             views.setOnClickPendingIntent(R.id.widget_add, PendingIntent.getActivity(
                     context, 2, addTask,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));

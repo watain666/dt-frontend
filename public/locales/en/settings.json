@@ -38,11 +38,11 @@
   "integrations": {
     "adminOnly": "Only circle admins can manage webhook connections.",
     "loadFailed": "Unable to load your circle. Please try again.",
-    "hint": "Connect Donetick to the services you use. Notification timing and reminder preferences are still managed in Notifications."
+    "hint": "Connect Donetiaui to the services you use. Notification timing and reminder preferences are still managed in Notifications."
   },
   "overview": {
     "title": "Settings",
-    "subtitle": "Your account, your circle, and the way Donetick works for you.",
+    "subtitle": "Your account, your circle, and the way Donetiaui works for you.",
     "support": "Help and feedback",
     "updateAvailable": "Update available",
     "groups": {
@@ -110,8 +110,8 @@
         "description": "Generate and manage access tokens for third-party integrations and API access."
       },
       "bridge": {
-        "title": "Donetick Bridge",
-        "description": "Connect to Donetick Bridge to deliver push notifications from this self-hosted instance."
+        "title": "Donetiaui Bridge",
+        "description": "Connect to Donetiaui Bridge to deliver push notifications from this self-hosted instance."
       },
       "calendar": {
         "title": "Calendar Sync",
@@ -151,7 +151,7 @@
       },
       "feedback": {
         "title": "Send Feedback",
-        "description": "Tell us how Donetick is working for you or request a feature."
+        "description": "Tell us how Donetiaui is working for you or request a feature."
       },
       "bugReport": {
         "title": "Report an Issue",
@@ -167,11 +167,11 @@
       },
       "widgets": {
         "title": "Home Screen Widgets",
-        "description": "Control how Donetick's home-screen widgets look on this device."
+        "description": "Control how Donetiaui's home-screen widgets look on this device."
       },
       "connection": {
         "title": "Connection & server",
-        "description": "Check whether Donetick can reach its server, and see which server this app uses."
+        "description": "Check whether Donetiaui can reach its server, and see which server this app uses."
       }
     }
   },
@@ -212,8 +212,8 @@
     "codeCopied": "Code copied to clipboard",
     "linkCopied": "Invite link copied to clipboard",
     "myCircle": "my Circle",
-    "shareTitle": "Join {{name}} on Donetick",
-    "shareText": "I'd like to invite you to join {{name}} on Donetick.",
+    "shareTitle": "Join {{name}} on Donetiaui",
+    "shareText": "I'd like to invite you to join {{name}} on Donetiaui.",
     "shareDialogTitle": "Share Circle invite",
     "leave": "Leave Circle",
     "leaveConfirmTitle": "Leave Circle",
@@ -285,7 +285,7 @@
     "passwordResetDescription": "We'll email you a secure link to set a new password.",
     "passwordNoEmailDescription": "This account has no email address, so a reset link can't be sent. Ask whoever manages your account to set a new password for you.",
     "passwordManagedBy": "Managed by {{provider}}",
-    "passwordProviderDescription": "You signed in with {{provider}}, so there's no Donetick password to change. Manage your password with {{provider}}.",
+    "passwordProviderDescription": "You signed in with {{provider}}, so there's no Donetiaui password to change. Manage your password with {{provider}}.",
     "providerGoogle": "Google",
     "providerApple": "Apple",
     "providerSso": "your single sign-on provider",
@@ -634,7 +634,7 @@
     "tokenFailed": "Could not create the token. Please try again.",
     "about": {
       "title": "What this does",
-      "description": "Donetick speaks the Model Context Protocol (MCP), an open standard for connecting AI assistants to apps. Once connected, an assistant can see your tasks and act on them for you: “what is due today?”, “add trash night every Tuesday”, “mark the dishes done”.",
+      "description": "Donetiaui speaks the Model Context Protocol (MCP), an open standard for connecting AI assistants to apps. Once connected, an assistant can see your tasks and act on them for you: “what is due today?”, “add trash night every Tuesday”, “mark the dishes done”.",
       "permissions": "The assistant works through your own account: it sees exactly what you see, and every change follows the same permissions, reminders, and webhooks as the app itself.",
       "docs": "Read the MCP documentation",
       "tools": {
@@ -647,10 +647,10 @@
     },
     "enable": {
       "title": "Enable it on your server",
-      "description": "On a self-hosted instance the MCP endpoint is off until you turn it on. Add this to your config file and restart Donetick.",
+      "description": "On a self-hosted instance the MCP endpoint is off until you turn it on. Add this to your config file and restart Donetiaui.",
       "envVar": "You can also set the DT_MCP_ENABLED=true environment variable instead.",
       "publicTitle": "Check your server is reachable",
-      "public": "Assistants that run in the cloud connect to your server from the internet, not from your network, so a LAN or localhost address will not work for them. Those need Donetick published on an address they can reach, over HTTPS with a valid certificate. Clients that run on your own machine, like Claude Code, can use a local address.",
+      "public": "Assistants that run in the cloud connect to your server from the internet, not from your network, so a LAN or localhost address will not work for them. Those need Donetiaui published on an address they can reach, over HTTPS with a valid certificate. Clients that run on your own machine, like Claude Code, can use a local address.",
       "publicUrl": "The server URL below comes from the address this app is using. If that is a local one, replace it with your public address in the examples."
     },
     "token": {
@@ -681,7 +681,7 @@
   },
   "calendar": {
     "title": "Calendar Sync",
-    "description": "Keep your Donetick tasks visible in your preferred calendar app with a private iCalendar subscription.",
+    "description": "Keep your Donetiaui tasks visible in your preferred calendar app with a private iCalendar subscription.",
     "plusTitle": "Calendar sync is a Plus feature",
     "plusNotice": "Upgrade to Plus to subscribe to your tasks from Apple Calendar, Google Calendar, Outlook, and other calendar apps.",
     "upgrade": "Upgrade to Plus",
@@ -716,12 +716,12 @@
     "loadFailed": "Could not load your calendar subscription. This server may not support calendar sync yet."
   },
   "bridge": {
-    "title": "Donetick Bridge",
-    "description": "Connect your self-hosted instance to the official Donetick app and deliver reliable native push notifications without maintaining your own stack for it",
+    "title": "Donetiaui Bridge",
+    "description": "Connect your self-hosted instance to the official Donetiaui app and deliver reliable native push notifications without maintaining your own stack for it",
     "heroEyebrow": "Built for self-hosters",
     "freeToStart": "Free to start",
     "heroTitle": "Keep control. Stay connected.",
-    "pricingSummary": "Start on the Free plan. Upgrade to Plus when you need more notifications or devices. or to support Donetick!",
+    "pricingSummary": "Start on the Free plan. Upgrade to Plus when you need more notifications or devices. or to support Donetiaui!",
     "connectedBadge": "Bridge is active",
     "benefits": {
       "native": {
@@ -729,7 +729,7 @@
         "description": "Reach your household in the official iOS and Android apps."
       },
       "support": {
-        "title": "Support Donetick",
+        "title": "Support Donetiaui",
         "description": "Your plan helps fund continued development and maintenance."
       },
       "simple": {
@@ -739,7 +739,7 @@
     },
     "privacyTitle": "Private by design",
     "privacyNotice": "Notification content (title, body, and data) is relayed only while a request is processed and is never stored or logged. Bridge keeps only account, device, and delivery-count information.",
-    "adminOnly": "Only a Donetick administrator can configure Bridge.",
+    "adminOnly": "Only a Donetiaui administrator can configure Bridge.",
     "notConnected": "Not connected yet",
     "checkingStatus": "Checking your Bridge connection…",
     "connectionTitle": "Your connection",
@@ -747,7 +747,7 @@
     "credentialsTitle": "Enter your instance credentials",
     "steps": {
       "1": "Create your Bridge account",
-      "2": "Add this Donetick instance",
+      "2": "Add this Donetiaui instance",
       "3": "Paste the issued credentials"
     },
     "unnamedInstance": "Connected instance",
@@ -823,7 +823,7 @@
     "states": {
       "healthy": {
         "badge": "Connected",
-        "title": "Donetick is talking to the server",
+        "title": "Donetiaui is talking to the server",
         "description": "Requests are going through normally. If something still looks stale, check again to force a fresh round trip."
       },
       "degraded": {
@@ -833,7 +833,7 @@
       },
       "unreachable": {
         "badge": "Server unreachable",
-        "title": "Donetick can't reach the server",
+        "title": "Donetiaui can't reach the server",
         "description": "Nothing came back from the server. It may be down, restarting, or blocked by this network."
       },
       "deviceOffline": {
@@ -853,7 +853,7 @@
     "checkUnreachable": "The server did not answer.",
     "serverTitle": "Server",
     "unknownServer": "No server configured",
-    "officialServer": "Donetick Cloud",
+    "officialServer": "Donetiaui Cloud",
     "selfHostedServer": "Self-hosted",
     "serverVersion": "Server version {{version}}",
     "versionUnknown": "Server version not reported",
@@ -864,10 +864,10 @@
     "httpStatus": "HTTP {{status}}",
     "statusPageAction": "Open status page",
     "offlineSettings": "Offline settings",
-    "statusPageTitle": "Donetick status page",
-    "statusPageDescription": "Live health checks, planned maintenance windows, and incident updates for Donetick Cloud.",
+    "statusPageTitle": "Donetiaui status page",
+    "statusPageDescription": "Live health checks, planned maintenance windows, and incident updates for Donetiaui Cloud.",
     "selfHostedTitle": "Checking a self-hosted server",
-    "selfHostedDescription": "The Donetick Cloud status page does not cover your server. Check that your Donetick instance is running and reachable from this device or network.",
+    "selfHostedDescription": "The Donetiaui Cloud status page does not cover your server. Check that your Donetiaui instance is running and reachable from this device or network.",
     "recentFailuresTitle": "Recent failed requests",
     "recentFailuresDescription": "The last few requests the server refused or never answered.",
     "noFailures": "No failed requests in this session.",
@@ -1027,7 +1027,7 @@
   },
   "theme": {
     "title": "Theme Preferences",
-    "description": "Personalize Donetick with a color theme and choose light, dark, or system mode.",
+    "description": "Personalize Donetiaui with a color theme and choose light, dark, or system mode.",
     "skin": "Color theme",
     "skinDescription": "Every theme supports light and dark mode. Your selection is saved on this device.",
     "skins": {
@@ -1071,9 +1071,9 @@
   },
   "localization": {
     "title": "Localization",
-    "description": "Make Donetick feel familiar with your language, date style, and weekly rhythm.",
+    "description": "Make Donetiaui feel familiar with your language, date style, and weekly rhythm.",
     "language": "Language",
-    "languageDescription": "Choose the language you use in Donetick.",
+    "languageDescription": "Choose the language you use in Donetiaui.",
     "languageDefaultsHint": "Changing language also sets regional defaults for dates, time, and the start of the week. You can adjust them below.",
     "rtlNotice": "This language uses right-to-left (RTL) text direction",
     "dateFormat": "Date format",
@@ -1102,7 +1102,7 @@
     "title": "Advanced Settings",
     "description": "Control offline access and how your circle stays in sync.",
     "offlineTitle": "Offline support",
-    "offlineDescription": "Keep using Donetick when you're offline on this device/browser. Your changes are saved locally and synced when you're back online.",
+    "offlineDescription": "Keep using Donetiaui when you're offline on this device/browser. Your changes are saved locally and synced when you're back online.",
     "offlineToggle": "Use offline support",
     "clearingOffline": "Clearing offline data…",
     "offlineHelper": "Turning this off removes unsynced offline changes and saved offline data from this device/browser.",
@@ -1140,16 +1140,16 @@
       "connecting": "Connecting to real-time updates...",
       "errored": "Real-time updates are enabled but not working: {{error}}",
       "notConnected": "Real-time updates are enabled but not currently connected.",
-      "basicPlanNotice": "Available with Donetick Plus. Turn on live updates to explore the upgrade."
+      "basicPlanNotice": "Available with Donetiaui Plus. Turn on live updates to explore the upgrade."
     }
   },
   "privacyAnalytics": {
     "title": "Privacy & Analytics",
-    "description": "Donetick never sends task names, descriptions, notes, or other task content. Session recording is never enabled.",
+    "description": "Donetiaui never sends task names, descriptions, notes, or other task content. Session recording is never enabled.",
     "analyticsToggle": "Anonymous analytics",
-    "analyticsHelper": "Help improve Donetick by sharing anonymous usage statistics.",
+    "analyticsHelper": "Help improve Donetiaui by sharing anonymous usage statistics.",
     "crashToggle": "Crash reports",
-    "crashHelper": "Send us the error and what led to it when Donetick crashes no task content.",
+    "crashHelper": "Send us the error and what led to it when Donetiaui crashes no task content.",
     "footnote": "You can change these choices at any time."
   },
   "subscription": {
@@ -1302,7 +1302,7 @@
     "iosStep1": "1. Open the <b>Settings</b> app on your device",
     "iosStep2": "2. Tap your name at the top of the screen",
     "iosStep3": "3. Tap <b>Subscriptions</b>",
-    "iosStep4": "4. Find and tap <b>Donetick</b>",
+    "iosStep4": "4. Find and tap <b>Donetiaui</b>",
     "iosStep5": "5. Tap <b>Cancel Subscription</b>",
     "iosNote": "<b>Note:</b> If you subscribed through iOS and are using the web/desktop version, you must cancel through iOS Settings as described above.",
     "androidHeading": "For Android:",
@@ -1310,7 +1310,7 @@
     "androidStep2": "2. Tap the profile icon in the top right",
     "androidStep3": "3. Tap <b>Payments & subscriptions</b>",
     "androidStep4": "4. Tap <b>Subscriptions</b>",
-    "androidStep5": "5. Find and tap <b>Donetick</b>",
+    "androidStep5": "5. Find and tap <b>Donetiaui</b>",
     "androidStep6": "6. Tap <b>Cancel subscription</b>",
     "androidNote": "<b>Note:</b> If you subscribed through Google Play and are using the web/desktop version, you must cancel through Google Play as described above.",
     "webHeading": "For Web/Desktop Subscriptions:",

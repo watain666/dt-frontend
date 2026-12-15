@@ -28,7 +28,8 @@ import com.donetick.app.widget.WidgetBridgePlugin;
      protected void onNewIntent(Intent intent) {
          if (NfcAdapter.ACTION_NDEF_DISCOVERED.equals(intent.getAction())
                  && intent.getData() != null
-                 && "donetick".equals(intent.getData().getScheme())) {
+                 && ("donetiaui".equals(intent.getData().getScheme())
+                        || "donetick".equals(intent.getData().getScheme()))) {
              intent.setAction(Intent.ACTION_VIEW);
          }
          super.onNewIntent(intent);

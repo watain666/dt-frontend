@@ -17,9 +17,9 @@ import com.donetick.app.R;
  */
 public class QuickCaptureWidgetProvider extends AppWidgetProvider {
     // Handled in src/CapacitorListener.js → /chores?add_task=1[&mode=…]
-    private static final String URI_TYPE = "donetick://chores/add";
-    private static final String URI_SCAN = "donetick://chores/add?mode=scan";
-    private static final String URI_VOICE = "donetick://chores/add?mode=voice";
+    private static final String URI_TYPE = "donetiaui://chores/add";
+    private static final String URI_SCAN = "donetiaui://chores/add?mode=scan";
+    private static final String URI_VOICE = "donetiaui://chores/add?mode=voice";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {

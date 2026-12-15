@@ -109,7 +109,7 @@
       },
       "feedback": {
         "title": "Prześlij opinię",
-        "description": "Powiedz nam, jak działa Donetick lub zgłoś propozycję nowej funkcji."
+        "description": "Powiedz nam, jak działa Donetiaui lub zgłoś propozycję nowej funkcji."
       },
       "bugReport": {
         "title": "Zgłoś problem",
@@ -117,7 +117,7 @@
       },
       "widgets": {
         "title": "Widżety na ekranie głównym",
-        "description": "Ustaw, jak widżety Donetick wyglądają na ekranie głównym tego urządzenia."
+        "description": "Ustaw, jak widżety Donetiaui wyglądają na ekranie głównym tego urządzenia."
       },
       "sidepanel": {
         "title": "",
@@ -155,8 +155,8 @@
     "codeCopied": "Kod skopiowano do schowka",
     "linkCopied": "Link z zaproszeniem skopiowano do schowka",
     "myCircle": "Mój krąg",
-    "shareTitle": "Dołącz do {{name}} w Donetick",
-    "shareText": "Zapraszam Cię do dołączenia do kręgu {{name}} w Donetick.",
+    "shareTitle": "Dołącz do {{name}} w Donetiaui",
+    "shareText": "Zapraszam Cię do dołączenia do kręgu {{name}} w Donetiaui.",
     "shareDialogTitle": "Udostępnij zaproszenie do kręgu",
     "leave": "Opuść krąg",
     "leaveConfirmTitle": "Opuść krąg",
@@ -392,7 +392,7 @@
     "tokenFailed": "Nie udało się utworzyć tokenu. Spróbuj ponownie.",
     "about": {
       "title": "Do czego to służy?",
-      "description": "Donetick obsługuje Model Context Protocol (MCP), otwarty standard łączący asystentów AI z aplikacjami. Po połączeniu asystent może przeglądać Twoje zadania i zarządzać nimi za Ciebie: „Co mam na dzisiaj?”, „Dodaj wynoszenie śmieci w każdy wtorek”, „Oznacz zmywanie naczyń jako wykonane”.",
+      "description": "Donetiaui obsługuje Model Context Protocol (MCP), otwarty standard łączący asystentów AI z aplikacjami. Po połączeniu asystent może przeglądać Twoje zadania i zarządzać nimi za Ciebie: „Co mam na dzisiaj?”, „Dodaj wynoszenie śmieci w każdy wtorek”, „Oznacz zmywanie naczyń jako wykonane”.",
       "permissions": "Asystent korzysta z Twojego konta i widzi dokładnie to samo co Ty. Każda zmiana podlega tym samym uprawnieniom, przypomnieniom i webhookom co w aplikacji.",
       "docs": "Przeczytaj dokumentację MCP",
       "tools": {
@@ -405,10 +405,10 @@
     },
     "enable": {
       "title": "Włącz na swoim serwerze",
-      "description": "W samodzielnie hostowanej instalacji punkt końcowy MCP jest domyślnie wyłączony. Dodaj ten fragment do pliku konfiguracyjnego i uruchom ponownie Donetick.",
+      "description": "W samodzielnie hostowanej instalacji punkt końcowy MCP jest domyślnie wyłączony. Dodaj ten fragment do pliku konfiguracyjnego i uruchom ponownie Donetiaui.",
       "envVar": "Możesz też ustawić zmienną środowiskową DT_MCP_ENABLED=true.",
       "publicTitle": "Sprawdź dostępność serwera",
-      "public": "Asystenci działający w chmurze łączą się z Twoim serwerem przez internet, a nie przez sieć lokalną. Adres LAN lub localhost nie będzie więc dla nich działać. Donetick musi być dostępny pod osiągalnym adresem, przez HTTPS z ważnym certyfikatem. Klienci działający na Twoim komputerze, tacy jak Claude Code, mogą korzystać z adresu lokalnego.",
+      "public": "Asystenci działający w chmurze łączą się z Twoim serwerem przez internet, a nie przez sieć lokalną. Adres LAN lub localhost nie będzie więc dla nich działać. Donetiaui musi być dostępny pod osiągalnym adresem, przez HTTPS z ważnym certyfikatem. Klienci działający na Twoim komputerze, tacy jak Claude Code, mogą korzystać z adresu lokalnego.",
       "publicUrl": "Poniższy URL serwera pochodzi z adresu używanego przez tę aplikację. Jeśli jest lokalny, zastąp go w przykładach swoim adresem publicznym."
     },
     "token": {
@@ -640,7 +640,7 @@
     "title": "Ustawienia zaawansowane",
     "description": "Skonfiguruj zaawansowane funkcje, takie jak webhooki i aktualizacje na żywo.",
     "offlineTitle": "Obsługa trybu offline",
-    "offlineDescription": "Kontynuuj korzystanie z Donetick w trybie offline na tym urządzeniu/w przeglądarce. Zmiany są zapisywane lokalnie i synchronizowane po powrocie do sieci.",
+    "offlineDescription": "Kontynuuj korzystanie z Donetiaui w trybie offline na tym urządzeniu/w przeglądarce. Zmiany są zapisywane lokalnie i synchronizowane po powrocie do sieci.",
     "offlineToggle": "Włącz obsługę offline",
     "offlineHelper": "Wyłączenie tej opcji spowoduje usunięcie niezsynchronizowanych zmian offline i zapisanych danych z tego urządzenia/przeglądarki.",
     "offlineEnabled": "Włączono tryb offline dla tego urządzenia/przeglądarki",
@@ -675,11 +675,11 @@
   },
   "privacyAnalytics": {
     "title": "Prywatność i statystyki",
-    "description": "Donetick nigdy nie wysyła nazw zadań, opisów, notatek ani innych treści. Nagrywanie sesji nigdy nie jest włączane.",
+    "description": "Donetiaui nigdy nie wysyła nazw zadań, opisów, notatek ani innych treści. Nagrywanie sesji nigdy nie jest włączane.",
     "analyticsToggle": "Anonimowe statystyki",
-    "analyticsHelper": "Pomóż ulepszać Donetick, dzieląc się anonimowymi statystykami użytkowania.",
+    "analyticsHelper": "Pomóż ulepszać Donetiaui, dzieląc się anonimowymi statystykami użytkowania.",
     "crashToggle": "Raporty o awariach",
-    "crashHelper": "Wysyłaj informacje o błędach i ich przyczynach, gdy Donetick ulegnie awarii — bez treści zadań.",
+    "crashHelper": "Wysyłaj informacje o błędach i ich przyczynach, gdy Donetiaui ulegnie awarii — bez treści zadań.",
     "footnote": "Możesz zmienić te ustawienia w dowolnym momencie."
   },
   "subscription": {
@@ -826,7 +826,7 @@
     "iosStep1": "1. Otwórz aplikację <b>Ustawienia</b> na urządzeniu",
     "iosStep2": "2. Stuknij swoje imię i nazwisko u góry ekranu",
     "iosStep3": "3. Stuknij <b>Subskrypcje</b>",
-    "iosStep4": "4. Znajdź i stuknij <b>Donetick</b>",
+    "iosStep4": "4. Znajdź i stuknij <b>Donetiaui</b>",
     "iosStep5": "5. Stuknij <b>Anuluj subskrypcję</b>",
     "iosNote": "<b>Uwaga:</b> Jeśli subskrypcję kupiono na iOS, a korzystasz z wersji web/desktop, musisz anulować ją w Ustawieniach iOS zgodnie z powyższym opisem.",
     "androidHeading": "Dla systemu Android:",
@@ -834,7 +834,7 @@
     "androidStep2": "2. Dotknij ikony profilu w prawym górnym rogu",
     "androidStep3": "3. Wybierz <b>Płatności i subskrypcje</b>",
     "androidStep4": "4. Wybierz <b>Subskrypcje</b>",
-    "androidStep5": "5. Znajdź i dotknij <b>Donetick</b>",
+    "androidStep5": "5. Znajdź i dotknij <b>Donetiaui</b>",
     "androidStep6": "6. Dotknij <b>Anuluj subskrypcję</b>",
     "androidNote": "<b>Uwaga:</b> Jeśli subskrypcję kupiono w Google Play, a korzystasz z wersji web/desktop, musisz anulować ją w Google Play zgodnie z powyższym opisem.",
     "webHeading": "Dla subskrypcji Web/Desktop:",

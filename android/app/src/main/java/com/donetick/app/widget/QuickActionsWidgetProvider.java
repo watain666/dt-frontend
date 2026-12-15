@@ -20,10 +20,10 @@ import com.donetick.app.R;
  */
 public class QuickActionsWidgetProvider extends AppWidgetProvider {
     // Handled in src/CapacitorListener.js
-    private static final String URI_ADD = "donetick://chores/add";
-    private static final String URI_SCAN = "donetick://chores/add?mode=scan";
-    private static final String URI_VOICE = "donetick://chores/add?mode=voice";
-    private static final String URI_SEARCH = "donetick://search";
+    private static final String URI_ADD = "donetiaui://chores/add";
+    private static final String URI_SCAN = "donetiaui://chores/add?mode=scan";
+    private static final String URI_VOICE = "donetiaui://chores/add?mode=voice";
+    private static final String URI_SEARCH = "donetiaui://search";
 
     private static final int[] TILES = { R.id.action_0, R.id.action_1,
             R.id.action_2, R.id.action_3 };
@@ -79,8 +79,8 @@ public class QuickActionsWidgetProvider extends AppWidgetProvider {
         switch (action) {
             case "voice": return URI_VOICE;
             case "scan": return URI_SCAN;
-            case "projects": return "donetick://projects";
-            case "overview": return "donetick://overview";
+            case "projects": return "donetiaui://projects";
+            case "overview": return "donetiaui://overview";
             case "search": return URI_SEARCH;
             default: return URI_ADD;
         }

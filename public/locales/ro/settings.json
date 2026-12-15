@@ -38,11 +38,11 @@
   "integrations": {
     "adminOnly": "Doar administratorii grupului pot gestiona conexiunile webhook.",
     "loadFailed": "Grupul tău nu a putut fi încărcat. Încearcă din nou.",
-    "hint": "Conectează Donetick la serviciile pe care le folosești. Momentele de trimitere a notificărilor și preferințele pentru memento-uri se gestionează în continuare în secțiunea Notificări."
+    "hint": "Conectează Donetiaui la serviciile pe care le folosești. Momentele de trimitere a notificărilor și preferințele pentru memento-uri se gestionează în continuare în secțiunea Notificări."
   },
   "overview": {
     "title": "Setări",
-    "subtitle": "Contul tău, grupul tău și modul în care Donetick lucrează pentru tine.",
+    "subtitle": "Contul tău, grupul tău și modul în care Donetiaui lucrează pentru tine.",
     "support": "Ajutor și feedback",
     "groups": {
       "account": "Contul tău",
@@ -105,8 +105,8 @@
         "description": "Generează și gestionează tokenuri de acces pentru integrări cu terți și acces la API."
       },
       "bridge": {
-        "title": "Donetick Bridge",
-        "description": "Conectează-te la Donetick Bridge pentru a trimite notificări push de la această instanță găzduită de tine."
+        "title": "Donetiaui Bridge",
+        "description": "Conectează-te la Donetiaui Bridge pentru a trimite notificări push de la această instanță găzduită de tine."
       },
       "calendar": {
         "title": "Sincronizarea calendarului",
@@ -146,7 +146,7 @@
       },
       "feedback": {
         "title": "Trimite feedback",
-        "description": "Spune-ne cum funcționează Donetick pentru tine sau solicită o funcție."
+        "description": "Spune-ne cum funcționează Donetiaui pentru tine sau solicită o funcție."
       },
       "bugReport": {
         "title": "Raportează o problemă",
@@ -158,7 +158,7 @@
       },
       "widgets": {
         "title": "Widgeturi pe ecranul principal",
-        "description": "Controlează aspectul widgeturilor Donetick de pe ecranul principal al acestui dispozitiv."
+        "description": "Controlează aspectul widgeturilor Donetiaui de pe ecranul principal al acestui dispozitiv."
       }
     }
   },
@@ -199,8 +199,8 @@
     "codeCopied": "Cod copiat în clipboard",
     "linkCopied": "Linkul de invitație a fost copiat în clipboard",
     "myCircle": "grupul meu",
-    "shareTitle": "Alătură-te grupului {{name}} pe Donetick",
-    "shareText": "Te invit să te alături grupului {{name}} pe Donetick.",
+    "shareTitle": "Alătură-te grupului {{name}} pe Donetiaui",
+    "shareText": "Te invit să te alături grupului {{name}} pe Donetiaui.",
     "shareDialogTitle": "Distribuie invitația în grup",
     "leave": "Părăsește grupul",
     "leaveConfirmTitle": "Părăsește grupul",
@@ -507,7 +507,7 @@
   },
   "calendar": {
     "title": "Sincronizarea calendarului",
-    "description": "Păstrează sarcinile Donetick vizibile în aplicația de calendar preferată, printr-un abonament iCalendar privat.",
+    "description": "Păstrează sarcinile Donetiaui vizibile în aplicația de calendar preferată, printr-un abonament iCalendar privat.",
     "plusTitle": "Sincronizarea calendarului este o funcție Plus",
     "plusNotice": "Treci la Plus pentru a te abona la sarcinile tale din Apple Calendar, Google Calendar, Outlook și alte aplicații de calendar.",
     "upgrade": "Treci la Plus",
@@ -542,12 +542,12 @@
     "loadFailed": "Abonamentul la calendar nu a putut fi încărcat. Este posibil ca acest server să nu accepte încă sincronizarea calendarului."
   },
   "bridge": {
-    "title": "Donetick Bridge",
-    "description": "Conectează instanța găzduită de tine la aplicația oficială Donetick și trimite notificări push native fiabile fără a întreține propria infrastructură pentru acestea",
+    "title": "Donetiaui Bridge",
+    "description": "Conectează instanța găzduită de tine la aplicația oficială Donetiaui și trimite notificări push native fiabile fără a întreține propria infrastructură pentru acestea",
     "heroEyebrow": "Creat pentru cei care își găzduiesc propriile instanțe",
     "freeToStart": "Gratuit la început",
     "heroTitle": "Păstrează controlul. Rămâi conectat.",
-    "pricingSummary": "Începe cu planul gratuit. Treci la Plus când ai nevoie de mai multe notificări sau dispozitive ori pentru a susține Donetick!",
+    "pricingSummary": "Începe cu planul gratuit. Treci la Plus când ai nevoie de mai multe notificări sau dispozitive ori pentru a susține Donetiaui!",
     "connectedBadge": "Bridge este activ",
     "benefits": {
       "native": {
@@ -555,7 +555,7 @@
         "description": "Trimite notificări membrilor gospodăriei în aplicațiile oficiale pentru iOS și Android."
       },
       "support": {
-        "title": "Susține Donetick",
+        "title": "Susține Donetiaui",
         "description": "Abonamentul tău contribuie la finanțarea dezvoltării și întreținerii continue."
       },
       "simple": {
@@ -565,7 +565,7 @@
     },
     "privacyTitle": "Confidențialitate din proiectare",
     "privacyNotice": "Conținutul notificărilor (titlu, corp și date) este transmis doar în timpul procesării cererii și nu este niciodată stocat sau înregistrat în jurnale. Bridge păstrează doar informații despre cont, dispozitive și numărul de livrări.",
-    "adminOnly": "Doar un administrator Donetick poate configura Bridge.",
+    "adminOnly": "Doar un administrator Donetiaui poate configura Bridge.",
     "notConnected": "Încă neconectat",
     "checkingStatus": "Se verifică conexiunea la Bridge…",
     "connectionTitle": "Conexiunea ta",
@@ -573,7 +573,7 @@
     "credentialsTitle": "Introdu datele de autentificare ale instanței",
     "steps": {
       "1": "Creează contul Bridge",
-      "2": "Adaugă această instanță Donetick",
+      "2": "Adaugă această instanță Donetiaui",
       "3": "Lipește datele de autentificare emise"
     },
     "unnamedInstance": "Instanță conectată",
@@ -770,7 +770,7 @@
   },
   "theme": {
     "title": "Preferințe pentru temă",
-    "description": "Personalizează Donetick cu o temă de culori și alege modul deschis, întunecat sau cel al sistemului.",
+    "description": "Personalizează Donetiaui cu o temă de culori și alege modul deschis, întunecat sau cel al sistemului.",
     "skin": "Temă de culori",
     "skinDescription": "Fiecare temă acceptă modul deschis și întunecat. Selecția este salvată pe acest dispozitiv.",
     "skins": {
@@ -814,9 +814,9 @@
   },
   "localization": {
     "title": "Localizare",
-    "description": "Adaptează Donetick la limba ta, la stilul de afișare a datelor și la ritmul tău săptămânal.",
+    "description": "Adaptează Donetiaui la limba ta, la stilul de afișare a datelor și la ritmul tău săptămânal.",
     "language": "Limbă",
-    "languageDescription": "Alege limba pe care o folosești în Donetick.",
+    "languageDescription": "Alege limba pe care o folosești în Donetiaui.",
     "languageDefaultsHint": "Schimbarea limbii stabilește și valorile regionale implicite pentru date, ore și începutul săptămânii. Le poți ajusta mai jos.",
     "rtlNotice": "Această limbă folosește scrierea de la dreapta la stânga (RTL)",
     "dateFormat": "Formatul datei",
@@ -845,7 +845,7 @@
     "title": "Setări avansate",
     "description": "Controlează accesul offline și modul în care grupul tău rămâne sincronizat.",
     "offlineTitle": "Suport offline",
-    "offlineDescription": "Continuă să folosești Donetick când ești offline pe acest dispozitiv sau în acest browser. Modificările sunt salvate local și sincronizate când revii online.",
+    "offlineDescription": "Continuă să folosești Donetiaui când ești offline pe acest dispozitiv sau în acest browser. Modificările sunt salvate local și sincronizate când revii online.",
     "offlineToggle": "Folosește suportul offline",
     "clearingOffline": "Se șterg datele offline…",
     "offlineHelper": "Dezactivarea elimină modificările offline nesincronizate și datele offline salvate de pe acest dispozitiv sau din acest browser.",
@@ -883,16 +883,16 @@
       "connecting": "Se conectează la actualizările în timp real...",
       "errored": "Actualizările în timp real sunt activate, dar nu funcționează: {{error}}",
       "notConnected": "Actualizările în timp real sunt activate, dar conexiunea nu este stabilită în acest moment.",
-      "basicPlanNotice": "Disponibil cu Donetick Plus. Activează actualizările în direct pentru a vedea opțiunea de trecere la Plus."
+      "basicPlanNotice": "Disponibil cu Donetiaui Plus. Activează actualizările în direct pentru a vedea opțiunea de trecere la Plus."
     }
   },
   "privacyAnalytics": {
     "title": "Confidențialitate și analiză",
-    "description": "Donetick nu trimite niciodată numele sarcinilor, descrieri, note sau alt conținut al sarcinilor. Înregistrarea sesiunilor nu este niciodată activată.",
+    "description": "Donetiaui nu trimite niciodată numele sarcinilor, descrieri, note sau alt conținut al sarcinilor. Înregistrarea sesiunilor nu este niciodată activată.",
     "analyticsToggle": "Statistici anonime",
-    "analyticsHelper": "Ajută la îmbunătățirea Donetick prin trimiterea de statistici anonime de utilizare.",
+    "analyticsHelper": "Ajută la îmbunătățirea Donetiaui prin trimiterea de statistici anonime de utilizare.",
     "crashToggle": "Rapoarte de erori fatale",
-    "crashHelper": "Trimite-ne eroarea și evenimentele care au precedat-o atunci când Donetick se închide neașteptat, fără conținutul sarcinilor.",
+    "crashHelper": "Trimite-ne eroarea și evenimentele care au precedat-o atunci când Donetiaui se închide neașteptat, fără conținutul sarcinilor.",
     "footnote": "Poți schimba oricând aceste opțiuni."
   },
   "subscription": {
@@ -1044,7 +1044,7 @@
     "iosStep1": "1. Deschide aplicația <b>Configurări</b> pe dispozitiv",
     "iosStep2": "2. Apasă pe numele tău din partea de sus a ecranului",
     "iosStep3": "3. Apasă pe <b>Abonamente</b>",
-    "iosStep4": "4. Găsește și apasă pe <b>Donetick</b>",
+    "iosStep4": "4. Găsește și apasă pe <b>Donetiaui</b>",
     "iosStep5": "5. Apasă pe <b>Anulați abonamentul</b>",
     "iosNote": "<b>Notă:</b> Dacă te-ai abonat prin iOS și folosești versiunea web sau desktop, trebuie să anulezi prin Configurările iOS, conform instrucțiunilor de mai sus.",
     "androidHeading": "Pentru Android:",
@@ -1052,7 +1052,7 @@
     "androidStep2": "2. Apasă pe pictograma profilului din dreapta sus",
     "androidStep3": "3. Apasă pe <b>Plăți și abonamente</b>",
     "androidStep4": "4. Apasă pe <b>Abonamente</b>",
-    "androidStep5": "5. Găsește și apasă pe <b>Donetick</b>",
+    "androidStep5": "5. Găsește și apasă pe <b>Donetiaui</b>",
     "androidStep6": "6. Apasă pe <b>Anulează abonamentul</b>",
     "androidNote": "<b>Notă:</b> Dacă te-ai abonat prin Google Play și folosești versiunea web sau desktop, trebuie să anulezi prin Google Play, conform instrucțiunilor de mai sus.",
     "webHeading": "Pentru abonamentele web sau desktop:",

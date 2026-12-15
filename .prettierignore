@@ -8,6 +8,7 @@ resources/
 .bundle/
 .agents/
 .impeccable/
+.orca/
 package-lock.json
 Gemfile.lock
 skills-lock.json

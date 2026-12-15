@@ -75,7 +75,7 @@
     "tryAgain": "Try again",
     "item": "Item {{number}}",
     "nameRequired": "Give this item a name to continue.",
-    "reviewDefaults": "Reminders are off. Repeating tasks use DoneTick’s default first due date and reschedule from the due date.",
+    "reviewDefaults": "Reminders are off. Repeating tasks use Donetiaui’s default first due date and reschedule from the due date.",
     "schedules": "Adjust schedules",
     "scheduleHint": "These intervals apply to every item. Follow your manufacturer’s care instructions.",
     "scheduleLabel": "Schedule for {{name}}",
@@ -121,9 +121,9 @@
     "labelsHint": "Applies to every task in this import. Pick existing labels or add a new one.",
     "assigneeRequired": "Select at least one assignee, or choose Anyone.",
     "title": "Add multiple tasks",
-    "hint": "Paste a DoneTick JSON template, or choose one task per line. Templates can declare inputs so one import covers several things. Review everything before importing (up to 200 tasks).",
+    "hint": "Paste a Donetiaui JSON template, or choose one task per line. Templates can declare inputs so one import covers several things. Review everything before importing (up to 200 tasks).",
     "format": "Import format",
-    "template": "DoneTick template (JSON)",
+    "template": "Donetiaui template (JSON)",
     "lines": "One task per line",
     "input": "Tasks to import",
     "upload": "Upload file",
@@ -139,7 +139,7 @@
     "rowError": "Task {{row}}: {{message}}",
     "setRowError": "{{set}} — task {{row}}: {{message}}",
     "setError": "{{set}}: {{message}}",
-    "defaults": "Tasks use the assignment and destination shown above, with no reminders. Repeats reschedule from the due date. Date-only deadlines use the end of the day in your local timezone. Repeats without a first due date use DoneTick’s scheduling defaults.",
+    "defaults": "Tasks use the assignment and destination shown above, with no reminders. Repeats reschedule from the due date. Date-only deadlines use the end of the day in your local timezone. Repeats without a first due date use Donetiaui’s scheduling defaults.",
     "createLabels": "Create missing labels",
     "willCreate": "Create this label",
     "mapLabel": "Map to an existing label or skip",
@@ -179,7 +179,7 @@
       "weekdayMismatch": "First due date must match a weekday in the repeat.",
       "occurrenceMismatch": "First due date must match the occurrence in the repeat.",
       "tooLarge": "Import is too large (maximum 256 KB).",
-      "expectedDocument": "Expected a DoneTick JSON document.",
+      "expectedDocument": "Expected a Donetiaui JSON document.",
       "wrongVersion": "Expected format: donetick and version: 1 or 2.",
       "inputVersion": "Inputs require version: 2.",
       "invalidTemplateTitle": "Template title must be text.",
@@ -871,7 +871,7 @@
     "notifyAll": "Notify All Assignees",
     "notifyAllHint": "If enabled, all members who can see this task will be notified. Otherwise, only the assigned person will receive the nudge.",
     "selfHostedHeading": "Heads up!",
-    "selfHostedNotice": "This feature is available on Donetick Cloud! Since you're using a self-hosted instance, nudges will require you to set up a Google Cloud account and Firebase Cloud Messaging (FCM), and build the Android or iOS app yourself.",
+    "selfHostedNotice": "This feature is available on Donetiaui Cloud! Since you're using a self-hosted instance, nudges will require you to set up a Google Cloud account and Firebase Cloud Messaging (FCM), and build the Android or iOS app yourself.",
     "selfHostedFollowUp": "We'll update this if we come up with an easier way for self-hosters to configure it."
   },
   "nfc": {
@@ -926,7 +926,7 @@
     "couldNotReadScannedImage": "Could not read the scanned image."
   },
   "searchBar": {
-    "placeholder": "Search Donetick",
+    "placeholder": "Search Donetiaui",
     "clearAria": "Clear task search"
   },
   "subTask": {
@@ -1413,11 +1413,11 @@
     "clear": "Clear"
   },
   "empty": {
-    "errorTitle": "Can't reach Donetick",
+    "errorTitle": "Can't reach Donetiaui",
     "errorDescription": "Your tasks are safe. We just could not load them right now, check your connection and try again.",
     "errorAction": "Try again",
     "noTasksTitle": "No tasks yet",
-    "noTasksDescription": "Create your first task and Donetick keeps track of when it is due, whose turn it is, and what comes next.",
+    "noTasksDescription": "Create your first task and Donetiaui keeps track of when it is due, whose turn it is, and what comes next.",
     "createTask": "Create a task",
     "moreOptions": "More options",
     "browseTemplates": "Browse templates",

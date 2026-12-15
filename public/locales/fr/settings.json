@@ -38,11 +38,11 @@
   "integrations": {
     "adminOnly": "Seuls les administrateurs du cercle peuvent gérer les connexions webhook.",
     "loadFailed": "Impossible de charger votre cercle. Veuillez réessayer.",
-    "hint": "Connectez Donetick aux services que vous utilisez. Les horaires de notification et les préférences de rappel se gèrent toujours dans Notifications."
+    "hint": "Connectez Donetiaui aux services que vous utilisez. Les horaires de notification et les préférences de rappel se gèrent toujours dans Notifications."
   },
   "overview": {
     "title": "Paramètres",
-    "subtitle": "Votre compte, votre cercle et la façon dont Donetick fonctionne pour vous.",
+    "subtitle": "Votre compte, votre cercle et la façon dont Donetiaui fonctionne pour vous.",
     "support": "Aide et retours",
     "groups": {
       "account": "Votre compte",
@@ -109,8 +109,8 @@
         "description": "Générez et gérez des jetons d'accès pour les intégrations tierces et l'accès à l'API."
       },
       "bridge": {
-        "title": "Donetick Bridge",
-        "description": "Connectez-vous à Donetick Bridge pour envoyer des notifications push depuis cette instance auto-hébergée."
+        "title": "Donetiaui Bridge",
+        "description": "Connectez-vous à Donetiaui Bridge pour envoyer des notifications push depuis cette instance auto-hébergée."
       },
       "calendar": {
         "title": "Synchronisation du calendrier",
@@ -150,7 +150,7 @@
       },
       "feedback": {
         "title": "Envoyer un retour",
-        "description": "Dites-nous ce que vous pensez de Donetick ou demandez une fonctionnalité."
+        "description": "Dites-nous ce que vous pensez de Donetiaui ou demandez une fonctionnalité."
       },
       "bugReport": {
         "title": "Signaler un problème",
@@ -166,11 +166,11 @@
       },
       "widgets": {
         "title": "Widgets de l'écran d'accueil",
-        "description": "Choisissez l'apparence des widgets Donetick sur l'écran d'accueil de cet appareil."
+        "description": "Choisissez l'apparence des widgets Donetiaui sur l'écran d'accueil de cet appareil."
       },
       "connection": {
         "title": "Connexion et serveur",
-        "description": "Vérifiez si Donetick parvient à joindre son serveur et voyez quel serveur cette application utilise."
+        "description": "Vérifiez si Donetiaui parvient à joindre son serveur et voyez quel serveur cette application utilise."
       },
       "sidepanel": {
         "title": "Personnalisation du panneau latéral",
@@ -215,8 +215,8 @@
     "codeCopied": "Code copié dans le presse-papiers",
     "linkCopied": "Lien d'invitation copié dans le presse-papiers",
     "myCircle": "mon cercle",
-    "shareTitle": "Rejoignez {{name}} sur Donetick",
-    "shareText": "J'aimerais vous inviter à rejoindre {{name}} sur Donetick.",
+    "shareTitle": "Rejoignez {{name}} sur Donetiaui",
+    "shareText": "J'aimerais vous inviter à rejoindre {{name}} sur Donetiaui.",
     "shareDialogTitle": "Partager l'invitation au cercle",
     "leave": "Quitter le cercle",
     "leaveConfirmTitle": "Quitter le cercle",
@@ -288,7 +288,7 @@
     "passwordResetDescription": "Nous vous enverrons par e-mail un lien sécurisé pour définir un nouveau mot de passe.",
     "passwordNoEmailDescription": "Ce compte n'a pas d'adresse e-mail : impossible d'envoyer un lien de réinitialisation. Demandez à la personne qui gère votre compte de définir un nouveau mot de passe.",
     "passwordManagedBy": "Géré par {{provider}}",
-    "passwordProviderDescription": "Vous vous connectez avec {{provider}} : il n'y a donc pas de mot de passe Donetick à modifier. Gérez votre mot de passe avec {{provider}}.",
+    "passwordProviderDescription": "Vous vous connectez avec {{provider}} : il n'y a donc pas de mot de passe Donetiaui à modifier. Gérez votre mot de passe avec {{provider}}.",
     "providerGoogle": "Google",
     "providerApple": "Apple",
     "providerSso": "votre fournisseur d'authentification unique",
@@ -527,7 +527,7 @@
     "tokenFailed": "Impossible de créer le jeton. Veuillez réessayer.",
     "about": {
       "title": "À quoi ça sert ?",
-      "description": "Donetick prend en charge le Model Context Protocol (MCP), un standard ouvert qui relie les assistants IA aux applications. Une fois connecté, votre assistant peut consulter vos tâches et agir pour vous : « Qu’est-ce qui est prévu aujourd’hui ? », « Ajoute une tâche pour sortir les poubelles tous les mardis », « Marque la vaisselle comme terminée ».",
+      "description": "Donetiaui prend en charge le Model Context Protocol (MCP), un standard ouvert qui relie les assistants IA aux applications. Une fois connecté, votre assistant peut consulter vos tâches et agir pour vous : « Qu’est-ce qui est prévu aujourd’hui ? », « Ajoute une tâche pour sortir les poubelles tous les mardis », « Marque la vaisselle comme terminée ».",
       "permissions": "L’assistant utilise votre compte : il voit exactement ce que vous voyez. Chaque modification respecte les mêmes droits d’accès et déclenche les mêmes rappels et webhooks que dans l’application.",
       "docs": "Consulter la documentation MCP",
       "tools": {
@@ -540,10 +540,10 @@
     },
     "enable": {
       "title": "Activer MCP sur votre serveur",
-      "description": "Sur une instance auto-hébergée, le point d’accès MCP est désactivé par défaut. Ajoutez ceci à votre fichier de configuration, puis redémarrez Donetick.",
+      "description": "Sur une instance auto-hébergée, le point d’accès MCP est désactivé par défaut. Ajoutez ceci à votre fichier de configuration, puis redémarrez Donetiaui.",
       "envVar": "Vous pouvez aussi définir la variable d’environnement DT_MCP_ENABLED=true.",
       "publicTitle": "Vérifier que votre serveur est accessible",
-      "public": "Les assistants hébergés dans le cloud accèdent à votre serveur depuis Internet, et non depuis votre réseau local. Une adresse LAN ou localhost ne leur convient donc pas. Donetick doit être accessible à une adresse publique en HTTPS, avec un certificat valide. Les clients exécutés sur votre ordinateur, comme Claude Code, peuvent utiliser une adresse locale.",
+      "public": "Les assistants hébergés dans le cloud accèdent à votre serveur depuis Internet, et non depuis votre réseau local. Une adresse LAN ou localhost ne leur convient donc pas. Donetiaui doit être accessible à une adresse publique en HTTPS, avec un certificat valide. Les clients exécutés sur votre ordinateur, comme Claude Code, peuvent utiliser une adresse locale.",
       "publicUrl": "L’URL du serveur ci-dessous correspond à l’adresse utilisée par cette application. S’il s’agit d’une adresse locale, remplacez-la par votre adresse publique dans les exemples."
     },
     "token": {
@@ -574,7 +574,7 @@
   },
   "calendar": {
     "title": "Synchronisation du calendrier",
-    "description": "Gardez vos tâches Donetick visibles dans votre application de calendrier préférée grâce à un abonnement iCalendar privé.",
+    "description": "Gardez vos tâches Donetiaui visibles dans votre application de calendrier préférée grâce à un abonnement iCalendar privé.",
     "plusTitle": "La synchronisation du calendrier est une fonctionnalité Plus",
     "plusNotice": "Passez à Plus pour vous abonner à vos tâches depuis Calendrier d'Apple, Google Agenda, Outlook et d'autres applications de calendrier.",
     "upgrade": "Passer à Plus",
@@ -609,12 +609,12 @@
     "loadFailed": "Impossible de charger votre abonnement au calendrier. Ce serveur ne prend peut-être pas encore en charge la synchronisation du calendrier."
   },
   "bridge": {
-    "title": "Donetick Bridge",
-    "description": "Connectez votre instance auto-hébergée à l'application Donetick officielle et recevez des notifications push natives fiables, sans maintenir votre propre infrastructure pour cela.",
+    "title": "Donetiaui Bridge",
+    "description": "Connectez votre instance auto-hébergée à l'application Donetiaui officielle et recevez des notifications push natives fiables, sans maintenir votre propre infrastructure pour cela.",
     "heroEyebrow": "Conçu pour l'auto-hébergement",
     "freeToStart": "Gratuit pour commencer",
     "heroTitle": "Gardez le contrôle. Ne manquez rien.",
-    "pricingSummary": "Commencez avec la formule gratuite. Passez à Plus si vous avez besoin de plus de notifications ou d'appareils, ou pour soutenir Donetick !",
+    "pricingSummary": "Commencez avec la formule gratuite. Passez à Plus si vous avez besoin de plus de notifications ou d'appareils, ou pour soutenir Donetiaui !",
     "connectedBadge": "Bridge est actif",
     "benefits": {
       "native": {
@@ -622,7 +622,7 @@
         "description": "Touchez votre foyer dans les applications officielles iOS et Android."
       },
       "support": {
-        "title": "Soutenir Donetick",
+        "title": "Soutenir Donetiaui",
         "description": "Votre formule contribue à financer le développement et la maintenance."
       },
       "simple": {
@@ -632,7 +632,7 @@
     },
     "privacyTitle": "Confidentiel par conception",
     "privacyNotice": "Le contenu des notifications (titre, corps et données) n'est relayé que pendant le traitement d'une requête ; il n'est jamais stocké ni journalisé. Bridge ne conserve que les informations de compte et d'appareils, et le nombre d'envois.",
-    "adminOnly": "Seul un administrateur Donetick peut configurer Bridge.",
+    "adminOnly": "Seul un administrateur Donetiaui peut configurer Bridge.",
     "notConnected": "Pas encore connecté",
     "checkingStatus": "Vérification de votre connexion Bridge...",
     "connectionTitle": "Votre connexion",
@@ -640,7 +640,7 @@
     "credentialsTitle": "Saisissez les identifiants de votre instance",
     "steps": {
       "1": "Créez votre compte Bridge",
-      "2": "Ajoutez cette instance Donetick",
+      "2": "Ajoutez cette instance Donetiaui",
       "3": "Collez les identifiants fournis"
     },
     "unnamedInstance": "Instance connectée",
@@ -834,7 +834,7 @@
     "states": {
       "healthy": {
         "badge": "Connecté",
-        "title": "Donetick communique avec le serveur",
+        "title": "Donetiaui communique avec le serveur",
         "description": "Les requêtes passent normalement. Si quelque chose semble encore obsolète, vérifiez de nouveau pour forcer un nouvel échange."
       },
       "degraded": {
@@ -844,7 +844,7 @@
       },
       "unreachable": {
         "badge": "Serveur injoignable",
-        "title": "Donetick ne parvient pas à joindre le serveur",
+        "title": "Donetiaui ne parvient pas à joindre le serveur",
         "description": "Le serveur n'a rien renvoyé. Il est peut-être arrêté, en cours de redémarrage ou bloqué par ce réseau."
       },
       "deviceOffline": {
@@ -864,7 +864,7 @@
     "checkUnreachable": "Le serveur n'a pas répondu.",
     "serverTitle": "Serveur",
     "unknownServer": "Aucun serveur configuré",
-    "officialServer": "Donetick Cloud",
+    "officialServer": "Donetiaui Cloud",
     "selfHostedServer": "Auto-hébergé",
     "serverVersion": "Version du serveur : {{version}}",
     "versionUnknown": "Version du serveur non communiquée",
@@ -875,10 +875,10 @@
     "httpStatus": "HTTP {{status}}",
     "statusPageAction": "Ouvrir la page d'état",
     "offlineSettings": "Paramètres hors ligne",
-    "statusPageTitle": "Page d'état de Donetick",
-    "statusPageDescription": "Contrôles d'état en direct, fenêtres de maintenance planifiées et suivi des incidents de Donetick Cloud.",
+    "statusPageTitle": "Page d'état de Donetiaui",
+    "statusPageDescription": "Contrôles d'état en direct, fenêtres de maintenance planifiées et suivi des incidents de Donetiaui Cloud.",
     "selfHostedTitle": "Vérifier un serveur auto-hébergé",
-    "selfHostedDescription": "La page d'état de Donetick Cloud ne couvre pas votre serveur. Vérifiez que votre instance Donetick fonctionne et qu'elle est joignable depuis cet appareil ou ce réseau.",
+    "selfHostedDescription": "La page d'état de Donetiaui Cloud ne couvre pas votre serveur. Vérifiez que votre instance Donetiaui fonctionne et qu'elle est joignable depuis cet appareil ou ce réseau.",
     "recentFailuresTitle": "Requêtes récentes en échec",
     "recentFailuresDescription": "Les dernières requêtes que le serveur a refusées ou auxquelles il n'a jamais répondu.",
     "noFailures": "Aucune requête en échec pendant cette session.",
@@ -1040,7 +1040,7 @@
   },
   "theme": {
     "title": "Préférences de thème",
-    "description": "Personnalisez Donetick avec un thème de couleur et choisissez le mode clair, sombre ou système.",
+    "description": "Personnalisez Donetiaui avec un thème de couleur et choisissez le mode clair, sombre ou système.",
     "skin": "Thème de couleur",
     "skinDescription": "Chaque thème existe en mode clair et sombre. Votre choix est enregistré sur cet appareil.",
     "skins": {
@@ -1084,9 +1084,9 @@
   },
   "localization": {
     "title": "Localisation",
-    "description": "Adaptez Donetick à votre langue, à votre format de date et au rythme de votre semaine.",
+    "description": "Adaptez Donetiaui à votre langue, à votre format de date et au rythme de votre semaine.",
     "language": "Langue",
-    "languageDescription": "Choisissez la langue utilisée dans Donetick.",
+    "languageDescription": "Choisissez la langue utilisée dans Donetiaui.",
     "languageDefaultsHint": "Changer de langue définit aussi les valeurs régionales par défaut pour les dates, l'heure et le premier jour de la semaine. Vous pouvez les ajuster ci-dessous.",
     "rtlNotice": "Cette langue s'écrit de droite à gauche (RTL)",
     "dateFormat": "Format de date",
@@ -1115,7 +1115,7 @@
     "title": "Paramètres avancés",
     "description": "Gérez l'accès hors ligne et la synchronisation avec votre cercle.",
     "offlineTitle": "Mode hors ligne",
-    "offlineDescription": "Continuez à utiliser Donetick hors ligne sur cet appareil ou navigateur. Vos modifications sont enregistrées localement et synchronisées dès votre retour en ligne.",
+    "offlineDescription": "Continuez à utiliser Donetiaui hors ligne sur cet appareil ou navigateur. Vos modifications sont enregistrées localement et synchronisées dès votre retour en ligne.",
     "offlineToggle": "Utiliser le mode hors ligne",
     "clearingOffline": "Effacement des données hors ligne...",
     "offlineHelper": "Le désactiver supprime les modifications hors ligne non synchronisées et les données enregistrées sur cet appareil ou navigateur.",
@@ -1153,16 +1153,16 @@
       "connecting": "Connexion aux mises à jour en temps réel...",
       "errored": "Les mises à jour en temps réel sont activées mais ne fonctionnent pas : {{error}}",
       "notConnected": "Les mises à jour en temps réel sont activées mais non connectées actuellement.",
-      "basicPlanNotice": "Disponible avec Donetick Plus. Activez les mises à jour en temps réel pour découvrir l'offre."
+      "basicPlanNotice": "Disponible avec Donetiaui Plus. Activez les mises à jour en temps réel pour découvrir l'offre."
     }
   },
   "privacyAnalytics": {
     "title": "Confidentialité et statistiques d'utilisation",
-    "description": "Donetick n'envoie jamais le nom, la description, les notes ni aucun autre contenu de vos tâches. L'enregistrement des sessions n'est jamais activé.",
+    "description": "Donetiaui n'envoie jamais le nom, la description, les notes ni aucun autre contenu de vos tâches. L'enregistrement des sessions n'est jamais activé.",
     "analyticsToggle": "Statistiques d'utilisation anonymes",
-    "analyticsHelper": "Aidez à améliorer Donetick en partageant des statistiques d'utilisation anonymes.",
+    "analyticsHelper": "Aidez à améliorer Donetiaui en partageant des statistiques d'utilisation anonymes.",
     "crashToggle": "Rapports de plantage",
-    "crashHelper": "En cas de plantage de Donetick, envoyez-nous l'erreur et les actions qui l'ont précédée, sans aucun contenu de tâche.",
+    "crashHelper": "En cas de plantage de Donetiaui, envoyez-nous l'erreur et les actions qui l'ont précédée, sans aucun contenu de tâche.",
     "footnote": "Vous pouvez modifier ces choix à tout moment."
   },
   "subscription": {
@@ -1315,7 +1315,7 @@
     "iosStep1": "1. Ouvrez l'application <b>Réglages</b> de votre appareil",
     "iosStep2": "2. Touchez votre nom en haut de l'écran",
     "iosStep3": "3. Touchez <b>Abonnements</b>",
-    "iosStep4": "4. Recherchez <b>Donetick</b> et touchez son nom",
+    "iosStep4": "4. Recherchez <b>Donetiaui</b> et touchez son nom",
     "iosStep5": "5. Tapez sur <b>Annuler l'abonnement</b>",
     "iosNote": "<b>Remarque :</b> Si vous avez souscrit via iOS et utilisez la version web ou pour ordinateur, vous devez résilier l'abonnement dans les réglages d'iOS comme décrit ci-dessus.",
     "androidHeading": "Sur Android :",
@@ -1323,7 +1323,7 @@
     "androidStep2": "2. Touchez l'icône de profil en haut à droite",
     "androidStep3": "3. Touchez <b>Paiements et abonnements</b>",
     "androidStep4": "4. Touchez <b>Abonnements</b>",
-    "androidStep5": "5. Recherchez <b>Donetick</b> et tapez sur son nom",
+    "androidStep5": "5. Recherchez <b>Donetiaui</b> et tapez sur son nom",
     "androidStep6": "6. Tapez sur <b>Résilier l'abonnement</b>",
     "androidNote": "<b>Remarque :</b> Si vous avez souscrit via Google Play et utilisez la version web ou pour ordinateur, vous devez résilier l'abonnement dans Google Play comme décrit ci-dessus.",
     "webHeading": "Pour les abonnements souscrits sur le web ou sur ordinateur :",

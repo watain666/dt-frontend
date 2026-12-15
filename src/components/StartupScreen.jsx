@@ -29,7 +29,7 @@ const StartupScreen = () => (
       </div>
       <div className='startup-screen__copy'>
         <div className='startup-screen__name'>
-          Done<span>tick</span>
+          Done<span>tiaui</span>
         </div>
         <div className='startup-screen__caption'>
           <span lang='en'>Getting things ready</span>

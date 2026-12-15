@@ -17,34 +17,34 @@ const TermsView = () => {
 
       <h2>1. Agreement</h2>
       <p>
-        By creating an account or using Donetick Cloud at donetick.com (the
+        By creating an account or using Donetiaui Cloud at donetick.com (the
         "Service"), you agree to these Terms. If you don't agree, don't use the
-        Service. Donetick is made by Favoro LLC ("we", "us", "our").
+        Service. Donetiaui is made by Favoro LLC ("we", "us", "our").
       </p>
 
       <h2>2. Cloud vs. self-hosted</h2>
-      <p>Donetick comes in two flavors, and they're governed differently.</p>
+      <p>Donetiaui comes in two flavors, and they're governed differently.</p>
       <p>
-        <strong>Donetick Cloud</strong> is the hosted service we run at
+        <strong>Donetiaui Cloud</strong> is the hosted service we run at
         donetick.com. These Terms cover it.
       </p>
       <p>
-        <strong>Self-hosted Donetick</strong> is the open-source software you
+        <strong>Self-hosted Donetiaui</strong> is the open-source software you
         run on your own server. It's licensed under the GNU Affero General
         Public License v3 (AGPLv3), and that license, not these Terms, governs
         your rights to use, modify, and share it. Nothing here is meant to
         restrict anything the AGPLv3 grants you.
       </p>
       <p>
-        If you run Donetick yourself, hosting, security, backups, updates, and
+        If you run Donetiaui yourself, hosting, security, backups, updates, and
         data-protection obligations are yours, not ours. We don't provide
         support guarantees for self-hosted installs unless we've agreed to that
         separately in writing.
       </p>
 
-      <h2>3. What Donetick does</h2>
+      <h2>3. What Donetiaui does</h2>
       <p>
-        Donetick helps you and the people in your circle track tasks, chores,
+        Donetiaui helps you and the people in your circle track tasks, chores,
         and recurring schedules. It's a productivity tool, not professional,
         legal, financial, or medical advice.
       </p>
@@ -59,20 +59,20 @@ const TermsView = () => {
 
       <h2>5. Acceptable use</h2>
       <p>
-        Don't use Donetick to break the law, infringe anyone's rights, upload
+        Don't use Donetiaui to break the law, infringe anyone's rights, upload
         malware, harass other users, send spam, gain unauthorized access to our
         systems or anyone's account, circumvent usage limits, or overload the
         Service.
       </p>
       <p>
-        Don't use Donetick Cloud to run a competing hosted service without our
+        Don't use Donetiaui Cloud to run a competing hosted service without our
         written permission. This applies only to our Cloud Service and takes
         nothing away from your AGPLv3 rights to the self-hosted software.
       </p>
 
       <h2>6. Your content</h2>
       <p>
-        You own everything you put into Donetick: your tasks, chores, labels,
+        You own everything you put into Donetiaui: your tasks, chores, labels,
         comments, and files. You grant us a limited license to host, store,
         process, and transmit it solely to operate, secure, troubleshoot, and
         improve the Service for you. We don't sell your content, and we don't
@@ -103,8 +103,9 @@ const TermsView = () => {
 
       <h2>8. Plans and billing</h2>
       <p>
-        Donetick offers a free plan and paid plans billed monthly or annually in
-        advance through Stripe. Paid plans renew automatically until you cancel.
+        Donetiaui offers a free plan and paid plans billed monthly or annually
+        in advance through Stripe. Paid plans renew automatically until you
+        cancel.
       </p>
       <p>
         You can cancel any time from your settings. Cancelling stops future
@@ -126,7 +127,7 @@ const TermsView = () => {
 
       <h2>10. Third-party integrations</h2>
       <p>
-        Donetick connects to outside services like messaging platforms,
+        Donetiaui connects to outside services like messaging platforms,
         authentication providers, and webhooks. Those are governed by their own
         terms and privacy policies, and we're not responsible for services we
         don't control. Make sure you're authorized to connect whatever you
@@ -135,7 +136,7 @@ const TermsView = () => {
 
       <h2>11. Our brand</h2>
       <p>
-        You own your content; we own the Donetick name, logo, branding, and the
+        You own your content; we own the Donetiaui name, logo, branding, and the
         proprietary parts of the Cloud Service. The AGPLv3 covers the software,
         not our trademarks, so please don't use our name or logo in a way that
         suggests we endorse or sponsor you.
@@ -143,7 +144,7 @@ const TermsView = () => {
 
       <h2>12. Termination</h2>
       <p>
-        You can stop using Donetick and delete your account at any time from
+        You can stop using Donetiaui and delete your account at any time from
         Settings. We may suspend or end access if you violate these Terms, or
         where we need to address abuse, fraud, a security incident, a legal
         obligation, or unpaid fees. Where it's practical, we'll give you notice

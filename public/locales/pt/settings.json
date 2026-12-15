@@ -109,7 +109,7 @@
       },
       "feedback": {
         "title": "Enviar feedback",
-        "description": "Conte como o Donetick está funcionando para você ou peça um recurso."
+        "description": "Conte como o Donetiaui está funcionando para você ou peça um recurso."
       },
       "bugReport": {
         "title": "Relatar um erro",
@@ -117,7 +117,7 @@
       },
       "widgets": {
         "title": "Widgets da tela inicial",
-        "description": "Escolha como os widgets do Donetick aparecem na tela inicial deste dispositivo."
+        "description": "Escolha como os widgets do Donetiaui aparecem na tela inicial deste dispositivo."
       },
       "sidepanel": {
         "title": "Personalização do painel lateral",
@@ -155,8 +155,8 @@
     "codeCopied": "Código copiado para a área de transferência",
     "linkCopied": "Link de convite copiado para a área de transferência",
     "myCircle": "meu círculo",
-    "shareTitle": "Entre em {{name}} no Donetick",
-    "shareText": "Gostaria de convidar você para entrar em {{name}} no Donetick.",
+    "shareTitle": "Entre em {{name}} no Donetiaui",
+    "shareText": "Gostaria de convidar você para entrar em {{name}} no Donetiaui.",
     "shareDialogTitle": "Compartilhar convite do círculo",
     "leave": "Sair do círculo",
     "leaveConfirmTitle": "Sair do círculo",
@@ -392,7 +392,7 @@
     "tokenFailed": "Não foi possível criar o token. Tente novamente.",
     "about": {
       "title": "Para que serve",
-      "description": "O Donetick é compatível com o Model Context Protocol (MCP), um padrão aberto que conecta assistentes de IA a aplicativos. Depois de conectado, o assistente pode consultar e gerenciar suas tarefas por você: “O que tenho para hoje?”, “Adicione tirar o lixo toda terça-feira”, “Marque lavar a louça como concluído”.",
+      "description": "O Donetiaui é compatível com o Model Context Protocol (MCP), um padrão aberto que conecta assistentes de IA a aplicativos. Depois de conectado, o assistente pode consultar e gerenciar suas tarefas por você: “O que tenho para hoje?”, “Adicione tirar o lixo toda terça-feira”, “Marque lavar a louça como concluído”.",
       "permissions": "O assistente usa sua conta e vê exatamente o que você vê. Cada alteração segue as mesmas permissões, lembretes e webhooks do aplicativo.",
       "docs": "Ler a documentação do MCP",
       "tools": {
@@ -405,10 +405,10 @@
     },
     "enable": {
       "title": "Ative no seu servidor",
-      "description": "Em uma instalação auto-hospedada, o endpoint MCP fica desativado por padrão. Adicione este trecho ao arquivo de configuração e reinicie o Donetick.",
+      "description": "Em uma instalação auto-hospedada, o endpoint MCP fica desativado por padrão. Adicione este trecho ao arquivo de configuração e reinicie o Donetiaui.",
       "envVar": "Você também pode definir a variável de ambiente DT_MCP_ENABLED=true.",
       "publicTitle": "Verifique se o servidor está acessível",
-      "public": "Assistentes executados na nuvem acessam seu servidor pela internet, não pela sua rede local. Por isso, um endereço LAN ou localhost não funciona para eles. O Donetick precisa estar disponível em um endereço acessível, via HTTPS com um certificado válido. Clientes executados no seu computador, como o Claude Code, podem usar um endereço local.",
+      "public": "Assistentes executados na nuvem acessam seu servidor pela internet, não pela sua rede local. Por isso, um endereço LAN ou localhost não funciona para eles. O Donetiaui precisa estar disponível em um endereço acessível, via HTTPS com um certificado válido. Clientes executados no seu computador, como o Claude Code, podem usar um endereço local.",
       "publicUrl": "A URL do servidor abaixo é o endereço usado por este aplicativo. Se for um endereço local, substitua-o pelo endereço público nos exemplos."
     },
     "token": {
@@ -640,7 +640,7 @@
     "title": "Configurações avançadas",
     "description": "Configure recursos avançados como webhooks e atualizações em tempo real para aumentar sua produtividade.",
     "offlineTitle": "Suporte offline",
-    "offlineDescription": "Continue usando o Donetick offline neste dispositivo ou navegador. Suas alterações são salvas localmente e sincronizadas quando você voltar a ficar online.",
+    "offlineDescription": "Continue usando o Donetiaui offline neste dispositivo ou navegador. Suas alterações são salvas localmente e sincronizadas quando você voltar a ficar online.",
     "offlineToggle": "Ativar suporte offline",
     "offlineHelper": "Desativar isso remove as alterações offline não sincronizadas e os dados offline salvos neste dispositivo ou navegador.",
     "offlineEnabled": "Modo offline ativado neste dispositivo/navegador",
@@ -675,11 +675,11 @@
   },
   "privacyAnalytics": {
     "title": "Privacy & Analytics",
-    "description": "Donetick never sends task names, descriptions, notes, or other task content. Session recording is never enabled.",
+    "description": "Donetiaui never sends task names, descriptions, notes, or other task content. Session recording is never enabled.",
     "analyticsToggle": "Anonymous analytics",
-    "analyticsHelper": "Help improve Donetick by sharing anonymous usage statistics.",
+    "analyticsHelper": "Help improve Donetiaui by sharing anonymous usage statistics.",
     "crashToggle": "Crash reports",
-    "crashHelper": "Send us the error and what led to it when Donetick crashes no task content.",
+    "crashHelper": "Send us the error and what led to it when Donetiaui crashes no task content.",
     "footnote": "You can change these choices at any time."
   },
   "subscription": {

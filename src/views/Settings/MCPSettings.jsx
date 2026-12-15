@@ -179,11 +179,11 @@ const MCPSettings = () => {
   }
 
   const snippets = {
-    claudeCode: `claude mcp add --transport http donetick ${serverURL} \\
+    claudeCode: `claude mcp add --transport http donetiaui ${serverURL} \\
   --header "secretkey: ${secret}"`,
     claudeDesktop: `{
   "mcpServers": {
-    "donetick": {
+    "donetiaui": {
       "command": "npx",
       "args": [
         "-y",
@@ -200,11 +200,11 @@ const MCPSettings = () => {
     // through its secure setup and pasting one into a chat is what we avoid.
     // One line once copied; split here only to stay inside the line length.
     muse: [
-      `Add Donetick to Muse. Connect to my Donetick MCP server at ${serverURL}`,
-      '(Streamable HTTP). Authenticate with a Donetick API token in the',
+      `Add Donetiaui to Muse. Connect to my Donetiaui MCP server at ${serverURL}`,
+      '(Streamable HTTP). Authenticate with a Donetiaui API token in the',
       '`secretkey` header. Ask me for the token through your secure setup,',
       'never ask me to paste it here. Register it as custom connector',
-      'custom.donetick, list the available tools, and confirm the connection',
+      'custom.donetiaui, list the available tools, and confirm the connection',
       'with a read-only list_chores call.',
     ].join(' '),
     verify: `curl -X POST ${serverURL} \\
