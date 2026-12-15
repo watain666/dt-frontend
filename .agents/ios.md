@@ -41,6 +41,21 @@ npm run ios:testflight  # 重新建置、簽章並上傳 TestFlight
 
 完成條件：實際 Mac 建置成功取得 IPA；上傳另確認 App Store Connect 處理完成並顯示正確 Bundle ID、Version、Build。現有 Fastlane 僅上傳，不會自動提交外部測試審核或邀請測試者。
 
+## 4. 使用 GitHub Actions（無本機 Mac）
+
+本儲存庫提供手動觸發的 [ios-testflight.yml](../.github/workflows/ios-testflight.yml)，在 GitHub Actions `macos-26` runner 上執行 Fastlane 打包與 TestFlight 上傳。
+
+在 GitHub Repository Secrets 設定以下項目（base64 檔請使用 `base64 -w 0` 編碼）：
+
+- `IOS_TEAM_ID`：10 碼 Apple Team ID
+- `IOS_P12_BASE64`、`IOS_P12_PASSWORD`：Apple Distribution 憑證 `.p12`（可於 Linux 用 `openssl` 產生 CSR、上傳 Apple Developer 下載 `.cer` 後合成 `.p12`）與其密碼
+- `IOS_PROFILE_APP_BASE64`、`IOS_PROFILE_WIDGET_BASE64`、`IOS_PROFILE_SHARE_BASE64`：三個 target 對應的 App Store `.mobileprovision`（workflow 會自動從檔案讀取 Profile 名稱並安裝）
+- `IOS_GOOGLE_SERVICE_PLIST_BASE64`：XML 格式 `GoogleService-Info.plist`
+- `VITE_APP_GOOGLE_CLIENT_ID`：Web Google OAuth Client ID
+- `ASC_KEY_ID`、`ASC_ISSUER_ID`、`ASC_KEY_P8_BASE64`：App Store Connect API Key（僅上傳 TestFlight 需要）
+
+公開設定（`IOS_APP_ID`、`IOS_APP_NAME`、`IOS_APP_GROUP`、`IOS_ASSOCIATED_DOMAIN`、`VITE_APP_API_URL`、`VITE_APP_REDIRECT_URL`）已內建本服務預設值，必要時可用 GitHub Repository Variables 覆寫。到 GitHub Actions 選擇 **iOS TestFlight → Run workflow** 即可建置並上傳；取消勾選 `upload` 可先只驗證簽章打包。
+
 ## 驗證範圍
 
 `npm run test:ios-config` 驗證 dotenv／CI 優先順序、三個 target 共用設定、Firebase 一致性、私鑰預檢、建置順序與 Git 排除規則；Linux 的通過結果不代表 Xcode 簽章或 TestFlight 已成功。修改原生設定時仍需在 Mac 驗證 Xcode 建置、App Group 資料共享與登入回呼。
