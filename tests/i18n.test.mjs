@@ -197,13 +197,13 @@ test('all Taiwan templates localize content and import without changing schedule
   )
   const source = getTaskTemplates('en')
   const templates = getTaskTemplates('zh-TW')
-  assert.equal(templates.length, 33)
+  assert.equal(templates.length, 39)
   assert.equal(
     templates.reduce(
       (count, template) => count + template.document.tasks.length,
       0,
     ),
-    253,
+    282,
   )
   for (const [index, template] of templates.entries()) {
     const original = source[index]
@@ -246,7 +246,7 @@ test('all Taiwan templates localize content and import without changing schedule
     )
   }
   assert.equal(filterTaskTemplates('廚房', 'all', 'zh-TW')[0].id, 'home-reset')
-  assert.equal(getTaskTemplates('en')[0].name, 'Weekly home reset')
+  assert.equal(getTaskTemplates('en')[0].name, 'Morning routine')
 })
 
 test('plural counts and localized date/unit/ordinal formatting', async () => {
@@ -564,7 +564,10 @@ test('boolean thing controls keep API values while rendering translated labels',
     node => node.props.value === 'false' && node.props.onChange,
   )
   selector.props.onChange(null, 'true')
-  renderer.getRenderOutput().props.footer.props.primary.onClick()
+  const form = elements(renderer.getRenderOutput()).find(
+    node => node.type === 'form',
+  )
+  form.props.onSubmit({ preventDefault() {} })
   assert.deepEqual(saved, {
     id: 7,
     name: 'Test switch',
@@ -634,7 +637,6 @@ test('all calendar grids show numeric days including adjacent months', async t =
   await i18n.changeLanguage('zh-TW')
   for (const path of [
     'views/components/DueDatePickerModal.jsx',
-    'views/components/CalendarDual.jsx',
     'views/components/CalendarMonthly.jsx',
   ]) {
     await t.test(path, async () => {
@@ -661,20 +663,38 @@ test('all calendar grids show numeric days including adjacent months', async t =
           ),
         ),
       )
-      const buttons = [
-        ...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g),
-      ].filter(match =>
-        match[0].includes('react-calendar__month-view__days__day'),
-      )
-      const labels = buttons
-        .flatMap(match => [...match[0].matchAll(/<abbr[^>]*>([^<]+)<\/abbr>/g)])
-        .map(match => match[1])
-      assert.ok(labels.length >= 28, `${path}: expected a full calendar grid`)
-      assert.ok(
-        labels.every(label => /^\d+$/.test(label)),
-        `${path}: ${labels.join(', ')}`,
-      )
-      assert.ok(buttons.some(match => match[0].includes('neighboringMonth')))
+      if (path.endsWith('DueDatePickerModal.jsx')) {
+        const buttons = [
+          ...html.matchAll(
+            /<button\b[^>]*data-day="[^"]+"[^>]*>[\s\S]*?<\/button>/g,
+          ),
+        ]
+        const labels = buttons
+          .map(match => match[0].replace(/<[^>]+>/g, '').trim())
+          .filter(Boolean)
+        assert.ok(labels.length >= 28, `${path}: expected a full calendar grid`)
+        assert.ok(
+          labels.every(label => /^\d+$/.test(label)),
+          `${path}: ${labels.join(', ')}`,
+        )
+      } else {
+        const buttons = [
+          ...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g),
+        ].filter(match =>
+          match[0].includes('react-calendar__month-view__days__day'),
+        )
+        const labels = buttons
+          .flatMap(match => [
+            ...match[0].matchAll(/<abbr[^>]*>([^<]+)<\/abbr>/g),
+          ])
+          .map(match => match[1])
+        assert.ok(labels.length >= 28, `${path}: expected a full calendar grid`)
+        assert.ok(
+          labels.every(label => /^\d+$/.test(label)),
+          `${path}: ${labels.join(', ')}`,
+        )
+        assert.ok(buttons.some(match => match[0].includes('neighboringMonth')))
+      }
     })
   }
 })

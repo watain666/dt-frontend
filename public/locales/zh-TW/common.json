@@ -87,12 +87,14 @@
     "points": "點數",
     "rewards": "獎勵",
     "settings": "設定",
-    "reportBug": "回報問題",
     "openMenu": "開啟選單",
     "collapseMenu": "收合選單",
     "expandMenu": "展開選單",
     "primaryNavigation": "主要導覽",
-    "profile": "個人資料"
+    "profile": "個人資料",
+    "today": "今天",
+    "upcoming": "未來 7 天",
+    "templates": "日常範本"
   },
   "search": {
     "title": "搜尋",
@@ -103,11 +105,12 @@
     "recent": "最近搜尋",
     "empty": {
       "title": "找不到直接符合的結果",
-      "subtitle": "你仍可用這些文字篩選任務清單。",
+      "searchArchived": "包含已封存的任務",
       "actionsSubtitle": "沒有符合的頁面或操作，按退格鍵即可搜尋所有內容。"
     },
     "groups": {
       "tasks": "任務",
+      "archivedTasks": "已封存的任務",
       "history": "筆記",
       "projects": "專案",
       "labels": "標籤",
@@ -132,7 +135,10 @@
       "viewPoints": "查看點數",
       "openSettings": "開啟設定",
       "filterTasks": "顯示符合「{{query}}」的任務",
-      "filterTasksSubtitle": "篩選任務清單"
+      "filterTasksSubtitle": "篩選任務清單",
+      "viewToday": "檢視今天",
+      "viewUpcoming": "檢視未來 7 天",
+      "viewTemplates": "檢視日常範本"
     },
     "footer": {
       "navigate": "移動選項",
@@ -234,7 +240,6 @@
   "getStarted": "開始使用",
   "imageLoadFailed": "無法載入圖片。",
   "typeHere": "在這裡輸入…",
-  "summaryOfChores": "你的任務摘要",
   "loadingOffline": "目前處於離線狀態",
   "loadingOfflineSub": "離線時此功能不可用。請檢查您的網路連接，然後重試。",
   "loadingSlow": "載入時間比平常久，請稍候或確認網路連線。",
@@ -272,7 +277,7 @@
     "impersonateUser": "代為操作其他帳號",
     "switchToLight": "切換為淺色模式",
     "switchToDark": "切換為深色模式",
-    "unlockPremium": "解鎖進階功能",
+    "unlockPremium": "解鎖更多 Donetiaui 功能",
     "impersonating": "正在代為操作",
     "toggleThemeAppearance": "切換外觀主題",
     "upgradeToPlus": "升級為 Plus"
@@ -369,8 +374,8 @@
     "minutesAgo": "{{count}} 分鐘前",
     "hoursAgo": "{{count}}小時前",
     "offline": "離線",
-    "serverUnreachable": "無法到達伺服器",
-    "serverDegraded": "伺服器有問題",
+    "serverUnreachable": "無法連線至 Donetiaui",
+    "serverDegraded": "Donetiaui 目前發生異常",
     "lastSyncFailed": "上次同步未完成",
     "changesWaiting_one": "{{count}} 改變等待",
     "changesWaiting_other": "{{count}} 個變更正在等待",
@@ -405,8 +410,6 @@
   },
   "attachments": "附件",
   "fileNumbered": "文件{{index}}",
-  "noAttachmentsTitle": "無附件",
-  "noAttachmentsDescription": "新增至此任務的照片和檔案將顯示在此。",
   "kbSize": "{{size}} KB",
   "logoAlt": "標誌",
   "notification": {
@@ -524,14 +527,13 @@
       "ariaLabel": "您可以使用 Donetiaui 做什麼",
       "goToStep": "轉到步驟 {{number}}",
       "slidePosition": "{{index}}，共 {{total}}",
-      "turnOnReminders": "打開提醒",
-      "notNow": "現在不行",
       "next": "下一步"
     },
     "getStarted": {
       "subtitleSignupEnabled": "建立帳號以在任何地方同步，或登入並從上次中斷的地方繼續。",
       "subtitleSignupDisabled": "登入您的帳號以從上次停下的地方繼續。",
       "createAccount": "建立帳號",
+      "signUpWithEmail": "使用電子郵件註冊",
       "alreadyHaveAccount": "我已經有一個帳號",
       "signIn": "登入",
       "connectSelfHosted": "連接到自架伺服器"
@@ -593,24 +595,52 @@
     "close": "關閉"
   },
   "circleSetup": {
+    "chooseTitle": "您的圈子",
+    "chooseSubtitle": "圈子是您共享任務的成員群組，也可以只有您自己。",
+    "startOwn": "建立自己的圈子",
+    "startOwnBody": "立即設定您的任務，隨時都可以邀請成員加入。",
+    "joinExisting": "加入現有圈子",
+    "joinExistingBody": "已經有人使用 Donetiaui 並提供給您邀請碼。",
     "inviteTitle": "帶上你的小隊",
     "inviteSubtitle": "加入您的圈子的每個人都會看到相同的家務，輪到自己做，並自動保持同步。",
     "joinTitle": "加入群組",
     "joinSubtitle": "輸入為您提供的代碼，我們將發送加入請求 - 只需得到圈子所有者的批准即可。",
     "loadingCode": "載入中…",
     "copyCodeAria": "複製圈碼",
-    "copyLinkInstead": "而是複製邀請連結",
+    "shareInvite": "分享邀請連結",
+    "shareTitle": "在 Donetiaui 上加入我",
+    "shareText": "我已在 Donetiaui 建立群組，方便大家一起分擔與輪流處理家務。點選加入：",
+    "shareTextNamed": "我已在 Donetiaui 建立「{{name}}」，方便大家一起分擔與輪流處理家務。點選加入：",
+    "shareDialogTitle": "分享邀請",
     "continue": "繼續",
-    "joinInstead": "加入現有圈子",
     "codePlaceholder": "輸入邀請碼",
     "joinButton": "加入群組",
     "back": "返回",
     "codeCopied": "已將邀請碼複製到剪貼簿",
     "linkCopied": "已將連結複製到剪貼簿",
-    "requestSentTitle": "請求已發送",
-    "requestSentBody": "您的加入請求已發送！您需要先獲得圈子所有者的批准，然後才能查看他們的雜務。進入後您會收到通知。",
     "alreadyMember": "你已經是這個群組的成員",
-    "joinFailed": "無法加入群組"
+    "joinFailed": "無法加入群組",
+    "codeNotFound": "這個邀請碼無效，請檢查後再試一次。",
+    "codeUnavailable": "無法載入您的邀請碼，您可以在「設定」中查看。"
+  },
+  "circleWaiting": {
+    "title": "請通知管理員核准加入",
+    "body": "我們已送出您的申請，須由圈子管理員核准後才能加入。",
+    "bodyNamed": "我們已送出您加入「{{name}}」的申請，須由圈子管理員核准後才能加入。",
+    "remind": "通知管理員",
+    "check": "我已獲得核准",
+    "autoCheck": "獲得核准後，此頁面會自動繼續。",
+    "notYet": "尚未核准。管理員可至「設定」中的「您的圈子」進行核准。",
+    "checkFailed": "無法確認狀態，請檢查網路連線後再試一次。",
+    "differentCode": "使用其他邀請碼",
+    "lookAround": "等待期間先四處看看",
+    "lookAroundHint": "您現在新增的任務不會移轉到該圈子。",
+    "shareTitle": "核准我的加入申請",
+    "shareText": "我已申請在 Donetiaui 加入您的圈子，可以幫我在這裡核准嗎？",
+    "shareTextNamed": "我已申請在 Donetiaui 加入「{{name}}」，可以幫我在這裡核准嗎？",
+    "linkCopied": "已複製連結，請傳送給圈子管理員。",
+    "declinedTitle": "您的申請未獲核准",
+    "declinedBody": "您可以建立自己的圈子，或嘗試其他邀請碼。"
   },
   "joinCircle": {
     "title": "邀請您加入圈子",
@@ -662,10 +692,13 @@
     "allSet": "你已經準備好了",
     "subtitle": "您的工作區已準備就緒。這就是裡面等待的東西。",
     "continue": "繼續",
+    "startFromTemplate": "從現成日常範本開始",
     "readyShared": "全屋分擔家務",
     "readyRecurring": "現實生活中的重複時間表",
     "readyCapture": "透過語音、照片或文字捕捉",
-    "readyReminders": "提醒和主螢幕小工具"
+    "readyReminders": "提醒和主螢幕小工具",
+    "joined": "您已加入圈子，以下是您可以開始使用的功能。",
+    "joinedNamed": "您已加入「{{name}}」，以下是您可以開始使用的功能。"
   },
   "home": {
     "customize": {
@@ -727,7 +760,6 @@
     "review": {
       "title": "需要你審核",
       "pendingTitle": "待審核",
-      "myPendingTitle": "我的待審核任務",
       "action": "審核全部"
     },
     "circle": {
@@ -768,5 +800,64 @@
       "voice": "使用語音新增",
       "scan": "掃描並新增任務"
     }
+  },
+  "starterTasks": {
+    "title": "您想讓 Donetiaui 記住哪些事？",
+    "subtitle": "挑選想追蹤的項目，我們會為您推薦幾個起步任務。",
+    "householdLabel": "使用對象是誰？",
+    "household": {
+      "solo": "只有我自己",
+      "partner": "我與伴侶",
+      "roommates": "室友",
+      "family": "家庭"
+    },
+    "interestsLabel": "想要追蹤的項目",
+    "interests": {
+      "cleaning": "居家清潔",
+      "kitchen": "廚房",
+      "pets": "寵物",
+      "money": "帳單與財務",
+      "car": "汽車",
+      "homeMaintenance": "居家維護",
+      "appliances": "家電",
+      "tech": "科技與備份",
+      "documents": "證件與續約",
+      "todos": "純待辦事項"
+    },
+    "showSuggestions": "顯示建議任務",
+    "continue": "繼續",
+    "skip": "暫時略過",
+    "reviewTitle": "這是您的起步清單",
+    "reviewSubtitle": "這些任務會自動重複，只需設定一次。不適合的項目可以直接取消勾選。",
+    "dueToday": "首次到期：今天",
+    "dueTomorrow": "首次到期：明天",
+    "dueInDays_one": "首次到期：{{count}} 天後",
+    "dueInDays_other": "首次到期：{{count}} 天後",
+    "addTasks_one": "新增 {{count}} 項任務",
+    "addTasks_other": "新增 {{count}} 項任務",
+    "back": "返回",
+    "failedTitle": "無法新增您的任務",
+    "failedBody": "請檢查網路連線後再試一次，或先略過稍後再新增。"
+  },
+  "calendar": {
+    "today": "今天",
+    "tomorrow": "明天",
+    "yesterday": "昨天",
+    "lastWeekday": "上{{day}}"
+  },
+  "agenda": {
+    "tomorrow": "明天",
+    "overdue": "已逾期",
+    "today": "今天",
+    "emptyToday": {
+      "title": "今天沒有待辦任務了",
+      "description": "指派給您或未指派的任務若在今天到期或已逾期，都會顯示在這裡。"
+    },
+    "emptyUpcoming": {
+      "title": "未來 7 天內沒有到期任務",
+      "description": "指派給您或未指派的任務在到期前一週會顯示在這裡。"
+    },
+    "viewUpcoming": "檢視未來 7 天",
+    "viewTasks": "檢視所有任務"
   }
 }

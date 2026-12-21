@@ -28,11 +28,29 @@ export const registerSearchProvider = provider => {
 
 export const getSearchProviders = () => [...providers]
 
+export const filterSearchDocuments = (documents, showArchived) =>
+  showArchived ? documents : documents.filter(item => !item.isArchived)
+
+export const getSearchGroup = item =>
+  item.provider === 'tasks' && item.isArchived ? 'archivedTasks' : item.provider
+
+export const resolveSearchRecents = (recents, visibleDocuments) => {
+  const currentById = new Map(visibleDocuments.map(item => [item.id, item]))
+  return recents.flatMap(item => {
+    const current = currentById.get(item.id)
+    if (current) return [current]
+    // A saved task or note snapshot may predate an archive or deletion.
+    return item.provider === 'tasks' || item.provider === 'history'
+      ? []
+      : [item]
+  })
+}
+
 const document = (provider, item) => ({ provider, ...item })
 
 registerSearchProvider({
   id: 'tasks',
-  getDocuments: ({ chores, membersById, projectsById, t }) =>
+  getDocuments: ({ chores, membersById, projectsById, t = key => key }) =>
     chores.map(chore => {
       const labels =
         chore.labelsV2?.map(label => label.name).filter(Boolean) || []
@@ -44,6 +62,7 @@ registerSearchProvider({
       return document('tasks', {
         id: `task:${chore.id}`,
         entityId: chore.id,
+        isArchived: chore.isActive === false,
         title: chore.name || t('common:search.result.untitledTask'),
         subtitle:
           [project?.name, ...labels].filter(Boolean).join(' · ') ||
@@ -60,7 +79,13 @@ registerSearchProvider({
 
 registerSearchProvider({
   id: 'history',
-  getDocuments: ({ choresById, formatDate, history, membersById, t }) =>
+  getDocuments: ({
+    choresById,
+    formatDate,
+    history,
+    membersById,
+    t = key => key,
+  }) =>
     history.flatMap(entry => {
       const note = stripHtml(entry.notes).trim()
       if (!note) return []
@@ -71,6 +96,7 @@ registerSearchProvider({
         document('history', {
           id: `history:${entry.id}`,
           entityId: entry.id,
+          isArchived: chore?.isActive === false,
           title:
             chore?.name || entry.choreName || t('common:search.result.note'),
           subtitle: [
@@ -92,7 +118,7 @@ registerSearchProvider({
 
 registerSearchProvider({
   id: 'projects',
-  getDocuments: ({ projects, t }) =>
+  getDocuments: ({ projects, t = key => key }) =>
     projects.map(project =>
       document('projects', {
         id: `project:${project.id}`,
@@ -109,7 +135,7 @@ registerSearchProvider({
 
 registerSearchProvider({
   id: 'labels',
-  getDocuments: ({ labels, t }) =>
+  getDocuments: ({ labels, t = key => key }) =>
     labels.map(label =>
       document('labels', {
         id: `label:${label.id}`,
@@ -125,7 +151,7 @@ registerSearchProvider({
 
 registerSearchProvider({
   id: 'people',
-  getDocuments: ({ members, t }) =>
+  getDocuments: ({ members, t = key => key }) =>
     members.map(member =>
       document('people', {
         id: `person:${member.userId}`,
@@ -143,16 +169,20 @@ registerSearchProvider({
 
 registerSearchProvider({
   id: 'settings',
-  getDocuments: ({ isParent, t }) =>
+  getDocuments: ({ isParent, t = key => key }) =>
     SETTINGS_SECTIONS.filter(({ parentOnly }) => !parentOnly || isParent).map(
-      ({ id, to }) =>
+      ({ contents = [], id, to }) =>
         document('settings', {
           id: `setting:${id}`,
           entityId: id,
           title: t(`overview.sections.${id}.title`),
           subtitle: t('common:search.groups.settings'),
           body: t(`overview.sections.${id}.description`),
-          keywords: `preferences configuration ${id}`,
+          keywords: [
+            'preferences configuration',
+            id,
+            ...contents.map(key => t(key)),
+          ].join(' '),
           route: to ?? `/settings/${id}`,
         }),
     ),

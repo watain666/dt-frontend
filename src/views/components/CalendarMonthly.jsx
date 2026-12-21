@@ -68,17 +68,6 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
         onChange={d => {
           onDateChange(new Date(d))
         }}
-        // format the days from MON, TUE, WED, THU, FRI, SAT, SUN to first three letters:
-        formatShortWeekday={(locale, date) =>
-          new Intl.DateTimeFormat(locale, {
-            weekday: 'narrow',
-          }).format(date)
-        }
-        formatMonth={(locale, date) =>
-          new Intl.DateTimeFormat(locale, {
-            month: 'short',
-          }).format(date)
-        }
       />
     </div>
   )

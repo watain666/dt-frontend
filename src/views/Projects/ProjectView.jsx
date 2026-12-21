@@ -3,10 +3,15 @@ import '@meauxt/react-swipeable-list/dist/styles.css'
 import { SwipeableList, Type as ListType } from '@meauxt/react-swipeable-list'
 import {
   Add,
+  AllInclusive,
   Close,
+  Group,
   MoreVert,
+  Person,
+  Schedule,
   Search,
   SearchOff,
+  Sort,
   Task,
 } from '@mui/icons-material'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -35,7 +40,6 @@ import { TrailingSwipeActions as TrailingActions } from '../../components/common
 import SwipeListItem, {
   SWIPE_COMMIT_THRESHOLD,
 } from '../../components/common/SwipeListItem'
-import { viewportMedia } from '../../constants/responsive'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
@@ -49,7 +53,6 @@ import {
   PROJECT_VISIBILITY,
 } from '../../utils/ProjectAccess'
 import { getIconComponent } from '../../utils/ProjectIcons'
-import { getSafeBottom, getSafeBottomStyles } from '../../utils/SafeAreaUtils'
 import { useProjectFilter } from '../Chores/hooks/useProjectFilter'
 import ScrollHideFab from '../components/ScrollHideFab'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -535,9 +538,17 @@ const ProjectView = () => {
         />
         <SortAndFilterPageActions
           sortOptions={[
-            { name: t('listOptions.name'), value: 'name' },
-            { name: t('listOptions.taskCount'), value: 'tasks' },
-            { name: t('listOptions.recentlyCreated'), value: 'created' },
+            { name: t('listOptions.name'), value: 'name', icon: <Sort /> },
+            {
+              name: t('listOptions.taskCount'),
+              value: 'tasks',
+              icon: <Task />,
+            },
+            {
+              name: t('listOptions.recentlyCreated'),
+              value: 'created',
+              icon: <Schedule />,
+            },
           ]}
           selectedSort={sortBy}
           onSortChange={setSortBy}
@@ -545,9 +556,13 @@ const ProjectView = () => {
           onSortDirectionChange={setSortDirection}
           filterTitle={t('listOptions.show')}
           filterOptions={[
-            { name: t('listOptions.all'), value: 'all' },
-            { name: t('listOptions.mine'), value: 'mine' },
-            { name: t('listOptions.shared'), value: 'shared' },
+            {
+              name: t('listOptions.all'),
+              value: 'all',
+              icon: <AllInclusive />,
+            },
+            { name: t('listOptions.mine'), value: 'mine', icon: <Person /> },
+            { name: t('listOptions.shared'), value: 'shared', icon: <Group /> },
           ]}
           selectedFilter={ownershipFilter}
           onFilterChange={value => {
@@ -674,14 +689,7 @@ const ProjectView = () => {
         />
       )}
 
-      <ScrollHideFab
-        sx={{
-          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
-          [viewportMedia.mobile]: {
-            bottom: getSafeBottom(56, 16),
-          },
-        }}
-      >
+      <ScrollHideFab>
         <IconButton
           data-testid='open-add-project-modal'
           color='primary'

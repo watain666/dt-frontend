@@ -1434,5 +1434,210 @@
         "title": "檢查網域與憑證有效期限 — {{ item }}"
       }
     ]
+  },
+  "morning-routine": {
+    "name": "早晨例行事項",
+    "description": "用幾個簡單步驟開啟美好的一天。",
+    "keywords": ["早晨", "起床", "早上", "日常", "晨間"],
+    "capabilities": {
+      "meds": {
+        "label": "服藥提醒",
+        "description": "每日確認是否已按時服藥。"
+      }
+    },
+    "inputs": [
+      {
+        "label": "適用對象",
+        "default": "我"
+      }
+    ],
+    "tasks": [
+      {
+        "title": "起床並整理床鋪 — {{ item }}"
+      },
+      {
+        "title": "盥洗並換好衣服 — {{ item }}",
+        "subtasks": ["洗臉", "刷牙", "換衣服"]
+      },
+      {
+        "title": "吃早餐 — {{ item }}"
+      },
+      {
+        "title": "確認今日計畫 — {{ item }}",
+        "description": "挑出今天最重要的一件事。"
+      },
+      {
+        "title": "服用早晨藥物 — {{ item }}"
+      }
+    ]
+  },
+  "bedtime-routine": {
+    "name": "睡前例行事項",
+    "description": "放鬆身心，讓明天更從容順利。",
+    "keywords": ["睡前", "晚上", "睡眠", "夜間", "收尾"],
+    "capabilities": {
+      "meds": {
+        "label": "服藥提醒",
+        "description": "每晚確認是否已按時服藥。"
+      }
+    },
+    "inputs": [
+      {
+        "label": "適用對象",
+        "default": "我"
+      }
+    ],
+    "tasks": [
+      {
+        "title": "花 10 分鐘歸位物品 — {{ item }}",
+        "description": "設定計時器，時間到就停手。"
+      },
+      {
+        "title": "準備明天的物品 — {{ item }}",
+        "subtasks": ["準備好衣服", "整理包包", "把鑰匙放在顯眼處"]
+      },
+      {
+        "title": "幫手機充電 — {{ item }}"
+      },
+      {
+        "title": "刷牙洗臉 — {{ item }}"
+      },
+      {
+        "title": "服用睡前藥物 — {{ item }}"
+      }
+    ]
+  },
+  "school-days": {
+    "name": "上學日準備",
+    "description": "整理書包、午餐與作業的上學日常。",
+    "keywords": ["上學", "學校", "小孩", "孩子", "作業", "午餐", "書包"],
+    "capabilities": {
+      "sports": {
+        "label": "運動或社團",
+        "description": "每週需要準備好的裝備用品。"
+      }
+    },
+    "inputs": [
+      {
+        "label": "哪一位孩子",
+        "default": "孩子"
+      }
+    ],
+    "tasks": [
+      {
+        "title": "整理書包 — {{ item }}",
+        "subtasks": ["作業", "水壺", "簽名通知單"]
+      },
+      {
+        "title": "準備午餐 — {{ item }}"
+      },
+      {
+        "title": "寫作業 — {{ item }}"
+      },
+      {
+        "title": "清理餐盒 — {{ item }}"
+      },
+      {
+        "title": "查看學校聯絡訊息 — {{ item }}"
+      },
+      {
+        "title": "清洗制服或校服 — {{ item }}"
+      },
+      {
+        "title": "準備運動社團裝備 — {{ item }}"
+      }
+    ]
+  },
+  "laundry": {
+    "name": "洗衣與收納",
+    "description": "少量分批清洗，一路完成到折疊歸位。",
+    "keywords": ["洗衣", "衣服", "洗衣服", "毛巾", "折衣", "床單"],
+    "capabilities": {
+      "extra": {
+        "label": "毛巾與床單",
+        "description": "加入家中其他織品的清洗行程。"
+      }
+    },
+    "inputs": [
+      {
+        "label": "誰的衣物",
+        "default": "家中"
+      }
+    ],
+    "tasks": [
+      {
+        "title": "洗一籃衣服 — {{ item }}",
+        "subtasks": ["清洗", "烘乾或晾乾", "折疊", "收納歸位"]
+      },
+      {
+        "title": "幫落單的襪子找回配對 — {{ item }}"
+      },
+      {
+        "title": "清洗毛巾 — {{ item }}"
+      },
+      {
+        "title": "清洗床單 — {{ item }}"
+      }
+    ]
+  },
+  "meals": {
+    "name": "餐飲與採買",
+    "description": "傍晚六點前就決定好晚餐吃什麼。",
+    "keywords": ["三餐", "晚餐", "飲食", "買菜", "採買", "料理", "購物"],
+    "capabilities": {},
+    "inputs": [
+      {
+        "label": "哪個家庭",
+        "default": "家中"
+      }
+    ],
+    "tasks": [
+      {
+        "title": "規劃本週晚餐菜單 — {{ item }}",
+        "description": "先決定三到四餐就足夠了。"
+      },
+      {
+        "title": "採買食材 — {{ item }}",
+        "subtasks": ["確認現有食材", "列出採買清單", "前往採買"]
+      },
+      {
+        "title": "清掉剩餘食材與熟食 — {{ item }}"
+      },
+      {
+        "title": "補充常備日用品與調味料 — {{ item }}"
+      }
+    ]
+  },
+  "weekly-planning": {
+    "name": "每週檢視與規劃",
+    "description": "花十五分鐘對齊下一週的行程與安排。",
+    "keywords": ["每週", "規劃", "計畫", "伴侶", "家庭", "行事曆"],
+    "capabilities": {
+      "couple": {
+        "label": "相聚時光",
+        "description": "安排固定的約會或家庭之夜。"
+      }
+    },
+    "inputs": [
+      {
+        "label": "適用對象",
+        "default": "家中"
+      }
+    ],
+    "tasks": [
+      {
+        "title": "檢視下週行事曆 — {{ item }}",
+        "subtasks": ["預約與約會", "接送與交通安排", "誰負責下廚"]
+      },
+      {
+        "title": "分配本週任務 — {{ item }}"
+      },
+      {
+        "title": "放下或延後一件不急的事 — {{ item }}"
+      },
+      {
+        "title": "規劃一起度過的夜晚 — {{ item }}"
+      }
+    ]
   }
 }
