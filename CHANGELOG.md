@@ -3,6 +3,25 @@
 本檔案依 Git 歷史整理，使用發行 commit 作為每一段的邊界，最新版本列在最上方。
 自訂版數字核心依 Semantic Versioning 遞增，完整格式使用 `X.Y.Z.baseon.A.B.C` 保留官方基底版本；已發行標題保留原始版號，完整規則見 [VERSIONING.md](VERSIONING.md)。
 
+## **v1.6.0.baseon.1.2.86** — 2026-12-22
+
+### 新增
+
+- 同步官方前端 [`v1.2.86`](https://github.com/donetick/frontend/tree/v1.2.86)（`5bdbef6b`）：導入新版行事曆檢視、整合任務檢視／建立與單一快速新增入口、重新設計的日常範本庫（新增 6 組日常範本，共 39 組／282 項任務，支援搜尋排序）、精簡設定導覽與搜尋、下拉重新整理、自架儲存空間用量顯示、搜尋包含已封存任務，以及子路徑／Ingress 部署支援。
+- 補齊 363 項新版介面台灣繁體中文翻譯與 6 組新範本繁中內容，全站延續 Donetiaui 品牌名稱與台灣用語，並於範本瀏覽支援中文與英文關鍵字搜尋。
+- 服務品牌與原生識別碼更名為 Donetiaui（[#19](https://github.com/watain666/dt-frontend/pull/19)），新增 iOS Fastlane TestFlight 手動部署工作流程（[#20](https://github.com/watain666/dt-frontend/pull/20)）。
+- 導入 `.baseon.` 正式版本格式並於設定頁相容轉換舊 API `+upstream` 格式顯示（[#9](https://github.com/watain666/dt-frontend/pull/9)）。
+
+### 修正
+
+- 依圈子隔離離線任務快取與同步游標，並修正個人檔案 `circleID` 契約、損毀快取時的線上讀取備援與 PWA 更新崩潰問題（[#12](https://github.com/watain666/dt-frontend/pull/12)、[#13](https://github.com/watain666/dt-frontend/pull/13)、[#14](https://github.com/watain666/dt-frontend/pull/14)、[#15](https://github.com/watain666/dt-frontend/pull/15)）。
+- 統一所有日曆格線以純數字顯示日期（[#10](https://github.com/watain666/dt-frontend/pull/10)），修正任務編輯器、看板與智慧洞察篩選標題的繁中翻譯（[#11](https://github.com/watain666/dt-frontend/pull/11)、[#16](https://github.com/watain666/dt-frontend/pull/16)、[#17](https://github.com/watain666/dt-frontend/pull/17)、[#18](https://github.com/watain666/dt-frontend/pull/18)）。
+
+### 驗證
+
+- 完整發行檢查 `npm run release` 通過（含版本檢查、`lint:ci`、版本／圈子快取／輪值／i18n 6,189 筆繁中翻譯與全部 39 組範本／快速提醒／通知測試、自架版建置與 PWA 檢查）。
+- iOS 設定測試與同步新增之上游單元測試（`chore-card-helpers`、`task-templates`、`global-search-archive` 等）皆通過。
+
 ## [**v1.5.3+upstream.1.2.81**](https://github.com/watain666/dt-frontend/commit/819002afbaf994c1103cd3a8175ce0a5b39e9d33) — 2026-12-08
 
 ### 修正

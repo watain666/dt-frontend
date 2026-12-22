@@ -1,7 +1,7 @@
 {
   "name": "donetiaui",
   "private": true,
-  "version": "1.5.3.baseon.1.2.81",
+  "version": "1.6.0.baseon.1.2.86",
   "type": "module",
   "engines": {
     "node": ">=20.0.0",
