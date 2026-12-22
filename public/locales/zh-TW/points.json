@@ -33,16 +33,11 @@
     "short7d": "7D",
     "short6m": "6M",
     "shortAll": "全選",
-    "days7": "7 天",
-    "months6": "6 個月",
     "allTime": "全部期間",
-    "short30d": "30D",
-    "days30": "30 天"
+    "short30d": "30D"
   },
   "filter": {
-    "analysisTitle": "篩選與分析",
     "title": "篩選點數",
-    "showFor": "顯示誰的點數：",
     "timePeriod": "期間："
   },
   "cards": {
@@ -67,10 +62,8 @@
     }
   },
   "summary": {
-    "showingFor": "顯示的點數對象為",
     "selectUser": "選擇要查看積分的會員",
     "unknownUser": "未知的使用者",
-    "overThe": "，統計期間為",
     "allTime": "全部期間",
     "last6Months": "最近 6 個月",
     "lastDays_one": "最後 {{count}} 天",

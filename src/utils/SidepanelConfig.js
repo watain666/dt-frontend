@@ -61,18 +61,6 @@ export const DEFAULT_SIDEPANEL_CONFIG = [
     enabled: true,
     order: 4,
   },
-  {
-    id: 'weeklyGoals',
-    get name() {
-      return translate('weeklyGoals')
-    },
-    get description() {
-      return translate('showsWeeklyProgressAndFamilyCompletionStats')
-    },
-    iconName: 'EmojiEvents',
-    enabled: true,
-    order: 5,
-  },
 ]
 export const getSidepanelConfig = () => {
   const saved = localStorage.getItem('sidepanelConfig')
@@ -96,6 +84,7 @@ export const getSidepanelConfig = () => {
   // Add any saved items that are no longer in default (for backwards compatibility)
   const newSavedItems = savedConfig.filter(
     savedItem =>
+      savedItem.id !== 'weeklyGoals' &&
       !DEFAULT_SIDEPANEL_CONFIG.find(item => item.id === savedItem.id),
   )
   return [...mergedConfig, ...newSavedItems]
@@ -107,4 +96,13 @@ export const saveSidepanelConfig = config => {
 export const resetSidepanelConfig = () => {
   saveSidepanelConfig(DEFAULT_SIDEPANEL_CONFIG)
   return DEFAULT_SIDEPANEL_CONFIG
+}
+
+export const getSidepanelHidden = () => {
+  return localStorage.getItem('sidepanelHidden') === 'true'
+}
+
+export const saveSidepanelHidden = hidden => {
+  localStorage.setItem('sidepanelHidden', hidden ? 'true' : 'false')
+  window.dispatchEvent(new Event('sidepanelConfigChanged'))
 }

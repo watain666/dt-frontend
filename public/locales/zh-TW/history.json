@@ -130,7 +130,6 @@
     }
   },
   "title": {
-    "summary": "任務摘要",
     "activity": "任務活動紀錄"
   },
   "noResults": {
@@ -142,16 +141,14 @@
       "message": "目前處於離線狀態，恢復連線後會同步歷史紀錄的更新。"
     },
     "updated": {
-      "title": "歷史紀錄已更新",
-      "message": "歷史紀錄已更新。"
+      "title": "歷史紀錄已更新"
     },
     "deleteQueued": {
       "title": "歷史紀錄刪除已排入佇列",
       "message": "目前處於離線狀態，恢復連線後會同步歷史紀錄的刪除。"
     },
     "deleted": {
-      "title": "歷史紀錄已刪除",
-      "message": "歷史紀錄已刪除。"
+      "title": "歷史紀錄已刪除"
     }
   },
   "delete": {
@@ -165,18 +162,22 @@
     "noResultsTitle": "沒有歷史記錄與這些過濾器匹配",
     "noResultsDescription": "這裡有歷史，但沒有一個適合當前打開的過濾器。"
   },
-  "info": {
-    "allCompleted": "完成總數",
-    "timesSuffix": "{{count}} 次",
-    "averageTiming": "平均完成時間",
-    "onTime": "準時",
-    "longestDelay": "最長延遲時間",
-    "neverLate": "從未逾期",
-    "completedMost": "完成最多次的成員",
-    "unknown": "未知",
-    "membersInvolved": "參與成員",
-    "membersSuffix": "{{count}} 名成員",
-    "lastCompleted": "上次完成時間"
+  "summary": {
+    "done_one": "已完成 1 次",
+    "done_other": "已完成 {{count}} 次",
+    "doneRecently_one": "過去 {{days}} 天內已完成 1 次",
+    "doneRecently_other": "過去 {{days}} 天內已完成 {{count}} 次",
+    "notDoneRecently_one": "過去 1 天內尚未完成",
+    "notDoneRecently_other": "過去 {{count}} 天內尚未完成",
+    "pace_one": "大約每天一次",
+    "pace_other": "大約每 {{count}} 天一次",
+    "onTime": "通常準時完成",
+    "late_one": "通常晚 1 天",
+    "late_other": "通常晚 {{count}} 天",
+    "early_one": "通常提早 1 天",
+    "early_other": "通常提早 {{count}} 天",
+    "recent_one": "最近一次",
+    "recent_other": "最近 {{count}} 次"
   },
   "noteViewer": {
     "updatedAt": "更新於 {{date}}"

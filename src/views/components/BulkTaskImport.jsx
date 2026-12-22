@@ -1,4 +1,3 @@
-import { ArrowBack, CheckCircleOutline } from '@mui/icons-material'
 import {
   Alert,
   Box,
@@ -14,141 +13,89 @@ import {
   Textarea,
   Typography,
 } from '@mui/joy'
-import { useQueryClient } from '@tanstack/react-query'
 import PropTypes from 'prop-types'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
-import { getLocale } from '../../i18n/translate'
-import { useCreateChore } from '../../queries/ChoreQueries'
-import { getRecurrentChipText } from '../../utils/ChoreCardHelpers'
-import { CreateLabel, GetLabels } from '../../utils/Fetcher'
-import { buildImportPayload } from '../../utils/taskImport/buildImportPayload'
-import { createImportTasks } from '../../utils/taskImport/createImportTasks'
-import {
-  applyItemAsLabel,
-  canUseItemAsLabel,
-} from '../../utils/taskImport/itemAsLabel'
+import { useImportAssignment } from '../../hooks/useImportAssignment'
+import { useTaskImportRun } from '../../hooks/useTaskImportRun'
 import {
   MAX_IMPORT_BYTES,
   parseTaskImportDocument,
   resolveImportLabels,
   resolveTaskImport,
 } from '../../utils/taskImport/parseTaskImport'
-import { getTaskImportIssue } from '../../utils/taskImport/TaskImportError'
 import LabelModal from '../Modals/Inputs/LabelModal'
 import ImportAssignmentFields from './ImportAssignmentFields'
+import ImportDestinationFields from './ImportDestinationFields'
 import ImportLabelFields from './ImportLabelFields'
-import TemplateFlowSteps from './TemplateFlowSteps'
+import ImportSuccess from './ImportSuccess'
 import TemplatePersonalization from './TemplatePersonalization'
 
-const exampleTemplate = t => {
-  const vacuum = '{{ vacuum }}'
-  return JSON.stringify(
-    {
-      format: 'donetick',
-      version: 2,
-      title: t('bulkImport.sampleTemplate.title'),
-      inputs: [{ name: 'vacuum', label: t('bulkImport.sampleTemplate.input') }],
-      labels: [vacuum, t('bulkImport.sampleTemplate.label')],
-      tasks: [
-        {
-          title: t('bulkImport.sampleTemplate.clean', { vacuum }),
-          description: t('bulkImport.sampleTemplate.cleanDescription'),
-          priority: 'P2',
-          subtasks: [
-            t('bulkImport.sampleTemplate.rinse'),
-            t('bulkImport.sampleTemplate.dry'),
-          ],
-          repeat: 'every month',
-        },
-        {
-          title: t('bulkImport.sampleTemplate.replace', { vacuum }),
-          repeat: 'every 6 months',
-        },
-        {
-          title: t('bulkImport.sampleTemplate.dustBag', { vacuum }),
-          repeat: 'every 2 weeks',
-        },
-      ],
-    },
-    null,
-    2,
-  )
-}
+const EXAMPLE_TEMPLATE = `format: donetick
+version: 2
+title: Robot vacuum maintenance
+inputs:
+  - name: vacuum
+    label: Which vacuum?
+labels: ["{{ vacuum }}", Maintenance]
+tasks:
+  - title: Clean the air filter of {{ vacuum }}
+    description: Rinse the filter and let it dry fully.
+    priority: P2
+    subtasks:
+      - Rinse the filter
+      - Dry for 24 hours
+    repeat: every month
+  - title: Change the air filter of {{ vacuum }}
+    repeat: every 6 months
+  - title: Remove the dust bag of {{ vacuum }}
+    repeat: every 2 weeks
+`
 
 const defaultValues = inputs =>
   Object.fromEntries(inputs.map(input => [input.name, input.default]))
 
 export default function BulkTaskImport({
-  configurationPending = false,
-  destination,
-  destinationSummary,
   footerContainer,
-  initialTemplate,
-  labels,
-  members,
-  onBack,
   onBusyChange,
-  onChoreUpdate,
   onClose,
-  onConfigurationLock,
-  projectId,
-  sectionId,
-  userProfile,
+  workspace,
 }) {
   const { t } = useTranslation('chores')
-  const issueMessage = ({ code, values }) =>
-    t(`bulkImport.errors.${code}`, values)
-  const mutation = useCreateChore()
-  const queryClient = useQueryClient()
+  const {
+    destinationSummary,
+    labels,
+    members,
+    projectId,
+    sectionId,
+    userProfile,
+  } = workspace
+  const configurationPending =
+    workspace.sectionsLoading || workspace.sectionsFailed
   const [format, setFormat] = useState('template')
-  const [text, setText] = useState(initialTemplate ?? '')
-  const [initialDocument] = useState(() =>
-    initialTemplate ? parseTaskImportDocument(initialTemplate) : null,
-  )
-  const [template, setTemplate] = useState(initialDocument)
-  const [instances, setInstances] = useState(() =>
-    initialDocument?.inputs.length
-      ? [defaultValues(initialDocument.inputs)]
-      : [{}],
-  )
-  const [review, setReview] = useState(() =>
-    initialDocument &&
-    (initialDocument.errors.length || !initialDocument.inputs.length)
-      ? resolveTaskImport(initialDocument)
-      : null,
-  )
-  const [error, setError] = useState('')
+  const [text, setText] = useState('')
+  const [template, setTemplate] = useState(null)
+  const [instances, setInstances] = useState([{}])
+  const [review, setReview] = useState(null)
   const [createMissing, setCreateMissing] = useState(false)
-  const [selectedUserIds, setSelectedUserIds] = useState(null)
-  const [anyone, setAnyone] = useState(false)
-  const [strategy, setStrategy] = useState('keep_last_assigned')
-  const [initialAssignee, setInitialAssignee] = useState(null)
-  const eligibleIds = members?.map(member => member.userId) ?? [userProfile?.id]
-  const userIds = (selectedUserIds ?? [userProfile?.id]).filter(id =>
-    eligibleIds.includes(id),
-  )
-  const assignedTo = userIds.includes(initialAssignee)
-    ? initialAssignee
-    : userIds[0]
-  const assignmentInvalid = !anyone && !userIds.length
-  const guided = Boolean(initialTemplate)
-  const footer = content =>
-    footerContainer ? createPortal(content, footerContainer) : content
-  const [results, setResults] = useState({})
-  const [busy, setBusy] = useState(false)
-  const running = useRef(false)
+  const {
+    assignment,
+    fieldProps,
+    invalid: assignmentInvalid,
+    nameOf,
+    summary: assignmentSummary,
+  } = useImportAssignment({ members, userId: userProfile?.id })
+  const { busy, completed, error, queued, reset, results, run, setError } =
+    useTaskImportRun({ labels, onBusyChange })
   const stageRef = useRef(null)
   const fileInput = useRef(null)
-  const successful = useRef(new Set())
   const [labelMap, setLabelMap] = useState({})
-  const [itemAsLabel, setItemAsLabel] = useState(false)
   const [selectedLabels, setSelectedLabels] = useState([])
   const [addLabelModalOpen, setAddLabelModalOpen] = useState(false)
-  const canLabelItem = guided && canUseItemAsLabel(template)
-  const completed = Object.values(results).filter(result => result.ok).length
+  const footer = content =>
+    footerContainer ? createPortal(content, footerContainer) : content
   const inputs = template?.inputs ?? []
   // Instances only exist for templates that declare inputs; everything else
   // resolves as a single unparameterised set.
@@ -160,7 +107,7 @@ export default function BulkTaskImport({
     try {
       resolution = resolveImportLabels(review.tasks, labels)
     } catch (cause) {
-      labelError = issueMessage(getTaskImportIssue(cause))
+      labelError = cause.message
     }
   }
 
@@ -172,8 +119,7 @@ export default function BulkTaskImport({
   const readTemplate = () => {
     const parsed = parseTaskImportDocument(text, { format })
     setTemplate(parsed)
-    setResults({})
-    setError('')
+    reset()
     setLabelMap({})
     if (parsed.errors.length || !parsed.inputs.length) {
       setInstances([{}])
@@ -192,16 +138,8 @@ export default function BulkTaskImport({
 
   const preview = () => {
     if (missingInputs || assignmentInvalid || configurationPending) return
-    const resolved = resolveTaskImport(template, { instances })
-    setReview({
-      ...resolved,
-      tasks:
-        canLabelItem && itemAsLabel
-          ? applyItemAsLabel(resolved.tasks, instances)
-          : resolved.tasks,
-    })
-    setResults({})
-    setError('')
+    setReview(resolveTaskImport(template, { instances }))
+    reset()
     setLabelMap({})
   }
 
@@ -216,107 +154,38 @@ export default function BulkTaskImport({
     const file = event.target.files?.[0]
     if (!file) return
     try {
-      if (file.size > MAX_IMPORT_BYTES) {
-        setError(t('bulkImport.tooLarge'))
-        return
-      }
+      if (file.size > MAX_IMPORT_BYTES)
+        throw new Error(t('bulkImport.tooLarge'))
       setText(await file.text())
       setTemplate(null)
       setReview(null)
       setError('')
-    } catch {
-      setError(t('bulkImport.errors.readFile'))
-    } finally {
-      event.target.value = ''
+    } catch (cause) {
+      setError(cause.message)
     }
+    event.target.value = ''
   }
 
-  const importTasks = async () => {
-    if (running.current || assignmentInvalid || configurationPending) return
-    running.current = true
-    setBusy(true)
-    onBusyChange(true)
-    setError('')
-    // Snapshot the destination and draft list for this attempt.
-    const context = {
-      userId: userProfile?.id,
-      projectId,
-      sectionId,
-      assignment: { anyone, userIds, assignedTo, strategy },
-    }
-    try {
-      const readLabels = data => {
-        if (Array.isArray(data?.res)) return data.res
-        if (Array.isArray(data)) return data
-        throw new Error(t('bulkImport.labelsUnavailable'))
-      }
-      let availableLabels = labels
-      if (createMissing && resolution.missing.length) {
-        // Re-read to avoid creating labels again after a partially failed run.
-        const data = await GetLabels()
-        availableLabels = readLabels(data)
-        const { missing } = resolveImportLabels(review.tasks, availableLabels)
-        for (const name of missing.filter(name => !labelMap[name])) {
-          const response = await CreateLabel({ name, color: '#9CA3AF' })
-          if (!response?.ok)
-            throw new Error(t('bulkImport.labelFailed', { name }))
-        }
-        const refreshed = await GetLabels()
-        availableLabels = readLabels(refreshed)
-        await queryClient.invalidateQueries({ queryKey: ['labels'] })
-      }
-      const { missing, resolved } = resolveImportLabels(
-        review.tasks,
-        availableLabels,
-      )
-      for (const name of missing) {
-        const target = labelMap[name]
-        if (target === 'skip') resolved.set(name, null)
-        else if (
-          target &&
-          availableLabels.some(label => String(label.id) === target)
-        )
-          resolved.set(
-            name,
-            availableLabels.find(label => String(label.id) === target).id,
-          )
-        else throw new Error(t('bulkImport.resolveLabels'))
-      }
-      await createImportTasks({
-        tasks: review.tasks,
-        successful: successful.current,
-        buildPayload: task =>
-          buildImportPayload(task, {
-            ...context,
-            labelIds: [
-              ...new Set([
-                ...task.labels
-                  .map(name => resolved.get(name))
-                  .filter(id => id !== null && id !== undefined),
-                ...selectedLabels.map(label => label.id),
-              ]),
-            ],
-          }),
-        create: payload => mutation.mutateAsync(payload),
-        onResult: (key, result) => {
-          if (result.ok) onConfigurationLock?.(true)
-          setResults(previous => ({ ...previous, [key]: result }))
-        },
-        onCreated: onChoreUpdate,
-      })
-    } catch (cause) {
-      setError(issueMessage(getTaskImportIssue(cause)))
-    } finally {
-      running.current = false
-      setBusy(false)
-      onBusyChange(false)
-    }
+  const importTasks = () => {
+    if (assignmentInvalid || configurationPending) return
+    run({
+      tasks: review.tasks,
+      context: { userId: userProfile?.id, projectId, sectionId, assignment },
+      createMissing,
+      extraLabelIds: selectedLabels.map(label => label.id),
+      labelMap,
+    })
   }
 
   const issueText = issue => {
+    const message = issue.code
+      ? t(`bulkImport.errors.${issue.code}`, {
+          ...issue.values,
+          defaultValue: issue.message,
+        })
+      : issue.message
     // Only name the set when more than one exists; a plain import reads better
     // without it.
-    const message = issueMessage(issue)
     const set =
       grouped && issue.instance !== null ? setName(issue.instance) : null
     if (set && issue.row)
@@ -347,61 +216,42 @@ export default function BulkTaskImport({
     stageRef.current?.focus({ preventScroll: true })
     stageRef.current?.scrollIntoView({ block: 'start' })
   }, [stage])
-  const queued = Object.values(results).some(result => result.queued)
-  const assignmentSummary = anyone
-    ? t('assignee.anyone')
-    : userIds
-        .map(
-          id =>
-            members?.find(member => member.userId === id)?.displayName ||
-            members?.find(member => member.userId === id)?.username ||
-            t('assignee.unknown'),
-        )
-        .join(', ')
 
   if (allDone) {
     return (
-      <Stack
-        spacing={2}
-        ref={stageRef}
-        tabIndex={-1}
-        sx={{
-          py: 4,
-          textAlign: 'center',
-          alignItems: 'center',
-          outline: 'none',
-        }}
-        role='status'
-      >
-        <CheckCircleOutline color='success' sx={{ fontSize: 56 }} />
-        <Typography level='h3'>
-          {t(
-            queued
-              ? 'templateLibrary.queuedTitle'
-              : 'templateLibrary.successTitle',
-          )}
-        </Typography>
-        <Typography>
-          {t(
-            queued
-              ? 'templateLibrary.queuedBody'
-              : 'templateLibrary.successBody',
-            { count: completed },
-          )}
-        </Typography>
-        {destinationSummary && (
-          <Typography level='body-sm' textColor='text.tertiary'>
-            {destinationSummary}
-          </Typography>
-        )}
+      <Box ref={stageRef} tabIndex={-1} sx={{ outline: 'none' }}>
+        <ImportSuccess
+          count={completed}
+          queued={queued}
+          destination={destinationSummary}
+        />
         {footer(
           <Button fullWidth onClick={onClose}>
             {t('templateLibrary.done')}
           </Button>,
         )}
-      </Stack>
+      </Box>
     )
   }
+
+  const locked = busy || completed > 0
+  const settings = (
+    <>
+      <ImportDestinationFields
+        workspace={workspace}
+        disabled={locked}
+        defaultOpen
+      />
+      <ImportAssignmentFields {...fieldProps} disabled={locked} />
+      <ImportLabelFields
+        disabled={locked}
+        labels={labels}
+        selected={selectedLabels}
+        onChange={setSelectedLabels}
+        onAddNew={() => setAddLabelModalOpen(true)}
+      />
+    </>
+  )
 
   return (
     <>
@@ -411,29 +261,7 @@ export default function BulkTaskImport({
         spacing={2.5}
         sx={{ outline: 'none' }}
       >
-        {guided ? (
-          <>
-            <TemplateFlowSteps active={review ? 2 : 1} />
-            <Box>
-              <Typography level='h3'>
-                {t(
-                  review
-                    ? 'templateLibrary.reviewTitle'
-                    : 'templateLibrary.personalizeTitle',
-                )}
-              </Typography>
-              <Typography level='body-sm' textColor='text.tertiary'>
-                {t(
-                  review
-                    ? 'templateLibrary.reviewHint'
-                    : 'templateLibrary.personalizeHint',
-                )}
-              </Typography>
-            </Box>
-          </>
-        ) : (
-          <Typography level='body-sm'>{t('bulkImport.hint')}</Typography>
-        )}
+        <Typography level='body-sm'>{t('bulkImport.hint')}</Typography>
         {!template && (
           <>
             <Select
@@ -451,8 +279,8 @@ export default function BulkTaskImport({
               onChange={event => setText(event.target.value)}
               placeholder={
                 format === 'template'
-                  ? exampleTemplate(t)
-                  : t('bulkImport.plainExample')
+                  ? EXAMPLE_TEMPLATE
+                  : 'Clean kitchen\nTake out recycling'
               }
               slotProps={{ textarea: { 'aria-label': t('bulkImport.input') } }}
             />
@@ -474,7 +302,7 @@ export default function BulkTaskImport({
                 variant='plain'
                 onClick={() => {
                   setFormat('template')
-                  setText(exampleTemplate(t))
+                  setText(EXAMPLE_TEMPLATE)
                 }}
               >
                 {t('bulkImport.example')}
@@ -489,57 +317,22 @@ export default function BulkTaskImport({
         {collecting && (
           <>
             <TemplatePersonalization
-              guided={guided}
               instances={instances}
               template={template}
               onInstancesChange={setInstances}
               onValueChange={setValue}
-              onScheduleChange={(index, repeat) =>
-                setTemplate(previous => ({
-                  ...previous,
-                  rows: previous.rows.map((row, rowIndex) =>
-                    rowIndex === index ? { ...row, repeat } : row,
-                  ),
-                }))
-              }
             >
-              {destination}
-              {members && (
-                <ImportAssignmentFields
-                  anyone={anyone}
-                  assignedTo={assignedTo}
-                  disabled={busy || completed > 0}
-                  members={members}
-                  userIds={userIds}
-                  strategy={strategy}
-                  onAnyoneChange={setAnyone}
-                  onAssignedToChange={setInitialAssignee}
-                  onUserIdsChange={setSelectedUserIds}
-                  onStrategyChange={setStrategy}
-                />
-              )}
-              <ImportLabelFields
-                disabled={busy || completed > 0}
-                itemAsLabel={itemAsLabel}
-                showItemAsLabel={canLabelItem}
-                onItemAsLabelChange={setItemAsLabel}
-                labels={labels}
-                selected={selectedLabels}
-                onChange={setSelectedLabels}
-                onAddNew={() => setAddLabelModalOpen(true)}
-              />
+              {settings}
             </TemplatePersonalization>
-            {!guided && (
-              <Button
-                variant='plain'
-                onClick={() => {
-                  setTemplate(null)
-                  setReview(null)
-                }}
-              >
-                {t('bulkImport.edit')}
-              </Button>
-            )}
+            <Button
+              variant='plain'
+              onClick={() => {
+                setTemplate(null)
+                setReview(null)
+              }}
+            >
+              {t('bulkImport.edit')}
+            </Button>
             {footer(
               <Stack
                 direction='row'
@@ -549,20 +342,17 @@ export default function BulkTaskImport({
                 <Button
                   variant='outlined'
                   color='neutral'
-                  startDecorator={<ArrowBack />}
-                  onClick={guided && onBack ? onBack : onClose}
+                  onClick={onClose}
+                  sx={{ minHeight: 44 }}
                 >
-                  {t(
-                    guided && onBack
-                      ? 'templateLibrary.backToTasks'
-                      : 'common:cancel',
-                  )}
+                  {t('common:cancel')}
                 </Button>
                 <Button
                   onClick={preview}
                   disabled={
                     missingInputs || assignmentInvalid || configurationPending
                   }
+                  sx={{ minHeight: 44 }}
                 >
                   {t('bulkImport.preview')}
                 </Button>
@@ -578,32 +368,7 @@ export default function BulkTaskImport({
               </Alert>
             ))}
             {labelError && <Alert color='danger'>{labelError}</Alert>}
-            {!inputs.length && !completed && (
-              <>
-                {destination}
-                {members && (
-                  <ImportAssignmentFields
-                    anyone={anyone}
-                    assignedTo={assignedTo}
-                    disabled={busy}
-                    members={members}
-                    userIds={userIds}
-                    strategy={strategy}
-                    onAnyoneChange={setAnyone}
-                    onAssignedToChange={setInitialAssignee}
-                    onUserIdsChange={setSelectedUserIds}
-                    onStrategyChange={setStrategy}
-                  />
-                )}
-                <ImportLabelFields
-                  disabled={busy}
-                  labels={labels}
-                  selected={selectedLabels}
-                  onChange={setSelectedLabels}
-                  onAddNew={() => setAddLabelModalOpen(true)}
-                />
-              </>
-            )}
+            {!inputs.length && !completed && settings}
             <Card variant='soft' sx={{ gap: 1 }}>
               {destinationSummary && (
                 <Box>
@@ -618,15 +383,11 @@ export default function BulkTaskImport({
                   {t('bulkImport.assignmentTitle')}
                 </Typography>
                 <Typography level='title-sm'>{assignmentSummary}</Typography>
-                {!anyone && userIds.length > 1 && (
+                {!assignment.anyone && assignment.userIds.length > 1 && (
                   <Typography level='body-sm'>
-                    {t(`advancedOptions.strategy.${strategy}`)} ·{' '}
+                    {t(`advancedOptions.strategy.${assignment.strategy}`)} ·{' '}
                     {t('templateLibrary.startsWith', {
-                      name:
-                        members?.find(member => member.userId === assignedTo)
-                          ?.displayName ||
-                        members?.find(member => member.userId === assignedTo)
-                          ?.username,
+                      name: nameOf(assignment.assignedTo),
                     })}
                   </Typography>
                 )}
@@ -646,18 +407,14 @@ export default function BulkTaskImport({
               {t('templateLibrary.reviewCount', { count: review.tasks.length })}
             </Typography>
             <Typography level='body-xs' textColor='text.tertiary'>
-              {t(
-                guided
-                  ? 'templateLibrary.reviewDefaults'
-                  : 'bulkImport.defaults',
-              )}
+              {t('bulkImport.defaults')}
             </Typography>
             {resolution.missing.length > 0 && (
               <>
                 <Checkbox
                   label={t('bulkImport.createLabels')}
                   checked={createMissing}
-                  disabled={busy || completed > 0}
+                  disabled={locked}
                   onChange={event => setCreateMissing(event.target.checked)}
                 />
                 {resolution.missing.map(name => (
@@ -670,7 +427,7 @@ export default function BulkTaskImport({
                           ? t('bulkImport.willCreate')
                           : t('bulkImport.mapLabel')
                       }
-                      disabled={busy || completed > 0}
+                      disabled={locked}
                       onChange={(_, value) =>
                         setLabelMap(previous => ({
                           ...previous,
@@ -719,9 +476,8 @@ export default function BulkTaskImport({
                     <Typography level='body-sm'>
                       {[
                         task.priority > 0 && `P${task.priority}`,
-                        task.repeat && getRecurrentChipText(task.repeat),
-                        task.dueDate &&
-                          new Date(task.dueDate).toLocaleString(getLocale()),
+                        task.repeatName,
+                        task.dueDate && new Date(task.dueDate).toLocaleString(),
                         task.labels.join(', '),
                       ]
                         .filter(Boolean)
@@ -751,7 +507,7 @@ export default function BulkTaskImport({
                                 ? 'bulkImport.queued'
                                 : 'bulkImport.created',
                             )
-                          : issueMessage(results[task.key])}
+                          : results[task.key].message}
                       </Typography>
                     )}
                   </Box>
@@ -790,24 +546,25 @@ export default function BulkTaskImport({
                 {!completed && (
                   <Button
                     variant='outlined'
+                    color='neutral'
                     disabled={busy}
+                    sx={{ minHeight: 44 }}
                     onClick={() => {
                       setReview(null)
                       if (!inputs.length) setTemplate(null)
-                      successful.current.clear()
+                      reset()
                     }}
                   >
                     {t(
-                      guided
-                        ? 'templateLibrary.editSetup'
-                        : inputs.length
-                          ? 'bulkImport.editValues'
-                          : 'bulkImport.edit',
+                      inputs.length
+                        ? 'bulkImport.editValues'
+                        : 'bulkImport.edit',
                     )}
                   </Button>
                 )}
                 <Button
                   loading={busy}
+                  sx={{ minHeight: 44 }}
                   disabled={
                     !userProfile?.id ||
                     assignmentInvalid ||
@@ -848,30 +605,8 @@ export default function BulkTaskImport({
 }
 
 BulkTaskImport.propTypes = {
-  configurationPending: PropTypes.bool,
-  destination: PropTypes.node,
-  destinationSummary: PropTypes.string,
   footerContainer: PropTypes.object,
-  onBack: PropTypes.func,
-  initialTemplate: PropTypes.string,
-  members: PropTypes.arrayOf(
-    PropTypes.shape({
-      userId: PropTypes.number.isRequired,
-      displayName: PropTypes.string,
-      username: PropTypes.string,
-    }),
-  ),
-  onConfigurationLock: PropTypes.func,
-  labels: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
-      name: PropTypes.string.isRequired,
-    }),
-  ).isRequired,
-  userProfile: PropTypes.shape({ id: PropTypes.number }),
-  projectId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  sectionId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   onBusyChange: PropTypes.func.isRequired,
-  onChoreUpdate: PropTypes.func,
   onClose: PropTypes.func.isRequired,
+  workspace: PropTypes.object.isRequired,
 }

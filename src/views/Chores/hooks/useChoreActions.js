@@ -104,6 +104,24 @@ export const useChoreActions = ({
         skipped: t('actions.skipped'),
       }
 
+      // Archiving hides the task from every list, so offer the way back
+      // right away rather than only from the Archived tasks page.
+      if (event === 'archive') {
+        showSuccess({
+          title: t('actions.archivedTitle'),
+          message: t('actions.archivedMessage'),
+          undoAction: () =>
+            unarchiveChore.mutate(updatedChore.id, {
+              onError: () =>
+                showError({
+                  title: t('choreView.restoreFailed'),
+                  message: t('archived.unexpectedError'),
+                }),
+            }),
+        })
+        return
+      }
+
       if (undoableActions[event]) {
         showSuccess({
           message: undoableActions[event],
@@ -140,37 +158,26 @@ export const useChoreActions = ({
         rescheduled: {
           type: 'success',
           title: t('actions.rescheduledTitle'),
-          message: t('actions.rescheduledMessage'),
         },
         'due-date-removed': {
           type: 'success',
           title: t('actions.unplannedTitle'),
-          message: t('actions.unplannedMessage'),
         },
         unarchive: {
           type: 'success',
           title: t('archived.restoredTitle'),
-          message: t('archived.restoredMsg'),
-        },
-        archive: {
-          type: 'success',
-          title: t('actions.archivedTitle'),
-          message: t('app:theTaskHasBeenArchivedAndHiddenFromThe'),
         },
         started: {
           type: 'success',
           title: t('actions.startedTitle'),
-          message: t('actions.startedMessage'),
         },
         paused: {
           type: 'warning',
           title: t('actions.pausedTitle'),
-          message: t('actions.pausedMessage'),
         },
         deleted: {
           type: 'success',
           title: t('archived.deletedTitle'),
-          message: t('actions.deletedMessage'),
         },
       }
 
@@ -189,6 +196,7 @@ export const useChoreActions = ({
       showError,
       showWarning,
       showUndo,
+      unarchiveChore,
       t,
     ],
   )
@@ -225,7 +233,6 @@ export const useChoreActions = ({
                       queryClient.invalidateQueries({ queryKey: ['chores'] })
                       showUndo({
                         title: t('choreView.undoSuccessful'),
-                        message: t('choreView.taskCompletionUndone'),
                       })
                     } else throw new Error(t('choreView.unableUndo'))
                   } catch {
@@ -399,7 +406,6 @@ export const useChoreActions = ({
                     queryClient.invalidateQueries({ queryKey: ['chores'] })
                     showSuccess({
                       title: t('archived.deletedTitle'),
-                      message: t('actions.deletedMessageLong'),
                     })
                   }
                 } catch (error) {
@@ -676,7 +682,6 @@ export const useChoreActions = ({
               updateChoreInState(updatedChore, 'priority-changed')
               showSuccess({
                 title: t('actions.priorityUpdatedTitle'),
-                message: t('actions.priorityUpdatedMessage'),
               })
             } else {
               showError({

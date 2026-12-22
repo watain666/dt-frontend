@@ -1,5 +1,4 @@
 {
-  "blurb": "將積分用於獎勵，或管理獎勵目錄（如果您是管理員）。可用：{{points}}點。",
   "redeem": "兌換",
   "notEnoughPoints": "積分不夠",
   "approve": "核准",

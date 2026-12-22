@@ -57,5 +57,8 @@
     "unpinned": "未固定"
   },
   "pin": "釘選",
-  "unpin": "取消釘選"
+  "unpin": "取消釘選",
+  "selector": {
+    "createNew": "新增篩選器"
+  }
 }
