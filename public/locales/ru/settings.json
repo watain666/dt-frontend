@@ -302,7 +302,7 @@
     "passwordResetDescription": "Мы отправим на вашу почту ссылку для смены пароля.",
     "passwordNoEmailDescription": "В аккаунте нет адреса почты. Попросите администратора аккаунта задать вам новый пароль.",
     "passwordManagedBy": "Паролем управляет {{provider}}",
-    "passwordProviderDescription": "Вы вошли через {{provider}}. У этого аккаунта нет пароля Donetick. Управляйте паролем в сервисе {{provider}}.",
+    "passwordProviderDescription": "Вы входите через {{provider}}, поэтому измените пароль там.",
     "providerGoogle": "Google",
     "providerApple": "Apple",
     "providerSso": "ваш провайдер единого входа"

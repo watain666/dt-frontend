@@ -289,7 +289,7 @@
     "passwordResetDescription": "Wir schicken dir per E-Mail einen sicheren Link, mit dem du ein neues Passwort festlegen kannst.",
     "passwordNoEmailDescription": "Für dieses Konto ist keine E-Mail-Adresse hinterlegt, deshalb kann kein Link zum Zurücksetzen gesendet werden. Bitte die Person, die dein Konto verwaltet, ein neues Passwort für dich festzulegen.",
     "passwordManagedBy": "Verwaltet über {{provider}}",
-    "passwordProviderDescription": "Du hast dich mit {{provider}} angemeldet, daher gibt es kein Donetick-Passwort, das du ändern könntest. Dein Passwort verwaltest du bei {{provider}}.",
+    "passwordProviderDescription": "Du meldest dich mit {{provider}} an, ändere dein Passwort daher dort.",
     "providerGoogle": "Google",
     "providerApple": "Apple",
     "providerSso": "deinen Single-Sign-on-Anbieter",

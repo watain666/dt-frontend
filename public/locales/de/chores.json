@@ -1358,9 +1358,9 @@
     "dayN": "Tag {{day}}",
     "summary": {
       "default": "Geht jedes Mal an die nächste Person, wenn sie erledigt ist.",
-      "completions_one": "Wechselt nach jedem Abschluss. Übersprungene zählen nicht.",
+      "completions_one": "Wechselt nach {{count}} Abschluss. Übersprungene zählen nicht.",
       "completions_other": "Wechselt nach {{count}} Abschlüssen. Übersprungene zählen nicht.",
-      "scheduled_occurrences_one": "Wechselt nach jedem geplanten Termin, auch wenn er verpasst wurde.",
+      "scheduled_occurrences_one": "Wechselt nach {{count}} Fälligkeitstermin, auch wenn er verpasst wurde.",
       "scheduled_occurrences_other": "Wechselt nach {{count}} geplanten Terminen, auch wenn einige verpasst wurden.",
       "week": "Wechselt mit dem ersten Termin an oder nach jedem {{day}}.",
       "month": "Wechselt jeden Monat mit dem ersten Termin an oder nach Tag {{day}}."
