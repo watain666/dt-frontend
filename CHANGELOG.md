@@ -3,7 +3,7 @@
 本檔案依 Git 歷史整理，使用發行 commit 作為每一段的邊界，最新版本列在最上方。
 自訂版數字核心依 Semantic Versioning 遞增，完整格式使用 `X.Y.Z.baseon.A.B.C` 保留官方基底版本；已發行標題保留原始版號，完整規則見 [VERSIONING.md](VERSIONING.md)。
 
-## **v1.6.0.baseon.1.2.86** — 2026-12-22
+## [**v1.6.0.baseon.1.2.86**](https://github.com/watain666/dt-frontend/commit/bb3d90d4c7755537fe51eaafcff53c1c0e835090) — 2026-12-22
 
 ### 新增
 
