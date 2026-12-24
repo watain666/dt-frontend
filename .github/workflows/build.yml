@@ -27,6 +27,8 @@ jobs:
         run: npm ci
       - name: Check iOS environment configuration
         run: npm run test:ios-config
+      - name: Check self-hosted Google login configuration
+        run: npm run test:social-auth
       - name: Check circle offline cache isolation
         run: npm run test:circle-cache
       - name: Check Taiwan translation coverage

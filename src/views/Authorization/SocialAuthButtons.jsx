@@ -18,14 +18,21 @@ import { apiClient } from '../../utils/ApiClient'
 import { SessionStorageError, startSession } from '../../utils/AuthSession'
 import { absoluteAppUrl } from '../../utils/BasePath'
 import { pathAfterLogin, pathAfterProviderAuth } from '../../utils/PostAuth'
+import { getSocialProviderSupport } from '../../utils/SocialAuthConfig'
 import statusBarManager from '../../utils/StatusBarManager'
 import { SocialButton } from './AuthFields'
 import MFAVerificationModal from './MFAVerificationModal'
 
 const isSelfHostedBuild = import.meta.env.VITE_IS_SELF_HOSTED === 'true'
 
-/** Whether this build offers Google/Apple at all (cloud builds only). */
-export const hasSocialProviders = () => !isSelfHostedBuild
+const getBuildSocialProviderSupport = () =>
+  getSocialProviderSupport({
+    googleClientId: GOOGLE_CLIENT_ID,
+    isSelfHosted: isSelfHostedBuild,
+  })
+
+/** Whether this build offers Google/Apple (cloud builds or self-hosted builds with Google OAuth configured). */
+export const hasSocialProviders = () => getBuildSocialProviderSupport().hasAny
 
 // Unpadded base64url (RFC 4648 §5), as required by RFC 7636 for PKCE
 const toBase64Url = bytes =>
@@ -69,19 +76,25 @@ const SocialAuthButtons = ({ includeOidc = true, variant = 'short' }) => {
   const { data: resource } = useResource()
   const [isAppleSignInSupported, setIsAppleSignInSupported] = useState(false)
   const [mfaSessionToken, setMfaSessionToken] = useState('')
+  const { apple: showApple, google: showGoogle } =
+    getBuildSocialProviderSupport()
 
   useEffect(() => {
+    if (!showApple && !showGoogle) return
+
     const initializeSocialLogin = async () => {
-      await SocialLogin.initialize({
-        google: {
-          webClientId: import.meta.env.VITE_APP_GOOGLE_CLIENT_ID,
-          iOSClientId: import.meta.env.VITE_APP_IOS_CLIENT_ID,
-          mode: 'online', // replaces grantOfflineAccess
-        },
-      })
+      if (showGoogle) {
+        await SocialLogin.initialize({
+          google: {
+            webClientId: GOOGLE_CLIENT_ID,
+            iOSClientId: import.meta.env.VITE_APP_IOS_CLIENT_ID,
+            mode: 'online', // replaces grantOfflineAccess
+          },
+        })
+      }
 
       // Check if Apple Sign In is supported (iOS 13+)
-      if (Capacitor.isNativePlatform()) {
+      if (showApple && Capacitor.isNativePlatform()) {
         try {
           const deviceInfo = await Device.getInfo()
           if (deviceInfo.platform === 'ios') {
@@ -96,7 +109,7 @@ const SocialAuthButtons = ({ includeOidc = true, variant = 'short' }) => {
       }
     }
     initializeSocialLogin()
-  }, [])
+  }, [showApple, showGoogle])
 
   const label = provider =>
     variant === 'continue' ? t('continueWithProvider', { provider }) : provider
@@ -268,24 +281,23 @@ const SocialAuthButtons = ({ includeOidc = true, variant = 'short' }) => {
     navigate(pathAfterLogin())
   }
 
-  const showSocial = hasSocialProviders()
   const isNative = Capacitor.isNativePlatform()
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-      {showSocial && isNative && isAppleSignInSupported && (
+      {showApple && isNative && isAppleSignInSupported && (
         <SocialButton icon={<AppleIcon />} onClick={loginWithApple}>
           {label('Apple')}
         </SocialButton>
       )}
 
-      {showSocial && isNative && (
+      {showGoogle && isNative && (
         <SocialButton icon={<GoogleIcon />} onClick={loginWithGoogleNative}>
           {label('Google')}
         </SocialButton>
       )}
 
-      {showSocial && !isNative && (
+      {showGoogle && !isNative && (
         <LoginSocialGoogle
           client_id={GOOGLE_CLIENT_ID}
           redirect_uri={REDIRECT_URL}
